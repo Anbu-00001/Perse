@@ -56,3 +56,12 @@ test('in the app the finding is "too warm", counted as out of date, with patient
   assert.equal(f.temperature.label, '77°F (25°C)');
   assert.equal(bylineTitle(rec), 'Perse: 1 out of date');
 });
+
+import { detectCondition } from '../src/resolver/conditions.js';
+
+test('chart shorthand for room temperature is read as room temperature', () => {
+  assert.equal(detectCondition('stored at room temp up to 86 F').temp, 'rt');
+  assert.equal(detectCondition('Good for 10 days after opening or removing from refrigerator').temp, 'rt');
+  assert.equal(detectCondition('25°C up to 14 days').temp, 'rt');
+  assert.equal(detectCondition('Store in the refrigerator at 2°C to 8°C').temp, 'fridge');
+});

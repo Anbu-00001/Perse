@@ -47,6 +47,9 @@ M = [
  ('T4-howsupplied', 'src/resolver/temperature.js', "...String(label.nameText ?? '').split(", '...[].concat('),
  ('T5-range-top', 'src/resolver/temperature.js', "const c = toC(Number(m[3]), m[4]);", 'const c = toC(Number(m[1]), m[4]);'),
  ('T6-wired', 'src/app/labels.js', "if (temperature) return", 'if (false) return'),
+ ('C1-room-temp', 'src/resolver/conditions.js', "\\broom[- ]temp\\b|", ''),
+ ('C2-removing', 'src/resolver/conditions.js', "remov(?:e|ed|ing|al) from", 'removed? from'),
+ ('C3-bare-rt', 'src/resolver/conditions.js', "(?<![\\d.])(?:25|27|30|77|80|86)\\s*°\\s*[CF]\\b|", ''),
  ('A8-use-keys', 'src/app/watch.js', "listKeys(`use:${setId}:`)", "listKeys('use:')"),
 ]
 survived = 0
