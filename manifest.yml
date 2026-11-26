@@ -1,0 +1,67 @@
+modules:
+  confluence:contentBylineItem:
+    - key: perse-byline
+      resource: byline
+      resolver:
+        function: ui
+      render: native
+      title: Perse
+      tooltip: Storage numbers on this page, checked against the FDA label
+      dynamicProperties:
+        function: byline-props
+  confluence:globalPage:
+    - key: perse-overview
+      resource: overview
+      resolver:
+        function: ui
+      render: native
+      title: Perse
+      route: perse
+  trigger:
+    - key: perse-page-events
+      function: on-page
+      events:
+        - avi:confluence:created:page
+        - avi:confluence:updated:page
+  scheduledTrigger:
+    - key: perse-daily-label-watch
+      function: label-watch
+      interval: day
+  consumer:
+    - key: perse-check-consumer
+      queue: perse-checks
+      function: check-worker
+  function:
+    - key: ui
+      handler: index.uiResolver
+    - key: byline-props
+      handler: index.bylineProps
+    - key: on-page
+      handler: index.onPageEvent
+    - key: check-worker
+      handler: index.checkWorker
+      timeoutSeconds: 900
+    - key: label-watch
+      handler: index.labelWatch
+      timeoutSeconds: 900
+resources:
+  - key: byline
+    path: src/frontend/byline.jsx
+  - key: overview
+    path: src/frontend/overview.jsx
+permissions:
+  scopes:
+    - read:page:confluence
+    - read:space:confluence
+    - read:confluence-content.summary
+    - storage:app
+  external:
+    fetch:
+      backend:
+        - address: dailymed.nlm.nih.gov
+app:
+  runtime:
+    name: nodejs24.x
+    memoryMB: 512
+    architecture: arm64
+  id: ari:cloud:ecosystem::app/c751eaef-f63f-4eb8-91d5-5c297643e384
