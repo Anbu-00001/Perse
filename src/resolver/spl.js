@@ -1,0 +1,197 @@
+// Reads an FDA label (SPL XML, as served by DailyMed) into storage "lines":
+// each line is one number the label gives, with the forms and the condition
+// it applies to and the exact label text it came from.
+
+import { DOMParser } from '@xmldom/xmldom';
+import { findDurations } from './durations.js';
+import { findForms, formKey } from './forms.js';
+import { detectCondition, fillCondition } from './conditions.js';
+
+// LOINC section codes: 16 How Supplied/Storage and Handling, its Storage
+// subsection, and 2 Dosage and Administration (reconstitution limits live there).
+const SCOPE = { '34069-5': 'S16', '44425-7': 'S16', '34068-7': 'S2' };
+const SPACED = new Set(['paragraph', 'br', 'td', 'th', 'tr', 'item', 'caption', 'sup', 'list', 'table', 'title']);
+const WARMUP = /\bminutes?\b/i;
+// A number only counts as a storage limit when the text is about storage
+// (dosing schedules such as "every 6 months" are not).
+const STORAGE = /\bstor(?:e|ed|age|ing)\b|refrigerat|room temperature|\bdiscard|freez|frozen|thaw|expir|(?:use|used|using) within|protect\w* from light|\bkeep\b|\bkept\b|in[- ]?use|unopened|\bopened\b|first use|reconstitut|\bdiluted\b|\bstable\b|temperature/i;
+
+const kids = (n) => Array.from(n.childNodes ?? []).filter((c) => c.nodeType === 1);
+const child = (n, name) => kids(n).find((c) => c.localName === name);
+
+function textOf(node) {
+  if (node.nodeType === 3 || node.nodeType === 4) return node.nodeValue;
+  if (node.nodeType !== 1) return '';
+  const inner = Array.from(node.childNodes).map(textOf).join('');
+  return SPACED.has(node.localName) ? ` ${inner} ` : inner;
+}
+const clean = (s) => s.replace(/[®™]/g, '').replace(/\s+/g, ' ').trim();
+
+export function sentences(block) {
+  return block.split(/(?<=[.!?])\s+(?=[A-Z•(\d])/).map((s) => s.trim()).filter(Boolean);
+}
+
+// Some sentences give two numbers ("... 30 days ...; ... 14 days ...").
+// Split them so each piece carries one number, keeping the sentence's forms
+// and condition for any piece that does not name its own.
+function pieces(sentence) {
+  const values = new Set(findDurations(sentence).map((d) => d.days));
+  if (values.size <= 1) return [sentence];
+  const parts = sentence.split(/;|,\s*(?:and|or|but|while)\s+|\s+or\s+(?=\d)|\.\s+/).map((s) => s.trim()).filter(Boolean);
+  return parts.every((p) => new Set(findDurations(p).map((d) => d.days)).size <= 1) ? parts : [sentence];
+}
+
+function tableGrid(table) {
+  const rows = [];
+  const pending = []; // rowspan carry-over: pending[col] = {text, left}
+  const trs = [];
+  const walk = (n) => {
+    for (const c of kids(n)) {
+      if (c.localName === 'tr') trs.push(c);
+      else if (c.localName !== 'table') walk(c);
+    }
+  };
+  walk(table);
+  for (const tr of trs) {
+    const row = [];
+    let col = 0;
+    const place = () => {
+      while (pending[col] && pending[col].left > 0) {
+        row[col] = pending[col].text;
+        pending[col].left -= 1;
+        col += 1;
+      }
+    };
+    for (const cell of kids(tr).filter((c) => c.localName === 'td' || c.localName === 'th')) {
+      place();
+      const text = clean(textOf(cell));
+      const span = Number(cell.getAttribute('colspan')) || 1;
+      const down = Number(cell.getAttribute('rowspan')) || 1;
+      for (let k = 0; k < span; k += 1) {
+        row[col] = text;
+        if (down > 1) pending[col] = { text, left: down - 1 };
+        col += 1;
+      }
+    }
+    place();
+    rows.push(Array.from(row, (t) => t ?? ''));
+  }
+  return rows;
+}
+
+export function parseSpl(xml) {
+  if (/<!ENTITY/i.test(xml)) throw new Error('label XML declares entities; refusing to parse');
+  const doc = new DOMParser({ onError: () => {} }).parseFromString(xml, 'text/xml');
+  const root = doc.documentElement;
+  const first = (name) => root.getElementsByTagName(name)[0];
+  const meta = {
+    setId: first('setId')?.getAttribute('root') ?? null,
+    version: Number(first('versionNumber')?.getAttribute('value')) || null,
+    effectiveDate: (first('effectiveTime')?.getAttribute('value') ?? '').replace(/^(\d{4})(\d{2})(\d{2}).*/, '$1-$2-$3') || null,
+    title: clean(textOf(first('title') ?? doc)).slice(0, 200),
+  };
+
+  const sentenceBlocks = []; // {section, text}
+  const tables = []; // {section, grid}
+  const visit = (node, section) => {
+    for (const c of kids(node)) {
+      const name = c.localName;
+      if (name === 'section') {
+        const code = child(c, 'code')?.getAttribute('code');
+        visit(c, section ?? SCOPE[code] ?? null);
+      } else if (!section) {
+        visit(c, null);
+      } else if (name === 'table') {
+        tables.push({ section, grid: tableGrid(c) });
+      } else if (name === 'paragraph' || (name === 'item' && !kids(c).some((k) => k.localName === 'paragraph' || k.localName === 'list'))) {
+        sentenceBlocks.push({ section, text: clean(textOf(c)) });
+      } else if (name !== 'title' && name !== 'code') {
+        visit(c, section);
+      }
+    }
+  };
+  visit(root, null);
+
+  const lines = [];
+  const inventory = new Map();
+  const addForms = (forms) => forms.forEach((f) => inventory.set(formKey(f), { kind: f.kind, dose: f.dose, device: f.device }));
+  const addLine = (line) => lines.push({ id: `L${lines.length + 1}`, ...line });
+
+  const sentenceLines = (section, text) => {
+    for (const s of sentences(text)) {
+      const sForms = findForms(s);
+      addForms(sForms);
+      if (WARMUP.test(s) && findDurations(s).length === 0) continue;
+      const sCond = detectCondition(s);
+      for (const p of pieces(s)) {
+        const values = [...new Set(findDurations(p).map((d) => d.days))];
+        if (values.length === 0 || !STORAGE.test(s)) continue;
+        const pForms = findForms(p);
+        addLine({
+          section,
+          source: 'sentence',
+          forms: (pForms.length ? pForms : sForms).map(({ kind, dose, device }) => ({ kind, dose, device })),
+          formText: null,
+          condition: fillCondition(detectCondition(p), sCond),
+          values,
+          quote: p,
+        });
+      }
+    }
+  };
+
+  for (const b of sentenceBlocks) sentenceLines(b.section, b.text);
+
+  for (const { section, grid } of tables) {
+    const header = [];
+    let dataStarted = false;
+    for (const row of grid) {
+      const filled = row.filter(Boolean);
+      const unique = [...new Set(filled)];
+      if (unique.length <= 1) {
+        // footnote or caption row spanning the table: read it as sentences
+        if (unique[0]) sentenceLines(section, unique[0]);
+        continue;
+      }
+      const rowForms = findForms(row[0]);
+      const hasNumber = row.slice(1).some((c) => findDurations(c).length > 0);
+      if (!dataStarted && rowForms.length === 0 && !hasNumber) {
+        header.push(row);
+        continue;
+      }
+      dataStarted = true;
+      addForms(rowForms);
+      for (let j = 1; j < row.length; j += 1) {
+        const cell = row[j];
+        if (j > 1 && cell === row[j - 1] && header.every((h) => h[j] === h[j - 1])) continue; // colspan copy
+        if (findDurations(cell).length === 0) continue;
+        const columnText = header.map((h) => h[j] ?? '').filter(Boolean).join(' ');
+        if (!STORAGE.test(`${columnText} ${cell}`)) continue;
+        const columnCond = detectCondition(columnText);
+        // A cell may hold its number plus notes with numbers of their own
+        // ("28 days. In a pump, change every 48 hours."): one line per piece.
+        // Cell notes are often glued to the number ("28 daysThe in-use time ..."): add the missing space.
+        const cellText = cell.replace(/(\d\s*(?:days?|weeks?|months?|hours?))(?=[A-Z][a-z])/g, '$1 ');
+        for (const p of sentences(cellText).flatMap(pieces)) {
+          const values = [...new Set(findDurations(p).map((d) => d.days))];
+          if (values.length === 0) continue;
+          const pForms = findForms(p);
+          addLine({
+            section,
+            source: 'table',
+            forms: (pForms.length ? pForms : rowForms).map(({ kind, dose, device }) => ({ kind, dose, device })),
+            formText: row[0],
+            condition: fillCondition(detectCondition(p), columnCond),
+            values,
+            quote: [row[0], columnText, p].filter(Boolean).join(' | '),
+          });
+        }
+      }
+    }
+  }
+
+  // Text that names the product's mixes and strengths ("MIX75/25", "U-100"):
+  // the full title plus the How Supplied section.
+  const nameText = [clean(textOf(first('title') ?? doc)), ...sentenceBlocks.filter((b) => b.section === 'S16').map((b) => b.text), ...tables.filter((t) => t.section === 'S16').flatMap((t) => t.grid.map((r) => r[0]))].join(' ');
+  return { ...meta, nameText, lines, inventory: [...inventory.values()] };
+}

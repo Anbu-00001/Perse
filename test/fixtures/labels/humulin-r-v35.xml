@@ -1,0 +1,2533 @@
+<?xml version="1.0" encoding="UTF-8"?><?xml-stylesheet type="text/xsl" href="https://www.accessdata.fda.gov/spl/stylesheet/spl.xsl"?>
+<document xmlns="urn:hl7-org:v3" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="urn:hl7-org:v3 https://www.accessdata.fda.gov/spl/schema/spl.xsd">
+   <id root="0225b9f7-8112-4b71-b513-c302c8b374b0"/>
+   <code code="34390-5" codeSystem="2.16.840.1.113883.6.1" displayName="HUMAN OTC DRUG LABEL"/>
+   <title>These highlights do not include all the information needed to use HUMULIN R safely and effectively. See full prescribing information for HUMULIN R.<br/>HUMULIN R (insulin human) injection, for subcutaneous or intravenous use<br/>Initial U.S. Approval: 1982
+</title>
+   <effectiveTime value="20260616"/>
+   <setId root="b519bd83-038c-4ec5-a231-a51ec5cc291f"/>
+   <versionNumber value="35"/>
+   <author>
+      <time/>
+      <assignedEntity>
+         <representedOrganization>
+            <id extension="006421325" root="1.3.6.1.4.1.519.1"/>
+            <name>Eli Lilly and Company</name>
+            <assignedEntity>
+               <assignedOrganization/>
+            </assignedEntity>
+         </representedOrganization>
+      </assignedEntity>
+   </author>
+   <component>
+      <structuredBody>
+         <component>
+            <section ID="dcl-dpl">
+               <id root="8208e218-7745-424e-b12f-ba4594d0ad3f"/>
+               <code code="48780-1" codeSystem="2.16.840.1.113883.6.1" displayName="SPL PRODUCT DATA ELEMENTS SECTION"/>
+               <effectiveTime value="20260616"/>
+               <subject>
+                  <manufacturedProduct>
+                     <manufacturedProduct>
+                        <code code="0002-8215" codeSystem="2.16.840.1.113883.6.69"/>
+                        <name>Humulin <suffix>R
+</suffix>
+                        </name>
+                        <formCode code="C42945" codeSystem="2.16.840.1.113883.3.26.1.1" displayName="INJECTION, SOLUTION"/>
+                        <asEntityWithGeneric>
+                           <genericMedicine>
+                              <name>Insulin human</name>
+                           </genericMedicine>
+                        </asEntityWithGeneric>
+                        <ingredient classCode="ACTIB">
+                           <quantity>
+                              <numerator value="100" unit="[iU]"/>
+                              <denominator value="1" unit="mL"/>
+                           </quantity>
+                           <ingredientSubstance>
+                              <code code="1Y17CTI5SR" codeSystem="2.16.840.1.113883.4.9"/>
+                              <name>insulin human</name>
+                              <activeMoiety>
+                                 <activeMoiety>
+                                    <code code="1Y17CTI5SR" codeSystem="2.16.840.1.113883.4.9"/>
+                                    <name>insulin human</name>
+                                 </activeMoiety>
+                              </activeMoiety>
+                           </ingredientSubstance>
+                        </ingredient>
+                        <ingredient classCode="IACT">
+                           <quantity>
+                              <numerator value="16" unit="mg"/>
+                              <denominator value="1" unit="mL"/>
+                           </quantity>
+                           <ingredientSubstance>
+                              <code code="PDC6A3C0OX" codeSystem="2.16.840.1.113883.4.9"/>
+                              <name>glycerin</name>
+                           </ingredientSubstance>
+                        </ingredient>
+                        <ingredient classCode="IACT">
+                           <quantity>
+                              <numerator value="2.5" unit="mg"/>
+                              <denominator value="1" unit="mL"/>
+                           </quantity>
+                           <ingredientSubstance>
+                              <code code="GGO4Y809LO" codeSystem="2.16.840.1.113883.4.9"/>
+                              <name>Metacresol</name>
+                           </ingredientSubstance>
+                        </ingredient>
+                        <ingredient classCode="IACT">
+                           <quantity>
+                              <numerator value="0.015" unit="mg"/>
+                              <denominator value="1" unit="mL"/>
+                           </quantity>
+                           <ingredientSubstance>
+                              <code code="J41CSQ7QDS" codeSystem="2.16.840.1.113883.4.9"/>
+                              <name>Zinc</name>
+                           </ingredientSubstance>
+                        </ingredient>
+                        <ingredient classCode="IACT">
+                           <ingredientSubstance>
+                              <code code="059QF0KO0R" codeSystem="2.16.840.1.113883.4.9"/>
+                              <name>Water</name>
+                           </ingredientSubstance>
+                        </ingredient>
+                        <ingredient classCode="CNTM">
+                           <ingredientSubstance>
+                              <code code="QTT17582CB" codeSystem="2.16.840.1.113883.4.9"/>
+                              <name>Hydrochloric acid</name>
+                           </ingredientSubstance>
+                        </ingredient>
+                        <ingredient classCode="CNTM">
+                           <ingredientSubstance>
+                              <code code="55X04QC32I" codeSystem="2.16.840.1.113883.4.9"/>
+                              <name>Sodium hydroxide</name>
+                           </ingredientSubstance>
+                        </ingredient>
+                        <asContent>
+                           <quantity>
+                              <numerator value="10" unit="mL"/>
+                              <denominator value="1" unit="1"/>
+                           </quantity>
+                           <containerPackagedProduct>
+                              <code codeSystem="2.16.840.1.113883.6.69"/>
+                              <formCode code="C43210" codeSystem="2.16.840.1.113883.3.26.1.1" displayName="VIAL, MULTI-DOSE"/>
+                              <asContent>
+                                 <quantity>
+                                    <numerator value="1" unit="1"/>
+                                    <denominator unit="1" value="1"/>
+                                 </quantity>
+                                 <containerPackagedProduct>
+                                    <code code="0002-8215-01" codeSystem="2.16.840.1.113883.6.69"/>
+                                    <formCode code="C43182" codeSystem="2.16.840.1.113883.3.26.1.1" displayName="CARTON"/>
+                                 </containerPackagedProduct>
+                                 <subjectOf>
+                                    <marketingAct>
+                                       <code code="C53292" codeSystem="2.16.840.1.113883.3.26.1.1"/>
+                                       <statusCode code="active"/>
+                                       <effectiveTime>
+                                          <low value="19830627"/>
+                                       </effectiveTime>
+                                    </marketingAct>
+                                 </subjectOf>
+                              </asContent>
+                           </containerPackagedProduct>
+                           <subjectOf>
+                              <characteristic>
+                                 <code code="SPLCMBPRDTP" codeSystem="2.16.840.1.113883.1.11.19255"/>
+                                 <value code="C112160" codeSystem="2.16.840.1.113883.3.26.1.1" xsi:type="CV" displayName="Type 0: Not a Combination Product"/>
+                              </characteristic>
+                           </subjectOf>
+                        </asContent>
+                        <asContent>
+                           <quantity>
+                              <numerator value="3" unit="mL"/>
+                              <denominator value="1" unit="1"/>
+                           </quantity>
+                           <containerPackagedProduct>
+                              <code codeSystem="2.16.840.1.113883.6.69"/>
+                              <formCode code="C43210" codeSystem="2.16.840.1.113883.3.26.1.1" displayName="VIAL, MULTI-DOSE"/>
+                              <asContent>
+                                 <quantity>
+                                    <numerator value="1" unit="1"/>
+                                    <denominator unit="1" value="1"/>
+                                 </quantity>
+                                 <containerPackagedProduct>
+                                    <code code="0002-8215-17" codeSystem="2.16.840.1.113883.6.69"/>
+                                    <formCode code="C43182" codeSystem="2.16.840.1.113883.3.26.1.1" displayName="CARTON"/>
+                                 </containerPackagedProduct>
+                                 <subjectOf>
+                                    <marketingAct>
+                                       <code code="C53292" codeSystem="2.16.840.1.113883.3.26.1.1"/>
+                                       <statusCode code="completed"/>
+                                       <effectiveTime>
+                                          <low value="20091204"/>
+                                          <high value="20260811"/>
+                                       </effectiveTime>
+                                    </marketingAct>
+                                 </subjectOf>
+                              </asContent>
+                           </containerPackagedProduct>
+                           <subjectOf>
+                              <characteristic>
+                                 <code code="SPLCMBPRDTP" codeSystem="2.16.840.1.113883.1.11.19255"/>
+                                 <value code="C112160" codeSystem="2.16.840.1.113883.3.26.1.1" xsi:type="CV" displayName="Type 0: Not a Combination Product"/>
+                              </characteristic>
+                           </subjectOf>
+                        </asContent>
+                     </manufacturedProduct>
+                     <subjectOf>
+                        <approval>
+                           <id extension="BLA018780" root="2.16.840.1.113883.3.150"/>
+                           <code code="C73585" codeSystem="2.16.840.1.113883.3.26.1.1" displayName="BLA"/>
+                           <author>
+                              <territorialAuthority>
+                                 <territory>
+                                    <code code="USA" codeSystem="2.16.840.1.113883.5.28"/>
+                                 </territory>
+                              </territorialAuthority>
+                           </author>
+                        </approval>
+                     </subjectOf>
+                     <subjectOf>
+                        <marketingAct>
+                           <code code="C53292" codeSystem="2.16.840.1.113883.3.26.1.1"/>
+                           <statusCode code="active"/>
+                           <effectiveTime>
+                              <low value="19830627"/>
+                           </effectiveTime>
+                        </marketingAct>
+                     </subjectOf>
+                     <consumedIn>
+                        <substanceAdministration>
+                           <routeCode code="C38291" codeSystem="2.16.840.1.113883.3.26.1.1" displayName="PARENTERAL"/>
+                        </substanceAdministration>
+                     </consumedIn>
+                  </manufacturedProduct>
+               </subject>
+               <subject>
+                  <manufacturedProduct>
+                     <manufacturedProduct>
+                        <code code="0002-0213" codeSystem="2.16.840.1.113883.6.69"/>
+                        <name>Humulin <suffix>R</suffix>
+                        </name>
+                        <formCode code="C42945" codeSystem="2.16.840.1.113883.3.26.1.1" displayName="INJECTION, SOLUTION"/>
+                        <asEntityWithGeneric>
+                           <genericMedicine>
+                              <name>Insulin human</name>
+                           </genericMedicine>
+                        </asEntityWithGeneric>
+                        <ingredient classCode="ACTIB">
+                           <quantity>
+                              <numerator value="100" unit="[iU]"/>
+                              <denominator value="1" unit="mL"/>
+                           </quantity>
+                           <ingredientSubstance>
+                              <code code="1Y17CTI5SR" codeSystem="2.16.840.1.113883.4.9"/>
+                              <name>insulin human</name>
+                              <activeMoiety>
+                                 <activeMoiety>
+                                    <code code="1Y17CTI5SR" codeSystem="2.16.840.1.113883.4.9"/>
+                                    <name>insulin human</name>
+                                 </activeMoiety>
+                              </activeMoiety>
+                           </ingredientSubstance>
+                        </ingredient>
+                        <ingredient classCode="IACT">
+                           <quantity>
+                              <numerator value="16" unit="mg"/>
+                              <denominator value="1" unit="mL"/>
+                           </quantity>
+                           <ingredientSubstance>
+                              <code code="PDC6A3C0OX" codeSystem="2.16.840.1.113883.4.9"/>
+                              <name>glycerin</name>
+                           </ingredientSubstance>
+                        </ingredient>
+                        <ingredient classCode="IACT">
+                           <quantity>
+                              <numerator value="2.5" unit="mg"/>
+                              <denominator value="1" unit="mL"/>
+                           </quantity>
+                           <ingredientSubstance>
+                              <code code="GGO4Y809LO" codeSystem="2.16.840.1.113883.4.9"/>
+                              <name>Metacresol</name>
+                           </ingredientSubstance>
+                        </ingredient>
+                        <ingredient classCode="IACT">
+                           <quantity>
+                              <numerator value="0.015" unit="mg"/>
+                              <denominator value="1" unit="mL"/>
+                           </quantity>
+                           <ingredientSubstance>
+                              <code code="J41CSQ7QDS" codeSystem="2.16.840.1.113883.4.9"/>
+                              <name>Zinc</name>
+                           </ingredientSubstance>
+                        </ingredient>
+                        <ingredient classCode="IACT">
+                           <ingredientSubstance>
+                              <code code="059QF0KO0R" codeSystem="2.16.840.1.113883.4.9"/>
+                              <name>Water</name>
+                           </ingredientSubstance>
+                        </ingredient>
+                        <ingredient classCode="CNTM">
+                           <ingredientSubstance>
+                              <code code="QTT17582CB" codeSystem="2.16.840.1.113883.4.9"/>
+                              <name>Hydrochloric acid</name>
+                           </ingredientSubstance>
+                        </ingredient>
+                        <ingredient classCode="CNTM">
+                           <ingredientSubstance>
+                              <code code="55X04QC32I" codeSystem="2.16.840.1.113883.4.9"/>
+                              <name>Sodium hydroxide</name>
+                           </ingredientSubstance>
+                        </ingredient>
+                        <asContent>
+                           <quantity>
+                              <numerator value="3" unit="mL"/>
+                              <denominator value="1" unit="1"/>
+                           </quantity>
+                           <containerPackagedProduct>
+                              <code codeSystem="2.16.840.1.113883.6.69"/>
+                              <formCode code="C43210" codeSystem="2.16.840.1.113883.3.26.1.1" displayName="VIAL, MULTI-DOSE"/>
+                              <asContent>
+                                 <quantity>
+                                    <numerator value="1" unit="1"/>
+                                    <denominator unit="1" value="1"/>
+                                 </quantity>
+                                 <containerPackagedProduct>
+                                    <code code="0002-0213-01" codeSystem="2.16.840.1.113883.6.69"/>
+                                    <formCode code="C43182" codeSystem="2.16.840.1.113883.3.26.1.1" displayName="CARTON"/>
+                                 </containerPackagedProduct>
+                                 <subjectOf>
+                                    <marketingAct>
+                                       <code code="C53292" codeSystem="2.16.840.1.113883.3.26.1.1"/>
+                                       <statusCode code="completed"/>
+                                       <effectiveTime>
+                                          <low value="20230620"/>
+                                          <high value="20261215"/>
+                                       </effectiveTime>
+                                    </marketingAct>
+                                 </subjectOf>
+                              </asContent>
+                           </containerPackagedProduct>
+                           <subjectOf>
+                              <characteristic>
+                                 <code code="SPLCMBPRDTP" codeSystem="2.16.840.1.113883.1.11.19255"/>
+                                 <value code="C112160" codeSystem="2.16.840.1.113883.3.26.1.1" xsi:type="CV" displayName="Type 0: Not a Combination Product"/>
+                              </characteristic>
+                           </subjectOf>
+                        </asContent>
+                     </manufacturedProduct>
+                     <subjectOf>
+                        <approval>
+                           <id extension="BLA018780" root="2.16.840.1.113883.3.150"/>
+                           <code code="C73585" codeSystem="2.16.840.1.113883.3.26.1.1" displayName="BLA"/>
+                           <author>
+                              <territorialAuthority>
+                                 <territory>
+                                    <code code="USA" codeSystem="2.16.840.1.113883.5.28"/>
+                                 </territory>
+                              </territorialAuthority>
+                           </author>
+                        </approval>
+                     </subjectOf>
+                     <subjectOf>
+                        <marketingAct>
+                           <code code="C53292" codeSystem="2.16.840.1.113883.3.26.1.1"/>
+                           <statusCode code="completed"/>
+                           <effectiveTime>
+                              <low value="19830627"/>
+                              <high value="20261215"/>
+                           </effectiveTime>
+                        </marketingAct>
+                     </subjectOf>
+                     <consumedIn>
+                        <substanceAdministration>
+                           <routeCode code="C38291" codeSystem="2.16.840.1.113883.3.26.1.1" displayName="PARENTERAL"/>
+                        </substanceAdministration>
+                     </consumedIn>
+                  </manufacturedProduct>
+               </subject>
+            </section>
+         </component>
+         <component>
+            <section ID="s1">
+               <id root="f9f2491a-f7a8-46e0-9d21-605fa244b908"/>
+               <code code="34067-9" codeSystem="2.16.840.1.113883.6.1" displayName="INDICATIONS &amp; USAGE SECTION"/>
+               <title>1 INDICATIONS AND USAGE
+</title>
+               <text>
+                  <paragraph>HUMULIN R is indicated to improve glycemic control in adult and pediatric patients with diabetes mellitus.
+</paragraph>
+               </text>
+               <effectiveTime value="20180525"/>
+               <excerpt>
+                  <highlight>
+                     <text>
+                        <paragraph>HUMULIN<sup>®</sup> R is a short-acting human insulin indicated to improve glycemic control in adult and pediatric patients with diabetes mellitus. (<linkHtml href="#s1">1</linkHtml>)
+</paragraph>
+                     </text>
+                  </highlight>
+               </excerpt>
+            </section>
+         </component>
+         <component>
+            <section ID="s2">
+               <id root="8bd70696-eb63-4c23-bb96-9f194ae2873a"/>
+               <code code="34068-7" codeSystem="2.16.840.1.113883.6.1" displayName="DOSAGE &amp; ADMINISTRATION SECTION"/>
+               <title>2 DOSAGE AND ADMINISTRATION
+</title>
+               <effectiveTime value="20220627"/>
+               <excerpt>
+                  <highlight>
+                     <text>
+                        <list listType="unordered" styleCode="Disc">
+                           <item>See Full Prescribing Information for important administration instructions. (<linkHtml href="#s3">2.1</linkHtml>)
+</item>
+                           <item>
+                              <content styleCode="italics">Subcutaneous injection:</content> inject subcutaneously 30 minutes before a meal into the thigh, upper arm, abdomen, or buttocks. Rotate injection sites to reduce risk of lipodystrophy and localized cutaneous amyloidosis. (<linkHtml href="#s4">2.2</linkHtml>)
+</item>
+                           <item>
+                              <content styleCode="italics">Intravenous infusion:</content> administer intravenously ONLY under medical supervision at concentrations from 0.1 unit/mL to 1 unit/mL in infusion systems containing 0.9% Sodium Chloride Injection. (<linkHtml href="#s4">2.2</linkHtml>)
+</item>
+                           <item>Individualize dose based on route of administration, metabolic needs, blood glucose monitoring results and glycemic control goal. (<linkHtml href="#s5">2.3</linkHtml>)
+</item>
+                           <item>HUMULIN R given by subcutaneous injection should generally be used in regimens with an intermediate- or long-acting insulin. (<linkHtml href="#s5">2.3</linkHtml>)
+</item>
+                           <item>Do not mix with insulin preparations other than HUMULIN<sup>®</sup> N. (<linkHtml href="#s7">2.5</linkHtml>)
+</item>
+                        </list>
+                     </text>
+                  </highlight>
+               </excerpt>
+               <component>
+                  <section ID="s3">
+                     <id root="4385f3d1-ba61-49d9-b746-601b621893e8"/>
+                     <code code="42229-5" codeSystem="2.16.840.1.113883.6.1" displayName="SPL UNCLASSIFIED SECTION"/>
+                     <title>2.1 Important Administration Instructions
+</title>
+                     <text>
+                        <list listType="unordered" styleCode="Disc">
+                           <item>Always check the insulin label before administration to confirm the correct insulin product is being used <content styleCode="italics">[see Warnings and Precautions (<linkHtml href="#s16">5.4</linkHtml>)]</content>.
+</item>
+                           <item>Inspect HUMULIN R visually before use. It should appear clear and colorless. Do not use HUMULIN R if particulate matter or coloration is seen.
+</item>
+                        </list>
+                     </text>
+                     <effectiveTime value="20180525"/>
+                  </section>
+               </component>
+               <component>
+                  <section ID="s4">
+                     <id root="3aa922ae-61f5-4df1-ad90-30703cfcceb8"/>
+                     <code code="42229-5" codeSystem="2.16.840.1.113883.6.1" displayName="SPL UNCLASSIFIED SECTION"/>
+                     <title>2.2 Route of Administration
+</title>
+                     <effectiveTime value="20220627"/>
+                     <component>
+                        <section ID="s4a">
+                           <id root="116d3c3e-8618-4eff-8b4d-8ea157824e0f"/>
+                           <code code="42229-5" codeSystem="2.16.840.1.113883.6.1" displayName="SPL UNCLASSIFIED SECTION"/>
+                           <text>
+                              <paragraph>
+                                 <content styleCode="underline">Subcutaneous Injection</content>
+                              </paragraph>
+                              <list listType="unordered" styleCode="Disc">
+                                 <item>Inject HUMULIN R subcutaneously approximately 30 minutes before meals into the thigh, upper arm, abdomen, or buttocks.
+</item>
+                                 <item>Rotate injection sites within the same region from one injection to the next to reduce the risk of lipodystrophy and localized cutaneous amyloidosis. Do not inject into areas of lipodystrophy or localized cutaneous amyloidosis <content styleCode="italics">[see Warnings and Precautions (<linkHtml href="#s12">5.2</linkHtml>) and Adverse Reactions (<linkHtml href="#s20">6</linkHtml>)]</content>.
+</item>
+                                 <item>HUMULIN R may be diluted with Sterile Diluent for HUMULIN R for subcutaneous injection ONLY under medical supervision.<list listType="unordered" styleCode="Circle">
+                                       <item>Dilute one part HUMULIN R to nine parts diluent to yield a concentration one-tenth that of HUMULIN R (equivalent to U-10).
+</item>
+                                       <item>Dilute one part HUMULIN R to one part diluent to yield a concentration one-half that of HUMULIN R (equivalent to U-50).
+</item>
+                                       <item>Diluted HUMULIN R may be used for 28 days when stored at 41°F (5°C) or for 14 days when stored at 86°F (30°C).
+</item>
+                                    </list>
+                                 </item>
+                              </list>
+                           </text>
+                           <effectiveTime value="20220627"/>
+                        </section>
+                     </component>
+                     <component>
+                        <section ID="s4b">
+                           <id root="e8e62e27-6cb8-4672-bc3a-0236e8f40907"/>
+                           <code code="42229-5" codeSystem="2.16.840.1.113883.6.1" displayName="SPL UNCLASSIFIED SECTION"/>
+                           <text>
+                              <paragraph>
+                                 <content styleCode="underline">Intravenous Administration</content>
+                              </paragraph>
+                              <list listType="unordered" styleCode="Disc">
+                                 <item>Administer HUMULIN R intravenously ONLY under medical supervision with close monitoring of blood glucose and potassium levels to reduce the risk of hypoglycemia and hypokalemia <content styleCode="italics">[see Warnings and Precautions (<linkHtml href="#s13">5.3</linkHtml>, <linkHtml href="#s18">5.6</linkHtml>)]</content>.
+</item>
+                                 <item>For intravenous use, HUMULIN R should be used at concentrations from 0.1 unit/mL to 1 unit/mL in infusion systems containing 0.9% Sodium Chloride Injection.
+</item>
+                                 <item>Intravenous infusion bags prepared with HUMULIN R are stable when stored in a refrigerator (36° to 46°F [2° to 8°C]) for 48 hours and then may be used at room temperature for up to an additional 48 hours.
+</item>
+                              </list>
+                           </text>
+                           <effectiveTime value="20220627"/>
+                        </section>
+                     </component>
+                  </section>
+               </component>
+               <component>
+                  <section ID="s5">
+                     <id root="03209e1a-2f74-4995-8f2e-9fba7a330925"/>
+                     <code code="42229-5" codeSystem="2.16.840.1.113883.6.1" displayName="SPL UNCLASSIFIED SECTION"/>
+                     <title>2.3 Dosing Instructions
+</title>
+                     <text>
+                        <list listType="unordered" styleCode="Disc">
+                           <item>Individualize and adjust the dosage of HUMULIN R based on the route of administration, the patient's metabolic needs, blood glucose monitoring results, and glycemic control goal.
+</item>
+                           <item>HUMULIN R given by subcutaneous injection should generally be used in regimens with an intermediate- or long-acting insulin.
+</item>
+                           <item>During changes to a patient's insulin regimen, increase the frequency of blood glucose monitoring <content styleCode="italics">[see Warnings and Precautions (<linkHtml href="#s12">5.2</linkHtml>)]</content>.
+</item>
+                           <item>Dosage adjustments may be needed with changes in physical activity, changes in meal patterns (e.g., macronutrient content or timing of food intake), changes in renal or hepatic function, or during acute illness <content styleCode="italics">[see Warnings and Precautions (<linkHtml href="#s12">5.2</linkHtml>, <linkHtml href="#s13">5.3</linkHtml>), Use in Specific Populations (<linkHtml href="#s44">8.6</linkHtml>, <linkHtml href="#s45">8.7</linkHtml>)]</content>.
+</item>
+                           <item>Dosage adjustment may be needed when changing from another insulin to HUMULIN R <content styleCode="italics">[see Warnings and Precautions (<linkHtml href="#s12">5.2</linkHtml>)]</content>.
+</item>
+                        </list>
+                     </text>
+                     <effectiveTime value="20220627"/>
+                  </section>
+               </component>
+               <component>
+                  <section ID="s6">
+                     <id root="a3673007-9559-4819-b04b-aceab84cc4f0"/>
+                     <code code="42229-5" codeSystem="2.16.840.1.113883.6.1" displayName="SPL UNCLASSIFIED SECTION"/>
+                     <title>2.4 Dosage Adjustment due to Drug Interactions
+</title>
+                     <text>
+                        <list listType="unordered" styleCode="Disc">
+                           <item>Dosage adjustment may be needed when HUMULIN R is co-administered with certain drugs <content styleCode="italics">[see Drug Interactions (<linkHtml href="#s32">7</linkHtml>)]</content>.
+</item>
+                        </list>
+                     </text>
+                     <effectiveTime value="20180525"/>
+                  </section>
+               </component>
+               <component>
+                  <section ID="s7">
+                     <id root="4927df80-8c51-4719-8e45-5771188742e2"/>
+                     <code code="42229-5" codeSystem="2.16.840.1.113883.6.1" displayName="SPL UNCLASSIFIED SECTION"/>
+                     <title>2.5 Instructions for Mixing with Other Insulins for Subcutaneous Injection
+</title>
+                     <text>
+                        <list listType="unordered" styleCode="Disc">
+                           <item>Do not mix HUMULIN R with insulin preparations other than HUMULIN N.
+</item>
+                           <item>To mix HUMULIN R and HUMULIN N, draw HUMULIN R into the syringe first. Inject immediately after mixing.
+</item>
+                        </list>
+                     </text>
+                     <effectiveTime value="20220627"/>
+                  </section>
+               </component>
+            </section>
+         </component>
+         <component>
+            <section ID="s8">
+               <id root="e443004d-26d6-4fe1-add1-4ae5c264c5e1"/>
+               <code code="43678-2" codeSystem="2.16.840.1.113883.6.1" displayName="DOSAGE FORMS &amp; STRENGTHS SECTION"/>
+               <title>3 DOSAGE FORMS AND STRENGTHS
+</title>
+               <text>
+                  <paragraph>Injection: 100 units/mL (U-100), clear and colorless solution available as:
+</paragraph>
+                  <list listType="unordered" styleCode="Disc">
+                     <item>10 mL multiple-dose vial
+</item>
+                     <item>3 mL multiple-dose vial
+</item>
+                  </list>
+               </text>
+               <effectiveTime value="20220627"/>
+               <excerpt>
+                  <highlight>
+                     <text>
+                        <paragraph>Injection: 100 units/mL (U-100) is available as:
+</paragraph>
+                        <list listType="unordered" styleCode="Disc">
+                           <item>10 mL multiple-dose vial (<linkHtml href="#s8">3</linkHtml>)
+</item>
+                           <item>3 mL multiple-dose vial (<linkHtml href="#s8">3</linkHtml>)
+</item>
+                        </list>
+                     </text>
+                  </highlight>
+               </excerpt>
+            </section>
+         </component>
+         <component>
+            <section ID="s9">
+               <id root="e5bc3bd4-bebc-4595-a89f-b82f3e05ef0b"/>
+               <code code="34070-3" codeSystem="2.16.840.1.113883.6.1" displayName="CONTRAINDICATIONS SECTION"/>
+               <title>4 CONTRAINDICATIONS
+</title>
+               <text>
+                  <paragraph>HUMULIN R is contraindicated:
+</paragraph>
+                  <list listType="unordered" styleCode="Disc">
+                     <item>during episodes of hypoglycemia <content styleCode="italics">[see Warnings and Precautions (<linkHtml href="#s13">5.3</linkHtml>)]</content>
+                     </item>
+                     <item>in patients with hypersensitivity to HUMULIN R or any of its excipients <content styleCode="italics">[see Warnings and Precautions (<linkHtml href="#s17">5.5</linkHtml>)]</content>
+                     </item>
+                  </list>
+               </text>
+               <effectiveTime value="20220627"/>
+               <excerpt>
+                  <highlight>
+                     <text>
+                        <list listType="unordered" styleCode="Disc">
+                           <item>Do not use during episodes of hypoglycemia. (<linkHtml href="#s9">4</linkHtml>)
+</item>
+                           <item>Do not use in patients with hypersensitivity to HUMULIN R or any of its excipients. (<linkHtml href="#s9">4</linkHtml>)
+</item>
+                        </list>
+                     </text>
+                  </highlight>
+               </excerpt>
+            </section>
+         </component>
+         <component>
+            <section ID="s10">
+               <id root="e176b48c-d1b5-4cb9-9336-bbbf2f526adf"/>
+               <code code="43685-7" codeSystem="2.16.840.1.113883.6.1" displayName="WARNINGS AND PRECAUTIONS SECTION"/>
+               <title>5 WARNINGS AND PRECAUTIONS
+</title>
+               <effectiveTime value="20220627"/>
+               <excerpt>
+                  <highlight>
+                     <text>
+                        <list listType="unordered" styleCode="Disc">
+                           <item>Never share needles or syringes with another person. (<linkHtml href="#s11">5.1</linkHtml>)
+</item>
+                           <item>
+                              <content styleCode="italics">Hyperglycemia or Hypoglycemia with Changes in Insulin Regimen:</content> Make changes to a patient's insulin regimen (e.g., insulin strength, manufacturer, type, injection site or method of administration) under close medical supervision with increased frequency of blood glucose monitoring. (<linkHtml href="#s12">5.2</linkHtml>)
+</item>
+                           <item>
+                              <content styleCode="italics">Hypoglycemia:</content> May be life-threatening. Increase frequency of blood glucose monitoring with changes to: insulin dosage, co-administered glucose lowering medications, meal pattern, physical activity; in patients with renal or hepatic impairment or with hypoglycemia unawareness. (<linkHtml href="#s13">5.3</linkHtml>)
+</item>
+                           <item>
+                              <content styleCode="italics">Hypoglycemia Due to Medication Errors:</content> Accidental mix-ups between insulin products can occur. Instruct patients to check insulin labels before injection. (<linkHtml href="#s16">5.4</linkHtml>)
+</item>
+                           <item>
+                              <content styleCode="italics">Hypersensitivity Reactions</content>: Severe, life-threatening, generalized allergy, including anaphylaxis, can occur. Discontinue HUMULIN R, monitor, and treat if indicated. (<linkHtml href="#s17">5.5</linkHtml>)
+</item>
+                           <item>
+                              <content styleCode="italics">Hypokalemia:</content> May be life-threatening. Monitor potassium levels in patients at risk for hypokalemia and treat if indicated. (<linkHtml href="#s18">5.6</linkHtml>)
+</item>
+                           <item>
+                              <content styleCode="italics">Fluid Retention and Heart Failure with Concomitant Use of Thiazolidinediones (TZDs)</content>: Observe for signs and symptoms of heart failure; consider dosage reduction or discontinuation if heart failure occurs. (<linkHtml href="#s19">5.7</linkHtml>)
+</item>
+                        </list>
+                     </text>
+                  </highlight>
+               </excerpt>
+               <component>
+                  <section ID="s11">
+                     <id root="bd286383-b446-4da7-b38f-b3ca3ce224f6"/>
+                     <code code="42229-5" codeSystem="2.16.840.1.113883.6.1" displayName="SPL UNCLASSIFIED SECTION"/>
+                     <title>5.1 Never Share Needles or Syringes between Patients
+</title>
+                     <text>
+                        <paragraph>Patients using HUMULIN R vials must never share needles or syringes with another person. Sharing poses a risk for transmission of blood-borne pathogens.
+</paragraph>
+                     </text>
+                     <effectiveTime value="20180525"/>
+                  </section>
+               </component>
+               <component>
+                  <section ID="s12">
+                     <id root="b65e95fa-0d36-4b8d-a15d-3153f4dfff43"/>
+                     <code code="42229-5" codeSystem="2.16.840.1.113883.6.1" displayName="SPL UNCLASSIFIED SECTION"/>
+                     <title>5.2 Hyperglycemia or Hypoglycemia with Changes in Insulin Regimen
+</title>
+                     <text>
+                        <paragraph>Changes in an insulin regimen (e.g., insulin strength, manufacturer, type, injection site or method of administration) may affect glycemic control and predispose to hypoglycemia <content styleCode="italics">[see Warnings and Precautions (<linkHtml href="#s13">5.3</linkHtml>)]</content> or hyperglycemia. Repeated insulin injections into areas of lipodystrophy or localized cutaneous amyloidosis have been reported to result in hyperglycemia; and a sudden change in the injection site (to an unaffected area) has been reported to result in hypoglycemia <content styleCode="italics">[see Adverse Reactions (<linkHtml href="#s20">6</linkHtml>)]</content>. 
+</paragraph>
+                        <paragraph>Make any changes to a patient's insulin regimen under close medical supervision with increased frequency of blood glucose monitoring. Advise patients who have repeatedly injected into areas of lipodystrophy or localized cutaneous amyloidosis to change the injection site to unaffected areas and closely monitor for hypoglycemia. For patients with type 2 diabetes, adjustments in concomitant anti-diabetic medications may be needed.
+</paragraph>
+                     </text>
+                     <effectiveTime value="20220627"/>
+                  </section>
+               </component>
+               <component>
+                  <section ID="s13">
+                     <id root="f7308ff1-dcc9-4a24-bf5a-d9e8728173b6"/>
+                     <code code="42229-5" codeSystem="2.16.840.1.113883.6.1" displayName="SPL UNCLASSIFIED SECTION"/>
+                     <title>5.3 Hypoglycemia
+</title>
+                     <text>
+                        <paragraph>Hypoglycemia is the most common adverse reaction of all insulins, including HUMULIN R. Severe hypoglycemia can cause seizures, may lead to unconsciousness, may be life threatening or cause death. Hypoglycemia can impair concentration ability and reaction time; this may place the patient and others at risk in situations where these abilities are important (e.g., driving or operating other machinery).
+</paragraph>
+                        <paragraph>Hypoglycemia can happen suddenly and symptoms may differ in each patient and change over time in the same patient. Symptomatic awareness of hypoglycemia may be less pronounced in patients with longstanding diabetes, in patients with diabetic neuropathy, in patients using medications that block the sympathetic nervous system (e.g., beta-blockers) <content styleCode="italics">[see Drug Interactions (<linkHtml href="#s32">7</linkHtml>)]</content>, or in patients who experience recurrent hypoglycemia.
+</paragraph>
+                     </text>
+                     <effectiveTime value="20220627"/>
+                     <component>
+                        <section ID="s14">
+                           <id root="e79b1830-f6dd-422a-80d2-ee75496f6b61"/>
+                           <code code="42229-5" codeSystem="2.16.840.1.113883.6.1" displayName="SPL UNCLASSIFIED SECTION"/>
+                           <text>
+                              <paragraph>
+                                 <content styleCode="underline">Risk Factors for Hypoglycemia</content>
+                              </paragraph>
+                              <paragraph>The risk of hypoglycemia after an injection is related to the duration of action of the insulin and, in general, is highest when the glucose lowering effect of the insulin is maximal. As with all insulins, the glucose lowering effect time course of HUMULIN R may vary in different individuals or at different times in the same individual and depends on many conditions, including the area of injection as well as the injection site blood supply and temperature <content styleCode="italics">[see Clinical Pharmacology (<linkHtml href="#s50">12.2</linkHtml>)]</content>.
+</paragraph>
+                              <paragraph>Other factors which may increase the risk of hypoglycemia include changes in meal pattern (e.g., macronutrient content or timing of meals), changes in level of physical activity, or changes to concomitant drugs <content styleCode="italics">[see Drug Interactions (<linkHtml href="#s32">7</linkHtml>)]</content>. Patients with renal or hepatic impairment may be at higher risk of hypoglycemia <content styleCode="italics">[see Use in Specific Populations (<linkHtml href="#s44">8.6</linkHtml>, <linkHtml href="#s45">8.7</linkHtml>)]</content>.
+</paragraph>
+                           </text>
+                           <effectiveTime value="20220627"/>
+                        </section>
+                     </component>
+                     <component>
+                        <section ID="s15">
+                           <id root="84659604-7914-44b6-82aa-a9c8a9406970"/>
+                           <code code="42229-5" codeSystem="2.16.840.1.113883.6.1" displayName="SPL UNCLASSIFIED SECTION"/>
+                           <text>
+                              <paragraph>
+                                 <content styleCode="underline">Risk Mitigation Strategies for Hypoglycemia</content>
+                              </paragraph>
+                              <paragraph>Patients and caregivers must be educated to recognize and manage hypoglycemia. Self-monitoring of blood glucose plays an essential role in the prevention and management of hypoglycemia. In patients who have reduced symptomatic awareness of hypoglycemia, increased frequency of blood glucose monitoring is recommended.
+</paragraph>
+                           </text>
+                           <effectiveTime value="20180525"/>
+                        </section>
+                     </component>
+                  </section>
+               </component>
+               <component>
+                  <section ID="s16">
+                     <id root="017658b8-9244-479a-a621-c68f527825da"/>
+                     <code code="42229-5" codeSystem="2.16.840.1.113883.6.1" displayName="SPL UNCLASSIFIED SECTION"/>
+                     <title>5.4 Hypoglycemia Due to Medication Errors
+</title>
+                     <text>
+                        <paragraph>Accidental mix-ups between insulin products have been reported. To avoid medication errors between HUMULIN R and other insulins, instruct patients to always check the insulin label before each injection.
+</paragraph>
+                     </text>
+                     <effectiveTime value="20220627"/>
+                  </section>
+               </component>
+               <component>
+                  <section ID="s17">
+                     <id root="de7b9b73-ded0-4475-991a-fbe80ebce50c"/>
+                     <code code="42229-5" codeSystem="2.16.840.1.113883.6.1" displayName="SPL UNCLASSIFIED SECTION"/>
+                     <title>5.5 Hypersensitivity Reactions
+</title>
+                     <text>
+                        <paragraph>Severe, life-threatening, generalized allergy, including anaphylaxis, can occur with HUMULIN R <content styleCode="italics">[see Adverse Reactions (<linkHtml href="#s20">6</linkHtml>)]</content>. If hypersensitivity reactions occur, discontinue HUMULIN R; treat per standard of care and monitor until symptoms and signs resolve. HUMULIN R is contraindicated in patients who have had a hypersensitivity reaction to HUMULIN R or its excipients.
+</paragraph>
+                     </text>
+                     <effectiveTime value="20220627"/>
+                  </section>
+               </component>
+               <component>
+                  <section ID="s18">
+                     <id root="796f16ab-e0b9-4b18-a184-3de21ba84a06"/>
+                     <code code="42229-5" codeSystem="2.16.840.1.113883.6.1" displayName="SPL UNCLASSIFIED SECTION"/>
+                     <title>5.6 Hypokalemia
+</title>
+                     <text>
+                        <paragraph>All insulins, including HUMULIN R, cause a shift in potassium from the extracellular to intracellular space, possibly leading to hypokalemia. Untreated hypokalemia may cause respiratory paralysis, ventricular arrhythmia, and death. Monitor potassium levels in patients at risk for hypokalemia if indicated (e.g., patients using potassium-lowering medications, patients taking medications sensitive to serum potassium concentrations).
+</paragraph>
+                     </text>
+                     <effectiveTime value="20220627"/>
+                  </section>
+               </component>
+               <component>
+                  <section ID="s19">
+                     <id root="9f990611-ab34-408b-8edf-c78140e0933b"/>
+                     <code code="42229-5" codeSystem="2.16.840.1.113883.6.1" displayName="SPL UNCLASSIFIED SECTION"/>
+                     <title>5.7 Fluid Retention and Heart Failure with Concomitant Use of PPAR-gamma Agonists
+</title>
+                     <text>
+                        <paragraph>Thiazolidinediones (TZDs), which are peroxisome proliferator-activated receptor (PPAR)-gamma agonists, can cause dose-related fluid retention, when used in combination with insulin. Fluid retention may lead to or exacerbate heart failure. Patients treated with insulin, including HUMULIN R, and a PPAR-gamma agonist should be observed for signs and symptoms of heart failure. If heart failure develops, it should be managed according to current standards of care, and discontinuation or dose reduction of the PPAR-gamma agonist must be considered.
+</paragraph>
+                     </text>
+                     <effectiveTime value="20220627"/>
+                  </section>
+               </component>
+            </section>
+         </component>
+         <component>
+            <section ID="s20">
+               <id root="c9ad4e3a-70f8-41f4-a720-1895bb79eb64"/>
+               <code code="34084-4" codeSystem="2.16.840.1.113883.6.1" displayName="ADVERSE REACTIONS SECTION"/>
+               <title>6 ADVERSE REACTIONS
+</title>
+               <text>
+                  <paragraph>The following adverse reactions are also discussed elsewhere in the labeling:
+</paragraph>
+                  <list listType="unordered" styleCode="Disc">
+                     <item>Hypoglycemia <content styleCode="italics">[see Warnings and Precautions (<linkHtml href="#s13">5.3</linkHtml>)]</content>
+                     </item>
+                     <item>Hypoglycemia Due to Medication Errors <content styleCode="italics">[see Warnings and Precautions (<linkHtml href="#s16">5.4</linkHtml>)]</content>
+                     </item>
+                     <item>Hypersensitivity <content styleCode="italics">[see Warnings and Precautions (<linkHtml href="#s17">5.5</linkHtml>)]</content>
+                     </item>
+                     <item>Hypokalemia <content styleCode="italics">[see Warnings and Precautions (<linkHtml href="#s18">5.6</linkHtml>)]</content>
+                     </item>
+                  </list>
+               </text>
+               <effectiveTime value="20191115"/>
+               <excerpt>
+                  <highlight>
+                     <text>
+                        <paragraph>Adverse reactions observed with HUMULIN R include hypoglycemia, allergic reactions, injection site reactions, lipodystrophy, weight gain, edema, pruritus, and rash. (<linkHtml href="#s20">6</linkHtml>)
+</paragraph>
+                        <paragraph>
+                           <content styleCode="bold">To report SUSPECTED ADVERSE REACTIONS, contact Eli Lilly and Company at 1-800-LillyRx (1-800-545-5979) or FDA at 1-800-FDA-1088 or www.fda.gov/medwatch.</content>
+                        </paragraph>
+                     </text>
+                  </highlight>
+               </excerpt>
+               <component>
+                  <section ID="s21">
+                     <id root="bb38b392-05f8-4012-aa0c-531e95e99542"/>
+                     <code code="42229-5" codeSystem="2.16.840.1.113883.6.1" displayName="SPL UNCLASSIFIED SECTION"/>
+                     <text>
+                        <paragraph>
+                           <content styleCode="underline">Adverse Reactions from Clinical Studies or Postmarketing Reports</content>
+                        </paragraph>
+                        <paragraph>The following additional adverse reactions have been identified during clinical studies or from postmarketing reports with use of HUMULIN R. Because some of these reactions are reported voluntarily from a population of uncertain size, it is not always possible to reliably estimate their frequency or to establish a causal relationship to drug exposure.
+</paragraph>
+                     </text>
+                     <effectiveTime value="20220617"/>
+                     <component>
+                        <section ID="s22">
+                           <id root="9f27a63d-3609-4fb3-bec2-8ff6d0c385f1"/>
+                           <code code="42229-5" codeSystem="2.16.840.1.113883.6.1" displayName="SPL UNCLASSIFIED SECTION"/>
+                           <text>
+                              <paragraph>
+                                 <content styleCode="italics">Adverse reactions associated with insulin initiation and glucose control intensification</content>
+                              </paragraph>
+                              <paragraph>Intensification or rapid improvement in glucose control has been associated with a transitory, reversible ophthalmologic refraction disorder, worsening of diabetic retinopathy, and acute painful peripheral neuropathy. Over the long-term, improved glycemic control decreases the risk of diabetic retinopathy and neuropathy.
+</paragraph>
+                           </text>
+                           <effectiveTime value="20180525"/>
+                        </section>
+                     </component>
+                     <component>
+                        <section ID="s23">
+                           <id root="20cfe063-06b9-4e2c-8deb-1bc57403ce40"/>
+                           <code code="42229-5" codeSystem="2.16.840.1.113883.6.1" displayName="SPL UNCLASSIFIED SECTION"/>
+                           <text>
+                              <paragraph>
+                                 <content styleCode="italics">Hypersensitivity Reactions</content>
+                              </paragraph>
+                              <paragraph>Severe allergic reactions may include anaphylaxis, generalized skin reactions, rash, angioedema, bronchospasm, hypotension, and shock.
+</paragraph>
+                           </text>
+                           <effectiveTime value="20180525"/>
+                        </section>
+                     </component>
+                     <component>
+                        <section ID="s24">
+                           <id root="246542bc-e3bf-49f8-9906-9362ba7d38ba"/>
+                           <code code="42229-5" codeSystem="2.16.840.1.113883.6.1" displayName="SPL UNCLASSIFIED SECTION"/>
+                           <text>
+                              <paragraph>
+                                 <content styleCode="italics">Hypoglycemia</content>
+                              </paragraph>
+                              <paragraph>Hypoglycemia is the most commonly observed adverse reaction in HUMULIN R.
+</paragraph>
+                           </text>
+                           <effectiveTime value="20180525"/>
+                        </section>
+                     </component>
+                     <component>
+                        <section ID="s25">
+                           <id root="f757a77a-f165-48fd-bc57-2856bce95b3c"/>
+                           <code code="42229-5" codeSystem="2.16.840.1.113883.6.1" displayName="SPL UNCLASSIFIED SECTION"/>
+                           <text>
+                              <paragraph>
+                                 <content styleCode="italics">Hypokalemia</content>
+                              </paragraph>
+                              <paragraph>HUMULIN R can cause a shift in potassium from the extracellular to intracellular space, possibly leading to hypokalemia.
+</paragraph>
+                           </text>
+                           <effectiveTime value="20180525"/>
+                        </section>
+                     </component>
+                     <component>
+                        <section ID="s26">
+                           <id root="2901ba0d-3a09-4194-931f-bc0156f59216"/>
+                           <code code="42229-5" codeSystem="2.16.840.1.113883.6.1" displayName="SPL UNCLASSIFIED SECTION"/>
+                           <text>
+                              <paragraph>
+                                 <content styleCode="italics">Injection Site Reactions</content>
+                              </paragraph>
+                              <paragraph>Injection site reactions may include injection site hematoma, pain, hemorrhage, erythema, nodules, swelling, discoloration, pruritus, warmth, and injection site mass.
+</paragraph>
+                           </text>
+                           <effectiveTime value="20180525"/>
+                        </section>
+                     </component>
+                     <component>
+                        <section ID="s27">
+                           <id root="de366c74-ee4c-4abf-aa06-1a673988b0a2"/>
+                           <code code="42229-5" codeSystem="2.16.840.1.113883.6.1" displayName="SPL UNCLASSIFIED SECTION"/>
+                           <text>
+                              <paragraph>
+                                 <content styleCode="italics">Lipodystrophy</content>
+                              </paragraph>
+                              <paragraph>Administration of insulin subcutaneously, including HUMULIN R, has resulted in lipoatrophy (depression in the skin) or lipohypertrophy (enlargement or thickening of tissue) in some patients <content styleCode="italics">[see Dosage and Administration (<linkHtml href="#s4">2.2</linkHtml>)]</content>.
+</paragraph>
+                           </text>
+                           <effectiveTime value="20180525"/>
+                        </section>
+                     </component>
+                     <component>
+                        <section ID="s27a">
+                           <id root="730e2318-e1ef-4ab1-9f7a-9a50efb35ad4"/>
+                           <code code="42229-5" codeSystem="2.16.840.1.113883.6.1" displayName="SPL UNCLASSIFIED SECTION"/>
+                           <text>
+                              <paragraph>
+                                 <content styleCode="italics">Localized Cutaneous Amyloidosis</content>
+                              </paragraph>
+                              <paragraph>Localized cutaneous amyloidosis at the injection site has occurred. Hyperglycemia has been reported with repeated insulin injections into areas of localized cutaneous amyloidosis; hypoglycemia has been reported with a sudden change to an unaffected injection site.
+</paragraph>
+                           </text>
+                           <effectiveTime value="20191115"/>
+                        </section>
+                     </component>
+                     <component>
+                        <section ID="s28">
+                           <id root="dec06d9b-1e04-45ed-ba09-ecc4b2118de1"/>
+                           <code code="42229-5" codeSystem="2.16.840.1.113883.6.1" displayName="SPL UNCLASSIFIED SECTION"/>
+                           <text>
+                              <paragraph>
+                                 <content styleCode="italics">Medication Errors</content>
+                              </paragraph>
+                              <paragraph>Medication errors in which other insulins have been accidentally substituted for HUMULIN R have been identified during postapproval use.
+</paragraph>
+                           </text>
+                           <effectiveTime value="20180525"/>
+                        </section>
+                     </component>
+                     <component>
+                        <section ID="s29">
+                           <id root="94f63a5c-4470-4b8f-8796-1338a06f47ea"/>
+                           <code code="42229-5" codeSystem="2.16.840.1.113883.6.1" displayName="SPL UNCLASSIFIED SECTION"/>
+                           <text>
+                              <paragraph>
+                                 <content styleCode="italics">Peripheral Edema</content>
+                              </paragraph>
+                              <paragraph>Insulins, including HUMULIN R, may cause sodium retention and edema, particularly if previously poor metabolic control is improved by intensified insulin therapy.
+</paragraph>
+                           </text>
+                           <effectiveTime value="20220627"/>
+                        </section>
+                     </component>
+                     <component>
+                        <section ID="s30">
+                           <id root="b8a1e665-bdd0-48e0-a489-665238e17f9e"/>
+                           <code code="42229-5" codeSystem="2.16.840.1.113883.6.1" displayName="SPL UNCLASSIFIED SECTION"/>
+                           <text>
+                              <paragraph>
+                                 <content styleCode="italics">Weight Gain</content>
+                              </paragraph>
+                              <paragraph>Weight gain can occur with insulins, including HUMULIN R, and has been attributed to the anabolic effects of insulin.
+</paragraph>
+                           </text>
+                           <effectiveTime value="20220627"/>
+                        </section>
+                     </component>
+                     <component>
+                        <section ID="s31">
+                           <id root="9b326245-fba3-4fae-89dd-12a5a404d29d"/>
+                           <code code="42229-5" codeSystem="2.16.840.1.113883.6.1" displayName="SPL UNCLASSIFIED SECTION"/>
+                           <text>
+                              <paragraph>
+                                 <content styleCode="italics">Immunogenicity</content>
+                              </paragraph>
+                              <paragraph>As with all therapeutic proteins, insulin administration may cause anti-insulin antibodies to form. The incidence of antibody formation with HUMULIN R is unknown.
+</paragraph>
+                           </text>
+                           <effectiveTime value="20220627"/>
+                        </section>
+                     </component>
+                  </section>
+               </component>
+            </section>
+         </component>
+         <component>
+            <section ID="s32">
+               <id root="6379b3a8-e141-4560-91ba-40a10004df61"/>
+               <code code="34073-7" codeSystem="2.16.840.1.113883.6.1" displayName="DRUG INTERACTIONS SECTION"/>
+               <title>7 DRUG INTERACTIONS
+</title>
+               <text>
+                  <table ID="t1" width="100%">
+                     <caption>Table 1: Clinically Significant Drug Interactions with HUMULIN R
+</caption>
+                     <col width="19.350%" align="left"/>
+                     <col width="80.650%" align="left"/>
+                     <tbody>
+                        <tr>
+                           <td colspan="2" align="left" valign="top" styleCode="Toprule Botrule Lrule Rrule">
+                              <content styleCode="bold">Drugs that May Increase the Risk of Hypoglycemia</content>
+                           </td>
+                        </tr>
+                        <tr>
+                           <td align="right" valign="top" styleCode="Botrule Lrule Rrule">
+                              <content styleCode="italics">Drugs:</content>
+                           </td>
+                           <td align="left" valign="top" styleCode="Botrule Rrule">Antidiabetic agents, ACE inhibitors, angiotensin II receptor blocking agents, disopyramide, fibrates, fluoxetine, monoamine oxidase inhibitors, pentoxifylline, pramlintide, salicylates, somatostatin analog (e.g., octreotide), and sulfonamide antibiotics
+</td>
+                        </tr>
+                        <tr>
+                           <td align="right" valign="top" styleCode="Botrule Lrule Rrule">
+                              <content styleCode="italics">Intervention:</content>
+                           </td>
+                           <td align="left" valign="top" styleCode="Botrule Rrule">Dose adjustment and increased frequency of glucose monitoring may be required when HUMULIN R is co-administered with these drugs.
+</td>
+                        </tr>
+                        <tr>
+                           <td colspan="2" align="left" valign="top" styleCode="Botrule Lrule Rrule">
+                              <content styleCode="bold">Drugs that May Decrease the Blood Glucose Lowering Effect of HUMULIN R</content>
+                           </td>
+                        </tr>
+                        <tr>
+                           <td align="right" valign="top" styleCode="Botrule Lrule Rrule">
+                              <content styleCode="italics">Drugs:</content>
+                           </td>
+                           <td align="left" valign="top" styleCode="Botrule Rrule">Atypical antipsychotics (e.g., olanzapine and clozapine), corticosteroids, danazol, diuretics, estrogens, glucagon, isoniazid, niacin, oral contraceptives, phenothiazines, progestogens (e.g., in oral contraceptives), protease inhibitors, somatropin, sympathomimetic agents (e.g., albuterol, epinephrine, terbutaline), and thyroid hormones.
+</td>
+                        </tr>
+                        <tr>
+                           <td align="right" valign="top" styleCode="Botrule Lrule Rrule">
+                              <content styleCode="italics">Intervention:</content>
+                           </td>
+                           <td align="left" valign="top" styleCode="Botrule Rrule">Dose adjustment and increased frequency of glucose monitoring may be required when HUMULIN R is co-administered with these drugs.
+</td>
+                        </tr>
+                        <tr>
+                           <td colspan="2" align="left" valign="top" styleCode="Botrule Lrule Rrule">
+                              <content styleCode="bold">Drugs that May Increase or Decrease the Blood Glucose Lowering Effect of HUMULIN R</content>
+                           </td>
+                        </tr>
+                        <tr>
+                           <td align="right" valign="top" styleCode="Botrule Lrule Rrule">
+                              <content styleCode="italics">Drugs:</content>
+                           </td>
+                           <td align="left" valign="top" styleCode="Botrule Rrule">Alcohol, beta-blockers, clonidine, and lithium salts. Pentamidine may cause hypoglycemia, which may sometimes be followed by hyperglycemia.
+</td>
+                        </tr>
+                        <tr>
+                           <td align="right" valign="top" styleCode="Botrule Lrule Rrule">
+                              <content styleCode="italics">Intervention:</content>
+                           </td>
+                           <td align="left" valign="top" styleCode="Botrule Rrule">Dose adjustment and increased frequency of glucose monitoring may be required when HUMULIN R is co-administered with these drugs.
+</td>
+                        </tr>
+                        <tr>
+                           <td colspan="2" align="left" valign="top" styleCode="Botrule Lrule Rrule">
+                              <content styleCode="bold">Drugs that May Blunt Signs and Symptoms of Hypoglycemia</content>
+                           </td>
+                        </tr>
+                        <tr>
+                           <td align="right" valign="top" styleCode="Botrule Lrule Rrule">
+                              <content styleCode="italics">Drugs:</content>
+                           </td>
+                           <td align="left" valign="top" styleCode="Botrule Rrule">Beta-blockers, clonidine, guanethidine, and reserpine
+</td>
+                        </tr>
+                        <tr>
+                           <td align="right" valign="top" styleCode="Botrule Lrule Rrule">
+                              <content styleCode="italics">Intervention:</content>
+                           </td>
+                           <td align="left" valign="top" styleCode="Botrule Rrule">Increased frequency of glucose monitoring may be required when HUMULIN R is co-administered with these drugs.
+</td>
+                        </tr>
+                     </tbody>
+                  </table>
+               </text>
+               <effectiveTime value="20220627"/>
+               <excerpt>
+                  <highlight>
+                     <text>
+                        <list listType="unordered" styleCode="Disc">
+                           <item>
+                              <content styleCode="italics">Drugs that Affect Glucose Metabolism:</content> Adjustment of insulin dosage may be needed. (<linkHtml href="#s32">7</linkHtml>)
+</item>
+                           <item>
+                              <content styleCode="italics">Antiadrenergic Drugs (e.g., beta-blockers, clonidine, guanethidine, and reserpine):</content> Signs and symptoms of hypoglycemia may be reduced or absent. (<linkHtml href="#s13">5.3</linkHtml>, <linkHtml href="#s32">7</linkHtml>)
+</item>
+                        </list>
+                     </text>
+                  </highlight>
+               </excerpt>
+            </section>
+         </component>
+         <component>
+            <section ID="s33">
+               <id root="f2061fcf-8c63-405b-9f35-06e17f626ce3"/>
+               <code code="43684-0" codeSystem="2.16.840.1.113883.6.1" displayName="USE IN SPECIFIC POPULATIONS SECTION"/>
+               <title>8 USE IN SPECIFIC POPULATIONS
+</title>
+               <effectiveTime value="20230130"/>
+               <component>
+                  <section ID="s34">
+                     <id root="798edb92-e866-4a89-983e-ebfedd96806a"/>
+                     <code code="42228-7" codeSystem="2.16.840.1.113883.6.1" displayName="PREGNANCY SECTION"/>
+                     <title>8.1 Pregnancy
+</title>
+                     <effectiveTime value="20230130"/>
+                     <component>
+                        <section ID="s35">
+                           <id root="f1e4f2f1-e7a5-4ee0-b141-cfc84f6078f8"/>
+                           <code code="42229-5" codeSystem="2.16.840.1.113883.6.1" displayName="SPL UNCLASSIFIED SECTION"/>
+                           <text>
+                              <paragraph>
+                                 <content styleCode="underline">Risk Summary</content>
+                              </paragraph>
+                              <paragraph>Available data from published studies over decades have not established an association with human insulin use during pregnancy and major birth defects, miscarriage, or adverse maternal or fetal outcomes <content styleCode="italics">(see</content> Data<content styleCode="italics">)</content>. There are risks to the mother and fetus associated with poorly controlled diabetes in pregnancy (<content styleCode="italics">see</content> Clinical Considerations). Animal reproduction studies were not performed.
+</paragraph>
+                              <paragraph>The estimated background risk of major birth defects is 6-10% in women with pre-gestational diabetes with a HbA1c &gt;7% and has been reported to be as high as 20-25% in women with a HbA1c &gt;10%. The estimated background risk of miscarriage for the indicated population is unknown. In the U.S. general population, the estimated background risk of major birth defects and miscarriage in clinically recognized pregnancies is 2-4% and 15-20%, respectively.
+</paragraph>
+                           </text>
+                           <effectiveTime value="20230130"/>
+                        </section>
+                     </component>
+                     <component>
+                        <section ID="s36">
+                           <id root="44def168-4c50-4ee0-8305-55f076cda31a"/>
+                           <code code="42229-5" codeSystem="2.16.840.1.113883.6.1" displayName="SPL UNCLASSIFIED SECTION"/>
+                           <text>
+                              <paragraph>
+                                 <content styleCode="underline">Clinical Considerations</content>
+                              </paragraph>
+                           </text>
+                           <effectiveTime value="20191115"/>
+                           <component>
+                              <section ID="s37">
+                                 <id root="b4a053e6-f0dc-4eb7-a355-fe5fc0b19047"/>
+                                 <code code="42229-5" codeSystem="2.16.840.1.113883.6.1" displayName="SPL UNCLASSIFIED SECTION"/>
+                                 <text>
+                                    <paragraph>
+                                       <content styleCode="italics">Disease-associated maternal and/or embryo/fetal risk</content>
+                                    </paragraph>
+                                    <paragraph>Poorly controlled diabetes in pregnancy increases the maternal risk for diabetic ketoacidosis, pre-eclampsia, spontaneous abortions, preterm delivery, and delivery complications. Poorly controlled diabetes increases the fetal risk for major birth defects, stillbirth, and macrosomia-related morbidity.
+</paragraph>
+                                 </text>
+                                 <effectiveTime value="20191115"/>
+                              </section>
+                           </component>
+                        </section>
+                     </component>
+                     <component>
+                        <section ID="s38">
+                           <id root="297c433e-fc22-4ca0-91a2-7c2b2346f5ef"/>
+                           <code code="42229-5" codeSystem="2.16.840.1.113883.6.1" displayName="SPL UNCLASSIFIED SECTION"/>
+                           <text>
+                              <paragraph>
+                                 <content styleCode="underline">Data</content>
+                              </paragraph>
+                           </text>
+                           <effectiveTime value="20180525"/>
+                           <component>
+                              <section ID="s39">
+                                 <id root="a098b77f-2631-454a-bed6-ea199a377704"/>
+                                 <code code="42229-5" codeSystem="2.16.840.1.113883.6.1" displayName="SPL UNCLASSIFIED SECTION"/>
+                                 <text>
+                                    <paragraph>
+                                       <content styleCode="italics">Human Data</content>
+                                    </paragraph>
+                                    <paragraph>While available studies cannot definitively establish the absence of risk, published data from retrospective studies, open-label, randomized, parallel studies and meta-analyses over decades have not established an association with human insulin use during pregnancy and major birth defects, miscarriage, or adverse maternal or fetal outcomes. All available studies have methodological limitations, including lack of blinding, unclear methods or randomization, and small sample size.
+</paragraph>
+                                 </text>
+                                 <effectiveTime value="20180525"/>
+                              </section>
+                           </component>
+                        </section>
+                     </component>
+                  </section>
+               </component>
+               <component>
+                  <section ID="s40">
+                     <id root="6247a119-f72e-45f3-8a6f-cea166a6efd0"/>
+                     <code code="77290-5" codeSystem="2.16.840.1.113883.6.1" displayName="LACTATION SECTION"/>
+                     <title>8.2 Lactation
+</title>
+                     <effectiveTime value="20180525"/>
+                     <component>
+                        <section ID="s41">
+                           <id root="03a5a5f3-a016-4949-8a79-47f5c1719a41"/>
+                           <code code="42229-5" codeSystem="2.16.840.1.113883.6.1" displayName="SPL UNCLASSIFIED SECTION"/>
+                           <text>
+                              <paragraph>
+                                 <content styleCode="underline">Risk Summary</content>
+                              </paragraph>
+                              <paragraph>Available data from published literature suggests that exogenous human insulin products, including HUMULIN R, are transferred into human milk. There are no adverse reactions reported in breastfed infants in the literature. There are no data on the effects of exogenous human insulin products, including HUMULIN R on milk production. The developmental and health benefits of breastfeeding should be considered along with the mother's clinical need for HUMULIN R and any potential adverse effects on the breastfed child from HUMULIN R or from the underlying maternal condition.
+</paragraph>
+                           </text>
+                           <effectiveTime value="20180525"/>
+                        </section>
+                     </component>
+                  </section>
+               </component>
+               <component>
+                  <section ID="s42">
+                     <id root="5bca39c9-12de-4c44-ba76-3b49d4707fff"/>
+                     <code code="34081-0" codeSystem="2.16.840.1.113883.6.1" displayName="PEDIATRIC USE SECTION"/>
+                     <title>8.4 Pediatric Use
+</title>
+                     <text>
+                        <paragraph>HUMULIN R is indicated to improve glycemic control in pediatric patients with diabetes mellitus.
+</paragraph>
+                        <paragraph>The dosage of HUMULIN R must be individualized in pediatric patients based on metabolic needs and frequent monitoring of blood glucose to reduce the risk of hypoglycemia <content styleCode="italics">[see Dosage and Administration (<linkHtml href="#s5">2.3</linkHtml>), Warnings and Precautions (<linkHtml href="#s13">5.3</linkHtml>)]</content>.
+</paragraph>
+                     </text>
+                     <effectiveTime value="20220627"/>
+                  </section>
+               </component>
+               <component>
+                  <section ID="s43">
+                     <id root="bf9609d6-9ed7-4594-9db1-a4fa44079478"/>
+                     <code code="34082-8" codeSystem="2.16.840.1.113883.6.1" displayName="GERIATRIC USE SECTION"/>
+                     <title>8.5 Geriatric Use
+</title>
+                     <text>
+                        <paragraph>The effect of age on the pharmacokinetics and pharmacodynamics of HUMULIN R has not been studied. Elderly patients using HUMULIN R may be at increased risk of hypoglycemia due to co-morbid disease <content styleCode="italics">[see Warnings and Precautions (<linkHtml href="#s13">5.3</linkHtml>)]</content>.
+</paragraph>
+                     </text>
+                     <effectiveTime value="20180525"/>
+                  </section>
+               </component>
+               <component>
+                  <section ID="s44">
+                     <id root="573b3c1f-2ea7-457c-8bd1-a003c3ac2f53"/>
+                     <code code="88828-9" codeSystem="2.16.840.1.113883.6.1" displayName="RENAL IMPAIRMENT SUBSECTION"/>
+                     <title>8.6 Renal Impairment
+</title>
+                     <text>
+                        <paragraph>The effect of renal impairment on the pharmacokinetics and pharmacodynamics of HUMULIN R has not been studied. Patients with renal impairment are at increased risk of hypoglycemia and may require more frequent HUMULIN R dose adjustment and more frequent blood glucose monitoring <content styleCode="italics">[see Warnings and Precautions (<linkHtml href="#s13">5.3</linkHtml>)]</content>.
+</paragraph>
+                     </text>
+                     <effectiveTime value="20191115"/>
+                  </section>
+               </component>
+               <component>
+                  <section ID="s45">
+                     <id root="9a1a11f2-1ac7-4ec2-bd24-42f56909e2bc"/>
+                     <code code="88829-7" codeSystem="2.16.840.1.113883.6.1" displayName="HEPATIC IMPAIRMENT SUBSECTION"/>
+                     <title>8.7 Hepatic Impairment
+</title>
+                     <text>
+                        <paragraph>The effect of hepatic impairment on the pharmacokinetics and pharmacodynamics of HUMULIN R has not been studied. Patients with hepatic impairment are at increased risk of hypoglycemia and may require more frequent HUMULIN R dose adjustment and more frequent blood glucose monitoring <content styleCode="italics">[see Warnings and Precautions (<linkHtml href="#s13">5.3</linkHtml>)]</content>.
+</paragraph>
+                     </text>
+                     <effectiveTime value="20191115"/>
+                  </section>
+               </component>
+            </section>
+         </component>
+         <component>
+            <section ID="s46">
+               <id root="be6313c2-c623-4dbd-925a-a4bf5fb53447"/>
+               <code code="34088-5" codeSystem="2.16.840.1.113883.6.1" displayName="OVERDOSAGE SECTION"/>
+               <title>10 OVERDOSAGE
+</title>
+               <text>
+                  <paragraph>Excess insulin administration may cause hypoglycemia and hypokalemia. Mild episodes of hypoglycemia usually can be treated with oral glucose. Adjustments in drug dosage, meal patterns, or exercise may be needed. More severe episodes with coma, seizure, or neurologic impairment may be treated with a glucagon product for emergency use or intravenous glucose. Sustained carbohydrate intake and observation may be necessary because hypoglycemia may recur after apparent clinical recovery. Hypokalemia must be corrected appropriately <content styleCode="italics">[see Warnings and Precautions (<linkHtml href="#s13">5.3</linkHtml>, <linkHtml href="#s18">5.6</linkHtml>)]</content>.
+</paragraph>
+               </text>
+               <effectiveTime value="20220627"/>
+            </section>
+         </component>
+         <component>
+            <section ID="s47">
+               <id root="89ac7f57-bf5a-4e64-8fe7-da761836c565"/>
+               <code code="34089-3" codeSystem="2.16.840.1.113883.6.1" displayName="DESCRIPTION SECTION"/>
+               <title>11 DESCRIPTION
+</title>
+               <text>
+                  <paragraph>Insulin human is produced by recombinant DNA technology utilizing a non-pathogenic laboratory strain of <content styleCode="italics">Escherichia coli</content> and has the empirical formula C<sub>257</sub>H<sub>383</sub>N<sub>65</sub>O<sub>77</sub>S<sub>6</sub> with a molecular weight of 5.808 kDa.
+</paragraph>
+                  <paragraph>HUMULIN R (insulin human) injection is a short-acting human insulin for subcutaneous or intravenous use.
+</paragraph>
+                  <paragraph>HUMULIN R is a sterile, aqueous, clear, and colorless solution. HUMULIN R contains 100 units of insulin human in each milliliter. Each milliliter of HUMULIN R also contains glycerin (16 mg), metacresol (2.5 mg), endogenous zinc (approximately 0.015 mg/100 units,) and Water for Injection. Sodium hydroxide and hydrochloric acid may be added during manufacture to adjust the pH. The pH is 7.0 to 7.8.
+</paragraph>
+               </text>
+               <effectiveTime value="20220627"/>
+            </section>
+         </component>
+         <component>
+            <section ID="s48">
+               <id root="7e0df31d-b547-4e8f-ba37-b6c48c98df45"/>
+               <code code="34090-1" codeSystem="2.16.840.1.113883.6.1" displayName="CLINICAL PHARMACOLOGY SECTION"/>
+               <title>12 CLINICAL PHARMACOLOGY
+</title>
+               <effectiveTime value="20220627"/>
+               <component>
+                  <section ID="s49">
+                     <id root="a320c726-c39d-4f87-9d99-f38b664123cc"/>
+                     <code code="43679-0" codeSystem="2.16.840.1.113883.6.1" displayName="MECHANISM OF ACTION SECTION"/>
+                     <title>12.1 Mechanism of Action
+</title>
+                     <text>
+                        <paragraph>The primary activity of insulin, including HUMULIN R, is the regulation of glucose metabolism. Insulin lowers blood glucose by stimulating peripheral glucose uptake, especially by skeletal muscle and fat, and by inhibiting hepatic glucose production. Insulin inhibits lipolysis and proteolysis, and enhances protein synthesis.
+</paragraph>
+                     </text>
+                     <effectiveTime value="20180525"/>
+                  </section>
+               </component>
+               <component>
+                  <section ID="s50">
+                     <id root="0cc9efb3-6a37-4b09-97c2-c377299291d5"/>
+                     <code code="43681-6" codeSystem="2.16.840.1.113883.6.1" displayName="PHARMACODYNAMICS SECTION"/>
+                     <title>12.2 Pharmacodynamics
+</title>
+                     <text>
+                        <paragraph>The time course of insulin action (i.e., glucose lowering) may vary considerably in different individuals or within the same individual. With subcutaneous use, the pharmacologic effect of HUMULIN R begins approximately 30 minutes (range: 10 to 75 minutes) after administration of doses in the 0.05 to 0.4 units/kg range (Figure 1). The effect is maximal at approximately 3 hours (range: 20 minutes to 7 hours) and terminates after approximately 8 hours (range: 3 to 14 hours). In a study that administered 50 and 100 units doses subcutaneously to obese subjects, mean time of termination of effect was prolonged to approximately 18 hours (range approximately 12-24 hours).
+</paragraph>
+                        <renderMultiMedia ID="f00" referencedObject="mm00">
+                           <caption>Figure 1: Mean Insulin Activity Versus Time Profile After Subcutaneous Injection of HUMULIN R (0.3 unit/kg) in Healthy Subjects.
+</caption>
+                        </renderMultiMedia>
+                        <paragraph>With intravenous use, the pharmacologic effect of HUMULIN R begins at approximately 10 to 15 minutes and terminates at a median time of approximately 4 hours (range: 2 to 6 hours) after administration of doses in the range of 0.1 to 0.2 units/kg.
+</paragraph>
+                        <paragraph>The intravenous administration of HUMULIN R was tested in 21 people with type 1 diabetes. During the 6-hour assessment phase patients received intravenous HUMULIN R at an initial dose of 0.5 units/hour, adjusted to maintain blood glucose concentrations near normoglycemia (100 to 160 mg/dL).
+</paragraph>
+                        <paragraph>The mean blood glucose levels during the assessment phase for patients on HUMULIN R therapy are summarized below in Table 2. All patients achieved near normoglycemia during the 6-hour assessment phase. The average time (± SE) required to attain near normoglycemia was 161 ± 14 minutes for HUMULIN R.
+</paragraph>
+                        <table ID="t2" width="100%">
+                           <caption>Table 2: Mean Blood Glucose Concentrations (mg/dL) during Intravenous Infusions of HUMULIN R
+</caption>
+                           <col width="50.000%" align="left"/>
+                           <col width="50.000%" align="left"/>
+                           <tfoot>
+                              <tr>
+                                 <td colspan="2" align="left" valign="top">
+                                    <paragraph styleCode="footnote">
+                                       <sup>a</sup> Results shown as mean ± Standard Deviation.
+</paragraph>
+                                 </td>
+                              </tr>
+                           </tfoot>
+                           <tbody>
+                              <tr>
+                                 <td align="left" valign="top" styleCode="Toprule Botrule Lrule Rrule">Time from Start of Infusion (minutes)
+</td>
+                                 <td align="left" valign="top" styleCode="Toprule Botrule Rrule">Mean Blood Glucose (mg/dL) Intravenous<sup>a</sup>
+                                 </td>
+                              </tr>
+                              <tr>
+                                 <td align="left" valign="top" styleCode="Botrule Lrule Rrule">0
+</td>
+                                 <td align="left" valign="top" styleCode="Botrule Rrule">220 ± 11
+</td>
+                              </tr>
+                              <tr>
+                                 <td align="left" valign="top" styleCode="Botrule Lrule Rrule">30
+</td>
+                                 <td align="left" valign="top" styleCode="Botrule Rrule">204 ± 17
+</td>
+                              </tr>
+                              <tr>
+                                 <td align="left" valign="top" styleCode="Botrule Lrule Rrule">60
+</td>
+                                 <td align="left" valign="top" styleCode="Botrule Rrule">193 ± 18
+</td>
+                              </tr>
+                              <tr>
+                                 <td align="left" valign="top" styleCode="Botrule Lrule Rrule">120
+</td>
+                                 <td align="left" valign="top" styleCode="Botrule Rrule">172 ± 28
+</td>
+                              </tr>
+                              <tr>
+                                 <td align="left" valign="top" styleCode="Botrule Lrule Rrule">180
+</td>
+                                 <td align="left" valign="top" styleCode="Botrule Rrule">153 ± 30
+</td>
+                              </tr>
+                              <tr>
+                                 <td align="left" valign="top" styleCode="Botrule Lrule Rrule">240
+</td>
+                                 <td align="left" valign="top" styleCode="Botrule Rrule">139 ± 24
+</td>
+                              </tr>
+                              <tr>
+                                 <td align="left" valign="top" styleCode="Botrule Lrule Rrule">300
+</td>
+                                 <td align="left" valign="top" styleCode="Botrule Rrule">131 ± 22
+</td>
+                              </tr>
+                              <tr>
+                                 <td align="left" valign="top" styleCode="Botrule Lrule Rrule">360
+</td>
+                                 <td align="left" valign="top" styleCode="Botrule Rrule">128 ± 18
+</td>
+                              </tr>
+                           </tbody>
+                        </table>
+                     </text>
+                     <effectiveTime value="20220627"/>
+                     <component>
+                        <observationMedia ID="mm00">
+                           <text>Figure 1
+</text>
+                           <value xsi:type="ED" mediaType="image/jpeg">
+                              <reference value="humulin-r100-uspi-1v1.jpg"/>
+                           </value>
+                        </observationMedia>
+                     </component>
+                  </section>
+               </component>
+               <component>
+                  <section ID="s51">
+                     <id root="66b3f53c-0fe4-4bcf-8092-5ec76e3399c3"/>
+                     <code code="43682-4" codeSystem="2.16.840.1.113883.6.1" displayName="PHARMACOKINETICS SECTION"/>
+                     <title>12.3 Pharmacokinetics
+</title>
+                     <effectiveTime value="20180525"/>
+                     <component>
+                        <section ID="s52">
+                           <id root="142ff43f-b667-4305-ab3a-ff0f90cb1868"/>
+                           <code code="42229-5" codeSystem="2.16.840.1.113883.6.1" displayName="SPL UNCLASSIFIED SECTION"/>
+                           <text>
+                              <paragraph>
+                                 <content styleCode="underline">Absorption</content> — In healthy subjects given subcutaneous doses of HUMULIN R ranging from 0.05 to 0.4 unit/kg, mean peak serum levels occurred between 36 to 150 minutes after dosing. After subcutaneous administration of a single 12 unit dose (approximately 0.15 units/kg) to patients with type 1 diabetes, the median peak serum level occurred at approximately 2 hours (range: 20 minutes-6 hours). In a study that administered 50 units (0.4-0.6 unit/kg) and 100 units (0.8-1.3 unit/kg) doses subcutaneously to healthy obese subjects, median peak serum levels were prolonged to approximately 3 hours (range 1 to 8 hours). The absolute bioavailability after a single subcutaneous injection of HUMULIN R ranges from 48% to 89% in the 0.1 to 0.3 unit/kg dose range.
+</paragraph>
+                           </text>
+                           <effectiveTime value="20180525"/>
+                        </section>
+                     </component>
+                     <component>
+                        <section ID="s53">
+                           <id root="74b2dd25-149b-428f-bdd4-6d0ff4b584c8"/>
+                           <code code="42229-5" codeSystem="2.16.840.1.113883.6.1" displayName="SPL UNCLASSIFIED SECTION"/>
+                           <text>
+                              <paragraph>
+                                 <content styleCode="underline">Distribution</content> — When HUMULIN R is administered intravenously at doses of 0.1 or 0.2 unit/kg, the mean volume of distribution ranges between 0.32 to 0.67 L/kg.
+</paragraph>
+                           </text>
+                           <effectiveTime value="20180525"/>
+                        </section>
+                     </component>
+                     <component>
+                        <section ID="s54">
+                           <id root="ef8a239e-c97e-42c1-93b9-7b70715c67dd"/>
+                           <code code="42229-5" codeSystem="2.16.840.1.113883.6.1" displayName="SPL UNCLASSIFIED SECTION"/>
+                           <text>
+                              <paragraph>
+                                 <content styleCode="underline">Metabolism</content> — The uptake and degradation of insulin occurs predominantly in liver, kidney, muscle, and adipocytes, with the liver being the major organ involved in the clearance of insulin.
+</paragraph>
+                           </text>
+                           <effectiveTime value="20180525"/>
+                        </section>
+                     </component>
+                     <component>
+                        <section ID="s55">
+                           <id root="524c53d6-0d41-4772-b654-2655f3bd711f"/>
+                           <code code="42229-5" codeSystem="2.16.840.1.113883.6.1" displayName="SPL UNCLASSIFIED SECTION"/>
+                           <text>
+                              <paragraph>
+                                 <content styleCode="underline">Excretion</content> — After subcutaneous administration of HUMULIN R doses in the 0.05-0.4 unit/kg dose range, the median apparent half-life is approximately 1.5 hours (range: 40 minutes-7 hours). Mean apparent half-life of HUMULIN R after subcutaneous administration of higher doses (50 and 100 units) to healthy obese subjects was approximately 3.6 hours (range= 1.6-8.6 hours).
+</paragraph>
+                              <paragraph>When administered intravenously, HUMULIN R had a mean half-life of approximately 20 minutes at a 0.1 unit/kg dose and 1 hour at a 0.2 unit/kg dose.
+</paragraph>
+                           </text>
+                           <effectiveTime value="20180525"/>
+                        </section>
+                     </component>
+                  </section>
+               </component>
+            </section>
+         </component>
+         <component>
+            <section ID="s56">
+               <id root="620a1311-1106-451f-a0d2-dddb6f1ef2c2"/>
+               <code code="43680-8" codeSystem="2.16.840.1.113883.6.1" displayName="NONCLINICAL TOXICOLOGY SECTION"/>
+               <title>13 NONCLINICAL TOXICOLOGY
+</title>
+               <effectiveTime value="20180525"/>
+               <component>
+                  <section ID="s57">
+                     <id root="e8c7d9c2-74d8-49d0-b4b5-fa1c6661df6d"/>
+                     <code code="34083-6" codeSystem="2.16.840.1.113883.6.1" displayName="CARCINOGENESIS &amp; MUTAGENESIS &amp; IMPAIRMENT OF FERTILITY SECTION"/>
+                     <title>13.1 Carcinogenesis, Mutagenesis, Impairment of Fertility
+</title>
+                     <text>
+                        <paragraph>Carcinogenicity and fertility studies were not performed in animals.
+</paragraph>
+                     </text>
+                     <effectiveTime value="20180525"/>
+                  </section>
+               </component>
+            </section>
+         </component>
+         <component>
+            <section ID="s58">
+               <id root="9c32afba-3f72-4ccd-94c6-44aba1408a00"/>
+               <code code="34069-5" codeSystem="2.16.840.1.113883.6.1" displayName="HOW SUPPLIED SECTION"/>
+               <title>16 HOW SUPPLIED/STORAGE AND HANDLING
+</title>
+               <effectiveTime value="20230620"/>
+               <component>
+                  <section ID="s59">
+                     <id root="0108f6d0-7243-485c-9e5f-33ffe123b76d"/>
+                     <code code="34069-5" codeSystem="2.16.840.1.113883.6.1" displayName="HOW SUPPLIED SECTION"/>
+                     <title>16.1 How Supplied
+</title>
+                     <text>
+                        <paragraph>HUMULIN R injection is 100 units/mL (U-100), a clear and colorless solution available as:
+</paragraph>
+                        <table width="100%" styleCode="Noautorules">
+                           <col width="50.650%" align="left"/>
+                           <col width="49.350%" align="left"/>
+                           <tbody>
+                              <tr>
+                                 <td align="left" valign="top">10 mL multiple-dose vial
+</td>
+                                 <td align="left" valign="top">NDC 0002-8215-01
+</td>
+                              </tr>
+                              <tr>
+                                 <td align="left" valign="top">3 mL multiple-dose vial
+</td>
+                                 <td align="left" valign="top">NDC 0002-8215-17
+</td>
+                              </tr>
+                              <tr>
+                                 <td align="left" valign="top">3 mL multiple-dose vial
+</td>
+                                 <td align="left" valign="top">NDC 0002-0213-01
+</td>
+                              </tr>
+                           </tbody>
+                        </table>
+                        <paragraph>Patients using HUMULIN R vials must never share needles or syringes with another person.
+</paragraph>
+                     </text>
+                     <effectiveTime value="20230620"/>
+                  </section>
+               </component>
+               <component>
+                  <section ID="s60">
+                     <id root="9d6d6822-29b0-4ba8-8f82-cd404192a66b"/>
+                     <code code="44425-7" codeSystem="2.16.840.1.113883.6.1" displayName="STORAGE AND HANDLING SECTION"/>
+                     <title>16.2 Storage and Handling
+</title>
+                     <text>
+                        <paragraph>Protect from heat and light. Do not freeze. Do not use HUMULIN R after the expiration date printed on the label or if it has been frozen. See <linkHtml href="#t3">Table 3</linkHtml> below for storage conditions.
+</paragraph>
+                        <table ID="t3" width="100%">
+                           <caption>Table 3: Storage Conditions HUMULIN R Vials<sup>a</sup>
+                           </caption>
+                           <col width="25.040%" align="left"/>
+                           <col width="18.740%" align="left"/>
+                           <col width="18.740%" align="left"/>
+                           <col width="18.740%" align="left"/>
+                           <col width="18.740%" align="left"/>
+                           <tfoot>
+                              <tr>
+                                 <td colspan="5" align="left" valign="top">
+                                    <paragraph styleCode="footnote">
+                                       <sup>a</sup> When stored at room temperature, HUMULIN R can only be used for a total of 31 days including both not in-use (unopened) and in-use (opened) storage time.
+</paragraph>
+                                 </td>
+                              </tr>
+                           </tfoot>
+                           <tbody>
+                              <tr>
+                                 <td align="left" valign="top" styleCode="Toprule Botrule Lrule Rrule"/>
+                                 <td colspan="2" align="center" valign="top" styleCode="Toprule Botrule Rrule">
+                                    <content styleCode="bold">Not In-use<br/>(Unopened)</content>
+                                 </td>
+                                 <td colspan="2" align="center" valign="top" styleCode="Toprule Botrule Rrule">
+                                    <content styleCode="bold">In-use<br/>(Opened)</content>
+                                 </td>
+                              </tr>
+                              <tr>
+                                 <td align="left" valign="top" styleCode="Botrule Lrule Rrule"/>
+                                 <td align="center" valign="top" styleCode="Botrule Rrule">
+                                    <content styleCode="bold">Room Temperature<br/>(up to 86°F [30°C])</content>
+                                 </td>
+                                 <td align="center" valign="top" styleCode="Botrule Rrule">
+                                    <content styleCode="bold">Refrigerated<br/>(36° to 46°F <br/>[2° to 8°C])</content>
+                                 </td>
+                                 <td align="center" valign="top" styleCode="Botrule Rrule">
+                                    <content styleCode="bold">Room Temperature<br/>(up to 86°F [30°C])</content>
+                                 </td>
+                                 <td align="center" valign="top" styleCode="Botrule Rrule">
+                                    <content styleCode="bold">Refrigerated<br/>(36° to 46°F <br/>[2° to 8°C])</content>
+                                 </td>
+                              </tr>
+                              <tr>
+                                 <td align="left" valign="top" styleCode="Botrule Lrule Rrule">10 mL multiple-dose vial<br/>3 mL multiple-dose vial
+</td>
+                                 <td align="center" valign="top" styleCode="Botrule Rrule">31 days
+</td>
+                                 <td align="center" valign="top" styleCode="Botrule Rrule">Until <br/>expiration date
+</td>
+                                 <td align="center" valign="top" styleCode="Botrule Rrule">31 days
+</td>
+                                 <td align="center" valign="top" styleCode="Botrule Rrule">31 days
+</td>
+                              </tr>
+                           </tbody>
+                        </table>
+                        <paragraph>
+                           <content styleCode="underline">Storage of Diluted HUMULIN R and Intravenous Infusion Preparations with HUMULIN R</content>
+                        </paragraph>
+                        <paragraph>Diluted HUMULIN R for subcutaneous injection may be stored for 28 days when refrigerated at 36° to 46°F [2° to 8°C] or for 14 days at room temperature up to 86°F (30°C) <content styleCode="italics">[see Dosage and Administration (<linkHtml href="#s4">2.2</linkHtml>)].</content>
+                        </paragraph>
+                        <paragraph>Intravenous infusion bags prepared with HUMULIN R may be stored for 48 hours when refrigerated at 36° to 46°F [2° to 8°C]. The prepared intravenous infusion bags may then be stored at room temperature for up to an additional 48 hours <content styleCode="italics">[see Dosage and Administration (<linkHtml href="#s4">2.2</linkHtml>)]</content>.
+</paragraph>
+                     </text>
+                     <effectiveTime value="20220627"/>
+                  </section>
+               </component>
+            </section>
+         </component>
+         <component>
+            <section ID="s62">
+               <id root="fadf95c1-a6e1-4808-8b98-050af4005db6"/>
+               <code code="34076-0" codeSystem="2.16.840.1.113883.6.1" displayName="INFORMATION FOR PATIENTS SECTION"/>
+               <title>17 PATIENT COUNSELING INFORMATION
+</title>
+               <text>
+                  <paragraph>
+                     <content styleCode="italics">Advise the patient to read the FDA-approved patient labeling (<linkHtml href="#s67">Patient Information</linkHtml> and <linkHtml href="#s68">Instructions for Use</linkHtml>).</content>
+                  </paragraph>
+               </text>
+               <effectiveTime value="20230620"/>
+               <component>
+                  <section ID="s63">
+                     <id root="316516f6-370f-41e4-ae1e-eb34dd9ed28f"/>
+                     <code code="42229-5" codeSystem="2.16.840.1.113883.6.1" displayName="SPL UNCLASSIFIED SECTION"/>
+                     <text>
+                        <paragraph>
+                           <content styleCode="bold">Never Share Needles or Syringes between Patients</content>
+                        </paragraph>
+                        <paragraph>Advise patients using HUMULIN R vials not to share needles or syringes with another person. Sharing poses a risk for transmission of blood-borne pathogens.
+</paragraph>
+                     </text>
+                     <effectiveTime value="20180525"/>
+                  </section>
+               </component>
+               <component>
+                  <section ID="s64">
+                     <id root="fd8e26b7-54b4-4d7a-a157-aa746570d0a3"/>
+                     <code code="42229-5" codeSystem="2.16.840.1.113883.6.1" displayName="SPL UNCLASSIFIED SECTION"/>
+                     <text>
+                        <paragraph>
+                           <content styleCode="bold">Hyperglycemia or Hypoglycemia</content>
+                        </paragraph>
+                        <paragraph>Inform patients that hypoglycemia is the most common adverse reaction with insulin. Instruct patients on self-management procedures including glucose monitoring, proper injection technique, and management of hypoglycemia and hyperglycemia, especially at initiation of HUMULIN R therapy. Instruct patients on handling of special situations such as intercurrent conditions (illness, stress, or emotional disturbances), an inadequate or skipped insulin dose, inadvertent administration of an increased insulin dose, inadequate food intake, and skipped meals. Instruct patients on the management of hypoglycemia <content styleCode="italics">[see Warnings and Precautions (<linkHtml href="#s13">5.3</linkHtml>)]</content>.
+</paragraph>
+                        <paragraph>Inform patients that their ability to concentrate and react may be impaired as a result of hypoglycemia. Advise patients who have frequent hypoglycemia or reduced or absent warning signs of hypoglycemia to use caution when driving or operating machinery.
+</paragraph>
+                        <paragraph>Advise patients that changes in insulin regimen can predispose to hyperglycemia or hypoglycemia and that changes in insulin regimen should be made under close medical supervision <content styleCode="italics">[see Warnings and Precautions (<linkHtml href="#s12">5.2</linkHtml>)]</content>.
+</paragraph>
+                     </text>
+                     <effectiveTime value="20191115"/>
+                  </section>
+               </component>
+               <component>
+                  <section ID="s65">
+                     <id root="721e7106-8ac7-4351-ae37-b95cadd901d6"/>
+                     <code code="42229-5" codeSystem="2.16.840.1.113883.6.1" displayName="SPL UNCLASSIFIED SECTION"/>
+                     <text>
+                        <paragraph>
+                           <content styleCode="bold">Medication Errors</content>
+                        </paragraph>
+                        <paragraph>Instruct patients to always check the insulin label before each injection to avoid mix-ups between insulin products <content styleCode="italics">[see Warnings and Precautions (<linkHtml href="#s16">5.4</linkHtml>)]</content>.
+</paragraph>
+                     </text>
+                     <effectiveTime value="20180525"/>
+                  </section>
+               </component>
+               <component>
+                  <section ID="s66">
+                     <id root="774b3553-1513-4018-9778-94e88e3b8c40"/>
+                     <code code="42229-5" codeSystem="2.16.840.1.113883.6.1" displayName="SPL UNCLASSIFIED SECTION"/>
+                     <text>
+                        <paragraph>
+                           <content styleCode="bold">Hypersensitivity Reactions</content>
+                        </paragraph>
+                        <paragraph>Advise patients that hypersensitivity reactions have occurred with HUMULIN R. Inform patients on the symptoms of hypersensitivity reactions and to seek medical attention if they occur <content styleCode="italics">[see Warnings and Precautions (<linkHtml href="#s17">5.5</linkHtml>)]</content>.
+</paragraph>
+                     </text>
+                     <effectiveTime value="20180525"/>
+                  </section>
+               </component>
+               <component>
+                  <section ID="x99">
+                     <id root="b834cef5-635a-480f-a694-4fad41fe8719"/>
+                     <code code="42229-5" codeSystem="2.16.840.1.113883.6.1" displayName="SPL UNCLASSIFIED SECTION"/>
+                     <text>
+                        <paragraph>Literature Revised: June 2023
+</paragraph>
+                        <paragraph>
+                           <content styleCode="bold">Manufactured by:<br/>Eli Lilly and Company<br/>Indianapolis, IN 46285, USA<br/>US License Number 1891</content>
+                           <br/>Copyright © 1997, 2023, Eli Lilly and Company. All rights reserved.
+</paragraph>
+                        <paragraph>LINR100-0006-USPI-20230620
+</paragraph>
+                     </text>
+                     <effectiveTime value="20230620"/>
+                  </section>
+               </component>
+            </section>
+         </component>
+         <component>
+            <section ID="s67">
+               <id root="d35b753c-08c8-4cee-b0db-b42e0b17801c"/>
+               <code code="42230-3" codeSystem="2.16.840.1.113883.6.1" displayName="SPL PATIENT PACKAGE INSERT SECTION"/>
+               <title>Humulin R U-100 Vial Patient Package Insert</title>
+               <text>
+                  <table width="100%">
+                     <col width="84.150%" align="left"/>
+                     <col width="15.850%" align="left"/>
+                     <tfoot>
+                        <tr>
+                           <td align="left" valign="top">
+                              <paragraph styleCode="footnote">This Patient Information has been approved by the U.S. Food and Drug Administration.
+</paragraph>
+                           </td>
+                           <td align="right" valign="top">
+                              <paragraph styleCode="footnote">Revised: June 2022
+</paragraph>
+                           </td>
+                        </tr>
+                     </tfoot>
+                     <tbody>
+                        <tr>
+                           <td colspan="2" align="center" valign="top" styleCode="Toprule Botrule Lrule Rrule">
+                              <content styleCode="bold">Patient Information</content>
+                              <br/>
+                              <content styleCode="bold">Humulin</content>
+                              <content styleCode="bold">
+                                 <sup>®
+</sup>
+                              </content>
+                              <content styleCode="bold">(HU-mu-lin) R</content>
+                              <br/>
+                              <content styleCode="bold">(insulin human)</content>
+                              <br/>
+                              <content styleCode="bold">injection, for subcutaneous or intravenous use</content>
+                              <br/>
+                              <content styleCode="bold">U-100 (100 units/mL)</content>
+                           </td>
+                        </tr>
+                        <tr>
+                           <td colspan="2" align="left" valign="top" styleCode="Botrule Lrule Rrule">
+                              <content styleCode="bold">Do not share your syringes with other people, even if the needle has been changed. You may give other people a serious infection or get a serious infection from them.</content>
+                              <br/>
+                              <content styleCode="bold">What is Humulin R?</content>
+                              <br/>
+                              <list listType="unordered" styleCode="Disc">
+                                 <item>Humulin R is a man-made insulin that is used to control high blood sugar in adults and children with diabetes mellitus.
+</item>
+                              </list>
+                           </td>
+                        </tr>
+                        <tr>
+                           <td colspan="2" align="left" valign="top" styleCode="Botrule Lrule Rrule">
+                              <content styleCode="bold">Who should not use Humulin R?</content>
+                              <br/>
+                              <content styleCode="bold">Do not use Humulin R if you:</content>
+                              <list listType="unordered" styleCode="Disc">
+                                 <item>are having an episode of low blood sugar (hypoglycemia).
+</item>
+                                 <item>have an allergy to human insulin or any of the ingredients in Humulin R. See the end of this Patient Information leaflet for a complete list of ingredients in Humulin R.
+</item>
+                              </list>
+                           </td>
+                        </tr>
+                        <tr>
+                           <td colspan="2" align="left" valign="top" styleCode="Lrule Rrule">
+                              <content styleCode="bold">What should I tell my healthcare provider before using Humulin R?</content>
+                              <br/>
+                              <content styleCode="bold">Before using Humulin R, tell your healthcare provider about all your medical conditions including, if you:</content>
+                              <br/>
+                              <list listType="unordered" styleCode="Disc">
+                                 <item>have liver or kidney problems.
+</item>
+                                 <item>take other medicines, especially ones called TZDs (thiazolidinediones).
+</item>
+                                 <item>have heart failure or other heart problems. If you have heart failure, it may get worse while you take TZDs with Humulin R.
+</item>
+                                 <item>are pregnant, planning to become pregnant. Talk with your healthcare provider about the best way to control your blood sugar if you plan to become pregnant or while you are pregnant.
+</item>
+                                 <item>are breast-feeding or plan to breastfeed. HUMULIN R may pass into your breast milk. Talk with your healthcare provider about the best way to feed your baby while using HUMULIN R.
+</item>
+                              </list>
+                           </td>
+                        </tr>
+                        <tr>
+                           <td colspan="2" align="left" valign="top" styleCode="Botrule Lrule Rrule">Tell your healthcare provider about all the medicines you take, including prescription and over-the-counter medicines, vitamins, or herbal supplements.<br/>
+                              <content styleCode="bold">Before you start using Humulin R, talk to your healthcare provider about low blood sugar and how to manage it.</content>
+                           </td>
+                        </tr>
+                        <tr>
+                           <td colspan="2" align="left" valign="top" styleCode="Lrule Rrule">
+                              <content styleCode="bold">How should I use Humulin R?</content>
+                              <br/>
+                              <list listType="unordered" styleCode="Disc">
+                                 <item>Read the detailed <content styleCode="bold">
+                                       <linkHtml href="#s68">Instructions for Use</linkHtml>
+                                    </content> that comes with your Humulin R.
+</item>
+                                 <item>Use Humulin R exactly as your healthcare provider tells you to. Your healthcare provider should tell you how much Humulin R to use and when to use it.
+</item>
+                                 <item>Use Humulin R <content styleCode="bold">30 minutes</content> before eating a meal.
+</item>
+                                 <item>Know the type, strength, and amount of insulin you use. <content styleCode="bold">Do not</content> change the type, or amount of insulin you use unless your healthcare provider tells you to. The amount of insulin and the best time for you to take your insulin may need to change if you use different types of insulin.
+</item>
+                                 <item>Check your insulin label each time you give your injection to make sure you are using the correct insulin.
+</item>
+                                 <item>Inject Humulin R under the skin (subcutaneously) of your upper legs (thighs), upper arms, buttocks or stomach area (abdomen). <content styleCode="bold">Do not</content> inject Humulin R into your vein (intravenously).<list listType="unordered" styleCode="Disc">
+                                       <item>
+                                          <caption>-
+</caption>
+                                          <content styleCode="bold">Do not</content> mix Humulin R with any other insulin except Humulin<sup>®</sup> N. If Humulin R is mixed with Humulin N, Humulin R should be drawn into the syringe first. Inject immediately after mixing.
+</item>
+                                    </list>
+                                 </item>
+                                 <item>
+                                    <content styleCode="bold">Change (rotate) your injection sites within the area you choose with each dose</content> to reduce your risk of getting lipodystrophy (pits in skin or thickened skin) and localized cutaneous amyloidosis (skin with lumps) at the injection sites.<list listType="unordered" styleCode="Disc">
+                                       <item>
+                                          <caption>-
+</caption>
+                                          <content styleCode="bold">Do not</content> use the exact same spot for each injection.
+</item>
+                                       <item>
+                                          <caption>-
+</caption>
+                                          <content styleCode="bold">Do not</content> inject where the skin has pits, is thickened, or has lumps.
+</item>
+                                       <item>
+                                          <caption>-
+</caption>
+                                          <content styleCode="bold">Do not</content> inject where the skin is tender, bruised, scaly or hard, or into scars or damaged skin.
+</item>
+                                    </list>
+                                 </item>
+                                 <item>
+                                    <content styleCode="bold">Check your blood sugar levels.</content> Ask your healthcare provider what your blood sugars should be and when you should check your blood sugar levels.
+</item>
+                              </list>
+                           </td>
+                        </tr>
+                        <tr>
+                           <td colspan="2" align="left" valign="top" styleCode="Botrule Lrule Rrule">
+                              <content styleCode="bold">Keep Humulin R and all medicines out of reach of children.</content>
+                           </td>
+                        </tr>
+                        <tr>
+                           <td colspan="2" align="left" valign="top" styleCode="Botrule Lrule Rrule">
+                              <content styleCode="bold">Your dose of Humulin R may need to change because of:</content>
+                              <list listType="unordered" styleCode="Disc">
+                                 <item>change in level of physical activity or exercise, weight gain or loss, increased stress, illness, change in diet, or because of other medicines you take
+</item>
+                              </list>
+                           </td>
+                        </tr>
+                        <tr>
+                           <td colspan="2" align="left" valign="top" styleCode="Botrule Lrule Rrule">
+                              <content styleCode="bold">What should I avoid while using Humulin R?</content>
+                              <br/>While using Humulin R <content styleCode="bold">do not</content>:<list listType="unordered" styleCode="Disc">
+                                 <item>drive or operate heavy machinery, until you know how Humulin R affects you.
+</item>
+                                 <item>drink alcohol or use prescription or over-the-counter medicines that contain alcohol.
+</item>
+                              </list>
+                           </td>
+                        </tr>
+                        <tr>
+                           <td colspan="2" align="left" valign="top" styleCode="Lrule Rrule">
+                              <content styleCode="bold">What are the possible side effects of Humulin R?</content>
+                              <br/>
+                              <content styleCode="bold">Humulin R may cause serious side effects that can lead to death, including:</content>
+                              <br/>
+                              <list listType="unordered" styleCode="Disc">
+                                 <item>
+                                    <content styleCode="bold">low blood sugar (hypoglycemia).</content> Signs and symptoms of low blood sugar may include:<list listType="unordered" styleCode="Disc">
+                                       <item>
+                                          <caption>-
+</caption>dizziness or lightheadedness, sweating, confusion, headache, blurred vision, slurred speech, shakiness, fast heartbeat, anxiety, irritability or mood changes, hunger.
+</item>
+                                       <item>
+                                          <caption>-
+</caption>Your healthcare provider may prescribe a glucagon product for emergency use so that others can give you an injection if your blood sugar becomes too low (hypoglycemic) and you are unable to take sugar by mouth.
+</item>
+                                    </list>
+                                 </item>
+                                 <item>
+                                    <content styleCode="bold">severe allergic reaction (whole body reaction). Get medical help right away, if you have any of these signs or symptoms of a severe allergic reaction:</content>
+                                    <list listType="unordered" styleCode="Disc">
+                                       <item>
+                                          <caption>-
+</caption>a rash over your whole body, have trouble breathing, a fast heartbeat, or sweating.
+</item>
+                                    </list>
+                                 </item>
+                                 <item>
+                                    <content styleCode="bold">low potassium in your blood (hypokalemia).</content>
+                                 </item>
+                                 <item>
+                                    <content styleCode="bold">heart failure.</content> Taking certain diabetes pills called thiazolidinediones or “TZDs” with Humulin R may cause heart failure in some people. This can happen even if you have never had heart failure or heart problems before. If you already have heart failure, it may get worse while you take TZDs with Humulin R. Your healthcare provider should monitor you closely while you are taking TZDs with Humulin R. Tell your healthcare provider if you have any new or worse symptoms of heart failure including:<list listType="unordered" styleCode="Disc">
+                                       <item>
+                                          <caption>-
+</caption>shortness of breath, swelling of your ankles or feet, sudden weight gain<br/>
+                                       </item>
+                                    </list>
+                                 </item>
+                              </list>
+                           </td>
+                        </tr>
+                        <tr>
+                           <td colspan="2" align="left" valign="top" styleCode="Lrule Rrule">Treatment with TZDs and Humulin R may need to be adjusted or stopped by your healthcare provider if you have new or worse heart failure.<br/>
+                              <content styleCode="bold">Get emergency medical help if you have:</content>
+                              <br/>
+                              <list listType="unordered" styleCode="Disc">
+                                 <item>severe hypoglycemia needing hospitalization or emergency room care, and be sure to tell the hospital staff the units of Humulin R that your healthcare provider has prescribed for you.
+</item>
+                                 <item>trouble breathing, shortness of breath, fast heartbeat, swelling of your face, tongue, or throat, sweating, extreme drowsiness, dizziness, confusion.
+</item>
+                              </list>
+                           </td>
+                        </tr>
+                        <tr>
+                           <td colspan="2" align="left" valign="top" styleCode="Lrule Rrule">
+                              <content styleCode="bold">The most common side effects of Humulin R include:</content>
+                              <br/>
+                              <list listType="unordered" styleCode="Disc">
+                                 <item>low blood sugar (hypoglycemia), allergic reactions including reactions at your injection site, skin thickening or pits at the injection site (lipodystrophy), weight gain, swelling (edema) in hands or feet, itching and rash.
+</item>
+                              </list>
+                           </td>
+                        </tr>
+                        <tr>
+                           <td colspan="2" align="left" valign="top" styleCode="Botrule Lrule Rrule">
+                              <content styleCode="bold">These are not all of the possible side effects of Humulin R.</content> Call your doctor for medical advice about side effects. You may report side effects to FDA at 1-800-FDA-1088.
+</td>
+                        </tr>
+                        <tr>
+                           <td colspan="2" align="left" valign="top" styleCode="Botrule Lrule Rrule">
+                              <content styleCode="bold">General Information about the safe and effective use of Humulin R</content>
+                              <br/>Medicines are sometimes prescribed for purposes other than those listed in a Patient Information leaflet. <content styleCode="bold">Do not</content> use Humulin R for a condition for which it was not prescribed. <content styleCode="bold">Do not</content> give Humulin R to other people, even if they have the same symptoms you have. It may harm them.<br/>This Patient Information leaflet summarizes the most important information about Humulin R. If you would like more information, talk with your healthcare provider. You can ask your pharmacist or healthcare provider for information about Humulin R that is written for healthcare providers. For more information go to www.humulin.com or call 1-800-LillyRx (1-800-545-5979).
+</td>
+                        </tr>
+                        <tr>
+                           <td colspan="2" align="left" valign="top" styleCode="Botrule Lrule Rrule">
+                              <content styleCode="bold">What are the ingredients in Humulin R?</content>
+                              <br/>
+                              <content styleCode="bold">Active Ingredient:</content> insulin human<br/>
+                              <content styleCode="bold">Inactive ingredients:</content> glycerin, metacresol, and Water for Injection as inactive ingredients. Sodium hydroxide and hydrochloric acid may be added to adjust the pH.<br/>
+                              <content styleCode="bold">Manufactured by: Eli Lilly and Company, Indianapolis, IN 46285, USA</content>
+                              <br/>
+                              <content styleCode="bold">US License Number 1891</content>
+                              <br/>
+                              <content styleCode="bold">For more information about Humulin R go to www.humulin.com.</content>
+                              <br/>Copyright © 2007, 2022, Eli Lilly and Company. All rights reserved.
+</td>
+                        </tr>
+                     </tbody>
+                  </table>
+                  <paragraph>LINR100-0004-PPI-20220627
+</paragraph>
+               </text>
+               <effectiveTime value="20230620"/>
+            </section>
+         </component>
+         <component>
+            <section ID="s68">
+               <id root="5928e8d1-2df6-4d27-83cb-d38023c82e82"/>
+               <code code="59845-8" codeSystem="2.16.840.1.113883.6.1" displayName="INSTRUCTIONS FOR USE SECTION"/>
+               <title>Humulin R U-100 Vial Instructions for Use</title>
+               <text>
+                  <paragraph>
+                     <content styleCode="bold">Instructions for Use</content>
+                  </paragraph>
+                  <paragraph>
+                     <content styleCode="bold">Humulin</content>
+                     <content styleCode="bold">
+                        <sup>®
+</sup>
+                     </content>
+                     <content styleCode="bold">(HU-mu-lin) R</content>
+                  </paragraph>
+                  <paragraph>
+                     <content styleCode="bold">(insulin human)</content>
+                  </paragraph>
+                  <paragraph>
+                     <content styleCode="bold">injection, for subcutaneous or intravenous use</content>
+                  </paragraph>
+                  <paragraph>
+                     <content styleCode="bold">3 mL or 10 mL multiple-dose vial (100 units/mL)</content>
+                  </paragraph>
+                  <paragraph>Read the Instructions for Use before you start taking HUMULIN R and each time you get a new vial. There may be new information. This information does not take the place of talking to your healthcare provider about your medical condition or your treatment.
+</paragraph>
+                  <paragraph>
+                     <content styleCode="bold">Do not share your syringes with other people, even if the needle has been changed. You may give other people a serious infection or get a serious infection from them.</content>
+                  </paragraph>
+                  <paragraph>
+                     <content styleCode="bold">Supplies needed to give your injection</content>
+                  </paragraph>
+                  <list listType="unordered" styleCode="Disc">
+                     <item>a 3 mL or 10 mL multiple-dose HUMULIN<sup>®</sup> R vial
+</item>
+                     <item>a U-100 insulin syringe and needle
+</item>
+                     <item>2 alcohol swabs
+</item>
+                     <item>1 sharps container for throwing away used needles and syringes. See “<content styleCode="bold">Disposing of used needles and syringes”</content> at the end of these instructions.
+</item>
+                  </list>
+                  <table width="100%" styleCode="Noautorules">
+                     <col width="21.850%" align="left"/>
+                     <col width="78.150%" align="left"/>
+                     <tbody>
+                        <tr>
+                           <td align="center" valign="middle">
+                              <content styleCode="bold">Vial</content>
+                           </td>
+                           <td align="center" valign="middle">
+                              <content styleCode="bold">Syringe</content>
+                           </td>
+                        </tr>
+                        <tr>
+                           <td align="center" valign="middle">
+                              <renderMultiMedia ID="f02" referencedObject="mm02"/>
+                           </td>
+                           <td align="center" valign="middle">
+                              <renderMultiMedia ID="f03" referencedObject="mm03"/>
+                           </td>
+                        </tr>
+                     </tbody>
+                  </table>
+                  <paragraph>
+                     <content styleCode="bold">Preparing the Dose</content>
+                  </paragraph>
+                  <list listType="unordered" styleCode="Disc">
+                     <item>Wash your hands with soap and water.
+</item>
+                     <item>Check the HUMULIN R label to make sure you are taking the right type of insulin. This is especially important if you use more than 1 type of insulin.
+</item>
+                     <item>
+                        <content styleCode="bold">Do not</content> use HUMULIN R past the expiration date printed on the label or 31 days after you first use it.
+</item>
+                     <item>
+                        <content styleCode="bold">Always use a new syringe or needle for each injection to help make sure the syringe needle is sterile and to prevent blocked needles. Do not reuse or share your syringes or needles with other people. You may give other people a serious infection or get a serious infection from them.</content>
+                     </item>
+                  </list>
+                  <table width="100%">
+                     <col width="64.400%" align="left"/>
+                     <col width="35.600%" align="left"/>
+                     <tbody>
+                        <tr>
+                           <td align="left" valign="top" styleCode="Toprule">
+                              <content styleCode="bold">Step 1:</content>
+                              <br/>Check the insulin. HUMULIN R solution should look clear and colorless. <content styleCode="bold">Do not</content> use HUMULIN R if it looks cloudy, thick, slightly colored, or if you see particles in the solution.
+</td>
+                           <td align="center" valign="top" styleCode="Toprule"/>
+                        </tr>
+                        <tr>
+                           <td align="left" valign="top" styleCode="Botrule">
+                              <content styleCode="bold">Step 2:</content>
+                              <br/>If you are using a new HUMULIN R vial, flip off the plastic protective Cap, but <content styleCode="bold">do not</content> remove the Rubber Stopper.
+</td>
+                           <td align="center" valign="top" styleCode="Botrule">
+                              <br/>
+                              <renderMultiMedia ID="f04" referencedObject="mm04"/>
+                           </td>
+                        </tr>
+                        <tr>
+                           <td align="left" valign="top" styleCode="Botrule">
+                              <content styleCode="bold">Step 3:</content>
+                              <br/>Wipe the Rubber Stopper with an alcohol swab.
+</td>
+                           <td align="center" valign="top" styleCode="Botrule">
+                              <br/>
+                              <renderMultiMedia ID="f05" referencedObject="mm05"/>
+                           </td>
+                        </tr>
+                        <tr>
+                           <td align="left" valign="top" styleCode="Botrule">
+                              <content styleCode="bold">Step 4:</content>
+                              <br/>Hold the syringe with the needle pointing up. Pull down on the Plunger until the tip of the Plunger reaches the line for the number of units for your prescribed dose.
+</td>
+                           <td align="center" valign="top" styleCode="Botrule">
+                              <br/>
+                              <renderMultiMedia ID="f06" referencedObject="mm06"/>(Example Dose: 20 units shown)
+</td>
+                        </tr>
+                        <tr>
+                           <td align="left" valign="top" styleCode="Botrule">
+                              <content styleCode="bold">Step 5:</content>
+                              <br/>Push the needle through the Rubber Stopper of the vial.
+</td>
+                           <td align="center" valign="top" styleCode="Botrule">
+                              <br/>
+                              <renderMultiMedia ID="f07" referencedObject="mm07"/>
+                           </td>
+                        </tr>
+                        <tr>
+                           <td align="left" valign="top" styleCode="Botrule">
+                              <content styleCode="bold">Step 6:</content>
+                              <br/>Push the Plunger all the way in. This puts air into the vial.
+</td>
+                           <td align="center" valign="top" styleCode="Botrule">
+                              <br/>
+                              <renderMultiMedia ID="f08" referencedObject="mm08"/>
+                           </td>
+                        </tr>
+                        <tr>
+                           <td align="left" valign="top">
+                              <content styleCode="bold">Step 7:</content>
+                              <br/>Turn the vial and syringe upside down and slowly pull the plunger down until the tip is a few units past the line for your prescribed dose.
+</td>
+                           <td align="center" valign="top">
+                              <br/>
+                              <renderMultiMedia ID="f09" referencedObject="mm09"/>(Example Dose: 20 units Plunger is shown at 24 units)
+</td>
+                        </tr>
+                        <tr>
+                           <td align="left" valign="top" styleCode="Botrule">
+                              <br/>If there are air bubbles in the syringe, tap the syringe gently a few times to let any air bubbles rise to the top.
+</td>
+                           <td align="center" valign="top" styleCode="Botrule">
+                              <br/>
+                              <renderMultiMedia ID="f10" referencedObject="mm10"/>
+                           </td>
+                        </tr>
+                        <tr>
+                           <td align="left" valign="top" styleCode="Botrule">
+                              <content styleCode="bold">Step 8:</content>
+                              <br/>Slowly push the Plunger up until the tip reaches the line for your prescribed dose.<br/>Check to make sure that you have the right dose.
+</td>
+                           <td align="center" valign="top" styleCode="Botrule">
+                              <br/>
+                              <renderMultiMedia ID="f11" referencedObject="mm11"/>(Example Dose: 20 units shown)
+</td>
+                        </tr>
+                        <tr>
+                           <td align="left" valign="top" styleCode="Botrule">
+                              <content styleCode="bold">Step 9:</content>
+                              <br/>Pull the syringe out of the vial's Rubber Stopper.
+</td>
+                           <td align="center" valign="top" styleCode="Botrule">
+                              <br/>
+                              <renderMultiMedia ID="f12" referencedObject="mm12"/>
+                           </td>
+                        </tr>
+                     </tbody>
+                  </table>
+                  <paragraph>
+                     <content styleCode="bold">If you use HUMULIN R with HUMULIN N:</content>
+                  </paragraph>
+                  <list listType="unordered" styleCode="Disc">
+                     <item>HUMULIN N is the <content styleCode="bold">only</content> type of insulin that can be mixed with HUMULIN R. Do not mix HUMULIN R with any other type of insulin.
+</item>
+                     <item>HUMULIN R should be drawn up into the syringe first, before you draw up Humulin N. Talk to your healthcare provider if you are not sure about the right way to mix HUMULIN R and HUMULIN N.
+</item>
+                     <item>Give your injection right away.
+</item>
+                  </list>
+                  <paragraph>
+                     <content styleCode="bold">Giving your Injection</content>
+                  </paragraph>
+                  <list listType="unordered" styleCode="Disc">
+                     <item>Inject your insulin exactly as your healthcare provider has shown you.
+</item>
+                     <item>Change (rotate) your injection sites within the area you choose for each dose to reduce your risk of getting lipodystrophy (pits in skin or thickened skin) and localized cutaneous amyloidosis (skin with lumps) at the injection sites.
+</item>
+                     <item>
+                        <content styleCode="bold">Do not</content> inject where the skin has pits, is thickened, or has lumps.
+</item>
+                     <item>
+                        <content styleCode="bold">Do not</content> inject where the skin is tender, bruised, scaly or hard, or into scars or damaged skin.
+</item>
+                  </list>
+                  <table width="100%">
+                     <col width="64.400%" align="left"/>
+                     <col width="35.600%" align="left"/>
+                     <tbody>
+                        <tr>
+                           <td align="left" valign="top" styleCode="Toprule Botrule">
+                              <content styleCode="bold">Step 10:</content>
+                              <br/>Choose your injection site.<br/>HUMULIN R is injected under the skin (subcutaneously) of your stomach area (abdomen), buttocks, upper legs or upper arms.<br/>Wipe the skin with an alcohol swab. Let the injection site dry before you inject your dose.
+</td>
+                           <td align="center" valign="top" styleCode="Toprule Botrule">
+                              <br/>
+                              <renderMultiMedia ID="f13" referencedObject="mm13"/>
+                           </td>
+                        </tr>
+                        <tr>
+                           <td align="left" valign="top" styleCode="Botrule">
+                              <content styleCode="bold">Step 11:</content>
+                              <br/>Insert the needle into your skin.
+</td>
+                           <td align="center" valign="top" styleCode="Botrule">
+                              <br/>
+                              <renderMultiMedia ID="f14" referencedObject="mm14"/>
+                           </td>
+                        </tr>
+                        <tr>
+                           <td align="left" valign="top" styleCode="Botrule">
+                              <content styleCode="bold">Step 12:</content>
+                              <br/>Push down on the Plunger to inject your dose.<br/>The needle should stay in your skin for at least 5 seconds to make sure you have injected all of your insulin dose.
+</td>
+                           <td align="center" valign="top" styleCode="Botrule">
+                              <br/>
+                              <renderMultiMedia ID="f15" referencedObject="mm15"/>
+                           </td>
+                        </tr>
+                        <tr>
+                           <td align="left" valign="top" styleCode="Botrule">
+                              <content styleCode="bold">Step 13:</content>
+                              <br/>Pull the needle out of your skin.<br/>
+                              <list listType="unordered" styleCode="Disc">
+                                 <item>You may see a drop of insulin at the needle tip. This is normal and does not affect the dose you received.
+</item>
+                                 <item>If you see blood after you take the needle out of your skin, press the injection site with a piece of gauze or an alcohol swab. <content styleCode="bold">Do not</content> rub the area.
+</item>
+                                 <item>
+                                    <content styleCode="bold">Do not</content> recap the needle. Recapping the needle can lead to a needle stick injury.
+</item>
+                              </list>
+                           </td>
+                           <td align="center" valign="top" styleCode="Botrule">
+                              <br/>
+                              <renderMultiMedia ID="f16" referencedObject="mm16"/>
+                           </td>
+                        </tr>
+                     </tbody>
+                  </table>
+                  <paragraph>
+                     <content styleCode="bold">Disposing of used needles and syringes:</content>
+                  </paragraph>
+                  <list listType="unordered" styleCode="Disc">
+                     <item>Put your used needles and syringes in a FDA-cleared sharps disposal container right away after use. <content styleCode="bold">Do not</content> throw away (dispose of) loose needles and syringes in your household trash.
+</item>
+                     <item>If you do not have a FDA-cleared sharps disposal container, you may use a household container that is:<list listType="unordered" styleCode="Disc">
+                           <item>
+                              <caption>-
+</caption>made of a heavy-duty plastic,
+</item>
+                           <item>
+                              <caption>-
+</caption>can be closed with a tight-fitting, puncture-resistant lid, without sharps being able to come out,
+</item>
+                           <item>
+                              <caption>-
+</caption>upright and stable during use,
+</item>
+                           <item>
+                              <caption>-
+</caption>leak resistant, and
+</item>
+                           <item>
+                              <caption>-
+</caption>properly labeled to warn of hazardous waste inside the container.
+</item>
+                        </list>
+                     </item>
+                     <item>When your sharps disposal container is almost full, you will need to follow your community guidelines for the right way to dispose of your sharps disposal container. There may be state or local laws about how you should throw away used needles and syringes. For more information about safe sharps disposal, and for specific information about sharps disposal in the state that you live in, go to the FDA's website at: http://www.fda.gov/safesharpsdisposal.
+</item>
+                     <item>Do not dispose of your used sharps disposal container in your household trash unless your community guidelines permit this. Do not recycle your used sharps disposal container.
+</item>
+                  </list>
+                  <paragraph>
+                     <content styleCode="bold">How should I store HUMULIN R?</content>
+                  </paragraph>
+                  <paragraph>
+                     <content styleCode="bold">All unopened vials:</content>
+                  </paragraph>
+                  <list listType="unordered" styleCode="Disc">
+                     <item>Store all unopened vials in the refrigerator at 36° to 46°F (2° to 8°C).
+</item>
+                     <item>
+                        <content styleCode="bold">Do not</content> freeze. <content styleCode="bold">Do not</content> use if it has been frozen.
+</item>
+                     <item>Keep away from heat and out of direct light.
+</item>
+                     <item>Unopened vials can be used until the expiration date on the carton and label, if they have been stored in the refrigerator.
+</item>
+                     <item>Unopened vials should be thrown away after 31 days if they are stored at room temperature
+</item>
+                  </list>
+                  <paragraph>
+                     <content styleCode="bold">After vials have been opened:</content>
+                  </paragraph>
+                  <list listType="unordered" styleCode="Disc">
+                     <item>Store opened vials in the refrigerator or at room temperature up to 86°F (30°C) for up to 31 days.
+</item>
+                     <item>Keep away from heat and out of direct light.
+</item>
+                     <item>Throw away all opened vials after 31 days, even if there is still insulin left in the vial.
+</item>
+                  </list>
+                  <paragraph>
+                     <content styleCode="bold">General information about the safe and effective use</content>
+                  </paragraph>
+                  <list listType="unordered" styleCode="Disc">
+                     <item>Keep HUMULIN R vials, syringes, needles, and all medicines out of the reach of children.
+</item>
+                     <item>
+                        <content styleCode="bold">Always</content> use a new syringe or needle for each injection.
+</item>
+                     <item>
+                        <content styleCode="bold">Do not reuse or share your syringes or needles with other people. You may give other people a serious infection or get a serious infection from them.</content>
+                     </item>
+                  </list>
+                  <paragraph>If you have any questions or problems with your HUMULIN, contact Lilly at 1-800-Lilly-Rx (1-800-545-5979) or call your healthcare provider for help. For more information on HUMULIN and insulin, go to www.humulin.com.
+</paragraph>
+                  <renderMultiMedia ID="f18" referencedObject="mm18"/>
+                  <paragraph>Scan this code to launch the humulin.com website
+</paragraph>
+                  <paragraph>
+                     <content styleCode="italics">This Instructions for Use has been approved by the U.S. Food and Drug Administration.</content>
+                  </paragraph>
+                  <paragraph>Humulin<sup>®</sup> is a trademark of Eli Lilly and Company.
+</paragraph>
+                  <paragraph>Instructions for Use revised: June 2022
+</paragraph>
+                  <paragraph>
+                     <content styleCode="bold">Manufactured by:<br/>Eli Lilly and Company, Indianapolis, IN 46285, USA<br/>US License Number 1891</content>
+                  </paragraph>
+                  <paragraph>Copyright © 1997, 2022, Eli Lilly and Company. All rights reserved.
+</paragraph>
+                  <paragraph>LINR100VL-0004-IFU-20220627
+</paragraph>
+               </text>
+               <effectiveTime value="20230620"/>
+               <component>
+                  <observationMedia ID="mm02">
+                     <text>Figure
+</text>
+                     <value xsi:type="ED" mediaType="image/jpeg">
+                        <reference value="humulin-r100-ifu-1v3.jpg"/>
+                     </value>
+                  </observationMedia>
+               </component>
+               <component>
+                  <observationMedia ID="mm03">
+                     <text>Figure
+</text>
+                     <value xsi:type="ED" mediaType="image/jpeg">
+                        <reference value="humulin-r100-ifu-16v1.jpg"/>
+                     </value>
+                  </observationMedia>
+               </component>
+               <component>
+                  <observationMedia ID="mm04">
+                     <text>Figure
+</text>
+                     <value xsi:type="ED" mediaType="image/jpeg">
+                        <reference value="humulin-r100-ifu-3v1.jpg"/>
+                     </value>
+                  </observationMedia>
+               </component>
+               <component>
+                  <observationMedia ID="mm05">
+                     <text>Figure
+</text>
+                     <value xsi:type="ED" mediaType="image/jpeg">
+                        <reference value="humulin-r100-ifu-4v1.jpg"/>
+                     </value>
+                  </observationMedia>
+               </component>
+               <component>
+                  <observationMedia ID="mm06">
+                     <text>Figure
+</text>
+                     <value xsi:type="ED" mediaType="image/jpeg">
+                        <reference value="humulin-r100-ifu-5v1.jpg"/>
+                     </value>
+                  </observationMedia>
+               </component>
+               <component>
+                  <observationMedia ID="mm07">
+                     <text>Figure
+</text>
+                     <value xsi:type="ED" mediaType="image/jpeg">
+                        <reference value="humulin-r100-ifu-6v1.jpg"/>
+                     </value>
+                  </observationMedia>
+               </component>
+               <component>
+                  <observationMedia ID="mm08">
+                     <text>Figure
+</text>
+                     <value xsi:type="ED" mediaType="image/jpeg">
+                        <reference value="humulin-r100-ifu-7v1.jpg"/>
+                     </value>
+                  </observationMedia>
+               </component>
+               <component>
+                  <observationMedia ID="mm09">
+                     <text>Figure
+</text>
+                     <value xsi:type="ED" mediaType="image/jpeg">
+                        <reference value="humulin-r100-ifu-8v1.jpg"/>
+                     </value>
+                  </observationMedia>
+               </component>
+               <component>
+                  <observationMedia ID="mm10">
+                     <text>Figure
+</text>
+                     <value xsi:type="ED" mediaType="image/jpeg">
+                        <reference value="humulin-r100-ifu-9v1.jpg"/>
+                     </value>
+                  </observationMedia>
+               </component>
+               <component>
+                  <observationMedia ID="mm11">
+                     <text>Figure
+</text>
+                     <value xsi:type="ED" mediaType="image/jpeg">
+                        <reference value="humulin-r100-ifu-10v1.jpg"/>
+                     </value>
+                  </observationMedia>
+               </component>
+               <component>
+                  <observationMedia ID="mm12">
+                     <text>Figure
+</text>
+                     <value xsi:type="ED" mediaType="image/jpeg">
+                        <reference value="humulin-r100-ifu-11v1.jpg"/>
+                     </value>
+                  </observationMedia>
+               </component>
+               <component>
+                  <observationMedia ID="mm13">
+                     <text>Figure
+</text>
+                     <value xsi:type="ED" mediaType="image/jpeg">
+                        <reference value="humulin-r100-ifu-12v2.jpg"/>
+                     </value>
+                  </observationMedia>
+               </component>
+               <component>
+                  <observationMedia ID="mm14">
+                     <text>Figure
+</text>
+                     <value xsi:type="ED" mediaType="image/jpeg">
+                        <reference value="humulin-r100-ifu-13v1.jpg"/>
+                     </value>
+                  </observationMedia>
+               </component>
+               <component>
+                  <observationMedia ID="mm15">
+                     <text>Figure
+</text>
+                     <value xsi:type="ED" mediaType="image/jpeg">
+                        <reference value="humulin-r100-ifu-14v1.jpg"/>
+                     </value>
+                  </observationMedia>
+               </component>
+               <component>
+                  <observationMedia ID="mm16">
+                     <text>Figure
+</text>
+                     <value xsi:type="ED" mediaType="image/jpeg">
+                        <reference value="humulin-r100-ifu-15v1.jpg"/>
+                     </value>
+                  </observationMedia>
+               </component>
+               <component>
+                  <observationMedia ID="mm18">
+                     <text>Figure
+</text>
+                     <value xsi:type="ED" mediaType="image/jpeg">
+                        <reference value="humulin-r100-qr.jpg"/>
+                     </value>
+                  </observationMedia>
+               </component>
+            </section>
+         </component>
+         <component>
+            <section ID="s69">
+               <id root="99329cd1-a3f4-49be-a125-b4f750d4feb3"/>
+               <code code="51945-4" codeSystem="2.16.840.1.113883.6.1" displayName="PACKAGE LABEL.PRINCIPAL DISPLAY PANEL"/>
+               <title>PACKAGE CARTON – HUMULIN R U-100 Vial 10 mL 1ct
+</title>
+               <text>
+                  <paragraph>NDC 0002-8215-01
+</paragraph>
+                  <paragraph>100 units per mL (U-100)
+</paragraph>
+                  <paragraph>Humulin<sup>®</sup> R
+</paragraph>
+                  <paragraph>REGULAR (insulin human) injection 
+</paragraph>
+                  <paragraph>10 mL multiple-dose vial
+</paragraph>
+                  <paragraph>Use only with a U-100 syringe
+</paragraph>
+                  <paragraph>For subcutaneous or intravenous use.</paragraph>
+                  <paragraph>U-100</paragraph>
+                  <paragraph>www.lilly.com
+</paragraph>
+                  <paragraph>Lilly
+</paragraph>
+                  <renderMultiMedia ID="f17" referencedObject="mm17"/>
+               </text>
+               <effectiveTime value="20260617"/>
+               <component>
+                  <observationMedia ID="mm17">
+                     <text>PACKAGE CARTON – HUMULIN R U-100 Vial 10 mL 1ct
+</text>
+                     <value xsi:type="ED" mediaType="image/jpeg">
+                        <reference value="humulin-r100-vial-carton-020-03.jpg"/>
+                     </value>
+                  </observationMedia>
+               </component>
+            </section>
+         </component>
+         <component>
+            <section ID="s70">
+               <id root="6ee80b66-a0e3-49c9-9f4a-17d304faa1ab"/>
+               <code code="51945-4" codeSystem="2.16.840.1.113883.6.1" displayName="PACKAGE LABEL.PRINCIPAL DISPLAY PANEL"/>
+               <title>PACKAGE CARTON – HUMULIN R U-100 Vial 3 mL 1ct
+</title>
+               <text>
+                  <paragraph>NDC 0002-0213-01
+</paragraph>
+                  <paragraph>100 units per mL (U-100)
+</paragraph>
+                  <paragraph>Humulin<sup>®</sup> R
+</paragraph>
+                  <paragraph>REGULAR (insulin human) <br/>injection 
+</paragraph>
+                  <paragraph>3 mL multiple-dose vial
+</paragraph>
+                  <paragraph>Use only with a U-100 syringe
+</paragraph>
+                  <paragraph>For subcutaneous or intravenous use.</paragraph>
+                  <paragraph>U-100</paragraph>
+                  <paragraph>www.lilly.com
+</paragraph>
+                  <paragraph>Lilly
+</paragraph>
+                  <renderMultiMedia ID="f19" referencedObject="mm19"/>
+               </text>
+               <effectiveTime value="20230620"/>
+               <component>
+                  <observationMedia ID="mm19">
+                     <text>PACKAGE CARTON – HUMULIN R U-100 Vial 3 mL 1ct
+</text>
+                     <value xsi:type="ED" mediaType="image/jpeg">
+                        <reference value="humulin-r100-3ml-vial-carton-050-00.jpg"/>
+                     </value>
+                  </observationMedia>
+               </component>
+            </section>
+         </component>
+      </structuredBody>
+   </component>
+</document>

@@ -1,0 +1,104 @@
+// Product forms (vial, pen, prefilled syringe ...) named in a piece of text.
+// A form is {kind, dose, device}. dose and device are null when the text does
+// not say; a null attribute matches anything.
+
+// Named devices come first so that "KwikPen prefilled pen" is one form, and so
+// that "PenFill" is read as a cartridge, not a pen. A trailing footnote letter
+// ("KwikPenb", "viala") is allowed because label tables glue them on.
+const FN = '(?:[a-d](?![a-z]))?(?![a-z])';
+const DEVICES = [
+  [/max\s?solo\s?star/, 'pen', 'Max SoloStar'],
+  [/solo\s?star/, 'pen', 'SoloStar'],
+  [/junior\s?kwik\s?pen/, 'pen', 'Junior KwikPen'],
+  [/tempo\s?pen/, 'pen', 'Tempo Pen'],
+  [/kwik\s?pen/, 'pen', 'KwikPen'],
+  [/flex\s?pen/, 'pen', 'FlexPen'],
+  [/flex\s?touch/, 'pen', 'FlexTouch'],
+  [/sure\s?click/, 'pen', 'SureClick'],
+  [/sensoready(?:\s+pen)?/, 'pen', 'Sensoready Pen'],
+  [/pen\s?fill/, 'cartridge', 'PenFill'],
+  [/pump\s?cart/, 'cartridge', 'PumpCart'],
+  [/on-?pro(?:\s+kit)?/, 'onbody', 'Onpro'],
+].map(([re, kind, device]) => [new RegExp(`\\b(?:${re.source})s?${FN}`, 'gi'), kind, device]);
+
+const GENERIC = [
+  [/dose\s+trays?/, 'tray'],
+  [/on-?body\s+injectors?|OBI/, 'onbody'],
+  [/(?:pre-?filled\s+)?syringes?/, 'syringe'],
+  [/auto-?injectors?/, 'pen'],
+  [/pen[- ]injectors?/, 'pen'],
+  [/(?:pre-?filled\s+)?pens?/, 'pen'],
+  [/vials?/, 'vial'],
+  [/cartridges?/, 'cartridge'],
+  [/bottles?/, 'bottle'],
+].map(([re, kind]) => [new RegExp(`\\b(?:${re.source})${FN}`, 'gi'), kind]);
+
+const DOSE_SINGLE = /single[- ]?(?:dose|use)(?![- ]?patient)/i;
+const DOSE_MULTI = /multi(?:ple)?[- ]?(?:dose|use)/i;
+const NOT_A_PRODUCT_FORM = /\b(?:diluent|empty|sterile water|syringe for)\s*$/i;
+
+/**
+ * @param {string} text
+ * @returns {{kind:string, dose:string|null, device:string|null, text:string, start:number, end:number}[]}
+ */
+export function findForms(text) {
+  const hits = [];
+  const taken = [];
+  const free = (s, e) => !taken.some(([a, b]) => s < b && e > a);
+  for (const [re, kind, device] of DEVICES) {
+    for (const m of text.matchAll(re)) {
+      const s = m.index, e = s + m[0].length;
+      if (!free(s, e)) continue;
+      taken.push([s, e]);
+      hits.push({ kind, dose: null, device, text: m[0], start: s, end: e });
+    }
+  }
+  for (const [re, kind] of GENERIC) {
+    for (const m of text.matchAll(re)) {
+      const s = m.index, e = s + m[0].length;
+      if (!free(s, e)) continue;
+      taken.push([s, e]);
+      hits.push({ kind, dose: null, device: null, text: m[0], start: s, end: e });
+    }
+  }
+  hits.sort((a, b) => a.start - b.start);
+
+  // Dose words ("single-dose", "multiple-dose") belong to the next form noun,
+  // looking back only as far as the previous form.
+  let prevEnd = 0;
+  const kept = [];
+  for (const h of hits) {
+    const before = text.slice(Math.max(prevEnd, h.start - 40), h.start);
+    prevEnd = h.end;
+    if (NOT_A_PRODUCT_FORM.test(before)) continue; // "diluent syringe" is packaging, not a form
+    if (DOSE_MULTI.test(before)) h.dose = 'multiple';
+    else if (DOSE_SINGLE.test(before)) h.dose = 'single';
+    kept.push(h);
+  }
+
+  // "KwikPen prefilled pen": a plain noun next to a named device of the same
+  // kind is the same form, so drop the plain one.
+  return kept.filter(
+    (h) => h.device || !kept.some((d) => d.device && d.kind === h.kind && Math.abs(d.start - h.start) < 40),
+  );
+}
+
+export function compatible(a, b) {
+  return (
+    a.kind === b.kind &&
+    (!a.dose || !b.dose || a.dose === b.dose) &&
+    (!a.device || !b.device || a.device === b.device)
+  );
+}
+
+export function describeForm(f) {
+  if (f.device) return f.device;
+  const dose = f.dose === 'single' ? 'single-dose ' : f.dose === 'multiple' ? 'multiple-dose ' : '';
+  const noun = { tray: 'dose tray', syringe: 'prefilled syringe', onbody: 'on-body injector' }[f.kind] ?? f.kind;
+  return dose + noun;
+}
+
+/** Same form for display purposes (used to de-duplicate lists). */
+export function formKey(f) {
+  return `${f.kind}|${f.dose ?? ''}|${f.device ?? ''}`;
+}

@@ -1,0 +1,206 @@
+// The form resolver: given a number written on a page, work out which form(s)
+// of the product and which label line(s) it is about. When the page does not
+// say enough to pick one answer, the result is "Needs Manual Verification",
+// never a guess.
+
+import { findDurations, sameDays, showDays } from './durations.js';
+import { findForms, compatible, describeForm, formKey } from './forms.js';
+import { detectCondition, fillCondition, conditionFits, describeCondition } from './conditions.js';
+
+export const STATUS = {
+  CURRENT: 'current',
+  MISMATCH: 'mismatch',
+  NEEDS_MANUAL: 'needs_manual_verification',
+};
+
+const segmentsOf = (text) => {
+  const out = [];
+  let start = 0;
+  for (const m of text.matchAll(/[|;\n]|\.\s+(?=[A-Z])/g)) {
+    out.push([start, m.index]);
+    start = m.index + m[0].length;
+  }
+  out.push([start, text.length]);
+  return out;
+};
+
+/**
+ * The page's condition for the number at `at`: read the smallest piece of text
+ * around the number first, then widen (its cell, the cell before, the whole
+ * text) only for what is still unsaid.
+ */
+function pageCondition(text, at) {
+  const segs = segmentsOf(text);
+  const i = Math.max(0, segs.findIndex(([s, e]) => at >= s && at <= e));
+  const [s, e] = segs[i];
+  const seg = text.slice(s, e);
+  const local = at - s;
+  const clauses = seg.split(/,|:|\bor\b/);
+  let pos = 0;
+  let clause = seg;
+  for (const c of clauses) {
+    if (local >= pos && local <= pos + c.length) { clause = c; break; }
+    pos += c.length + 1;
+  }
+  let cond = detectCondition(clause);
+  cond = fillCondition(cond, detectCondition(seg));
+  if (i > 0) cond = fillCondition(cond, detectCondition(text.slice(...segs[i - 1])));
+  return fillCondition(cond, detectCondition(text));
+}
+
+/** Forms named nearest the number: its clause, then its cell, then the whole text. */
+function pageForms(text, at) {
+  const segs = segmentsOf(text);
+  const i = Math.max(0, segs.findIndex(([a, b]) => at >= a && at <= b));
+  const [s, e] = segs[i];
+  const seg = text.slice(s, e);
+  let pos = 0;
+  for (const c of seg.split(/,|:|\bor\b/)) {
+    if (at - s >= pos && at - s <= pos + c.length) {
+      const f = findForms(c);
+      if (f.length) return f;
+      break;
+    }
+    pos += c.length + 1;
+  }
+  const f = findForms(seg);
+  if (f.length) return f;
+  const prev = i > 0 ? findForms(text.slice(...segs[i - 1])) : [];
+  return prev.length ? prev : findForms(text);
+}
+
+// Mixes and strengths in a product name ("Mix 50/50", "70/30", "U-500"): a page
+// about one must not be checked against the label of another.
+// Lookarounds, not \b: labels write "Mix75/25" with no space.
+const VARIANT = /(?<!\d)(\d{2})\s*\/\s*(\d{2})(?!\d)|\bU-?\s?(100|200|300|500)(?!\d)/gi;
+const variants = (t) => [...t.matchAll(VARIANT)].map((m) => (m[1] ? `${m[1]}/${m[2]}` : `U-${m[3]}`));
+
+function findNumber(text, days) {
+  const hit = findDurations(text).find((d) => sameDays(d.days, days));
+  if (hit) return hit.start;
+  const bare = text.search(new RegExp(`\\b${days}\\b`));
+  return bare >= 0 ? bare : 0;
+}
+
+/** Lines that apply to one form under the page's condition. Lines naming the form beat lines naming none. */
+function linesFor(form, cond, label) {
+  const fit = label.lines.filter((l) => conditionFits(cond, l.condition));
+  const named = form ? fit.filter((l) => l.forms.some((f) => compatible(form, f))) : [];
+  if (named.length) return named;
+  if (!form) return fit; // page names no form: every line for the condition counts
+  return fit.filter((l) => l.forms.length === 0);
+}
+
+const lineView = (l) => ({ id: l.id, section: l.section, quote: l.quote, values: l.values, condition: l.condition, forms: l.forms.map(describeForm) });
+
+/**
+ * @param {{text:string, days:number, at?:number}} claim  the page text, the number (in days) and where it sits
+ * @param {ReturnType<import('./spl.js').parseSpl>} label
+ */
+export function resolveClaim(claim, label) {
+  const { text, days } = claim;
+  const at = claim.at ?? findNumber(text, days);
+  const reasons = [];
+  const base = { label: { setId: label.setId, version: label.version, effectiveDate: label.effectiveDate }, days };
+
+  const pageVariants = new Set(variants(text));
+  const labelVariants = new Set(variants(label.nameText ?? label.title ?? ''));
+  // Compare mixes with mixes and strengths with strengths.
+  const clash = (kind) => {
+    const p = [...pageVariants].filter(kind), l = [...labelVariants].filter(kind);
+    return p.length && l.length && !p.some((v) => l.includes(v)) ? [p, l] : null;
+  };
+  const wrongVariant = clash((v) => v.includes('/')) ?? clash((v) => v.startsWith('U-'));
+  if (wrongVariant) {
+    return {
+      ...base,
+      status: STATUS.NEEDS_MANUAL,
+      code: 'PRODUCT_VARIANT_NOT_IN_LABEL',
+      message: `The page is about ${wrongVariant[0].join(', ')}, but this label is for ${wrongVariant[1].join(', ')}.`,
+      forms: [],
+      candidates: [],
+    };
+  }
+
+  const forms = pageForms(text, at);
+  const unknown = forms.filter((f) => !label.inventory.some((g) => compatible(f, g)));
+  if (unknown.length) {
+    return {
+      ...base,
+      status: STATUS.NEEDS_MANUAL,
+      code: 'FORM_NOT_IN_LABEL',
+      message: `The page names ${[...new Set(unknown.map((f) => f.text))].join(', ')}, which this label does not list.`,
+      forms: [],
+      candidates: [],
+    };
+  }
+
+  const cond = pageCondition(text, at);
+  // One target per distinct form the page names; none named means "whichever form", resolved together.
+  const targets = forms.length
+    ? [...new Map(forms.map((f) => [formKey(f), f])).values()]
+    : [null];
+
+  const perForm = targets.map((form) => {
+    const lines = linesFor(form, cond, label);
+    const values = [...new Set(lines.flatMap((l) => l.values))];
+    const name = form ? describeForm(form) : 'any form';
+    if (lines.length === 0) {
+      return { form: name, status: STATUS.NEEDS_MANUAL, code: 'NO_LINE', lines: [] };
+    }
+    if (values.length > 1) {
+      return { form: name, status: STATUS.NEEDS_MANUAL, code: form ? 'CONDITION_UNCLEAR' : 'FORM_UNCLEAR', lines: lines.map(lineView) };
+    }
+    const value = values[0];
+    if (sameDays(value, days)) return { form: name, status: STATUS.CURRENT, value, lines: lines.map(lineView) };
+    return { form: name, status: STATUS.MISMATCH, value, lines: lines.map(lineView) };
+  });
+
+  const mismatches = perForm.filter((r) => r.status === STATUS.MISMATCH);
+  const unclear = perForm.filter((r) => r.status === STATUS.NEEDS_MANUAL);
+
+  if (mismatches.length) {
+    // A wrong number may still be right for another line of the same label:
+    // look first among lines for the same condition, then anywhere.
+    const fitting = label.lines.filter((l) => conditionFits(cond, l.condition));
+    const other =
+      fitting.find((l) => l.values.some((v) => sameDays(v, days))) ??
+      label.lines.find((l) => l.values.some((v) => sameDays(v, days)));
+    mismatches.forEach((r) => reasons.push(`${r.form}: the label says ${showDays(r.value)}, the page says ${showDays(days)}.`));
+    if (other) reasons.push(`${showDays(days)} is what the label gives for another line: "${other.quote}"`);
+    return {
+      ...base,
+      status: STATUS.MISMATCH,
+      code: other ? 'RIGHT_FOR_ANOTHER_LINE' : 'DIFFERS_FROM_LABEL',
+      message: reasons.join(' '),
+      condition: describeCondition(cond),
+      forms: perForm,
+      otherLine: other ? lineView(other) : null,
+      candidates: [],
+    };
+  }
+
+  if (unclear.length) {
+    const u = unclear[0];
+    const options = u.lines
+      .map((l) => `${l.forms.join(', ') || 'all forms'} (${describeCondition(l.condition)}): ${l.values.map(showDays).join(' / ')}`)
+      .filter((v, i, a) => a.indexOf(v) === i);
+    const message =
+      u.code === 'NO_LINE'
+        ? `The label gives no number for ${u.form} ${describeCondition(cond)}.`
+        : u.code === 'FORM_UNCLEAR'
+          ? `The page does not say which form it means, and the label gives different numbers: ${options.join('; ')}.`
+          : `The page does not say enough about the condition for ${u.form}, and the label gives different numbers: ${options.join('; ')}.`;
+    return { ...base, status: STATUS.NEEDS_MANUAL, code: u.code, message, condition: describeCondition(cond), forms: perForm, candidates: u.lines };
+  }
+
+  return {
+    ...base,
+    status: STATUS.CURRENT,
+    code: 'MATCHES_LABEL',
+    message: `Matches the label for ${perForm.map((r) => r.form).join(', ')} (${describeCondition(cond)}).`,
+    condition: describeCondition(cond),
+    forms: perForm,
+    candidates: [],
+  };
+}

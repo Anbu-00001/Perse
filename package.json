@@ -1,0 +1,14 @@
+{
+  "name": "perse",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test \"test/*.test.js\"",
+    "eval:retrace": "node scripts/eval-retrace.js",
+    "mutants": "python3 scripts/mutants.py ."
+  },
+  "dependencies": {
+    "@xmldom/xmldom": "0.8.10"
+  }
+}

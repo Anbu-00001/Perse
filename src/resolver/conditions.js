@@ -1,0 +1,63 @@
+// Which storage condition a piece of text talks about, on two axes:
+//   use:  'unopened' | 'in_use' | 'any' (text says both) | 'reconstituted' (prepared or pump) | 'shipping' | null (does not say)
+//   temp: 'rt' | 'fridge' | 'any' (text says both) | null (does not say)
+
+// Prepared or pump use (reconstituted, diluted, infusion bags, pump reservoirs)
+// has its own limits, kept apart from storage of the product as sold.
+const RECON = /reconstitut|after (?:mixing|dilution)|\bdiluted\b|\bmixed\b|infusion bags?|prepared with|admixture|\bpump\b|reservoir|infusion set|\btubing\b/i;
+const UNOPENED = /not\s+in[- ]?use|\bunopened|\bun-opened|prior[- ](?:to )?(?:first )?use|before (?:first )?use|\bunused|not (?:yet )?opened|before opening|\bsealed/gi;
+const IN_USE = /\bin[- ]?use\b|\bopened\b|\bopen\b|after (?:the )?first (?:use|dose|injection|puncture)|once (?:in use|punctured|opened)|after opening|\bpunctured|first use|\bstarted\b/i;
+
+// Phrases that mention the refrigerator but mean room temperature.
+const OUT_OF_FRIDGE = /do not refrigerate|not refrigerated|unrefrigerated|without refrigeration|out of (?:the )?refrigerat\w*|removed? from (?:the )?refrigerat\w*|outside (?:of )?(?:the )?refrigerat\w*/gi;
+const RT = /room temperature|\bRT\b|(?:up to|below|not above|not exceeding|under|≤|<)\s*(?:25|27|30|77|80|86)\s*°|(?:15|20|59|68)\s*°?\s*[CF]?\s*(?:to|-|–)\s*(?:25|27|30|77|80|86)\s*°/i;
+const FRIDGE = /refrigerat|\bfridge|\brefrig\b|(?:2|36)\s*°?\s*[CF]?\s*(?:to|-|–)\s*(?:8|46)\s*°/i;
+
+/** @param {string} text */
+const SHIPPING = /during shipment|\bshipping\b|in transit|during transport/i;
+// Uses that only ever fit a page that names the same use.
+const SPECIAL = new Set(['reconstituted', 'shipping']);
+
+export function detectCondition(text) {
+  let use = null;
+  if (SHIPPING.test(text)) use = 'shipping';
+  else if (RECON.test(text)) use = 'reconstituted';
+  else {
+    const withoutUnopened = text.replace(UNOPENED, ' ');
+    const unopened = withoutUnopened !== text;
+    const inUse = IN_USE.test(withoutUnopened);
+    if (unopened && inUse) use = 'any';
+    else if (unopened) use = 'unopened';
+    else if (inUse) use = 'in_use';
+  }
+
+  const withoutOut = text.replace(OUT_OF_FRIDGE, ' ');
+  const rt = withoutOut !== text || RT.test(withoutOut);
+  const fridge = FRIDGE.test(withoutOut);
+  const temp = rt && fridge ? 'any' : rt ? 'rt' : fridge ? 'fridge' : null;
+  return { use, temp };
+}
+
+/** Fill the axes `c` leaves open from `fallback`. */
+export function fillCondition(c, fallback) {
+  return { use: c.use ?? fallback.use, temp: c.temp ?? fallback.temp };
+}
+
+/**
+ * Does a page's condition (null = page does not say) fit a label line's
+ * condition (null = line applies whatever the condition)?
+ * Reconstituted/pump and shipping lines only fit a page that says the same.
+ */
+export function conditionFits(page, line) {
+  const pageSpecial = SPECIAL.has(page.use) ? page.use : null;
+  const lineSpecial = SPECIAL.has(line.use) ? line.use : null;
+  if (pageSpecial !== lineSpecial) return false;
+  const axisFits = (p, l) => p == null || l == null || p === 'any' || l === 'any' || p === l;
+  return axisFits(page.use, line.use) && axisFits(page.temp, line.temp);
+}
+
+export function describeCondition(c) {
+  const use = { unopened: 'unopened', in_use: 'in use', any: 'unopened or in use', reconstituted: 'prepared or in a pump', shipping: 'during shipment' }[c.use] ?? '';
+  const temp = { rt: 'at room temperature', fridge: 'in the refrigerator', any: 'refrigerated or at room temperature' }[c.temp] ?? '';
+  return [use, temp].filter(Boolean).join(', ') || 'any condition';
+}
