@@ -27,6 +27,12 @@ M = [
  ('H6-missing-null', 'src/dailymed/client.js', "if (res.status === 404) return null;", ''),
  ('H7-notzip', 'src/dailymed/client.js', "if (bytes[0] !== 0x50 || bytes[1] !== 0x4b) return null;", ''),
  ('H8-largest', 'src/dailymed/client.js', ".sort((a, b) => b[1].length - a[1].length)", ''),
+ ('P1-variant-next', 'src/products/catalog.js', "if (VARIANT_NEXT.test(text.slice(e, e + 16)) && !VARIANT_IN.test(n.name)) continue;", ''),
+ ('P2-two-products', 'src/page/claims.js', "if (new Set(pool.map((p) => p.setId)).size === 1) {", 'if (pool.length) {'),
+ ('P3-heading', 'src/page/claims.js', "if (h.size === 1) { product = headingProducts[0]; from = 'heading'; }\n        else if", 'if'),
+ ('P4-storage-filter', 'src/page/claims.js', "if (!STORAGE.test(seg.text) && seg.kind !== 'row') return;", ''),
+ ('P5-header-prefix', 'src/page/claims.js', "(header?.[i] && i > 0 ? `${header[i]}: ${x}` : x)", 'x'),
+ ('P6-longest-first', 'src/products/catalog.js', "names.sort((a, b) => b.name.length - a.name.length);", ''),
 ]
 survived = 0
 for name, f, old, new in M:

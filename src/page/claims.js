@@ -1,0 +1,116 @@
+// Finds the storage numbers on a Confluence page (storage format XHTML) and
+// the product each one is about. Each claim keeps the text the resolver needs:
+// for a table row, every cell is prefixed with its column header, so
+// "Opened | 28 days" reads as "Opened: 28 days".
+
+import { DOMParser } from '@xmldom/xmldom';
+import { findDurations } from '../resolver/durations.js';
+import { findProducts } from '../products/catalog.js';
+
+const BLOCKS = new Set(['p', 'li', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'td', 'th', 'tr', 'br', 'div', 'table', 'ul', 'ol', 'blockquote', 'pre']);
+const kids = (n) => Array.from(n.childNodes ?? []).filter((c) => c.nodeType === 1);
+const name = (n) => (n.localName || n.nodeName || '').toLowerCase().replace(/^.*:/, '');
+
+function textOf(node) {
+  if (node.nodeType === 3 || node.nodeType === 4) return node.nodeValue;
+  if (node.nodeType !== 1) return '';
+  const inner = Array.from(node.childNodes).map(textOf).join('');
+  return BLOCKS.has(name(node)) ? ` ${inner} ` : inner;
+}
+const clean = (s) => s.replace(/ /g, ' ').replace(/[®™]/g, '').replace(/\s+/g, ' ').trim();
+
+// A storage number: a duration in a sentence that talks about storage.
+const STORAGE = /\bstor(?:e|ed|age|ing)\b|refrigerat|fridge|room temp|\bRT\b|discard|throw away|expir|use within|used within|in[- ]?use|unopened|opened|open\b|first use|stable|temperature|°|\bkeep\b|\bkept\b|beyond[- ]use|BUD\b/i;
+
+/**
+ * Pull the text segments out of a storage-format page: paragraphs and list
+ * items as they are, table rows as "header: cell | header: cell".
+ * @returns {{kind:'text'|'row', text:string, heading:string}[]}
+ */
+export function pageSegments(storageXhtml) {
+  const doc = new DOMParser({ onError: () => {} }).parseFromString(`<root>${storageXhtml}</root>`, 'text/html');
+  const segments = [];
+  let heading = '';
+  const walk = (node) => {
+    for (const c of kids(node)) {
+      const n = name(c);
+      if (/^h[1-6]$/.test(n)) {
+        heading = clean(textOf(c));
+      } else if (n === 'table') {
+        table(c);
+      } else if (n === 'p' || (n === 'li' && !kids(c).some((k) => ['ul', 'ol', 'p'].includes(name(k))))) {
+        const t = clean(textOf(c));
+        if (t) segments.push({ kind: 'text', text: t, heading });
+      } else {
+        walk(c);
+      }
+    }
+  };
+  const table = (t) => {
+    const rows = [];
+    const collect = (n) => kids(n).forEach((c) => (name(c) === 'tr' ? rows.push(c) : name(c) !== 'table' && collect(c)));
+    collect(t);
+    let header = null;
+    for (const tr of rows) {
+      const cells = kids(tr).filter((c) => ['td', 'th'].includes(name(c)));
+      const texts = cells.map((c) => clean(textOf(c)));
+      const isHeader = cells.length && cells.every((c) => name(c) === 'th');
+      if (isHeader || (!header && !texts.some((x) => findDurations(x).length))) {
+        header = texts;
+        continue;
+      }
+      const parts = texts.map((x, i) => (header?.[i] && i > 0 ? `${header[i]}: ${x}` : x)).filter(Boolean);
+      if (parts.length) segments.push({ kind: 'row', text: parts.join(' | '), heading });
+    }
+  };
+  walk(doc.documentElement);
+  return segments;
+}
+
+/**
+ * @param {{title:string, body:string}} page   body in storage format
+ * @param {ReturnType<import('../products/catalog.js').buildCatalog>} catalog
+ * @returns {{index:number, text:string, at:number, days:number, raw:string, product:{setId:string,name:string}|null, productFrom:string|null, heading:string}[]}
+ */
+export function findClaims(page, catalog) {
+  const titleProducts = findProducts(catalog, page.title ?? '');
+  const claims = [];
+  pageSegments(page.body).forEach((seg, index) => {
+    if (!STORAGE.test(seg.text) && seg.kind !== 'row') return;
+    const products = findProducts(catalog, seg.text);
+    const headingProducts = findProducts(catalog, seg.heading);
+    for (const d of findDurations(seg.text)) {
+      // The product named nearest before the number in its segment, then the
+      // heading above it, then the page title. Two different products named
+      // before the number in a plain sentence: leave it to a person.
+      const before = products.filter((p) => p.start < d.start);
+      let product = null, from = null;
+      if (products.length) {
+        // A table row is about one product; a sentence is about the product named before the number.
+        const pool = seg.kind === 'row' ? products : before;
+        if (new Set(pool.map((p) => p.setId)).size === 1) {
+          product = seg.kind === 'row' ? products[0] : before.at(-1);
+          from = seg.kind === 'row' ? 'row' : 'sentence';
+        }
+      } else {
+        const h = new Set(headingProducts.map((p) => p.setId));
+        const t = new Set(titleProducts.map((p) => p.setId));
+        if (h.size === 1) { product = headingProducts[0]; from = 'heading'; }
+        else if (h.size === 0 && t.size === 1) { product = titleProducts[0]; from = 'title'; }
+      }
+      // The resolver reads the product name too (mixes, strengths), so give it the context.
+      const prefix = product && from !== 'row' && from !== 'sentence' ? `${product.text} | ` : '';
+      claims.push({
+        index,
+        text: prefix + seg.text,
+        at: prefix.length + d.start,
+        days: d.days,
+        raw: d.raw,
+        product: product ? { setId: product.setId, name: product.name } : null,
+        productFrom: from,
+        heading: seg.heading,
+      });
+    }
+  });
+  return claims;
+}

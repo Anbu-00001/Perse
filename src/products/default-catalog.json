@@ -1,0 +1,286 @@
+[
+ {
+  "key": "admelog",
+  "setId": "0691def8-4a7b-4de3-866f-a280989f47f1",
+  "names": [
+   "ADMELOG"
+  ]
+ },
+ {
+  "key": "apidra",
+  "setId": "e7af6a7a-8046-4fb4-9979-4ec4230b23aa",
+  "names": [
+   "Apidra",
+   "Apidra SoloStar"
+  ]
+ },
+ {
+  "key": "basaglar",
+  "setId": "0ad21db3-2b1c-4ed9-a687-bdd6a74d0aae",
+  "names": [
+   "BASAGLAR KwikPen",
+   "BASAGLAR Tempo Pen",
+   "BASAGLAR"
+  ]
+ },
+ {
+  "key": "byetta",
+  "setId": "53d03c03-ebf7-418d-88a8-533eabd2ee4f",
+  "names": [
+   "Byetta"
+  ]
+ },
+ {
+  "key": "dupixent",
+  "setId": "595f437d-2729-40bb-9c62-c8ece1f82780",
+  "names": [
+   "Dupixent"
+  ]
+ },
+ {
+  "key": "etanercept",
+  "setId": "a002b40c-097d-47a5-957f-7a7b1807af7f",
+  "names": [
+   "ENBREL"
+  ]
+ },
+ {
+  "key": "fiasp",
+  "setId": "834e7efc-393f-4c55-9125-628562a8a5cf",
+  "names": [
+   "Fiasp"
+  ]
+ },
+ {
+  "key": "forteo",
+  "setId": "aae667c5-381f-4f92-93df-2ed6158d07b0",
+  "names": [
+   "Forteo"
+  ]
+ },
+ {
+  "key": "humalog",
+  "setId": "c8ecbd7a-0e22-4fc7-a503-faa58c1b6f3f",
+  "names": [
+   "Humalog",
+   "HumalogKwikPen",
+   "Humalog Junior KwikPen",
+   "Humalog Tempo Pen"
+  ]
+ },
+ {
+  "key": "humalog_mix",
+  "setId": "c73da51a-1899-45ad-b6cf-9c52c36a25dd",
+  "names": [
+   "Humalog Mix75/25",
+   "Humalog Mix75/25 KwikPen"
+  ]
+ },
+ {
+  "key": "humalog_mix5050",
+  "setId": "b34cd3ff-d0af-4852-b4ef-2a8b4a93aeae",
+  "names": [
+   "Humalog Mix50/50 KwikPen",
+   "Humalog Mix50/50"
+  ]
+ },
+ {
+  "key": "humira",
+  "setId": "608d4f0d-b19f-46d3-749a-7159aa5f933d",
+  "names": [
+   "Humira"
+  ]
+ },
+ {
+  "key": "humulin_7030",
+  "setId": "e245e0c5-b2d6-418b-baa4-1c3324292885",
+  "names": [
+   "Humulin 70/30",
+   "Humulin 70/30 KwikPen"
+  ]
+ },
+ {
+  "key": "humulin_n",
+  "setId": "f6edd793-440b-40c2-96b5-c16133b7a921",
+  "names": [
+   "Humulin N"
+  ]
+ },
+ {
+  "key": "humulin_r",
+  "setId": "b519bd83-038c-4ec5-a231-a51ec5cc291f",
+  "names": [
+   "Humulin R"
+  ]
+ },
+ {
+  "key": "humulin_r500",
+  "setId": "b60e8dd0-1d48-4dc9-87fd-e14675255e8c",
+  "names": [
+   "HumulinR U-500",
+   "HumulinR U-500 KwikPen"
+  ]
+ },
+ {
+  "key": "lantus",
+  "setId": "d5e07a0c-7e14-4756-9152-9fea485d654a",
+  "names": [
+   "Lantus",
+   "Lantus Solostar"
+  ]
+ },
+ {
+  "key": "levemir_asm",
+  "setId": "82192527-99aa-4b53-8ce9-9173668d309c",
+  "names": [
+   "Levemir"
+  ]
+ },
+ {
+  "key": "lovenox",
+  "setId": "5017a927-2a24-4f27-89f9-27c805bf7d59",
+  "names": [
+   "Lovenox"
+  ]
+ },
+ {
+  "key": "lyumjev",
+  "setId": "c5a056e2-b568-4ca6-9ed8-79c010942d00",
+  "names": [
+   "LYUMJEV",
+   "LYUMJEV KwikPen",
+   "LYUMJEVJunior KwikPen",
+   "LYUMJEVTempo Pen"
+  ]
+ },
+ {
+  "key": "mounjaro",
+  "setId": "d2d7da5d-ad07-4228-955f-cf7e355c8cc0",
+  "names": [
+   "Mounjaro",
+   "Mounjaro KwikPen"
+  ]
+ },
+ {
+  "key": "neulasta",
+  "setId": "fdfe5d72-6b80-435a-afa4-c5d74dd852ce",
+  "names": [
+   "Neulasta"
+  ]
+ },
+ {
+  "key": "neupogen",
+  "setId": "97cc73cc-b5b7-458a-a933-77b00523e193",
+  "names": [
+   "NEUPOGEN"
+  ]
+ },
+ {
+  "key": "novolin_7030",
+  "setId": "508a2763-3cb7-4be5-9e53-544e84cd9b1f",
+  "names": [
+   "Novolin70/30"
+  ]
+ },
+ {
+  "key": "novolin_n",
+  "setId": "82f1445c-b2c6-445a-82cf-ba8825fac776",
+  "names": [
+   "NovolinN"
+  ]
+ },
+ {
+  "key": "novolin_r",
+  "setId": "aee7f1f3-612c-4027-8ce9-4fd1f41eed71",
+  "names": [
+   "NovolinR"
+  ]
+ },
+ {
+  "key": "novolog",
+  "setId": "3a1e73a2-3009-40d0-876c-b4cb2be56fc5",
+  "names": [
+   "NOVOLOG"
+  ]
+ },
+ {
+  "key": "novolog_mix",
+  "setId": "1861fcee-7673-4afe-a206-08fa05c0add2",
+  "names": [
+   "NovoLog Mix 70/30"
+  ]
+ },
+ {
+  "key": "ozempic",
+  "setId": "adec4fd2-6858-4c99-91d4-531f5f2a2d79",
+  "names": [
+   "Ozempic"
+  ]
+ },
+ {
+  "key": "prolia",
+  "setId": "49e5afe9-a0c7-40c4-af9f-f287a80c5c88",
+  "names": [
+   "Prolia"
+  ]
+ },
+ {
+  "key": "toujeo",
+  "setId": "c9561d96-124d-48ca-982f-0aa1575bff36",
+  "names": [
+   "TOUJEO",
+   "TOUJEO Max"
+  ]
+ },
+ {
+  "key": "tresiba",
+  "setId": "456c5e87-3dfd-46fa-8ac0-c6128d4c97c6",
+  "names": [
+   "Tresiba"
+  ]
+ },
+ {
+  "key": "trulicity",
+  "setId": "463050bd-2b1c-40f5-b3c3-0a04bb433309",
+  "names": [
+   "Trulicity"
+  ]
+ },
+ {
+  "key": "victoza",
+  "setId": "5a9ef4ea-c76a-4d34-a604-27c5b505f5a4",
+  "names": [
+   "Victoza"
+  ]
+ },
+ {
+  "key": "wegovy",
+  "setId": "ee06186f-2aa3-4990-a760-757579d8f77b",
+  "names": [
+   "WEGOVY"
+  ]
+ },
+ {
+  "key": "xalatan",
+  "setId": "a98595b3-9f47-48e0-b18d-550a2095f264",
+  "names": [
+   "XALATAN"
+  ]
+ },
+ {
+  "key": "xgeva",
+  "setId": "628f0998-1206-4001-aeee-18133aa9f3bf",
+  "names": [
+   "XGEVA"
+  ]
+ },
+ {
+  "key": "zepbound",
+  "setId": "487cd7e7-434c-4925-99fa-aa80b1cc776b",
+  "names": [
+   "ZEPBOUND",
+   "Zepbound",
+   "Zepbound KwikPen"
+  ]
+ }
+]
