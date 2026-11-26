@@ -44,6 +44,7 @@ export async function checkPage(page, { catalog, labels, store, now = () => Date
         quotes: (t.current?.forms ?? []).flatMap((f) => f.lines.map((l) => l.quote)).slice(0, 4),
         otherLine: t.otherLine?.quote ?? t.current?.otherLine?.quote ?? null,
         versionsRead: t.versionsRead,
+        temperature: t.temperature ?? null,
       });
     } catch (e) {
       findings.push({ ...base, verdict: VERDICT.NEEDS_MANUAL, code: 'LABEL_UNAVAILABLE', message: `The label could not be read just now (${String(e.message).slice(0, 120)}). Perse will try again.` });
@@ -73,7 +74,7 @@ export async function checkPage(page, { catalog, labels, store, now = () => Date
 export function bylineTitle(record) {
   if (!record) return 'Perse: not checked yet';
   const c = record.counts ?? {};
-  const wrong = (c[VERDICT.STALE] ?? 0) + (c[VERDICT.NOT_IN_LABEL] ?? 0) + (c[VERDICT.RIGHT_FOR_ANOTHER_LINE] ?? 0);
+  const wrong = (c[VERDICT.STALE] ?? 0) + (c[VERDICT.NOT_IN_LABEL] ?? 0) + (c[VERDICT.RIGHT_FOR_ANOTHER_LINE] ?? 0) + (c[VERDICT.WARMER_THAN_LABEL] ?? 0);
   const manual = c[VERDICT.NEEDS_MANUAL] ?? 0;
   const total = record.findings.filter((f) => f.verdict !== 'dismissed').length;
   if (!total) return 'Perse: no storage numbers';

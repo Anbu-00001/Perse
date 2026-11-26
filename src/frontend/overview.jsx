@@ -6,6 +6,7 @@ const VERDICT_LABEL = {
   stale: 'Out of date',
   not_in_label: 'Not in label',
   right_for_another_line: 'Right for another form',
+  warmer_than_label: 'Too warm for the label',
   needs_manual_verification: 'Needs Manual Verification',
 };
 const EFFECT = { stricter_than_label: 'Waste', looser_than_label: 'Patient risk' };

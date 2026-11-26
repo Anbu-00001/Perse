@@ -4,7 +4,8 @@
 
 import { parseSpl } from '../resolver/spl.js';
 import { resolveClaim, STATUS } from '../resolver/resolve.js';
-import { traceClaim } from '../history/timeline.js';
+import { traceClaim, VERDICT, DIRECTION } from '../history/timeline.js';
+import { checkTemperature } from '../resolver/temperature.js';
 import { currentLabelXml, versionHistory, archivedVersionXml } from '../dailymed/client.js';
 
 const DAY = 24 * 60 * 60 * 1000;
@@ -81,7 +82,13 @@ export function labelService({ store, fetch, now = () => Date.now() }) {
     const toVersion = (r) => ({ version: r.version ?? r.label.version, effectiveDate: r.label.effectiveDate, publishedDate: r.publishedDate ?? undefined, label: r.label });
     const today = resolveClaim(claim, cur.label);
     const formGone = ['FORM_NOT_IN_LABEL', 'NO_LINE'].includes(today.code);
-    if (today.status === STATUS.CURRENT || (today.status === STATUS.NEEDS_MANUAL && !formGone)) {
+    if (today.status === STATUS.CURRENT) {
+      const t = traceClaim(claim, [toVersion(cur)]);
+      const temperature = checkTemperature(claim, cur.label);
+      if (temperature) return { ...t, verdict: VERDICT.WARMER_THAN_LABEL, direction: DIRECTION.LOOSER, temperature, message: temperature.message, versionsRead: 1 };
+      return { ...t, versionsRead: 1 };
+    }
+    if (today.status === STATUS.NEEDS_MANUAL && !formGone) {
       return { ...traceClaim(claim, [toVersion(cur)]), versionsRead: 1 };
     }
     const held = [toVersion(cur)];

@@ -8,6 +8,7 @@ const LOOK = {
   not_in_label: { label: 'Not in label', appearance: 'removed' },
   right_for_another_line: { label: 'Right for another form', appearance: 'moved' },
   needs_manual_verification: { label: 'Needs Manual Verification', appearance: 'inprogress' },
+  warmer_than_label: { label: 'Too warm for the label', appearance: 'removed' },
   dismissed: { label: 'Not a drug number', appearance: 'default' },
 };
 const EFFECT = { stricter_than_label: 'Stricter than the label: good medicine is thrown away.', looser_than_label: 'Looser than the label: medicine may be used after it should be thrown away.' };

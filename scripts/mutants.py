@@ -41,6 +41,12 @@ M = [
  ('A5-label-cache', 'src/app/labels.js', "if (refresh || !rec || now() - rec.checkedAt > DAY) {", 'if (true) {'),
  ('A6-dismissed', 'src/app/check.js', "if (dismissed.has(id)) {", 'if (false) {'),
  ('A7-narrow-reopen', 'src/app/watch.js', "if (newest.version > heldVersion) {", 'if (true) {'),
+ ('T1-fridge', 'src/resolver/temperature.js', "const ROOM_MIN_C = 10;", 'const ROOM_MIN_C = 0;'),
+ ('T2-special', 'src/resolver/temperature.js', "    .filter((q) => !SPECIAL.has(detectCondition(q).use));", ';'),
+ ('T3-slack', 'src/resolver/temperature.js', "if (pageMax.c <= labelMax.c + 0.6) return null;", 'if (pageMax.c < labelMax.c) return null;'),
+ ('T4-howsupplied', 'src/resolver/temperature.js', "...String(label.nameText ?? '').split(", '...[].concat('),
+ ('T5-range-top', 'src/resolver/temperature.js', "const c = toC(Number(m[3]), m[4]);", 'const c = toC(Number(m[1]), m[4]);'),
+ ('T6-wired', 'src/app/labels.js', "if (temperature) return", 'if (false) return'),
  ('A8-use-keys', 'src/app/watch.js', "listKeys(`use:${setId}:`)", "listKeys('use:')"),
 ]
 survived = 0

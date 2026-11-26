@@ -133,7 +133,7 @@ resolver.define('overview', async () => {
   const pages = (await store.list('page:')).map((r) => r.value);
   const rows = [];
   for (const p of pages) for (const f of p.findings ?? []) rows.push({ pageId: p.pageId, pageTitle: p.title, checkedAt: p.checkedAt, ...f });
-  const open = rows.filter((r) => [VERDICT.STALE, VERDICT.NOT_IN_LABEL, VERDICT.RIGHT_FOR_ANOTHER_LINE].includes(r.verdict));
+  const open = rows.filter((r) => [VERDICT.STALE, VERDICT.NOT_IN_LABEL, VERDICT.RIGHT_FOR_ANOTHER_LINE, VERDICT.WARMER_THAN_LABEL].includes(r.verdict));
   return {
     pages: pages.length,
     numbers: rows.filter((r) => r.verdict !== 'dismissed').length,

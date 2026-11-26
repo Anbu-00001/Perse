@@ -1,0 +1,58 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { parseSpl, resolveClaim, STATUS } from '../src/resolver/index.js';
+import { findCeilings, checkTemperature } from '../src/resolver/temperature.js';
+import { labelService } from '../src/app/labels.js';
+import { checkPage, bylineTitle } from '../src/app/check.js';
+import { buildCatalog } from '../src/products/catalog.js';
+import { VERDICT, DIRECTION } from '../src/history/timeline.js';
+
+const fx = (f) => readFileSync(new URL(`./fixtures/labels/${f}`, import.meta.url), 'utf8');
+const APIDRA = parseSpl(fx('apidra-v28.xml'));
+const ADMELOG = parseSpl(fx('admelog-v11.xml'));
+const near = (cs) => cs.map((x) => Math.round(x.c));
+
+test('room-temperature limits are read in either scale; fridge ranges are not limits', () => {
+  assert.deepEqual(near(findCeilings('Store at 20°C to 25°C (68°F to 77°F)')), [25, 25]);
+  assert.deepEqual(near(findCeilings('stored at room temp up to 86 F')), [30]);
+  assert.deepEqual(near(findCeilings('After first use, keep at a temperature not to exceed 77°F (25°C).')), [25]);
+  assert.deepEqual(near(findCeilings('keep your pen at a temperature cooler than 77°F')), [25]);
+  assert.deepEqual(findCeilings('Store in the refrigerator at 36°F to 46°F (2°C to 8°C).'), []);
+});
+
+const SOLOSTAR_86 = 'Apidra SoloStar pen: once opened, keep at room temperature up to 86 F and discard after 28 days.';
+
+test('right days, too warm: Apidra allows 77 °F, the page says 86 °F (a real 2025 chart error)', () => {
+  assert.equal(resolveClaim({ text: SOLOSTAR_86, days: 28 }, APIDRA).status, STATUS.CURRENT);
+  const t = checkTemperature({ text: SOLOSTAR_86 }, APIDRA);
+  assert.equal(t.label, '77°F (25°C)');
+  assert.equal(t.page, '86°F (30°C)');
+  assert.match(t.quote, /77/);
+});
+
+test('the pump limit (98.6 °F) does not excuse a warm room limit for a pen', () => {
+  assert.ok(APIDRA.lines.some((l) => /98\.6/.test(l.quote)), 'fixture has the pump line');
+  assert.ok(checkTemperature({ text: SOLOSTAR_86 }, APIDRA));
+});
+
+test('no alarm when the label allows the page limit, or the page gives none', () => {
+  assert.equal(checkTemperature({ text: 'Admelog pen: room temperature up to 86°F (30°C) for 28 days.' }, ADMELOG), null);
+  assert.equal(checkTemperature({ text: 'Apidra SoloStar pen: room temperature, 28 days.' }, APIDRA), null);
+  assert.equal(checkTemperature({ text: 'Apidra SoloStar pen: below 25°C for 28 days.' }, APIDRA), null);
+});
+
+test('in the app the finding is "too warm", counted as out of date, with patient risk', async () => {
+  const m = new Map();
+  const store = { get: async (k) => structuredClone(m.get(k)), set: async (k, v) => { m.set(k, structuredClone(v)); }, delete: async (k) => { m.delete(k); }, list: async (p) => [...m].filter(([k]) => k.startsWith(p)).map(([key, value]) => ({ key, value })) };
+  const fetch = async (url) => (url.includes('history.json')
+    ? { ok: true, status: 200, json: async () => ({ data: { history: [{ spl_version: APIDRA.version, published_date: 'pub' }] }, metadata: { total_pages: 1 } }) }
+    : { ok: true, status: 200, text: async () => fx('apidra-v28.xml') });
+  const catalog = buildCatalog([{ key: 'apidra', setId: APIDRA.setId, names: ['Apidra'] }]);
+  const rec = await checkPage({ pageId: '7', title: 'Insulin', spaceId: 's', version: 1, body: `<p>${SOLOSTAR_86}</p>` }, { catalog, labels: labelService({ store, fetch }), store });
+  const f = rec.findings[0];
+  assert.equal(f.verdict, VERDICT.WARMER_THAN_LABEL);
+  assert.equal(f.direction, DIRECTION.LOOSER);
+  assert.equal(f.temperature.label, '77°F (25°C)');
+  assert.equal(bylineTitle(rec), 'Perse: 1 out of date');
+});
