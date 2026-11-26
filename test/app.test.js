@@ -53,10 +53,39 @@ test('a stale number gets its dated window and its direction; history is read on
   assert.equal(stale.since.lastRight.date, 'pub-198');
   assert.equal(stale.direction, 'stricter_than_label');
   assert.equal(current.verdict, VERDICT.CURRENT);
-  // walked back 199 then 198, and stopped: 196 was never downloaded
-  assert.ok(!dm.calls.some((u) => u.includes('version=196')));
+  // oldest kept (196) matched, then one bisection step each way: 3 reads, no more
+  assert.ok(dm.calls.filter((u) => u.includes('getFile.cfm')).length <= 3);
   assert.equal(bylineTitle(rec), 'Perse: 1 out of date');
   assert.ok(store.m.has(`use:${ENBREL}:101`));
+});
+
+// A long history: versions 180-198 say what v198 says, 199-217 what v199 says.
+function longHistory({ missing = [] } = {}) {
+  const listed = [218, ...Array.from({ length: 38 }, (_, i) => 217 - i)];
+  const archived = {};
+  for (const v of listed.slice(1)) if (!missing.includes(v)) archived[v] = v <= 198 ? 'etanercept-v198.xml' : 'etanercept-v199.xml';
+  return fakeDailyMed({ listed, archived });
+}
+const SYRINGE_14 = '<p>Enbrel single-dose prefilled syringe: room temperature up to 14 days.</p>';
+
+test('a change 19 versions back is found by bisection in a few reads, with the exact neighbouring pair', async () => {
+  const store = memoryStore();
+  const dm = longHistory();
+  const rec = await checkPage(page(SYRINGE_14), { catalog, labels: labelService({ store, fetch: dm.fetch }), store });
+  const f = rec.findings[0];
+  assert.equal(f.verdict, VERDICT.STALE);
+  assert.deepEqual([f.since.lastRight.version, f.since.firstWrong.version], [198, 199]);
+  const reads = dm.calls.filter((u) => u.includes('getFile.cfm')).length;
+  assert.ok(reads <= 7, `read ${reads} versions`);
+});
+
+test('a version DailyMed does not keep is stepped over; the window widens to the next kept version', async () => {
+  const store = memoryStore();
+  const dm = longHistory({ missing: [199] });
+  const rec = await checkPage(page(SYRINGE_14), { catalog, labels: labelService({ store, fetch: dm.fetch }), store });
+  const f = rec.findings[0];
+  assert.equal(f.verdict, VERDICT.STALE);
+  assert.deepEqual([f.since.lastRight.version, f.since.firstWrong.version], [198, 200]);
 });
 
 test('a second check uses the stored labels instead of downloading again', async () => {

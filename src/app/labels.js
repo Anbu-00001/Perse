@@ -8,7 +8,8 @@ import { traceClaim } from '../history/timeline.js';
 import { currentLabelXml, versionHistory, archivedVersionXml } from '../dailymed/client.js';
 
 const DAY = 24 * 60 * 60 * 1000;
-// How many older versions to read back when looking for the version a number matched.
+// The most older versions read for one number. A bisection needs about
+// log2(listed) + 1 reads, so 12 covers any history DailyMed lists.
 export const MAX_VERSIONS_BACK = 12;
 
 const slim = (label) => ({
@@ -62,7 +63,7 @@ export function labelService({ store, fetch, now = () => Date.now() }) {
     let rec = await store.get(key);
     if (!rec) {
       const xml = await archivedVersionXml(fetch, setId, v);
-      rec = xml ? { label: slim(parseSpl(xml)), publishedDate } : { missing: true };
+      rec = xml ? { version: v, label: slim(parseSpl(xml)), publishedDate } : { missing: true };
       await store.set(key, rec);
     }
     memo.set(key, rec);
@@ -71,28 +72,70 @@ export function labelService({ store, fetch, now = () => Date.now() }) {
 
   /**
    * Verdict for one number, with history only when today's label disagrees.
-   * Walks back from the newest version until the number matches or the cap is hit.
+   * If the oldest listed version matches, bisect between it and today's label:
+   * every version read that matched is older than every version read that did
+   * not, so the last match and the next version read form a true window.
+   * Otherwise read back from the newest version, one by one, up to the cap.
    */
   async function verdict(claim, setId) {
     const cur = await current(setId);
-    const toVersion = (r) => ({ version: r.label.version, effectiveDate: r.label.effectiveDate, publishedDate: r.publishedDate ?? undefined, label: r.label });
-    const now = resolveClaim(claim, cur.label);
-    const formGone = ['FORM_NOT_IN_LABEL', 'NO_LINE'].includes(now.code);
-    if (now.status === STATUS.CURRENT || (now.status === STATUS.NEEDS_MANUAL && !formGone)) {
+    const toVersion = (r) => ({ version: r.version ?? r.label.version, effectiveDate: r.label.effectiveDate, publishedDate: r.publishedDate ?? undefined, label: r.label });
+    const today = resolveClaim(claim, cur.label);
+    const formGone = ['FORM_NOT_IN_LABEL', 'NO_LINE'].includes(today.code);
+    if (today.status === STATUS.CURRENT || (today.status === STATUS.NEEDS_MANUAL && !formGone)) {
       return { ...traceClaim(claim, [toVersion(cur)]), versionsRead: 1 };
     }
     const held = [toVersion(cur)];
-    const listed = (await history(setId)).versions.filter((v) => v.version < cur.label.version).sort((a, b) => b.version - a.version);
-    let read = 0;
-    for (const v of listed) {
-      if (read >= MAX_VERSIONS_BACK) break;
-      const rec = await version(setId, v.version, v.publishedDate);
-      read += 1;
-      if (rec.missing) continue;
-      held.push(toVersion(rec));
-      if (resolveClaim(claim, rec.label).status === STATUS.CURRENT) break;
+    const listed = (await history(setId)).versions.filter((v) => v.version < cur.label.version).sort((a, b) => a.version - b.version);
+    let tries = 0;
+    const tried = new Map(); // index -> true (matched) | false (did not) | null (not kept by DailyMed)
+    const probe = async (i) => {
+      if (tried.has(i)) return tried.get(i);
+      if (tries >= MAX_VERSIONS_BACK) return undefined;
+      tries += 1;
+      const rec = await version(setId, listed[i].version, listed[i].publishedDate);
+      let hit = null;
+      if (!rec.missing) {
+        held.push(toVersion(rec));
+        hit = resolveClaim(claim, rec.label).status === STATUS.CURRENT;
+      }
+      tried.set(i, hit);
+      return hit;
+    };
+
+    // The oldest version DailyMed still keeps (skipping up to 3 it does not).
+    let lo = -1;
+    for (let i = 0; i < Math.min(3, listed.length); i += 1) {
+      const hit = await probe(i);
+      if (hit === null) continue;
+      if (hit) lo = i;
+      break;
     }
-    return { ...traceClaim(claim, held), versionsRead: held.length, versionsTried: read + 1 };
+
+    if (lo >= 0) {
+      let hi = listed.length; // today's label, which does not match
+      while (hi - lo > 1 && tries < MAX_VERSIONS_BACK) {
+        const mid = (lo + hi) >> 1;
+        // nearest index to mid between lo and hi that DailyMed keeps
+        let pick = -1;
+        for (let d = 0; d < hi - lo && pick < 0; d += 1) {
+          for (const j of [mid + d, mid - d]) {
+            if (j > lo && j < hi && tried.get(j) !== null) { pick = j; break; }
+          }
+        }
+        if (pick < 0) break;
+        const hit = await probe(pick);
+        if (hit === undefined) break;
+        if (hit === null) continue;
+        if (hit) lo = pick; else hi = pick;
+      }
+    } else {
+      for (let i = listed.length - 1; i >= 0; i -= 1) {
+        const hit = await probe(i);
+        if (hit === undefined || hit) break;
+      }
+    }
+    return { ...traceClaim(claim, held), versionsRead: held.length, versionsTried: tries + 1 };
   }
 
   return { current, history, version, verdict };

@@ -2,9 +2,9 @@
 // modules (src/resolver, src/history, src/page, src/app) and is tested
 // outside Forge; this file only connects them to Confluence and storage.
 
-import api, { route, assumeTrustedRoute } from '@forge/api';
+import apiModule, { route, assumeTrustedRoute } from '@forge/api';
 import { kvs, WhereConditions } from '@forge/kvs';
-import Resolver from '@forge/resolver';
+import ResolverModule from '@forge/resolver';
 import { Queue } from '@forge/events';
 import defaultCatalog from './products/default-catalog.json';
 import { buildCatalog } from './products/catalog.js';
@@ -13,6 +13,10 @@ import { checkPage, bylineTitle } from './app/check.js';
 import { runWatch } from './app/watch.js';
 import { versionHistory } from './dailymed/client.js';
 import { VERDICT } from './history/timeline.js';
+
+// In ESM the bundler hands over the CommonJS exports object, not its default.
+const api = apiModule.default ?? apiModule;
+const Resolver = ResolverModule.default ?? ResolverModule;
 
 const queue = new Queue({ key: 'perse-checks' });
 const fetch = (url, opts) => api.fetch(url, opts);
@@ -60,13 +64,15 @@ async function checkOne(pageId) {
 
 export async function onPageEvent(event) {
   const pageId = event?.content?.id;
+  console.log(`page event ${event?.eventType} for ${pageId}`);
   if (pageId) await enqueue({ kind: 'check-page', pageId: String(pageId), reason: event?.eventType ?? 'page event' });
 }
 
 export async function checkWorker(event) {
   const body = event?.body ?? event?.payload ?? {};
   if (body.kind === 'check-page') {
-    await checkOne(body.pageId);
+    const rec = await checkOne(body.pageId);
+    console.log(`checked page ${body.pageId} (${body.reason}): ${JSON.stringify(rec.counts)}`);
   } else if (body.kind === 'check-space') {
     let url = route`/wiki/api/v2/spaces/${body.spaceId}/pages?limit=100&status=current`;
     for (let n = 0; url && n < 10; n += 1) {

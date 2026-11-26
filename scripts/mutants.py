@@ -33,10 +33,18 @@ M = [
  ('P4-storage-filter', 'src/page/claims.js', "if (!STORAGE.test(seg.text) && seg.kind !== 'row') return;", ''),
  ('P5-header-prefix', 'src/page/claims.js', "(header?.[i] && i > 0 ? `${header[i]}: ${x}` : x)", 'x'),
  ('P6-longest-first', 'src/products/catalog.js', "names.sort((a, b) => b.name.length - a.name.length);", ''),
+ ('A1-bisect-direction', 'src/app/labels.js', "if (hit) lo = pick; else hi = pick;", 'if (hit) hi = pick; else lo = pick;'),
+ ('A2-oldest-anchor', 'src/app/labels.js', "if (hit) lo = i;\n      break;", 'break;'),
+ ('A3-missing-skip', 'src/app/labels.js', "if (hit === null) continue;\n        if (hit) lo", 'if (hit) lo'),
+ ('A4-cap', 'src/app/labels.js', "if (tries >= MAX_VERSIONS_BACK) return undefined;", ''),
+ ('A5-label-cache', 'src/app/labels.js', "if (refresh || !rec || now() - rec.checkedAt > DAY) {", 'if (true) {'),
+ ('A6-dismissed', 'src/app/check.js', "if (dismissed.has(id)) {", 'if (false) {'),
+ ('A7-narrow-reopen', 'src/app/watch.js', "if (newest.version > heldVersion) {", 'if (true) {'),
+ ('A8-use-keys', 'src/app/watch.js', "listKeys(`use:${setId}:`)", "listKeys('use:')"),
 ]
 survived = 0
 for name, f, old, new in M:
-    shutil.rmtree(work, ignore_errors=True); shutil.copytree(repo, work, ignore=shutil.ignore_patterns('.git'))
+    shutil.rmtree(work, ignore_errors=True); shutil.copytree(repo, work, ignore=shutil.ignore_patterns('.git', 'node_modules', 'graphify-out')); os.symlink(os.path.abspath(os.path.join(repo, 'node_modules')), os.path.join(work, 'node_modules'))
     p = os.path.join(work, f); s = open(p).read()
     old = old.replace('\\n', '\n')
     if old not in s: print(name, 'PATCH NOT FOUND'); survived = 1; continue
