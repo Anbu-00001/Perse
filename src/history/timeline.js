@@ -1,0 +1,108 @@
+// Label version history: was a number on a page right in an older version of
+// the label, and if so, when did it stop being right?
+//
+// DailyMed archives only some versions of a label, so a change can be dated
+// only to the window between two versions we hold. The answer always says
+// which two versions those are.
+
+import { resolveClaim, STATUS } from '../resolver/resolve.js';
+import { showDays } from '../resolver/durations.js';
+
+export const VERDICT = {
+  CURRENT: 'current',
+  STALE: 'stale',
+  NOT_IN_LABEL: 'not_in_label',
+  RIGHT_FOR_ANOTHER_LINE: 'right_for_another_line',
+  NEEDS_MANUAL: 'needs_manual_verification',
+};
+
+// The page allows longer than the label: medicine may be used after it should
+// have been thrown away (patient risk). Shorter: good medicine is thrown away (waste).
+export const DIRECTION = { LOOSER: 'looser_than_label', STRICTER: 'stricter_than_label' };
+
+const at = (v) => ({ version: v.version, date: v.date });
+
+function directionOf(days, result) {
+  const mismatch = result.forms?.find((f) => f.status === STATUS.MISMATCH && typeof f.value === 'number');
+  if (!mismatch) return { direction: null, labelDays: null };
+  return {
+    direction: days > mismatch.value ? DIRECTION.LOOSER : DIRECTION.STRICTER,
+    labelDays: mismatch.value,
+  };
+}
+
+/**
+ * @param {{text:string, days:number, at?:number}} claim
+ * @param {{version:number, effectiveDate:string, publishedDate?:string, label:object}[]} versions  any order; the highest version is taken as current
+ */
+export function traceClaim(claim, versions) {
+  if (!versions.length) throw new Error('no label versions');
+  const runs = [...versions]
+    .sort((a, b) => a.version - b.version)
+    // Prefer the date DailyMed published the version (from its history list):
+    // the label file's own effective date can be months earlier.
+    .map((v) => ({ version: v.version, date: v.publishedDate ?? v.effectiveDate, result: resolveClaim(claim, v.label) }));
+  const current = runs.at(-1);
+  const history = runs.map((r) => ({ version: r.version, date: r.date, status: r.result.status, code: r.result.code }));
+  const held = `the ${runs.length} label version${runs.length > 1 ? 's' : ''} we hold (${runs[0].date} to ${current.date})`;
+  const base = { days: claim.days, current: current.result, history };
+
+  if (current.result.status === STATUS.CURRENT) {
+    return { ...base, verdict: VERDICT.CURRENT, message: current.result.message, direction: null };
+  }
+
+  // The newest version where the page's number was right, and the next version we hold after it.
+  let last = -1;
+  for (let i = runs.length - 2; i >= 0; i -= 1) {
+    if (runs[i].result.status === STATUS.CURRENT) { last = i; break; }
+  }
+
+  // The page names something the label cannot settle today (no form named,
+  // two forms with different limits ...) and it never matched before either:
+  // a person has to look.
+  const formGone = ['FORM_NOT_IN_LABEL', 'NO_LINE'].includes(current.result.code);
+  if (current.result.status === STATUS.NEEDS_MANUAL && !(formGone && last >= 0)) {
+    return { ...base, verdict: VERDICT.NEEDS_MANUAL, message: current.result.message, direction: null };
+  }
+
+  const { direction, labelDays } = directionOf(claim.days, current.result);
+  const effect = direction === DIRECTION.LOOSER
+    ? ` The page allows longer than the label (${showDays(claim.days)} vs ${showDays(labelDays)}): medicine may be used after it should be thrown away.`
+    : direction === DIRECTION.STRICTER
+      ? ` The page is stricter than the label (${showDays(claim.days)} vs ${showDays(labelDays)}): good medicine is thrown away.`
+      : '';
+
+  if (last >= 0) {
+    const was = runs[last], next = runs[last + 1];
+    const what = formGone
+      ? 'the label no longer gives this number for this form'
+      : `the label changed to ${showDays(labelDays)}`;
+    return {
+      ...base,
+      verdict: VERDICT.STALE,
+      since: { lastRight: at(was), firstWrong: at(next) },
+      direction,
+      labelDays,
+      message: `Out of date: the page matched label version ${was.version} (${was.date}); ${what} by version ${next.version} (${next.date}).${effect}`,
+    };
+  }
+
+  if (current.result.code === 'RIGHT_FOR_ANOTHER_LINE') {
+    return {
+      ...base,
+      verdict: VERDICT.RIGHT_FOR_ANOTHER_LINE,
+      direction,
+      labelDays,
+      otherLine: current.result.otherLine,
+      message: `${current.result.message}${effect}`,
+    };
+  }
+
+  return {
+    ...base,
+    verdict: VERDICT.NOT_IN_LABEL,
+    direction,
+    labelDays,
+    message: `The page's ${showDays(claim.days)} is not in any of ${held}.${effect}`,
+  };
+}

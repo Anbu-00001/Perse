@@ -9,6 +9,7 @@
     "mutants": "python3 scripts/mutants.py ."
   },
   "dependencies": {
-    "@xmldom/xmldom": "0.8.10"
+    "@xmldom/xmldom": "0.8.10",
+    "fflate": "^0.8.2"
   }
 }

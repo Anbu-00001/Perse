@@ -1,0 +1,51 @@
+// DailyMed access. `fetchImpl` is injected so the same code runs in Forge
+// (api.fetch) and in tests (a fake).
+//
+// - The current version of a label: /services/v2/spls/{setid}.xml
+// - The version list: /services/v2/spls/{setid}/history.json. It lists only some
+//   version numbers and can lag the current version.
+// - An older version: getFile.cfm?type=zip&setid=&version=. DailyMed keeps only
+//   some versions; a missing one is reported as null, never guessed.
+
+import { unzipSync, strFromU8 } from 'fflate';
+
+const BASE = 'https://dailymed.nlm.nih.gov/dailymed';
+const MAX_ZIP_BYTES = 60_000_000;
+
+async function get(fetchImpl, url) {
+  const res = await fetchImpl(url, { headers: { Accept: '*/*' } });
+  return res;
+}
+
+export async function currentLabelXml(fetchImpl, setId) {
+  const res = await get(fetchImpl, `${BASE}/services/v2/spls/${encodeURIComponent(setId)}.xml`);
+  if (!res.ok) throw new Error(`DailyMed returned ${res.status} for the current label of ${setId}`);
+  return res.text();
+}
+
+/** @returns {Promise<{version:number, publishedDate:string}[]>} newest first, as DailyMed lists them */
+export async function versionHistory(fetchImpl, setId) {
+  const out = [];
+  for (let page = 1; page <= 20; page += 1) {
+    const res = await get(fetchImpl, `${BASE}/services/v2/spls/${encodeURIComponent(setId)}/history.json?pagesize=100&page=${page}`);
+    if (!res.ok) throw new Error(`DailyMed returned ${res.status} for the history of ${setId}`);
+    const body = await res.json();
+    // Shape: { data: { spl: {...}, history: [{ spl_version, published_date }] }, metadata: { total_pages } }
+    for (const d of body.data?.history ?? []) out.push({ version: Number(d.spl_version), publishedDate: d.published_date });
+    if (!body.metadata || Number(body.metadata.total_pages) <= page) break;
+  }
+  return out;
+}
+
+/** The label XML inside DailyMed's zip for one version, or null when that version is not archived. */
+export async function archivedVersionXml(fetchImpl, setId, version) {
+  const res = await get(fetchImpl, `${BASE}/getFile.cfm?type=zip&setid=${encodeURIComponent(setId)}&version=${Number(version)}`);
+  if (res.status === 404) return null;
+  if (!res.ok) throw new Error(`DailyMed returned ${res.status} for ${setId} version ${version}`);
+  const bytes = new Uint8Array(await res.arrayBuffer());
+  if (bytes.length > MAX_ZIP_BYTES) throw new Error('label zip too large');
+  if (bytes[0] !== 0x50 || bytes[1] !== 0x4b) return null; // not a zip: DailyMed answers some missing versions with a page
+  const files = unzipSync(bytes, { filter: (f) => /\.xml$/i.test(f.name) && !f.name.includes('/') });
+  const [largest] = Object.entries(files).sort((a, b) => b[1].length - a[1].length);
+  return largest ? strFromU8(largest[1]) : null;
+}

@@ -1,0 +1,2432 @@
+<?xml version="1.0" encoding="UTF-8"?><?xml-stylesheet type="text/xsl" href="http://www.accessdata.fda.gov/spl/stylesheet/spl.xsl"?>
+<document xmlns="urn:hl7-org:v3" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="urn:hl7-org:v3 http://www.accessdata.fda.gov/spl/schema/spl.xsd">
+   <id root="cb0a27a8-3369-4092-8cf4-195c79bd7968"/>
+   <code code="34391-3" codeSystem="2.16.840.1.113883.6.1" displayName="HUMAN PRESCRIPTION DRUG LABEL"/>
+   <title>HUMALOG<sup>®</sup> Mix50/50<sup>TM </sup>
+      <br/>50% INSULIN LISPRO PROTAMINE SUSPENSION AND<br/>50% INSULIN LISPRO INJECTION<br/>(rDNA ORIGIN)<br/>100 UNITS PER ML (U-100)
+</title>
+   <effectiveTime value="20171120"/>
+   <setId root="b34cd3ff-d0af-4852-b4ef-2a8b4a93aeae"/>
+   <versionNumber value="36"/>
+   <author>
+      <time/>
+      <assignedEntity>
+         <representedOrganization>
+            <id extension="006421325" root="1.3.6.1.4.1.519.1"/>
+            <name>Eli Lilly and Company</name>
+            <assignedEntity>
+               <assignedOrganization/>
+            </assignedEntity>
+         </representedOrganization>
+      </assignedEntity>
+   </author>
+   <component>
+      <structuredBody>
+         <component>
+            <section ID="dcl-dpl">
+               <id root="25167c02-45d0-4690-bebc-600f67e41691"/>
+               <code code="48780-1" codeSystem="2.16.840.1.113883.6.1" displayName="SPL PRODUCT DATA ELEMENTS SECTION"/>
+               <effectiveTime value="20170717"/>
+               <subject>
+                  <manufacturedProduct>
+                     <manufacturedProduct>
+                        <code code="0002-7512" codeSystem="2.16.840.1.113883.6.69"/>
+                        <name>Humalog <suffix>Mix50/50
+</suffix>
+                        </name>
+                        <formCode code="C42995" codeSystem="2.16.840.1.113883.3.26.1.1" displayName="INJECTION, SUSPENSION"/>
+                        <asEntityWithGeneric>
+                           <genericMedicine>
+                              <name>Insulin lispro</name>
+                           </genericMedicine>
+                        </asEntityWithGeneric>
+                        <ingredient classCode="ACTIB">
+                           <quantity>
+                              <numerator value="100" unit="[iU]"/>
+                              <denominator unit="mL" value="1"/>
+                           </quantity>
+                           <ingredientSubstance>
+                              <code code="GFX7QIS1II" codeSystem="2.16.840.1.113883.4.9"/>
+                              <name>Insulin lispro
+</name>
+                              <activeMoiety>
+                                 <activeMoiety>
+                                    <code code="GFX7QIS1II" codeSystem="2.16.840.1.113883.4.9"/>
+                                    <name>Insulin lispro</name>
+                                 </activeMoiety>
+                              </activeMoiety>
+                           </ingredientSubstance>
+                        </ingredient>
+                        <ingredient classCode="IACT">
+                           <quantity>
+                              <numerator unit="mg" value="0.19"/>
+                              <denominator unit="mL" value="1"/>
+                           </quantity>
+                           <ingredientSubstance>
+                              <code code="0DE9724IHC" codeSystem="2.16.840.1.113883.4.9"/>
+                              <name>Protamine sulfate</name>
+                           </ingredientSubstance>
+                        </ingredient>
+                        <ingredient classCode="IACT">
+                           <quantity>
+                              <numerator unit="mg" value="16"/>
+                              <denominator unit="mL" value="1"/>
+                           </quantity>
+                           <ingredientSubstance>
+                              <code code="PDC6A3C0OX" codeSystem="2.16.840.1.113883.4.9"/>
+                              <name>Glycerin</name>
+                           </ingredientSubstance>
+                        </ingredient>
+                        <ingredient classCode="IACT">
+                           <quantity>
+                              <numerator unit="mg" value="3.78"/>
+                              <denominator unit="mL" value="1"/>
+                           </quantity>
+                           <ingredientSubstance>
+                              <code code="GR686LBA74" codeSystem="2.16.840.1.113883.4.9"/>
+                              <name>Sodium Phosphate, Dibasic</name>
+                           </ingredientSubstance>
+                        </ingredient>
+                        <ingredient classCode="IACT">
+                           <quantity>
+                              <numerator unit="mg" value="2.2"/>
+                              <denominator unit="mL" value="1"/>
+                           </quantity>
+                           <ingredientSubstance>
+                              <code code="GGO4Y809LO" codeSystem="2.16.840.1.113883.4.9"/>
+                              <name>Metacresol</name>
+                           </ingredientSubstance>
+                        </ingredient>
+                        <ingredient classCode="IACT">
+                           <quantity>
+                              <numerator unit="mg" value=".0305"/>
+                              <denominator unit="mL" value="1"/>
+                           </quantity>
+                           <ingredientSubstance>
+                              <code code="J41CSQ7QDS" codeSystem="2.16.840.1.113883.4.9"/>
+                              <name>Zinc</name>
+                           </ingredientSubstance>
+                        </ingredient>
+                        <ingredient classCode="IACT">
+                           <quantity>
+                              <numerator unit="mg" value=".89"/>
+                              <denominator unit="mL" value="1"/>
+                           </quantity>
+                           <ingredientSubstance>
+                              <code code="339NCG44TV" codeSystem="2.16.840.1.113883.4.9"/>
+                              <name>Phenol</name>
+                           </ingredientSubstance>
+                        </ingredient>
+                        <ingredient classCode="IACT">
+                           <ingredientSubstance>
+                              <code code="059QF0KO0R" codeSystem="2.16.840.1.113883.4.9"/>
+                              <name>Water</name>
+                           </ingredientSubstance>
+                        </ingredient>
+                        <ingredient classCode="IACT">
+                           <ingredientSubstance>
+                              <code code="QTT17582CB" codeSystem="2.16.840.1.113883.4.9"/>
+                              <name>Hydrochloric acid</name>
+                           </ingredientSubstance>
+                        </ingredient>
+                        <ingredient classCode="IACT">
+                           <ingredientSubstance>
+                              <code code="55X04QC32I" codeSystem="2.16.840.1.113883.4.9"/>
+                              <name>Sodium hydroxide</name>
+                           </ingredientSubstance>
+                        </ingredient>
+                        <asContent>
+                           <quantity>
+                              <numerator unit="mL" value="10"/>
+                              <denominator value="1" unit="1"/>
+                           </quantity>
+                           <containerPackagedProduct>
+                              <code/>
+                              <formCode code="C43226" codeSystem="2.16.840.1.113883.3.26.1.1" displayName="VIAL"/>
+                              <asContent>
+                                 <quantity>
+                                    <numerator value="1" unit="1"/>
+                                    <denominator value="1" unit="1"/>
+                                 </quantity>
+                                 <containerPackagedProduct>
+                                    <code code="0002-7512-01" codeSystem="2.16.840.1.113883.6.69"/>
+                                    <formCode code="C43182" codeSystem="2.16.840.1.113883.3.26.1.1" displayName="CARTON"/>
+                                 </containerPackagedProduct>
+                                 <subjectOf>
+                                    <marketingAct>
+                                       <code code="C53292" codeSystem="2.16.840.1.113883.3.26.1.1"/>
+                                       <statusCode code="active"/>
+                                       <effectiveTime>
+                                          <low value="20060207"/>
+                                       </effectiveTime>
+                                    </marketingAct>
+                                 </subjectOf>
+                              </asContent>
+                           </containerPackagedProduct>
+                           <subjectOf>
+                              <characteristic>
+                                 <code code="SPLCMBPRDTP" codeSystem="2.16.840.1.113883.1.11.19255"/>
+                                 <value code="C112160" codeSystem="2.16.840.1.113883.3.26.1.1" xsi:type="CV" displayName="Type 0: Not a Combination Product"/>
+                              </characteristic>
+                           </subjectOf>
+                        </asContent>
+                        <asContent>
+                           <quantity>
+                              <numerator unit="mL" value="10"/>
+                              <denominator value="1" unit="1"/>
+                           </quantity>
+                           <containerPackagedProduct>
+                              <code/>
+                              <formCode code="C43226" codeSystem="2.16.840.1.113883.3.26.1.1" displayName="VIAL"/>
+                              <asContent>
+                                 <quantity>
+                                    <numerator value="1" unit="1"/>
+                                    <denominator value="1" unit="1"/>
+                                 </quantity>
+                                 <containerPackagedProduct>
+                                    <code code="0002-7512-99" codeSystem="2.16.840.1.113883.6.69"/>
+                                    <formCode code="C43182" codeSystem="2.16.840.1.113883.3.26.1.1" displayName="CARTON"/>
+                                 </containerPackagedProduct>
+                                 <subjectOf>
+                                    <marketingAct>
+                                       <code code="C96974" codeSystem="2.16.840.1.113883.3.26.1.1"/>
+                                       <statusCode code="active"/>
+                                       <effectiveTime>
+                                          <low value="20061019"/>
+                                       </effectiveTime>
+                                    </marketingAct>
+                                 </subjectOf>
+                              </asContent>
+                           </containerPackagedProduct>
+                           <subjectOf>
+                              <characteristic>
+                                 <code code="SPLCMBPRDTP" codeSystem="2.16.840.1.113883.1.11.19255"/>
+                                 <value code="C112160" codeSystem="2.16.840.1.113883.3.26.1.1" xsi:type="CV" displayName="Type 0: Not a Combination Product"/>
+                              </characteristic>
+                           </subjectOf>
+                        </asContent>
+                     </manufacturedProduct>
+                     <subjectOf>
+                        <marketingAct>
+                           <code code="C53292" codeSystem="2.16.840.1.113883.3.26.1.1"/>
+                           <statusCode code="active"/>
+                           <effectiveTime>
+                              <low value="19991222"/>
+                           </effectiveTime>
+                        </marketingAct>
+                     </subjectOf>
+                     <subjectOf>
+                        <approval>
+                           <id extension="NDA021018" root="2.16.840.1.113883.3.150"/>
+                           <code code="C73594" codeSystem="2.16.840.1.113883.3.26.1.1" displayName="NDA"/>
+                           <author>
+                              <territorialAuthority>
+                                 <territory>
+                                    <code code="USA" codeSystem="2.16.840.1.113883.5.28"/>
+                                 </territory>
+                              </territorialAuthority>
+                           </author>
+                        </approval>
+                     </subjectOf>
+                     <consumedIn>
+                        <substanceAdministration>
+                           <routeCode code="C38299" codeSystem="2.16.840.1.113883.3.26.1.1" displayName="SUBCUTANEOUS"/>
+                        </substanceAdministration>
+                     </consumedIn>
+                  </manufacturedProduct>
+               </subject>
+               <subject>
+                  <manufacturedProduct>
+                     <manufacturedProduct>
+                        <code code="0002-8798" codeSystem="2.16.840.1.113883.6.69"/>
+                        <name>Humalog <suffix>Mix50/50 KwikPen
+</suffix>
+                        </name>
+                        <formCode code="C42995" codeSystem="2.16.840.1.113883.3.26.1.1" displayName="INJECTION, SUSPENSION"/>
+                        <asEntityWithGeneric>
+                           <genericMedicine>
+                              <name>Insulin lispro</name>
+                           </genericMedicine>
+                        </asEntityWithGeneric>
+                        <ingredient classCode="ACTIB">
+                           <quantity>
+                              <numerator value="100" unit="[iU]"/>
+                              <denominator unit="mL" value="1"/>
+                           </quantity>
+                           <ingredientSubstance>
+                              <code code="GFX7QIS1II" codeSystem="2.16.840.1.113883.4.9"/>
+                              <name>Insulin lispro
+</name>
+                              <activeMoiety>
+                                 <activeMoiety>
+                                    <code code="GFX7QIS1II" codeSystem="2.16.840.1.113883.4.9"/>
+                                    <name>Insulin lispro</name>
+                                 </activeMoiety>
+                              </activeMoiety>
+                           </ingredientSubstance>
+                        </ingredient>
+                        <ingredient classCode="IACT">
+                           <quantity>
+                              <numerator unit="mg" value="0.19"/>
+                              <denominator unit="mL" value="1"/>
+                           </quantity>
+                           <ingredientSubstance>
+                              <code code="0DE9724IHC" codeSystem="2.16.840.1.113883.4.9"/>
+                              <name>Protamine sulfate</name>
+                           </ingredientSubstance>
+                        </ingredient>
+                        <ingredient classCode="IACT">
+                           <quantity>
+                              <numerator unit="mg" value="16"/>
+                              <denominator unit="mL" value="1"/>
+                           </quantity>
+                           <ingredientSubstance>
+                              <code code="PDC6A3C0OX" codeSystem="2.16.840.1.113883.4.9"/>
+                              <name>Glycerin</name>
+                           </ingredientSubstance>
+                        </ingredient>
+                        <ingredient classCode="IACT">
+                           <quantity>
+                              <numerator unit="mg" value="3.78"/>
+                              <denominator unit="mL" value="1"/>
+                           </quantity>
+                           <ingredientSubstance>
+                              <code code="GR686LBA74" codeSystem="2.16.840.1.113883.4.9"/>
+                              <name>Sodium Phosphate, Dibasic</name>
+                           </ingredientSubstance>
+                        </ingredient>
+                        <ingredient classCode="IACT">
+                           <quantity>
+                              <numerator unit="mg" value="2.2"/>
+                              <denominator unit="mL" value="1"/>
+                           </quantity>
+                           <ingredientSubstance>
+                              <code code="GGO4Y809LO" codeSystem="2.16.840.1.113883.4.9"/>
+                              <name>Metacresol</name>
+                           </ingredientSubstance>
+                        </ingredient>
+                        <ingredient classCode="IACT">
+                           <quantity>
+                              <numerator unit="mg" value=".0305"/>
+                              <denominator unit="mL" value="1"/>
+                           </quantity>
+                           <ingredientSubstance>
+                              <code code="J41CSQ7QDS" codeSystem="2.16.840.1.113883.4.9"/>
+                              <name>Zinc</name>
+                           </ingredientSubstance>
+                        </ingredient>
+                        <ingredient classCode="IACT">
+                           <quantity>
+                              <numerator unit="mg" value=".89"/>
+                              <denominator unit="mL" value="1"/>
+                           </quantity>
+                           <ingredientSubstance>
+                              <code code="339NCG44TV" codeSystem="2.16.840.1.113883.4.9"/>
+                              <name>Phenol</name>
+                           </ingredientSubstance>
+                        </ingredient>
+                        <ingredient classCode="IACT">
+                           <ingredientSubstance>
+                              <code code="059QF0KO0R" codeSystem="2.16.840.1.113883.4.9"/>
+                              <name>Water</name>
+                           </ingredientSubstance>
+                        </ingredient>
+                        <ingredient classCode="IACT">
+                           <ingredientSubstance>
+                              <code code="QTT17582CB" codeSystem="2.16.840.1.113883.4.9"/>
+                              <name>Hydrochloric acid</name>
+                           </ingredientSubstance>
+                        </ingredient>
+                        <ingredient classCode="IACT">
+                           <ingredientSubstance>
+                              <code code="55X04QC32I" codeSystem="2.16.840.1.113883.4.9"/>
+                              <name>Sodium hydroxide</name>
+                           </ingredientSubstance>
+                        </ingredient>
+                        <asContent>
+                           <quantity>
+                              <numerator unit="mL" value="3"/>
+                              <denominator value="1"/>
+                           </quantity>
+                           <containerPackagedProduct>
+                              <code code="0002-8798-01" codeSystem="2.16.840.1.113883.6.69"/>
+                              <formCode code="C43202" codeSystem="2.16.840.1.113883.3.26.1.1" displayName="SYRINGE"/>
+                              <asContent>
+                                 <quantity>
+                                    <numerator value="5" unit="1"/>
+                                    <denominator value="1"/>
+                                 </quantity>
+                                 <containerPackagedProduct>
+                                    <code code="0002-8798-59" codeSystem="2.16.840.1.113883.6.69"/>
+                                    <formCode code="C43182" codeSystem="2.16.840.1.113883.3.26.1.1" displayName="CARTON"/>
+                                 </containerPackagedProduct>
+                                 <subjectOf>
+                                    <marketingAct>
+                                       <code code="C53292" codeSystem="2.16.840.1.113883.3.26.1.1"/>
+                                       <statusCode code="active"/>
+                                       <effectiveTime>
+                                          <low value="20080116"/>
+                                       </effectiveTime>
+                                    </marketingAct>
+                                 </subjectOf>
+                              </asContent>
+                           </containerPackagedProduct>
+                           <subjectOf>
+                              <characteristic>
+                                 <code code="SPLCMBPRDTP" codeSystem="2.16.840.1.113883.1.11.19255"/>
+                                 <value code="C102835" codeSystem="2.16.840.1.113883.3.26.1.1" xsi:type="CV" displayName="Type 2: Prefilled Drug Delivery Device/System (syringe, patch, etc.)"/>
+                              </characteristic>
+                           </subjectOf>
+                        </asContent>
+                        <asContent>
+                           <quantity>
+                              <numerator unit="mL" value="3"/>
+                              <denominator value="1"/>
+                           </quantity>
+                           <containerPackagedProduct>
+                              <code/>
+                              <formCode code="C43202" codeSystem="2.16.840.1.113883.3.26.1.1" displayName="SYRINGE"/>
+                              <asContent>
+                                 <quantity>
+                                    <numerator value="1" unit="1"/>
+                                    <denominator value="1"/>
+                                 </quantity>
+                                 <containerPackagedProduct>
+                                    <code code="0002-8798-99" codeSystem="2.16.840.1.113883.6.69"/>
+                                    <formCode code="C43182" codeSystem="2.16.840.1.113883.3.26.1.1" displayName="CARTON"/>
+                                 </containerPackagedProduct>
+                                 <subjectOf>
+                                    <marketingAct>
+                                       <code code="C96974" codeSystem="2.16.840.1.113883.3.26.1.1"/>
+                                       <statusCode code="active"/>
+                                       <effectiveTime>
+                                          <low value="20080116"/>
+                                       </effectiveTime>
+                                    </marketingAct>
+                                 </subjectOf>
+                              </asContent>
+                           </containerPackagedProduct>
+                           <subjectOf>
+                              <characteristic>
+                                 <code code="SPLCMBPRDTP" codeSystem="2.16.840.1.113883.1.11.19255"/>
+                                 <value code="C102835" codeSystem="2.16.840.1.113883.3.26.1.1" xsi:type="CV" displayName="Type 2: Prefilled Drug Delivery Device/System (syringe, patch, etc.)"/>
+                              </characteristic>
+                           </subjectOf>
+                        </asContent>
+                     </manufacturedProduct>
+                     <subjectOf>
+                        <marketingAct>
+                           <code code="C53292" codeSystem="2.16.840.1.113883.3.26.1.1"/>
+                           <statusCode code="active"/>
+                           <effectiveTime>
+                              <low value="20070906"/>
+                           </effectiveTime>
+                        </marketingAct>
+                     </subjectOf>
+                     <subjectOf>
+                        <approval>
+                           <id extension="NDA021018" root="2.16.840.1.113883.3.150"/>
+                           <code code="C73594" codeSystem="2.16.840.1.113883.3.26.1.1" displayName="NDA"/>
+                           <author>
+                              <territorialAuthority>
+                                 <territory>
+                                    <code code="USA" codeSystem="2.16.840.1.113883.5.28"/>
+                                 </territory>
+                              </territorialAuthority>
+                           </author>
+                        </approval>
+                     </subjectOf>
+                     <consumedIn>
+                        <substanceAdministration>
+                           <routeCode code="C38299" codeSystem="2.16.840.1.113883.3.26.1.1" displayName="SUBCUTANEOUS"/>
+                        </substanceAdministration>
+                     </consumedIn>
+                  </manufacturedProduct>
+               </subject>
+            </section>
+         </component>
+         <component>
+            <section ID="s1">
+               <id root="2061f49c-6686-4c3d-af70-ff05424957bf"/>
+               <code code="34089-3" codeSystem="2.16.840.1.113883.6.1" displayName="DESCRIPTION SECTION"/>
+               <title>DESCRIPTION</title>
+               <text>
+                  <paragraph>Humalog<sup>®</sup> Mix50/50™ [50% insulin lispro protamine suspension and 50% insulin lispro injection, (rDNA origin)] is a mixture of insulin lispro solution, a rapid-acting blood glucose-lowering agent and insulin lispro protamine suspension, an intermediate-acting blood glucose-lowering agent. Chemically, insulin lispro is Lys(B28), Pro(B29) human insulin analog, created when the amino acids at positions 28 and 29 on the insulin B-chain are reversed. Insulin lispro is synthesized in a special non-pathogenic laboratory strain of <content styleCode="italics">Escherichia coli</content> bacteria that has been genetically altered to produce insulin lispro. Insulin lispro protamine suspension (NPL component) is a suspension of crystals produced from combining insulin lispro and protamine sulfate under appropriate conditions for crystal formation.
+</paragraph>
+                  <paragraph>Insulin lispro has the following primary structure:
+</paragraph>
+                  <renderMultiMedia ID="f01" referencedObject="mm01"/>
+                  <paragraph>Insulin lispro has the empirical formula C<sub>257</sub>H<sub>383</sub>N<sub>65</sub>O<sub>77</sub>S<sub>6</sub> and a molecular weight of 5808, both identical to that of human insulin.
+</paragraph>
+                  <paragraph>Humalog Mix50/50 vials and Pens contain a sterile suspension of insulin lispro protamine suspension mixed with soluble insulin lispro for use as an injection.
+</paragraph>
+                  <paragraph>Each milliliter of Humalog Mix50/50 injection contains insulin lispro 100 units, 0.19 mg protamine sulfate, 16 mg glycerin, 3.78 mg dibasic sodium phosphate, 2.20 mg Metacresol, zinc oxide content adjusted to provide 0.0305 mg zinc ion, 0.89 mg phenol, and Water for Injection. Humalog Mix50/50 has a pH of 7.0 to 7.8. Hydrochloric acid 10% and/or sodium hydroxide 10% may have been added to adjust pH.
+</paragraph>
+               </text>
+               <effectiveTime value="20130130"/>
+               <component>
+                  <observationMedia ID="mm01">
+                     <text>primary structure</text>
+                     <value xsi:type="ED" mediaType="image/jpeg">
+                        <reference value="humalog-mix5050-f001-v01.jpg"/>
+                     </value>
+                  </observationMedia>
+               </component>
+            </section>
+         </component>
+         <component>
+            <section ID="s2">
+               <id root="78aaf006-f2a6-42a8-824f-4cdb8ae37fb4"/>
+               <code code="34090-1" codeSystem="2.16.840.1.113883.6.1" displayName="CLINICAL PHARMACOLOGY SECTION"/>
+               <title>CLINICAL PHARMACOLOGY</title>
+               <effectiveTime value="20130130"/>
+               <component>
+                  <section ID="s3">
+                     <id root="3cbbeea6-d7b4-44ef-be65-30d97923272c"/>
+                     <code code="42229-5" codeSystem="2.16.840.1.113883.6.1" displayName="SPL UNCLASSIFIED SECTION"/>
+                     <title>Antidiabetic Activity</title>
+                     <text>
+                        <paragraph>The primary activity of insulin, including Humalog Mix50/50, is the regulation of glucose metabolism. In addition, all insulins have several anabolic and anti-catabolic actions on many tissues in the body. In muscle and other tissues (except the brain), insulin causes rapid transport of glucose and amino acids intracellularly, promotes anabolism, and inhibits protein catabolism. In the liver, insulin promotes the uptake and storage of glucose in the form of glycogen, inhibits gluconeogenesis, and promotes the conversion of excess glucose into fat.
+</paragraph>
+                        <paragraph>Insulin lispro, the rapid-acting component of Humalog Mix50/50, has been shown to be equipotent to Regular human insulin on a molar basis. One unit of Humalog<sup>®</sup> has the same glucose-lowering effect as one unit of Regular human insulin, but its effect is more rapid and of shorter duration.
+</paragraph>
+                     </text>
+                     <effectiveTime value="20130130"/>
+                  </section>
+               </component>
+               <component>
+                  <section ID="s4">
+                     <id root="dd4bca66-0597-4b9e-b437-7b2ee61e1ce4"/>
+                     <code code="43682-4" codeSystem="2.16.840.1.113883.6.1" displayName="PHARMACOKINETICS SECTION"/>
+                     <title>Pharmacokinetics</title>
+                     <effectiveTime value="20130130"/>
+                     <component>
+                        <section ID="s5">
+                           <id root="e697e10e-f4e3-4281-a0fc-333e614c79f0"/>
+                           <code code="42229-5" codeSystem="2.16.840.1.113883.6.1" displayName="SPL UNCLASSIFIED SECTION"/>
+                           <text>
+                              <paragraph>
+                                 <content styleCode="italics">Absorption</content> — Studies in nondiabetic subjects and patients with type 1 (insulin-dependent) diabetes demonstrated that Humalog, the rapid-acting component of Humalog Mix50/50, is absorbed faster than Regular human insulin (U-100). In nondiabetic subjects given subcutaneous doses of Humalog ranging from 0.1 to 0.4 U/kg, peak serum concentrations were observed 30 to 90 minutes after dosing. When nondiabetic subjects received equivalent doses of Regular human insulin, peak insulin concentrations occurred between 50 to 120 minutes after dosing. Similar results were seen in patients with type 1 diabetes.
+</paragraph>
+                              <renderMultiMedia ID="f02" referencedObject="mm02">
+                                 <caption>Figure 1: Serum Immunoreactive Insulin (IRI) Concentrations, After Subcutaneous Injection of Humalog Mix50/50 or Humulin 50/50 in Healthy Nondiabetic Subjects.
+</caption>
+                              </renderMultiMedia>
+                              <paragraph>Humalog Mix50/50 has two phases of absorption. The early phase represents insulin lispro and its distinct characteristics of rapid onset. The late phase represents the prolonged action of insulin lispro protamine suspension. In 30 healthy nondiabetic subjects given subcutaneous doses (0.3 U/kg) of Humalog Mix50/50, peak serum concentrations were observed 45 minutes to 13.5 hours (median, 60 minutes) after dosing (<content styleCode="italics">see </content>
+                                 <linkHtml href="#f02">Figure 1</linkHtml>). In patients with type 1 diabetes, peak serum concentrations were observed 45 minutes to 120 minutes (median, 60 minutes) after dosing. The rapid absorption characteristics of Humalog are maintained with Humalog Mix50/50 (<content styleCode="italics">see </content>
+                                 <linkHtml href="#f02">Figure 1</linkHtml>).
+</paragraph>
+                              <paragraph>Direct comparison of Humalog Mix50/50 and Humulin 50/50 was not performed. However, a cross-study comparison shown in <linkHtml href="#f02">Figure 1</linkHtml> suggests that Humalog Mix50/50 has a more rapid absorption than Humulin 50/50.
+</paragraph>
+                           </text>
+                           <effectiveTime value="20130130"/>
+                        </section>
+                     </component>
+                     <component>
+                        <observationMedia ID="mm02">
+                           <text>Figure 1</text>
+                           <value xsi:type="ED" mediaType="image/jpeg">
+                              <reference value="humalog-mix5050-f002-v01.jpg"/>
+                           </value>
+                        </observationMedia>
+                     </component>
+                     <component>
+                        <section ID="s6">
+                           <id root="e4b79cf5-ec66-49da-a10b-ad430e97865d"/>
+                           <code code="42229-5" codeSystem="2.16.840.1.113883.6.1" displayName="SPL UNCLASSIFIED SECTION"/>
+                           <text>
+                              <paragraph>
+                                 <content styleCode="italics">Distribution</content> — Radiolabeled distribution studies of Humalog Mix50/50 have not been conducted. However, the volume of distribution following injection of Humalog is identical to that of Regular human insulin, with a range of 0.26 to 0.36 L/kg.
+</paragraph>
+                           </text>
+                           <effectiveTime value="20130130"/>
+                        </section>
+                     </component>
+                     <component>
+                        <section ID="s7">
+                           <id root="f6aba14b-63a5-43e8-bbc2-d31867ed0cad"/>
+                           <code code="42229-5" codeSystem="2.16.840.1.113883.6.1" displayName="SPL UNCLASSIFIED SECTION"/>
+                           <text>
+                              <paragraph>
+                                 <content styleCode="italics">Metabolism</content> — Human metabolism studies of Humalog Mix50/50 have not been conducted. Studies in animals indicate that the metabolism of Humalog, the rapid-acting component of Humalog Mix50/50, is identical to that of Regular human insulin.
+</paragraph>
+                           </text>
+                           <effectiveTime value="20130130"/>
+                        </section>
+                     </component>
+                     <component>
+                        <section ID="s8">
+                           <id root="7ccbbd9c-4bd8-4c70-a62e-54cb28a3c233"/>
+                           <code code="42229-5" codeSystem="2.16.840.1.113883.6.1" displayName="SPL UNCLASSIFIED SECTION"/>
+                           <text>
+                              <paragraph>
+                                 <content styleCode="italics">Elimination</content> — Humalog Mix50/50 has two absorption phases, a rapid and a prolonged phase, representative of the insulin lispro and insulin lispro protamine suspension components of the mixture. As with other intermediate-acting insulins, a meaningful terminal phase half-life cannot be calculated after administration of Humalog Mix50/50 because of the prolonged insulin lispro protamine suspension absorption.
+</paragraph>
+                           </text>
+                           <effectiveTime value="20130130"/>
+                        </section>
+                     </component>
+                  </section>
+               </component>
+               <component>
+                  <section ID="s9">
+                     <id root="1a11a6fd-16b8-4ef5-b5e6-b7069d3c1030"/>
+                     <code code="43681-6" codeSystem="2.16.840.1.113883.6.1" displayName="PHARMACODYNAMICS SECTION"/>
+                     <title>Pharmacodynamics</title>
+                     <text>
+                        <paragraph>Studies in nondiabetic subjects and patients with diabetes demonstrated that Humalog has a more rapid onset of glucose-lowering activity, an earlier peak for glucose-lowering, and a shorter duration of glucose-lowering activity than Regular human insulin. The early onset of activity of Humalog Mix50/50 is directly related to the rapid absorption of Humalog. The time course of action of insulin and insulin analogs, such as Humalog (and hence Humalog Mix50/50), may vary considerably in different individuals or within the same individual. The parameters of Humalog Mix50/50 activity (time of onset, peak time, and duration) as presented in <linkHtml href="#f03">Figures 2</linkHtml> and <linkHtml href="#f04">3</linkHtml> should be considered only as general guidelines. The rate of insulin absorption and consequently the onset of activity is known to be affected by the site of injection, exercise, and other variables (<content styleCode="italics">see</content>
+                           <linkHtml href="#s21"> General
+</linkHtml>
+                           <content styleCode="italics">under
+</content>
+                           <linkHtml href="#s20">PRECAUTIONS</linkHtml>).
+</paragraph>
+                        <paragraph>In a glucose clamp study performed in 30 nondiabetic subjects, the onset of action and glucose-lowering activity of Humalog, Humalog Mix50/50, Humalog<sup>®</sup> Mix75/25™, and insulin lispro protamine suspension (NPL component) were compared (<content styleCode="italics">see </content>
+                           <linkHtml href="#f03">Figure 2</linkHtml>). Graphs of mean glucose infusion rate versus time showed a distinct insulin activity profile for each formulation. The rapid onset of glucose-lowering activity characteristic of Humalog was maintained in Humalog Mix50/50.
+</paragraph>
+                        <paragraph>Direct comparison between Humalog Mix50/50 and Humulin 50/50 was not performed. However, a cross-study comparison shown on <linkHtml href="#f04">Figure 3</linkHtml> suggests that Humalog Mix50/50 has a duration of activity that is similar to Humulin 50/50.
+</paragraph>
+                        <renderMultiMedia ID="f03" referencedObject="mm03">
+                           <caption>Figure 2: Glucose Infusion Rates (A Measure of Insulin Activity) After Injection of Humalog, Humalog Mix50/50, Humalog Mix75/25, or Insulin Lispro Protamine Suspension (NPL Component) in 30 Nondiabetic Subjects.
+</caption>
+                        </renderMultiMedia>
+                        <renderMultiMedia ID="f04" referencedObject="mm04">
+                           <caption>Figure 3: Insulin Activity After Subcutaneous Injection of Humalog Mix50/50 and Humulin 50/50 in Nondiabetic Subjects.
+</caption>
+                        </renderMultiMedia>
+                        <paragraph>
+                           <linkHtml href="#f03">Figures 2</linkHtml> and <linkHtml href="#f04">3</linkHtml> represent insulin activity profiles as measured by glucose clamp studies in healthy nondiabetic subjects.
+</paragraph>
+                        <paragraph>
+                           <linkHtml href="#f03">Figure 2</linkHtml> shows the time activity profiles of Humalog, Humalog Mix75/25, Humalog Mix50/50, and insulin lispro protamine suspension (NPL component).
+</paragraph>
+                        <paragraph>
+                           <linkHtml href="#f04">Figure 3</linkHtml> is a comparison of the time activity profiles of Humalog Mix50/50 (<content styleCode="italics">see</content>
+                           <linkHtml href="#f04"> Figure 3a</linkHtml>) and of Humulin 50/50 (<content styleCode="italics">see</content>
+                           <linkHtml href="#f04"> Figure 3b</linkHtml>) from two different studies.
+</paragraph>
+                     </text>
+                     <effectiveTime value="20130130"/>
+                     <component>
+                        <observationMedia ID="mm03">
+                           <text>Figure 2
+</text>
+                           <value xsi:type="ED" mediaType="image/jpeg">
+                              <reference value="humalog-mix5050-f003-v01.jpg"/>
+                           </value>
+                        </observationMedia>
+                     </component>
+                     <component>
+                        <observationMedia ID="mm04">
+                           <text>Figure 3
+</text>
+                           <value xsi:type="ED" mediaType="image/jpeg">
+                              <reference value="hlg-mix50-f004-v02.jpg"/>
+                           </value>
+                        </observationMedia>
+                     </component>
+                     <component>
+                        <section ID="s10">
+                           <id root="bff65375-3388-4835-8366-90531eeb2d86"/>
+                           <code code="42229-5" codeSystem="2.16.840.1.113883.6.1" displayName="SPL UNCLASSIFIED SECTION"/>
+                           <title>Special Populations
+</title>
+                           <effectiveTime value="20130130"/>
+                           <component>
+                              <section ID="s11">
+                                 <id root="cc646eb5-7fad-402f-ab53-3c153d8c4c7a"/>
+                                 <code code="42229-5" codeSystem="2.16.840.1.113883.6.1" displayName="SPL UNCLASSIFIED SECTION"/>
+                                 <text>
+                                    <paragraph>
+                                       <content styleCode="italics">Age and Gender</content> — Information on the effect of age on the pharmacokinetics of Humalog Mix50/50 is unavailable. Pharmacokinetic and pharmacodynamic comparisons between men and women administered Humalog Mix50/50 showed no gender differences. In large Humalog clinical trials, sub-group analysis based on age and gender demonstrated that differences between Humalog and Regular human insulin in postprandial glucose parameters are maintained across sub-groups.
+</paragraph>
+                                 </text>
+                                 <effectiveTime value="20130130"/>
+                              </section>
+                           </component>
+                           <component>
+                              <section ID="s12">
+                                 <id root="b76b00ce-c02e-4a03-aef3-d4c2eb7e7d70"/>
+                                 <code code="42229-5" codeSystem="2.16.840.1.113883.6.1" displayName="SPL UNCLASSIFIED SECTION"/>
+                                 <text>
+                                    <paragraph>
+                                       <content styleCode="italics">Smoking</content> — The effect of smoking on the pharmacokinetics and pharmacodynamics of Humalog Mix50/50 has not been studied.
+</paragraph>
+                                 </text>
+                                 <effectiveTime value="20130130"/>
+                              </section>
+                           </component>
+                           <component>
+                              <section ID="s13">
+                                 <id root="f86d2a72-7354-4a59-834f-ae52163a0ba9"/>
+                                 <code code="42229-5" codeSystem="2.16.840.1.113883.6.1" displayName="SPL UNCLASSIFIED SECTION"/>
+                                 <text>
+                                    <paragraph>
+                                       <content styleCode="italics">Pregnancy</content> — The effect of pregnancy on the pharmacokinetics and pharmacodynamics of Humalog Mix50/50 has not been studied.
+</paragraph>
+                                 </text>
+                                 <effectiveTime value="20130130"/>
+                              </section>
+                           </component>
+                           <component>
+                              <section ID="s14">
+                                 <id root="3289e636-c78c-4ddf-8f02-d3ab059d0448"/>
+                                 <code code="42229-5" codeSystem="2.16.840.1.113883.6.1" displayName="SPL UNCLASSIFIED SECTION"/>
+                                 <text>
+                                    <paragraph>
+                                       <content styleCode="italics">Obesity</content> — The effect of obesity and/or subcutaneous fat thickness on the pharmacokinetics and pharmacodynamics of Humalog Mix50/50 has not been studied. In large clinical trials, which included patients with Body Mass Index up to and including 35 kg/m<sup>2</sup>, no consistent differences were observed between Humalog and Humulin<sup>®</sup> R with respect to postprandial glucose parameters.
+</paragraph>
+                                 </text>
+                                 <effectiveTime value="20130130"/>
+                              </section>
+                           </component>
+                           <component>
+                              <section ID="s15">
+                                 <id root="c21627d3-98b0-4db9-8441-9420e9e22091"/>
+                                 <code code="42229-5" codeSystem="2.16.840.1.113883.6.1" displayName="SPL UNCLASSIFIED SECTION"/>
+                                 <text>
+                                    <paragraph>
+                                       <content styleCode="italics">Renal Impairment</content> — The effect of renal impairment on the pharmacokinetics and pharmacodynamics of Humalog Mix50/50 has not been studied. In a study of 25 patients with type 2 diabetes and a wide range of renal function, the pharmacokinetic differences between Humalog and Regular human insulin were generally maintained. However, the sensitivity of the patients to insulin did change, with an increased response to insulin as the renal function declined. Careful glucose monitoring and dose reductions of insulin, including Humalog Mix50/50, may be necessary in patients with renal dysfunction.</paragraph>
+                                 </text>
+                                 <effectiveTime value="20130130"/>
+                              </section>
+                           </component>
+                           <component>
+                              <section ID="s16">
+                                 <id root="8e6d92f6-89f2-418d-b88a-7f601cbedd07"/>
+                                 <code code="42229-5" codeSystem="2.16.840.1.113883.6.1" displayName="SPL UNCLASSIFIED SECTION"/>
+                                 <text>
+                                    <paragraph>
+                                       <content styleCode="italics">Hepatic Impairment</content> — Some studies with human insulin have shown increased circulating levels of insulin in patients with hepatic failure. The effect of hepatic impairment on the pharmacokinetics and pharmacodynamics of Humalog Mix50/50 has not been studied. However, in a study of 22 patients with type 2 diabetes, impaired hepatic function did not affect the subcutaneous absorption or general disposition of Humalog when compared with patients with no history of hepatic dysfunction. In that study, Humalog maintained its more rapid absorption and elimination when compared with Regular human insulin. Careful glucose monitoring and dose adjustments of insulin, including Humalog Mix50/50, may be necessary in patients with hepatic dysfunction.
+</paragraph>
+                                 </text>
+                                 <effectiveTime value="20130130"/>
+                              </section>
+                           </component>
+                        </section>
+                     </component>
+                  </section>
+               </component>
+            </section>
+         </component>
+         <component>
+            <section ID="s17">
+               <id root="0ad6df12-a616-4a84-b75a-b3a3b918351b"/>
+               <code code="34067-9" codeSystem="2.16.840.1.113883.6.1" displayName="INDICATIONS &amp; USAGE SECTION"/>
+               <title>INDICATIONS AND USAGE</title>
+               <text>
+                  <paragraph>Humalog Mix50/50, a mixture of 50% insulin lispro protamine suspension and 50% insulin lispro injection, (rDNA origin), is indicated in the treatment of patients with diabetes mellitus for the control of hyperglycemia. Based on cross-study comparisons of the pharmacodynamics of Humalog Mix50/50 and Humulin 50/50, it is likely that Humalog Mix50/50 has a more rapid onset of glucose-lowering activity compared with Humulin 50/50 while having a similar duration of action. This profile is achieved by combining the rapid onset of Humalog with the intermediate action of insulin lispro protamine suspension.
+</paragraph>
+               </text>
+               <effectiveTime value="20130130"/>
+            </section>
+         </component>
+         <component>
+            <section ID="s18">
+               <id root="8beb096c-c0c3-49b6-87d8-516e2b214a1a"/>
+               <code code="34070-3" codeSystem="2.16.840.1.113883.6.1" displayName="CONTRAINDICATIONS SECTION"/>
+               <title>CONTRAINDICATIONS
+</title>
+               <text>
+                  <paragraph>Humalog Mix50/50 is contraindicated during episodes of hypoglycemia and in patients sensitive to insulin lispro or any of the excipients contained in the formulation.</paragraph>
+               </text>
+               <effectiveTime value="20130130"/>
+            </section>
+         </component>
+         <component>
+            <section ID="s19">
+               <id root="57e2dae1-2bf4-4895-be4d-6fdb13494ad3"/>
+               <code code="34071-1" codeSystem="2.16.840.1.113883.6.1" displayName="WARNINGS SECTION"/>
+               <title>WARNINGS</title>
+               <text>
+                  <paragraph>
+                     <content styleCode="bold">Humalog<sup>®</sup> Mix50/50™ KwikPens<sup>®</sup> must never be shared between patients, even if the needle is changed. Patients using Humalog Mix50/50 vials must never share needles or syringes with another person. Sharing poses a risk for transmission of blood-borne pathogens.</content>
+                  </paragraph>
+                  <paragraph>
+                     <content styleCode="bold">Humalog differs from Regular human insulin by its rapid onset of action as well as a shorter duration of activity. Therefore, the dose of Humalog Mix50/50 should be given within 15 minutes before a meal.</content>
+                  </paragraph>
+                  <paragraph>
+                     <content styleCode="bold">Hypoglycemia is the most common adverse effect associated with the use of insulins, including Humalog Mix50/50. As with all insulins, the timing of hypoglycemia may differ among various insulin formulations. Glucose monitoring is recommended for all patients with diabetes.</content>
+                  </paragraph>
+                  <paragraph>
+                     <content styleCode="bold">Any change of insulin should be made cautiously and only under medical supervision. Changes in insulin strength, manufacturer, type (e.g., Regular, NPH, analog), species, or method of manufacture may result in the need for a change in dosage.</content>
+                  </paragraph>
+               </text>
+               <effectiveTime value="20150225"/>
+               <component>
+                  <section ID="e19">
+                     <id root="99ff8588-3742-4881-a5b8-652103b78d27"/>
+                     <code code="42229-5" codeSystem="2.16.840.1.113883.6.1" displayName="SPL UNCLASSIFIED SECTION"/>
+                     <text>
+                        <paragraph>
+                           <content styleCode="bold">Fluid retention and heart failure with concomitant use of PPAR-gamma agonists:</content> Thiazolidinediones (TZDs), which are peroxisome proliferator-activated receptor (PPAR)-gamma agonists, can cause dose-related fluid retention, particularly when used in combination with insulin. Fluid retention may lead to or exacerbate heart failure. Patients treated with insulin, including Humalog Mix50/50, and a PPAR-gamma agonist should be observed for signs and symptoms of heart failure. If heart failure develops, it should be managed according to current standards of care, and discontinuation or dose reduction of the PPAR-gamma agonist must be considered.
+</paragraph>
+                     </text>
+                     <effectiveTime value="20130311"/>
+                  </section>
+               </component>
+            </section>
+         </component>
+         <component>
+            <section ID="s20">
+               <id root="c02f5d1c-cfaa-4ede-94de-a8ae325e739d"/>
+               <code code="42232-9" codeSystem="2.16.840.1.113883.6.1" displayName="PRECAUTIONS SECTION"/>
+               <title>PRECAUTIONS</title>
+               <effectiveTime value="20130130"/>
+               <component>
+                  <section ID="s21">
+                     <id root="a1c77f8a-50ea-4f8e-80a9-484a3c2d48c6"/>
+                     <code code="34072-9" codeSystem="2.16.840.1.113883.6.1" displayName="GENERAL PRECAUTIONS SECTION"/>
+                     <title>General</title>
+                     <text>
+                        <paragraph>Hypoglycemia and hypokalemia are among the potential clinical adverse effects associated with the use of all insulins. Because of differences in the action of Humalog Mix50/50 and other insulins, care should be taken in patients in whom such potential side effects might be clinically relevant (e.g., patients who are fasting, have autonomic neuropathy, or are using potassium-lowering drugs or patients taking drugs sensitive to serum potassium level). Lipodystrophy and hypersensitivity are among other potential clinical adverse effects associated with the use of all insulins.
+</paragraph>
+                        <paragraph>As with all insulin preparations, the time course of Humalog Mix50/50 action may vary in different individuals or at different times in the same individual and is dependent on site of injection, blood supply, temperature, and physical activity.
+</paragraph>
+                        <paragraph>Adjustment of dosage of any insulin may be necessary if patients change their physical activity or their usual meal plan. Insulin requirements may be altered during illness, emotional disturbances, or other stress.
+</paragraph>
+                     </text>
+                     <effectiveTime value="20130130"/>
+                     <component>
+                        <section ID="s22">
+                           <id root="a305cf61-b37f-4c15-8235-930d3a663596"/>
+                           <code code="42229-5" codeSystem="2.16.840.1.113883.6.1" displayName="SPL UNCLASSIFIED SECTION"/>
+                           <text>
+                              <paragraph>
+                                 <content styleCode="bold">Hypoglycemia</content> — As with all insulin preparations, hypoglycemic reactions may be associated with the administration of Humalog Mix50/50. Rapid changes in serum glucose concentrations may induce symptoms of hypoglycemia in persons with diabetes, regardless of the glucose value. Early warning symptoms of hypoglycemia may be different or less pronounced under certain conditions, such as long duration of diabetes, diabetic nerve disease, use of medications such as beta-blockers, or intensified diabetes control.
+</paragraph>
+                           </text>
+                           <effectiveTime value="20130130"/>
+                        </section>
+                     </component>
+                     <component>
+                        <section ID="s23">
+                           <id root="d383ecab-ac5c-49c0-820c-0897dbeacee0"/>
+                           <code code="42229-5" codeSystem="2.16.840.1.113883.6.1" displayName="SPL UNCLASSIFIED SECTION"/>
+                           <text>
+                              <paragraph>
+                                 <content styleCode="bold">Renal Impairment</content> — As with other insulins, the requirements for Humalog Mix50/50 may be reduced in patients with renal impairment.
+</paragraph>
+                           </text>
+                           <effectiveTime value="20130130"/>
+                        </section>
+                     </component>
+                     <component>
+                        <section ID="s24">
+                           <id root="4d58eef1-e31f-43b6-960e-a52eacb4ef0f"/>
+                           <code code="42229-5" codeSystem="2.16.840.1.113883.6.1" displayName="SPL UNCLASSIFIED SECTION"/>
+                           <text>
+                              <paragraph>
+                                 <content styleCode="bold">Hepatic Impairment</content> — Although impaired hepatic function does not affect the absorption or disposition of Humalog, careful glucose monitoring and dose adjustments of insulin, including Humalog Mix50/50, may be necessary.
+</paragraph>
+                           </text>
+                           <effectiveTime value="20130130"/>
+                        </section>
+                     </component>
+                     <component>
+                        <section ID="s25">
+                           <id root="e3e71761-fac1-43e6-a339-965adfa8811b"/>
+                           <code code="42229-5" codeSystem="2.16.840.1.113883.6.1" displayName="SPL UNCLASSIFIED SECTION"/>
+                           <text>
+                              <paragraph>
+                                 <content styleCode="bold">Allergy</content> — <content styleCode="underline">Local Allergy</content> — As with any insulin therapy, patients may experience redness, swelling, or itching at the site of injection. These minor reactions usually resolve in a few days to a few weeks. In some instances, these reactions may be related to factors other than insulin, such as irritants in the skin cleansing agent or poor injection technique.
+</paragraph>
+                           </text>
+                           <effectiveTime value="20130130"/>
+                        </section>
+                     </component>
+                     <component>
+                        <section ID="s26">
+                           <id root="7019799f-25c1-4bf6-bd9c-5b902f7fa840"/>
+                           <code code="42229-5" codeSystem="2.16.840.1.113883.6.1" displayName="SPL UNCLASSIFIED SECTION"/>
+                           <text>
+                              <paragraph>
+                                 <content styleCode="underline">Systemic Allergy</content> — Less common, but potentially more serious, is generalized allergy to insulin, which may cause rash (including pruritus) over the whole body, shortness of breath, wheezing, reduction in blood pressure, rapid pulse, or sweating. Severe cases of generalized allergy, including anaphylactic reaction, may be life threatening. Localized reactions and generalized myalgias have been reported with the use of cresol as an injectable excipient.
+</paragraph>
+                           </text>
+                           <effectiveTime value="20130130"/>
+                        </section>
+                     </component>
+                     <component>
+                        <section ID="s27">
+                           <id root="0fdc5d33-900d-4b53-8b3c-370aaa051698"/>
+                           <code code="42229-5" codeSystem="2.16.840.1.113883.6.1" displayName="SPL UNCLASSIFIED SECTION"/>
+                           <text>
+                              <paragraph>
+                                 <content styleCode="underline">Antibody Production</content> — In clinical trials, antibodies that cross-react with human insulin and insulin lispro were observed in both human insulin mixtures and insulin lispro mixtures treatment groups.
+</paragraph>
+                           </text>
+                           <effectiveTime value="20130130"/>
+                        </section>
+                     </component>
+                  </section>
+               </component>
+               <component>
+                  <section ID="s28">
+                     <id root="b812b086-a5ff-482d-b998-41c25c54cf93"/>
+                     <code code="34076-0" codeSystem="2.16.840.1.113883.6.1" displayName="INFORMATION FOR PATIENTS SECTION"/>
+                     <title>Information for Patients
+</title>
+                     <text>
+                        <paragraph>Patients should be informed of the potential risks and advantages of Humalog Mix50/50 and alternative therapies. Patients should not mix Humalog Mix50/50 with any other insulin. They should also be informed about the importance of proper insulin storage, injection technique, timing of dosage, adherence to meal planning, regular physical activity, regular blood glucose monitoring, periodic hemoglobin A<sub>1c</sub> testing, recognition and management of hypo- and hyperglycemia, and periodic assessment for diabetes complications.
+</paragraph>
+                        <paragraph>Patients should be advised to inform their physician if they are pregnant or intend to become pregnant.
+</paragraph>
+                        <paragraph>Refer patients to the Patient Information leaflet for information on normal appearance, timing of dosing (within 15 minutes before a meal), storing, and common adverse effects.
+</paragraph>
+                     </text>
+                     <effectiveTime value="20130130"/>
+                     <component>
+                        <section ID="s29">
+                           <id root="60f05e3d-3f6f-42d5-b299-d51a114bbb67"/>
+                           <code code="42229-5" codeSystem="2.16.840.1.113883.6.1" displayName="SPL UNCLASSIFIED SECTION"/>
+                           <text>
+                              <paragraph>
+                                 <content styleCode="italics underline">For Patients Using Insulin Pen Delivery Devices:</content> Before starting therapy, patients should read the Patient Information leaflet that accompanies the drug product and the User Manual that accompanies the delivery device and re-read them each time the prescription is renewed. Patients should be instructed on how to properly use the delivery device, prime the Pen to a stream of insulin, and properly dispose of needles. Patients should be advised not to share their Pens with others.
+</paragraph>
+                           </text>
+                           <effectiveTime value="20130130"/>
+                        </section>
+                     </component>
+                  </section>
+               </component>
+               <component>
+                  <section ID="s30">
+                     <id root="4a0db775-e878-4c75-9fbf-630799655dd9"/>
+                     <code code="34075-2" codeSystem="2.16.840.1.113883.6.1" displayName="LABORATORY TESTS SECTION"/>
+                     <title>Laboratory Tests</title>
+                     <text>
+                        <paragraph>As with all insulins, the therapeutic response to Humalog Mix50/50 should be monitored by periodic blood glucose tests. Periodic measurement of hemoglobin A<sub>1c</sub> is recommended for the monitoring of long-term glycemic control.
+</paragraph>
+                     </text>
+                     <effectiveTime value="20130130"/>
+                  </section>
+               </component>
+               <component>
+                  <section ID="s31">
+                     <id root="00166f0d-dc5d-4c8b-be29-73898ecceeed"/>
+                     <code code="34073-7" codeSystem="2.16.840.1.113883.6.1" displayName="DRUG INTERACTIONS SECTION"/>
+                     <title>Drug Interactions
+</title>
+                     <text>
+                        <paragraph>Insulin requirements may be increased by medications with hyperglycemic activity such as corticosteroids, isoniazid, certain lipid-lowering drugs (e.g., niacin), estrogens, oral contraceptives, phenothiazines, and thyroid replacement therapy.
+</paragraph>
+                        <paragraph>Insulin requirements may be decreased in the presence of drugs that increase insulin sensitivity or have hypoglycemic activity, such as oral antidiabetic agents, salicylates, sulfa antibiotics, certain antidepressants (monoamine oxidase inhibitors), angiotensin-converting-enzyme inhibitors, angiotensin II receptor blocking agents, beta-adrenergic blockers, inhibitors of pancreatic function (e.g., octreotide), and alcohol. Beta-adrenergic blockers may mask the symptoms of hypoglycemia in some patients.
+</paragraph>
+                     </text>
+                     <effectiveTime value="20130130"/>
+                  </section>
+               </component>
+               <component>
+                  <section ID="s32">
+                     <id root="6ef990ab-6b95-4e0a-93d5-5157408e7c6e"/>
+                     <code code="34083-6" codeSystem="2.16.840.1.113883.6.1" displayName="CARCINOGENESIS &amp; MUTAGENESIS &amp; IMPAIRMENT OF FERTILITY SECTION"/>
+                     <title>Carcinogenesis, Mutagenesis, Impairment of Fertility</title>
+                     <text>
+                        <paragraph>Long-term studies in animals have not been performed to evaluate the carcinogenic potential of Humalog, Humalog Mix75/25, or Humalog Mix50/50. Insulin lispro was not mutagenic in a battery of <content styleCode="italics">in vitro</content> and <content styleCode="italics">in vivo</content> genetic toxicity assays (bacterial mutation tests, unscheduled DNA synthesis, mouse lymphoma assay, chromosomal aberration tests, and a micronucleus test). There is no evidence from animal studies of impairment of fertility induced by insulin lispro.
+</paragraph>
+                     </text>
+                     <effectiveTime value="20130130"/>
+                  </section>
+               </component>
+               <component>
+                  <section ID="s33">
+                     <id root="4f58d4d1-9716-4f5d-9b42-ceda38be24ab"/>
+                     <code code="42228-7" codeSystem="2.16.840.1.113883.6.1" displayName="PREGNANCY SECTION"/>
+                     <title>Pregnancy</title>
+                     <effectiveTime value="20130130"/>
+                     <component>
+                        <section ID="s34">
+                           <id root="645d1dbf-4f52-4fcf-acb0-7ed819462129"/>
+                           <code code="34077-8" codeSystem="2.16.840.1.113883.6.1" displayName="TERATOGENIC EFFECTS SECTION"/>
+                           <text>
+                              <paragraph>
+                                 <content styleCode="italics">Teratogenic Effects</content> — <content styleCode="italics">Pregnancy Category B</content> — Reproduction studies with insulin lispro have been performed in pregnant rats and rabbits at parenteral doses up to 4 and 0.3 times, respectively, the average human dose (40 units/day) based on body surface area. The results have revealed no evidence of impaired fertility or harm to the fetus due to insulin lispro. There are, however, no adequate and well-controlled studies with Humalog, Humalog Mix75/25, or Humalog Mix50/50 in pregnant women. Because animal reproduction studies are not always predictive of human response, this drug should be used during pregnancy only if clearly needed.
+</paragraph>
+                           </text>
+                           <effectiveTime value="20130130"/>
+                        </section>
+                     </component>
+                  </section>
+               </component>
+               <component>
+                  <section ID="s35">
+                     <id root="47aed2cc-93a4-45e5-9792-f6cbb8f28e7e"/>
+                     <code code="34080-2" codeSystem="2.16.840.1.113883.6.1" displayName="NURSING MOTHERS SECTION"/>
+                     <title>Nursing Mothers</title>
+                     <text>
+                        <paragraph>It is unknown whether insulin lispro is excreted in significant amounts in human milk. Many drugs, including human insulin, are excreted in human milk. For this reason, caution should be exercised when Humalog Mix50/50 is administered to a nursing woman. Patients with diabetes who are lactating may require adjustments in Humalog Mix50/50 dose, meal plan, or both.
+</paragraph>
+                     </text>
+                     <effectiveTime value="20130130"/>
+                  </section>
+               </component>
+               <component>
+                  <section ID="s36">
+                     <id root="2c0f35aa-7198-472c-8621-727f9177c2fd"/>
+                     <code code="34081-0" codeSystem="2.16.840.1.113883.6.1" displayName="PEDIATRIC USE SECTION"/>
+                     <title>Pediatric Use</title>
+                     <text>
+                        <paragraph>Safety and effectiveness of Humalog Mix50/50 in patients less than 18 years of age have not been established.
+</paragraph>
+                     </text>
+                     <effectiveTime value="20130130"/>
+                  </section>
+               </component>
+               <component>
+                  <section ID="s37">
+                     <id root="8fdf8633-0063-4b6f-ba3a-b9ab0a788ff7"/>
+                     <code code="34082-8" codeSystem="2.16.840.1.113883.6.1" displayName="GERIATRIC USE SECTION"/>
+                     <title>Geriatric Use</title>
+                     <text>
+                        <paragraph>Clinical studies of Humalog Mix50/50 did not include sufficient numbers of patients aged 65 and over to determine whether they respond differently than younger patients. In general, dose selection for an elderly patient should take into consideration the greater frequency of decreased hepatic, renal, or cardiac function, and of concomitant disease or other drug therapy in this population.
+</paragraph>
+                     </text>
+                     <effectiveTime value="20130130"/>
+                  </section>
+               </component>
+            </section>
+         </component>
+         <component>
+            <section ID="s38">
+               <id root="881fa54a-cf98-4ab9-aa4d-810333232de7"/>
+               <code code="34084-4" codeSystem="2.16.840.1.113883.6.1" displayName="ADVERSE REACTIONS SECTION"/>
+               <title>ADVERSE REACTIONS
+</title>
+               <text>
+                  <paragraph>Clinical studies comparing Humalog Mix50/50 with human insulin mixtures did not demonstrate a difference in frequency of adverse events between the two treatments.
+</paragraph>
+                  <paragraph>Adverse events commonly associated with human insulin therapy include the following:
+</paragraph>
+                  <paragraph>
+                     <content styleCode="bold">Body as a Whole</content> — allergic reactions (<content styleCode="italics">see</content>
+                     <linkHtml href="#s20"> PRECAUTIONS</linkHtml>).
+</paragraph>
+                  <paragraph>
+                     <content styleCode="bold">Skin and Appendages</content> — injection site reaction, lipodystrophy, pruritus, rash.
+</paragraph>
+                  <paragraph>
+                     <content styleCode="bold">Other</content> — hypoglycemia (<content styleCode="italics">see
+</content>
+                     <linkHtml href="#s19"> WARNINGS </linkHtml>
+                     <content styleCode="italics">and </content>
+                     <linkHtml href="#s20">PRECAUTIONS</linkHtml>).
+</paragraph>
+               </text>
+               <effectiveTime value="20130130"/>
+            </section>
+         </component>
+         <component>
+            <section ID="s39">
+               <id root="b8179e8e-24c2-4843-94d7-82925c936814"/>
+               <code code="34088-5" codeSystem="2.16.840.1.113883.6.1" displayName="OVERDOSAGE SECTION"/>
+               <title>OVERDOSAGE</title>
+               <text>
+                  <paragraph>Hypoglycemia may occur as a result of an excess of insulin relative to food intake, energy expenditure, or both. Mild episodes of hypoglycemia usually can be treated with oral glucose. Adjustments in drug dosage, meal patterns, or exercise, may be needed. More severe episodes with coma, seizure, or neurologic impairment may be treated with intramuscular/subcutaneous glucagon or concentrated intravenous glucose. Sustained carbohydrate intake and observation may be necessary because hypoglycemia may recur after apparent clinical recovery.
+</paragraph>
+               </text>
+               <effectiveTime value="20130130"/>
+            </section>
+         </component>
+         <component>
+            <section ID="s40">
+               <id root="1d9e576f-3cd1-4be3-8c34-56c1432861be"/>
+               <code code="34068-7" codeSystem="2.16.840.1.113883.6.1" displayName="DOSAGE &amp; ADMINISTRATION SECTION"/>
+               <title>DOSAGE AND ADMINISTRATION</title>
+               <text>
+                  <table ID="t1" width="100%">
+                     <caption>Table 1*: Summary of Pharmacodynamic Properties of Insulin Products (Pooled Cross-Study Comparison)
+</caption>
+                     <col width="24.925%" align="left"/>
+                     <col width="22.775%" align="left"/>
+                     <col width="26.150%" align="left"/>
+                     <col width="26.150%" align="left"/>
+                     <tfoot>
+                        <tr>
+                           <td colspan="4" align="left" valign="top">
+                              <paragraph styleCode="footnote">* The information supplied in <linkHtml href="#t1">Table 1</linkHtml> indicates when peak insulin activity can be expected and the percent of the total insulin activity occurring during the first 4 hours. The information was derived from 3 separate glucose clamp studies in nondiabetic subjects. Values represent means, with ranges provided in parentheses.
+</paragraph>
+                           </td>
+                        </tr>
+                     </tfoot>
+                     <tbody>
+                        <tr>
+                           <td align="center" valign="top" styleCode="Toprule Botrule Lrule Rrule">Insulin Products
+</td>
+                           <td align="center" valign="top" styleCode="Toprule Botrule Rrule">Dose, U/kg
+</td>
+                           <td align="center" valign="top" styleCode="Toprule Botrule Rrule">Time of Peak Activity, Hours After Dosing
+</td>
+                           <td align="center" valign="top" styleCode="Toprule Botrule Rrule">Percent of Total Activity Occurring in the First 4 Hours
+</td>
+                        </tr>
+                        <tr>
+                           <td align="center" valign="top" styleCode="Botrule Lrule Rrule">Humalog
+</td>
+                           <td align="center" valign="top" styleCode="Botrule Rrule">0.3
+</td>
+                           <td align="center" valign="top" styleCode="Botrule Rrule">2.4<br/>(0.8 - 4.3)
+</td>
+                           <td align="center" valign="top" styleCode="Botrule Rrule">70%<br/>(49 - 89%)
+</td>
+                        </tr>
+                        <tr>
+                           <td align="center" valign="top" styleCode="Botrule Lrule Rrule">Humulin R
+</td>
+                           <td align="center" valign="top" styleCode="Botrule Rrule">0.32<br/>(0.26 - 0.37)
+</td>
+                           <td align="center" valign="top" styleCode="Botrule Rrule">4.4<br/>(4.0 - 5.5)
+</td>
+                           <td align="center" valign="top" styleCode="Botrule Rrule">54%<br/>(38 - 65%)
+</td>
+                        </tr>
+                        <tr>
+                           <td align="center" valign="top" styleCode="Botrule Lrule Rrule">Humalog Mix75/25
+</td>
+                           <td align="center" valign="top" styleCode="Botrule Rrule">0.3
+</td>
+                           <td align="center" valign="top" styleCode="Botrule Rrule">2.6<br/>(1.0 - 6.5)
+</td>
+                           <td align="center" valign="top" styleCode="Botrule Rrule">35%<br/>(21 - 56%)
+</td>
+                        </tr>
+                        <tr>
+                           <td align="center" valign="top" styleCode="Botrule Lrule Rrule">Humulin 70/30
+</td>
+                           <td align="center" valign="top" styleCode="Botrule Rrule">0.3
+</td>
+                           <td align="center" valign="top" styleCode="Botrule Rrule">4.4<br/>(1.5 - 16)
+</td>
+                           <td align="center" valign="top" styleCode="Botrule Rrule">32%<br/>(14 - 60%)
+</td>
+                        </tr>
+                        <tr>
+                           <td align="center" valign="top" styleCode="Botrule Lrule Rrule">Humalog Mix50/50
+</td>
+                           <td align="center" valign="top" styleCode="Botrule Rrule">0.3
+</td>
+                           <td align="center" valign="top" styleCode="Botrule Rrule">2.3<br/>(0.8 - 4.8)
+</td>
+                           <td align="center" valign="top" styleCode="Botrule Rrule">45%<br/>(27 - 69%)
+</td>
+                        </tr>
+                        <tr>
+                           <td align="center" valign="top" styleCode="Botrule Lrule Rrule">Humulin 50/50
+</td>
+                           <td align="center" valign="top" styleCode="Botrule Rrule">0.3
+</td>
+                           <td align="center" valign="top" styleCode="Botrule Rrule">3.3<br/>(2.0 - 5.5)
+</td>
+                           <td align="center" valign="top" styleCode="Botrule Rrule">44%<br/>(21 - 60%)
+</td>
+                        </tr>
+                        <tr>
+                           <td align="center" valign="top" styleCode="Botrule Lrule Rrule">NPH
+</td>
+                           <td align="center" valign="top" styleCode="Botrule Rrule">0.32<br/>(0.27 - 0.40)
+</td>
+                           <td align="center" valign="top" styleCode="Botrule Rrule">5.5<br/>(3.5 - 9.5)
+</td>
+                           <td align="center" valign="top" styleCode="Botrule Rrule">14%<br/>(3.0 - 48%)
+</td>
+                        </tr>
+                        <tr>
+                           <td align="center" valign="top" styleCode="Botrule Lrule Rrule">NPL component
+</td>
+                           <td align="center" valign="top" styleCode="Botrule Rrule">0.3
+</td>
+                           <td align="center" valign="top" styleCode="Botrule Rrule">5.8<br/>(1.3 - 18.3)
+</td>
+                           <td align="center" valign="top" styleCode="Botrule Rrule">22%<br/>(6.3 - 40%)
+</td>
+                        </tr>
+                     </tbody>
+                  </table>
+                  <paragraph>Humalog Mix50/50 is intended only for subcutaneous administration. Humalog Mix50/50 should not be administered intravenously. Dosage regimens of Humalog Mix50/50 will vary among patients and should be determined by the healthcare provider familiar with the patient's metabolic needs, eating habits, and other lifestyle variables. Humalog has been shown to be equipotent to Regular human insulin on a molar basis. One unit of Humalog has the same glucose-lowering effect as one unit of Regular human insulin, but its effect is more rapid and of shorter duration. The quicker glucose-lowering effect of Humalog is related to the more rapid absorption rate of insulin lispro from subcutaneous tissue.
+</paragraph>
+                  <paragraph>Direct comparison between Humalog Mix50/50 and Humulin 50/50 was not performed. However, a cross-study comparison shown in <linkHtml href="#f04">Figure 3</linkHtml> suggests that Humalog Mix50/50 has a duration of activity that is similar to Humulin 50/50.
+</paragraph>
+                  <paragraph>The rate of insulin absorption and consequently the onset of activity are known to be affected by the site of injection, exercise, and other variables. As with all insulin preparations, the time course of action of Humalog Mix50/50 may vary considerably in different individuals or within the same individual. Patients must be educated to use proper injection techniques.
+</paragraph>
+                  <paragraph>Humalog Mix50/50 should be inspected visually before use. Humalog Mix50/50 should be used only if it appears uniformly cloudy after mixing. Humalog Mix50/50 should not be used after its expiration date.
+</paragraph>
+               </text>
+               <effectiveTime value="20130130"/>
+            </section>
+         </component>
+         <component>
+            <section ID="s41">
+               <id root="2ee4a696-d691-4c6c-90e1-9dadfdbfeb30"/>
+               <code code="34069-5" codeSystem="2.16.840.1.113883.6.1" displayName="HOW SUPPLIED SECTION"/>
+               <title>HOW SUPPLIED</title>
+               <text>
+                  <paragraph>Humalog Mix50/50 [50% insulin lispro protamine suspension and 50% insulin lispro injection, (rDNA origin)] is available in the following package sizes: each presentation containing 100 units insulin lispro per mL (U-100).
+</paragraph>
+                  <table width="100%">
+                     <col width="63.100%" align="left"/>
+                     <col width="36.900%" align="left"/>
+                     <tbody>
+                        <tr>
+                           <td align="left" valign="middle" styleCode="Toprule Botrule Lrule Rrule">10 mL vials
+</td>
+                           <td align="left" valign="middle" styleCode="Toprule Botrule Rrule">NDC 0002-7512-01 (VL-7512)
+</td>
+                        </tr>
+                        <tr>
+                           <td align="left" valign="middle" styleCode="Botrule Lrule Rrule">5 x 3 mL prefilled insulin delivery devices (KwikPen<sup>®</sup>)
+</td>
+                           <td align="left" valign="middle" styleCode="Botrule Rrule">NDC 0002-8798-59 (HP-8798)
+</td>
+                        </tr>
+                     </tbody>
+                  </table>
+                  <paragraph>Each prefilled Humalog Mix50/50 KwikPen is for use by a single patient. Humalog Mix50/50 KwikPens must never be shared between patients, even if the needle is changed. Patients using Humalog Mix50/50 vials must never share needles or syringes with another person.</paragraph>
+               </text>
+               <effectiveTime value="20150225"/>
+               <component>
+                  <section ID="s42">
+                     <id root="c089cc58-89f3-45ee-9724-9d214cdac940"/>
+                     <code code="44425-7" codeSystem="2.16.840.1.113883.6.1" displayName="STORAGE AND HANDLING SECTION"/>
+                     <text>
+                        <paragraph>
+                           <content styleCode="italics">Storage</content> — Humalog Mix50/50 should be stored in a refrigerator [2° to 8°C (36° to 46°F)], but not in the freezer. Do not use Humalog Mix50/50 if it has been frozen. Unrefrigerated [below 30°C (86°F)] vials must be used within 28 days or be discarded, even if they still contain Humalog Mix50/50. Unrefrigerated [below 30°C (86°F)] KwikPens must be used within 10 days or be discarded, even if they still contain Humalog Mix50/50. Protect from direct heat and light. See table below:
+</paragraph>
+                        <table width="100%">
+                           <col width="19.225%" align="left"/>
+                           <col width="26.925%" align="left"/>
+                           <col width="26.925%" align="left"/>
+                           <col width="26.925%" align="left"/>
+                           <tbody>
+                              <tr>
+                                 <td align="left" valign="top" styleCode="Toprule Botrule Lrule Rrule"/>
+                                 <td align="center" valign="top" styleCode="Toprule Botrule Rrule">
+                                    <content styleCode="bold">Not In-Use (Unopened) Room Temperature [Below 30°C (86°F)]</content>
+                                 </td>
+                                 <td align="center" valign="top" styleCode="Toprule Botrule Rrule">
+                                    <content styleCode="bold">Not In-Use (Unopened) Refrigerated</content>
+                                 </td>
+                                 <td align="center" valign="top" styleCode="Toprule Botrule Rrule">
+                                    <content styleCode="bold">In-Use (Opened) Room Temperature [Below 30°C (86°F)]</content>
+                                 </td>
+                              </tr>
+                              <tr>
+                                 <td align="left" valign="top" styleCode="Botrule Lrule Rrule">10 mL Vial
+</td>
+                                 <td align="center" valign="top" styleCode="Botrule Rrule">28 days
+</td>
+                                 <td align="center" valign="top" styleCode="Botrule Rrule">Until expiration date
+</td>
+                                 <td align="center" valign="top" styleCode="Botrule Rrule">28 days, refrigerated/room temperature.
+</td>
+                              </tr>
+                              <tr>
+                                 <td align="left" valign="top" styleCode="Botrule Lrule Rrule">3 mL KwikPen (prefilled)
+</td>
+                                 <td align="center" valign="top" styleCode="Botrule Rrule">10 days
+</td>
+                                 <td align="center" valign="top" styleCode="Botrule Rrule">Until expiration date
+</td>
+                                 <td align="center" valign="top" styleCode="Botrule Rrule">10 days. <content styleCode="bold">Do not refrigerate.</content>
+                                 </td>
+                              </tr>
+                           </tbody>
+                        </table>
+                        <paragraph>Literature revised February 25, 2015
+</paragraph>
+                        <paragraph>
+                           <content styleCode="bold">Marketed by: Lilly USA, LLC, Indianapolis, IN 46285, USA</content>
+                        </paragraph>
+                        <paragraph>
+                           <content styleCode="bold">www.humalog.com</content>
+                        </paragraph>
+                        <paragraph>Copyright © 2007, 2015, Eli Lilly and Company. All rights reserved.
+</paragraph>
+                        <paragraph>LOG5050-0001-USPI-20150225
+</paragraph>
+                     </text>
+                     <effectiveTime value="20150225"/>
+                  </section>
+               </component>
+            </section>
+         </component>
+         <component>
+            <section ID="s43">
+               <id root="a0ae88db-c199-46ce-8b76-5c90fbdecd2e"/>
+               <code code="42230-3" codeSystem="2.16.840.1.113883.6.1" displayName="SPL PATIENT PACKAGE INSERT SECTION"/>
+               <title>Patient Information</title>
+               <text>
+                  <paragraph>
+                     <content styleCode="bold">Humalog<sup>® </sup>
+                     </content>
+                     <content styleCode="bold">(HU-ma-log) Mix50/50<sup>TM </sup>
+                     </content>
+                     <content styleCode="bold">50% insulin lispro protamine suspension and<br/>50% insulin lispro injection (rDNA origin)</content>
+                  </paragraph>
+                  <table width="100%">
+                     <col width="100.000%" align="left"/>
+                     <tbody>
+                        <tr>
+                           <td align="left" valign="middle" styleCode="Toprule Botrule Lrule Rrule">
+                              <content styleCode="bold">Important:</content>
+                              <br/>
+                              <content styleCode="bold">Know your insulin.</content> Do not change the type of insulin you use unless told to do so by your healthcare provider. Your insulin dose and the time you take your dose can change with different types of insulin.<br/>
+                              <br/>Make sure you have the right type and strength of insulin prescribed for you.
+</td>
+                        </tr>
+                     </tbody>
+                  </table>
+                  <paragraph>Read the Patient Information that comes with Humalog Mix50/50 before you start using it and each time you get a refill. There may be new information. This leaflet does not take the place of talking with your healthcare provider about your diabetes or treatment. Make sure that you know how to manage your diabetes. Ask your healthcare provider if you have questions about managing your diabetes.
+</paragraph>
+                  <paragraph>
+                     <content styleCode="bold">Do not share your Humalog Mix50/50 KwikPen or syringes with other people, even if the needle has been changed. You may give other people a serious infection or get a serious infection from them.</content>
+                  </paragraph>
+                  <paragraph>
+                     <content styleCode="bold">What is Humalog Mix50/50?</content>
+                  </paragraph>
+                  <paragraph>Humalog Mix50/50 is a mixture of fast-acting and longer-acting man-made insulins. Humalog Mix50/50 is used to control high blood sugar (glucose) in people with diabetes.
+</paragraph>
+                  <paragraph>
+                     <content styleCode="bold">Humalog Mix50/50 comes in:</content>
+                  </paragraph>
+                  <list listType="unordered" styleCode="Disc">
+                     <item>10 mL vials (bottles) for use with a syringe
+</item>
+                     <item>Prefilled pens
+</item>
+                  </list>
+                  <paragraph>
+                     <content styleCode="bold">Who should not take Humalog Mix50/50?</content>
+                  </paragraph>
+                  <paragraph>
+                     <content styleCode="bold">Do not take Humalog Mix50/50 if:</content>
+                  </paragraph>
+                  <list listType="unordered" styleCode="Disc">
+                     <item>your blood sugar is too low (hypoglycemia). After treating your low blood sugar, follow your healthcare provider's instructions on the use of Humalog Mix50/50.
+</item>
+                     <item>you are allergic to anything in Humalog Mix50/50. See the end of this leaflet for a complete list of ingredients in Humalog Mix50/50.
+</item>
+                  </list>
+                  <paragraph>
+                     <content styleCode="bold">What should I tell my healthcare provider before taking Humalog Mix50/50?</content>
+                  </paragraph>
+                  <paragraph>
+                     <content styleCode="bold">Before you use Humalog Mix50/50, tell your healthcare provider if you:</content>
+                  </paragraph>
+                  <list listType="unordered" styleCode="Disc">
+                     <item>
+                        <content styleCode="bold">have liver or kidney problems or any other medical conditions.</content> Medical conditions can affect your insulin needs and your dose of Humalog Mix50/50.
+</item>
+                     <item>take any other medicines, especially ones commonly called TZDs (thiazolidinediones).
+</item>
+                     <item>have heart failure or other heart problems. If you have heart failure, it may get worse while you take TZDs with Humalog Mix50/50.
+</item>
+                     <item>
+                        <content styleCode="bold">are pregnant or breastfeeding.</content> You and your healthcare provider should talk about the best way to manage your diabetes while you are pregnant or breastfeeding. Humalog Mix50/50 has not been studied in pregnant or nursing women.
+</item>
+                     <item>
+                        <content styleCode="bold">take other medicines, including prescription and non-prescription medicines, vitamins and herbal supplements.</content> Many medicines can affect your blood sugar levels and insulin needs. Your Humalog Mix50/50 dose may need to change if you take other medicines.
+</item>
+                  </list>
+                  <paragraph>
+                     <content styleCode="bold">Know the medicines you take.</content> Keep a list of your medicines with you to show to all of your healthcare providers.
+</paragraph>
+                  <paragraph>
+                     <content styleCode="bold">How should I use Humalog Mix50/50?</content>
+                  </paragraph>
+                  <paragraph>Talk to your healthcare provider if you have any questions. Your healthcare provider will tell you the right syringes to use with Humalog Mix50/50 vials. Your healthcare provider should show you how to inject Humalog Mix50/50 before you start using it. <content styleCode="bold">Read the User Manual that comes with your Humalog Mix50/50 prefilled pen.</content>
+                  </paragraph>
+                  <list listType="unordered" styleCode="Disc">
+                     <item>
+                        <content styleCode="bold">Do not share your Humalog Mix50/50 KwikPen or syringes with other people, even if the needle has been changed. You may give other people a serious infection or get a serious infection from them.</content>
+                     </item>
+                     <item>
+                        <content styleCode="bold">Use Humalog Mix50/50 exactly as prescribed by your healthcare provider.</content>
+                     </item>
+                     <item>
+                        <content styleCode="bold">Humalog Mix50/50 starts working faster than other insulins that contain regular human insulin.</content> Inject Humalog Mix50/50 fifteen minutes or less before a meal. If you do not plan to eat within 15 minutes, delay the injection until the correct time (15 minutes before eating).
+</item>
+                     <item>
+                        <content styleCode="bold">Check your blood sugar levels as told by your healthcare provider.</content>
+                     </item>
+                     <item>
+                        <content styleCode="bold">Mix Humalog Mix50/50 well before each use.</content> For Humalog Mix50/50 in a vial, carefully shake or rotate the vial until completely mixed. For prefilled pens, carefully follow the User Manual for instructions on mixing the pen. Humalog Mix50/50 should be cloudy or milky after mixing well.
+</item>
+                     <item>Look at your Humalog Mix50/50 before each injection. If it is not evenly mixed or has solid particles or clumps in it, do not use. Return it to your pharmacy for new Humalog Mix50/50.
+</item>
+                     <item>
+                        <content styleCode="bold">Inject your dose of Humalog Mix50/50 under the skin of your stomach area, upper arm, upper leg, or buttocks. Never inject Humalog Mix50/50 into a muscle or vein.</content>
+                     </item>
+                     <item>
+                        <content styleCode="bold">Change (rotate) your injection site with each dose.</content>
+                     </item>
+                     <item>
+                        <content styleCode="bold">Your insulin needs may change because of:</content>
+                        <list listType="unordered" styleCode="Disc">
+                           <item>illness
+</item>
+                           <item>stress
+</item>
+                           <item>other medicines you take
+</item>
+                           <item>changes in eating
+</item>
+                           <item>physical activity changes
+</item>
+                        </list>Follow your healthcare provider's instructions to make changes in your insulin dose.
+</item>
+                     <item>
+                        <content styleCode="bold">Never mix Humalog Mix50/50 in the same syringe with other insulin products.</content>
+                     </item>
+                     <item>
+                        <content styleCode="bold">Never use Humalog Mix50/50 in an insulin pump.</content>
+                     </item>
+                     <item>
+                        <content styleCode="bold">Always carry a quick source of sugar to treat low blood sugar, such as glucose tablets, hard candy, or juice.</content>
+                     </item>
+                  </list>
+                  <paragraph>
+                     <content styleCode="bold">What are the possible side effects of Humalog Mix50/50?</content>
+                  </paragraph>
+                  <paragraph>
+                     <content styleCode="bold">Low Blood Sugar (Hypoglycemia).</content> Symptoms of low blood sugar include:
+</paragraph>
+                  <list listType="unordered" styleCode="Disc">
+                     <item>hunger
+</item>
+                     <item>dizziness
+</item>
+                     <item>feeling shaky or shakiness
+</item>
+                     <item>lightheadedness
+</item>
+                     <item>sweating
+</item>
+                     <item>irritability
+</item>
+                     <item>headache
+</item>
+                     <item>fast heartbeat
+</item>
+                     <item>confusion
+</item>
+                  </list>
+                  <paragraph>Low blood sugar symptoms can happen suddenly. Symptoms of low blood sugar may be different for each person and may change from time to time. Severe low blood sugar can cause seizures and death. Low blood sugar may affect your ability to drive a car or use mechanical equipment, risking injury to yourself or others. Know your symptoms of low blood sugar. Low blood sugar can be treated by drinking juice or regular soda or eating glucose tablets, sugar, or hard candy. Follow your healthcare provider's instructions for treating low blood sugar. Talk to your healthcare provider if low blood sugar is a problem for you.
+</paragraph>
+                  <list listType="unordered" styleCode="Disc">
+                     <item>
+                        <content styleCode="bold">Serious allergic reactions</content> (whole body allergic reaction). Severe, life-threatening allergic reactions can happen with insulin. Get medical help right away if you develop a rash over your whole body, have trouble breathing, wheezing, a fast heartbeat, or sweating.
+</item>
+                     <item>
+                        <content styleCode="bold">Reactions at the injection site</content> (local allergic reaction). You may get redness, swelling, and itching at the injection site. If you keep having injection site reactions or they are serious, you need to call your healthcare provider. Do not inject insulin into a skin area that is red, swollen, or itchy.
+</item>
+                     <item>
+                        <content styleCode="bold">Skin thickens or pits at the injection site (lipodystrophy).</content> This can happen if you don't change (rotate) your injection sites enough.
+</item>
+                  </list>
+                  <paragraph>
+                     <content styleCode="bold">Humalog Mix50/50 may cause serious side effects, including:</content>
+                  </paragraph>
+                  <list listType="unordered" styleCode="Disc">
+                     <item>
+                        <content styleCode="bold">swelling of your hands and feet</content>
+                     </item>
+                     <item>
+                        <content styleCode="bold">heart failure.</content> Taking certain diabetes pills called thiazolidinediones or “TZDs” with Humalog Mix50/50 may cause heart failure in some people. This can happen even if you have never had heart failure or heart problems before. If you already have heart failure it may get worse while you take TZDs with Humalog Mix50/50. Your healthcare provider should monitor you closely while you are taking TZDs with Humalog Mix50/50. Tell your healthcare provider if you have any new or worse symptoms of heart failure including:<list listType="unordered" styleCode="Disc">
+                           <item>shortness of breath
+</item>
+                           <item>swelling of your ankles or feet
+</item>
+                           <item>sudden weight gain
+</item>
+                        </list>
+                     </item>
+                  </list>
+                  <paragraph>Treatment with TZDs and Humalog Mix50/50 may need to be adjusted or stopped by your healthcare provider if you have new or worse heart failure.
+</paragraph>
+                  <paragraph>These are not all the side effects from Humalog Mix50/50. Ask your healthcare provider or pharmacist for more information.
+</paragraph>
+                  <paragraph>
+                     <content styleCode="bold">How should I store Humalog Mix50/50?</content>
+                  </paragraph>
+                  <list listType="unordered" styleCode="Disc">
+                     <item>
+                        <content styleCode="bold">Store all unopened (unused) Humalog Mix50/50 in the original carton in a refrigerator at 36°F to 46°F (2°C to 8°C).</content> Do not freeze.
+</item>
+                     <item>Do not use Humalog Mix50/50 that has been frozen.
+</item>
+                     <item>Do not use after the expiration date printed on the carton and label.
+</item>
+                     <item>Protect Humalog Mix50/50 from extreme heat, cold or light.
+</item>
+                  </list>
+                  <paragraph>
+                     <content styleCode="bold">After starting use (open):</content>
+                  </paragraph>
+                  <list listType="unordered" styleCode="Disc">
+                     <item>
+                        <content styleCode="bold">Vials:</content> Keep in the refrigerator or at room temperature below 86°F (30°C) for up to 28 days. Keep open vials away from direct heat or light. Throw away an opened vial 28 days after first use, even if there is insulin left in the vial.
+</item>
+                     <item>
+                        <content styleCode="bold">Prefilled Pens:</content> Do not store a prefilled pen that you are using in the refrigerator. Keep at room temperature below 86°F (30°C) for up to 10 days. Throw away a prefilled pen 10 days after first use, even if there is insulin left in the pen.
+</item>
+                  </list>
+                  <paragraph>
+                     <content styleCode="bold">General information about Humalog Mix50/50</content>
+                  </paragraph>
+                  <paragraph>Use Humalog Mix50/50 only to treat your diabetes. Do not share it with other people, even if they also have diabetes. It may harm them.
+</paragraph>
+                  <paragraph>This leaflet summarized the most important information about Humalog Mix50/50. If you would like more information about Humalog Mix50/50 or diabetes, talk with your healthcare provider. You can ask your healthcare provider or pharmacist for information about Humalog Mix50/50 that is written for healthcare providers.
+</paragraph>
+                  <paragraph>For questions you may call 1-800-LillyRx (1-800-545-5979) or visit www.humalog.com.
+</paragraph>
+                  <paragraph>
+                     <content styleCode="bold">What are the ingredients in Humalog Mix50/50?</content>
+                  </paragraph>
+                  <paragraph>
+                     <content styleCode="bold">Active ingredients:</content> insulin lispro protamine suspension and insulin lispro.
+</paragraph>
+                  <paragraph>
+                     <content styleCode="bold">Inactive ingredients:</content> protamine sulfate, glycerin, dibasic sodium phosphate, metacresol, zinc oxide (zinc ion), phenol and water for injection.
+</paragraph>
+                  <paragraph>Patient Information revised: February 25, 2015
+</paragraph>
+                  <paragraph>
+                     <content styleCode="bold">Marketed by: Lilly USA, LLC, Indianapolis, IN 46285, USA
+                     </content>
+                  </paragraph>
+                  <paragraph>
+                     <content styleCode="bold">www.humalog.com</content>
+                  </paragraph>
+                  <paragraph>Copyright © 2007, 2015, Eli Lilly and Company. All rights reserved.
+</paragraph>
+                  <paragraph>LOG5050-0001-PPI-20150225
+</paragraph>
+               </text>
+               <effectiveTime value="20150225"/>
+            </section>
+         </component>
+         <component>
+            <section ID="s44">
+               <id root="bb059b89-1712-4ec2-8817-cd1b2c7f6fae"/>
+               <code code="59845-8" codeSystem="2.16.840.1.113883.6.1" displayName="INSTRUCTIONS FOR USE SECTION"/>
+               <text>
+                  <paragraph>
+                     <content styleCode="bold">Instructions for Use</content>
+                  </paragraph>
+                  <paragraph>
+                     <content styleCode="bold">HUMALOG</content>
+                     <content styleCode="bold">
+                        <sup>®
+</sup>
+                     </content>
+                     <content styleCode="bold">Mix50/50™ KwikPen</content>
+                     <content styleCode="bold">
+                        <sup>®</sup>
+                     </content>
+                  </paragraph>
+                  <paragraph>
+                     <content styleCode="bold">50% insulin lispro protamine suspension and<br/>50% insulin lispro injection (rDNA origin)</content>
+                  </paragraph>
+                  <paragraph>
+                     <content styleCode="bold">100 units/mL, 3 mL pen</content>
+                  </paragraph>
+                  <renderMultiMedia ID="f01-pen" referencedObject="mm01-pen"/>
+                  <paragraph>Read the Instructions for Use before you start taking HUMALOG Mix50/50 and each time you get another KwikPen. There may be new information. This information does not take the place of talking to your healthcare provider about your medical condition or your treatment.
+</paragraph>
+                  <paragraph>
+                     <content styleCode="bold">Do not share your HUMALOG Mix50/50 KwikPen with other people, even if the needle has been changed. You may give other people a serious infection or get a serious infection from them.</content>
+                  </paragraph>
+                  <paragraph>HUMALOG<sup>®</sup> Mix50/50™ KwikPen<sup>®</sup> (“Pen”) is a disposable prefilled pen containing 300 units of HUMALOG Mix50/50. You can give yourself more than 1 dose from the Pen. Each turn (click) of the Dose Knob dials 1 unit of insulin. You can give from 1 to 60 units in a single injection. <content styleCode="bold">If your dose is more than 60 units, you will need to give yourself more than 1 injection.</content> The Plunger only moves a little with each injection, and you may not notice that it moves. The Plunger will only reach the end of the cartridge when you have used all 300 units in the Pen.
+</paragraph>
+                  <paragraph>This Pen is not recommended for use by the blind or visually impaired without the help of someone trained to use the Pen.
+</paragraph>
+                  <renderMultiMedia ID="f02-pen" referencedObject="mm02-pen"/>
+                  <paragraph>
+                     <content styleCode="bold">How to recognize your HUMALOG Mix50/50 KwikPen</content>
+                  </paragraph>
+                  <list listType="unordered" styleCode="Disc">
+                     <item>Pen color: Dark blue
+</item>
+                     <item>Dose Knob: Dark blue
+</item>
+                     <item>Labels: White label with red stripe
+</item>
+                  </list>
+                  <paragraph>
+                     <content styleCode="bold">Supplies you will need to give your injection</content>
+                  </paragraph>
+                  <list listType="unordered" styleCode="Disc">
+                     <item>HUMALOG Mix50/50 KwikPen
+</item>
+                     <item>KwikPen compatible Needle (Becton, Dickinson and Company Pen Needles recommended)
+</item>
+                     <item>Alcohol swab
+</item>
+                     <item>Gauze
+</item>
+                  </list>
+                  <paragraph>
+                     <content styleCode="bold">Preparing your Pen</content>
+                  </paragraph>
+                  <list listType="unordered" styleCode="Disc">
+                     <item>Wash your hands with soap and water.
+</item>
+                     <item>Check your Pen to make sure you are taking the right type of insulin. This is especially important if you use more than 1 type of insulin.
+</item>
+                     <item>
+                        <content styleCode="bold">Do not</content> use your Pen past the expiration date printed on the Label or for more than 10 days after you first start using the Pen.
+</item>
+                     <item>
+                        <content styleCode="bold">Always use a new needle for each injection to help prevent infections and blocked needles. Do not reuse or share your needles with other people. You may give other people a serious infection or get a serious infection from them.</content>
+                     </item>
+                  </list>
+                  <table width="100%">
+                     <col width="51.300%" align="left"/>
+                     <col width="48.700%" align="left"/>
+                     <tbody>
+                        <tr>
+                           <td align="left" valign="top" styleCode="Toprule Botrule">
+                              <content styleCode="bold">Step 1:</content>
+                              <br/>
+                              <list listType="unordered" styleCode="Disc">
+                                 <item>Pull the Pen Cap straight off.<list listType="unordered" styleCode="Disc">
+                                       <item>
+                                          <caption>-</caption>
+                                          <content styleCode="bold">Do not</content> remove the Pen Label.
+</item>
+                                    </list>
+                                 </item>
+                                 <item>Wipe the Rubber Seal with an alcohol swab.<list listType="unordered" styleCode="Disc">
+                                       <item>
+                                          <caption>-</caption>
+                                          <content styleCode="bold">Do not</content> attach the Needle before mixing.
+</item>
+                                    </list>
+                                 </item>
+                              </list>
+                           </td>
+                           <td align="center" valign="middle" styleCode="Toprule Botrule">
+                              <br/>
+                              <renderMultiMedia ID="f03-pen" referencedObject="mm03-pen"/>
+                           </td>
+                        </tr>
+                        <tr>
+                           <td align="left" valign="top" styleCode="Botrule">
+                              <content styleCode="bold">Step 2:</content>
+                              <br/>
+                              <list listType="unordered" styleCode="Disc">
+                                 <item>Gently roll the Pen between your hands 10 times.
+</item>
+                              </list>
+                           </td>
+                           <td align="center" valign="middle" styleCode="Botrule">
+                              <br/>
+                              <renderMultiMedia ID="f04-pen" referencedObject="mm04-pen"/>
+                           </td>
+                        </tr>
+                        <tr>
+                           <td align="left" valign="top">
+                              <content styleCode="bold">Step 3:</content>
+                              <br/>
+                              <list listType="unordered" styleCode="Disc">
+                                 <item>Move the Pen up and down (invert) 10 times.<br/>
+                                    <content styleCode="bold">Mixing by rolling and inverting the Pen is important</content> to make sure you get the right dose.
+</item>
+                              </list>
+                           </td>
+                           <td align="center" valign="middle">
+                              <br/>
+                              <renderMultiMedia ID="f05-pen" referencedObject="mm05-pen"/>
+                           </td>
+                        </tr>
+                        <tr>
+                           <td align="left" valign="top" styleCode="Botrule">
+                              <content styleCode="bold">Step 4:</content>
+                              <br/>
+                              <list listType="unordered" styleCode="Disc">
+                                 <item>
+                                    <content styleCode="bold">Check the liquid in the Pen.</content> HUMALOG Mix50/50 should look white and cloudy after mixing. <content styleCode="bold">Do not</content> use if it looks clear or has any lumps or particles in it.
+</item>
+                              </list>
+                           </td>
+                           <td align="center" valign="top" styleCode="Botrule"/>
+                        </tr>
+                        <tr>
+                           <td align="left" valign="top" styleCode="Botrule">
+                              <content styleCode="bold">Step 5:</content>
+                              <br/>
+                              <list listType="unordered" styleCode="Disc">
+                                 <item>
+                                    <content styleCode="bold">Select a new Needle.</content>
+                                 </item>
+                                 <item>Pull off the Paper Tab from the Outer Needle Shield.
+</item>
+                              </list>
+                           </td>
+                           <td align="center" valign="middle" styleCode="Botrule">
+                              <br/>
+                              <renderMultiMedia ID="f06-pen" referencedObject="mm06-pen"/>
+                           </td>
+                        </tr>
+                        <tr>
+                           <td align="left" valign="top" styleCode="Botrule">
+                              <content styleCode="bold">Step 6:</content>
+                              <br/>
+                              <list listType="unordered" styleCode="Disc">
+                                 <item>Push the capped Needle straight onto the Pen and twist the Needle on until it is tight.
+</item>
+                              </list>
+                           </td>
+                           <td align="center" valign="middle" styleCode="Botrule">
+                              <br/>
+                              <renderMultiMedia ID="f07-pen" referencedObject="mm07-pen"/>
+                           </td>
+                        </tr>
+                        <tr>
+                           <td align="left" valign="top" styleCode="Botrule">
+                              <content styleCode="bold">Step 7:</content>
+                              <br/>
+                              <list listType="unordered" styleCode="Disc">
+                                 <item>Pull off the Outer Needle Shield. <content styleCode="bold">Do not</content> throw it away.
+</item>
+                                 <item>Pull off the Inner Needle Shield and throw it away.
+</item>
+                              </list>
+                           </td>
+                           <td align="center" valign="middle" styleCode="Botrule">
+                              <br/>
+                              <renderMultiMedia ID="f08-pen" referencedObject="mm08-pen"/>
+                           </td>
+                        </tr>
+                     </tbody>
+                  </table>
+                  <paragraph>
+                     <content styleCode="bold">Priming your Pen</content>
+                  </paragraph>
+                  <paragraph>
+                     <content styleCode="bold">Prime before each injection.</content>
+                  </paragraph>
+                  <list listType="unordered" styleCode="Disc">
+                     <item>Priming your Pen means removing the air from the Needle and Cartridge that may collect during normal use and ensures that the Pen is working correctly.
+</item>
+                     <item>If you <content styleCode="bold">do not</content> prime before each injection, you may get too much or too little insulin.
+</item>
+                  </list>
+                  <table width="100%">
+                     <col width="51.300%" align="left"/>
+                     <col width="48.700%" align="left"/>
+                     <tbody>
+                        <tr>
+                           <td align="left" valign="top" styleCode="Toprule Botrule">
+                              <content styleCode="bold">Step 8:</content>
+                              <br/>
+                              <list listType="unordered" styleCode="Disc">
+                                 <item>To prime your Pen, turn the Dose Knob to select 2 units.
+</item>
+                              </list>
+                           </td>
+                           <td align="center" valign="middle" styleCode="Toprule Botrule">
+                              <br/>
+                              <renderMultiMedia ID="f09-pen" referencedObject="mm09-pen"/>
+                           </td>
+                        </tr>
+                        <tr>
+                           <td align="left" valign="top" styleCode="Botrule">
+                              <content styleCode="bold">Step 9:</content>
+                              <br/>
+                              <list listType="unordered" styleCode="Disc">
+                                 <item>Hold your Pen with the Needle pointing up. Tap the Cartridge Holder gently to collect air bubbles at the top.
+</item>
+                              </list>
+                           </td>
+                           <td align="center" valign="middle" styleCode="Botrule">
+                              <br/>
+                              <renderMultiMedia ID="f10-pen" referencedObject="mm10-pen"/>
+                           </td>
+                        </tr>
+                        <tr>
+                           <td align="left" valign="top" styleCode="Botrule">
+                              <content styleCode="bold">Step 10:</content>
+                              <br/>
+                              <list listType="unordered" styleCode="Disc">
+                                 <item>Continue holding your Pen with Needle pointing up. Push the Dose Knob in until it stops, and “0” is seen in the Dose Window. Hold the Dose Knob in and <content styleCode="bold">count to 5 slowly</content>.
+</item>
+                                 <item>You should see insulin at the tip of the Needle.<list listType="unordered" styleCode="Disc">
+                                       <item>
+                                          <caption>-</caption>If you <content styleCode="bold">do not</content> see insulin, repeat priming steps 8 to 10, no more than 4 times.
+</item>
+                                       <item>
+                                          <caption>-</caption>If you <content styleCode="bold">still do not</content> see insulin, change the Needle and repeat priming steps 8 to 10.<br/>
+                                       </item>
+                                    </list>
+                                 </item>
+                              </list>
+Small air bubbles are normal and will not affect your dose.<br/>
+                           </td>
+                           <td align="center" valign="middle" styleCode="Botrule">
+                              <br/>
+                              <renderMultiMedia ID="f11-pen" referencedObject="mm11-pen"/>
+                              <br/>
+                              <renderMultiMedia ID="f12-pen" referencedObject="mm12-pen"/>
+                           </td>
+                        </tr>
+                     </tbody>
+                  </table>
+                  <paragraph>
+                     <content styleCode="bold">Selecting your dose</content>
+                  </paragraph>
+                  <list listType="unordered" styleCode="Disc">
+                     <item>You can give from 1 to 60 units in a single injection.
+</item>
+                     <item>If your dose is more than 60 units, you will need to give more than one injection.<list listType="unordered" styleCode="Disc">
+                           <item>
+                              <caption>-</caption>If you need help with dividing up your dose the right way, ask your healthcare provider.
+</item>
+                           <item>
+                              <caption>-</caption>Use a new Needle for each injection and repeat the priming step.
+</item>
+                        </list>
+                     </item>
+                  </list>
+                  <table width="100%">
+                     <col width="50.650%" align="left"/>
+                     <col width="49.350%" align="left"/>
+                     <tbody>
+                        <tr>
+                           <td align="left" valign="top" styleCode="Toprule Botrule">
+                              <content styleCode="bold">Step 11:</content>
+                              <br/>
+                              <list listType="unordered" styleCode="Disc">
+                                 <item>Turn the Dose Knob to select the number of units you need to inject. The Dose Indicator should line up with your dose.<list listType="unordered" styleCode="Disc">
+                                       <item>
+                                          <caption>-</caption>The Pen dials 1 unit at a time.
+</item>
+                                       <item>
+                                          <caption>-</caption>The Dose Knob clicks as you turn it.
+</item>
+                                       <item>
+                                          <caption>-</caption>
+                                          <content styleCode="bold">Do not</content> dial your dose by counting the clicks . You may dial the wrong dose. This may lead to you getting too much insulin or not enough insulin.
+</item>
+                                       <item>
+                                          <caption>-</caption>The dose can be corrected by turning the Dose Knob in either direction until the correct dose lines up with the Dose Indicator.
+</item>
+                                       <item>
+                                          <caption>-</caption>The <content styleCode="bold">even</content> numbers (for example, 12) are printed on the dial.
+</item>
+                                       <item>
+                                          <caption>-</caption>The <content styleCode="bold">odd</content> numbers, (for example, 25) after the number 1, are shown as full lines.
+</item>
+                                    </list>
+                                 </item>
+                                 <item>
+                                    <content styleCode="bold">Always check the number in the Dose Window to make sure you have dialed the correct dose.</content>
+                                 </item>
+                              </list>
+                           </td>
+                           <td align="center" valign="top" styleCode="Toprule Botrule">
+                              <br/>
+                              <renderMultiMedia ID="f13-pen" referencedObject="mm13-pen"/>
+                              <br/>
+                              <renderMultiMedia ID="f14-pen" referencedObject="mm14-pen"/>(Example: 12 units shown in the Dose Window)<br/>
+                              <br/>
+                              <renderMultiMedia ID="f15-pen" referencedObject="mm15-pen"/>(Example: 25 units shown in the Dose Window)
+</td>
+                        </tr>
+                     </tbody>
+                  </table>
+                  <list listType="unordered" styleCode="Disc">
+                     <item>The Pen will not let you dial more than the number of units left in the Pen.
+</item>
+                     <item>If you need to inject more than the number of units left in the Pen, you may either:<list listType="unordered" styleCode="Disc">
+                           <item>
+                              <caption>-</caption>inject the amount left in your Pen and then use a new Pen to give the rest of your dose, <content styleCode="bold">or</content>
+                           </item>
+                           <item>
+                              <caption>-</caption>get a new Pen and inject the full dose.
+</item>
+                        </list>
+                     </item>
+                     <item>It is normal to see a small amount of insulin left in the Pen that you can not inject.
+</item>
+                  </list>
+                  <paragraph>
+                     <content styleCode="bold">Giving your injection</content>
+                  </paragraph>
+                  <list listType="unordered" styleCode="Disc">
+                     <item>Inject your insulin as your healthcare provider has shown you.
+</item>
+                     <item>Change (rotate) your injection site for each injection.
+</item>
+                     <item>
+                        <content styleCode="bold">Do not</content> try to change your dose while injecting.
+</item>
+                  </list>
+                  <table width="100%">
+                     <col width="50.650%" align="left"/>
+                     <col width="49.350%" align="left"/>
+                     <tbody>
+                        <tr>
+                           <td align="left" valign="top" styleCode="Toprule Botrule">
+                              <content styleCode="bold">Step 12:</content>
+                              <br/>
+                              <list listType="unordered" styleCode="Disc">
+                                 <item>Choose your injection site.<br/>HUMALOG Mix50/50 is injected under the skin (subcutaneously) of your stomach area, buttocks, upper legs or upper arms.
+</item>
+                                 <item>Wipe your skin with an alcohol swab, and let your skin dry before you inject your dose.
+</item>
+                              </list>
+                           </td>
+                           <td align="center" valign="middle" styleCode="Toprule Botrule">
+                              <br/>
+                              <renderMultiMedia ID="f16-pen" referencedObject="mm16-pen"/>
+                           </td>
+                        </tr>
+                        <tr>
+                           <td align="left" valign="top" styleCode="Botrule">
+                              <content styleCode="bold">Step 13:</content>
+                              <br/>
+                              <list listType="unordered" styleCode="Disc">
+                                 <item>Insert the Needle into your skin.
+</item>
+                                 <item>Push the Dose Knob all the way in.
+</item>
+                                 <item>Continue to hold the Dose Knob in and <content styleCode="bold">slowly count to 5</content> before removing the Needle.<br/>
+                                    <renderMultiMedia ID="f17-pen" referencedObject="mm17-pen"/>
+                                 </item>
+                              </list>
+                              <content styleCode="bold">Do not</content> try to inject your insulin by turning the Dose Knob. You will <content styleCode="bold">not</content> receive your insulin by turning the Dose Knob.<br/>
+                           </td>
+                           <td align="center" valign="middle" styleCode="Botrule">
+                              <br/>
+                              <renderMultiMedia ID="f18-pen" referencedObject="mm18-pen"/>
+                           </td>
+                        </tr>
+                     </tbody>
+                  </table>
+                  <table width="100%">
+                     <col width="50.650%" align="left"/>
+                     <col width="49.350%" align="left"/>
+                     <tbody>
+                        <tr>
+                           <td align="left" valign="top" styleCode="Toprule Botrule">
+                              <content styleCode="bold">Step 14:</content>
+                              <br/>
+                              <list listType="unordered" styleCode="Disc">
+                                 <item>Pull the Needle out of your skin.<br/>A drop of insulin at the Needle tip is normal. It will not affect your dose.
+</item>
+                                 <item>Check the number in the Dose Window.<list listType="unordered" styleCode="Disc">
+                                       <item>
+                                          <caption>-</caption>If you see “0” in the Dose Window, you have received the full amount you dialed.
+</item>
+                                       <item>
+                                          <caption>-</caption>If you do not see “0” in the Dose Window, do not redial. Insert the Needle into your skin and finish your injection.
+</item>
+                                       <item>
+                                          <caption>-</caption>If you <content styleCode="bold">still</content> do not think you received the full amount you dialed for your injection, <content styleCode="bold">do not start over or repeat the injection.</content> Monitor your blood glucose as instructed by your healthcare provider.
+</item>
+                                       <item>
+                                          <caption>-</caption>If you normally need to give 2 injections for your full dose, be sure to give your second injection.<br/>
+                                       </item>
+                                    </list>
+                                 </item>
+                              </list>
+The Plunger only moves a little with each injection, and you may not notice that it moves.<br/>If you see blood after you take the Needle out of your skin, press the injection site lightly with a piece of gauze or an alcohol swab. <content styleCode="bold">Do not</content> rub the area.<br/>
+                           </td>
+                           <td align="center" valign="top" styleCode="Toprule Botrule">
+                              <br/>
+                              <renderMultiMedia ID="f19-pen" referencedObject="mm19-pen"/>
+                           </td>
+                        </tr>
+                     </tbody>
+                  </table>
+                  <paragraph>
+                     <content styleCode="bold">After your injection</content>
+                  </paragraph>
+                  <table width="100%">
+                     <col width="51.300%" align="left"/>
+                     <col width="48.700%" align="left"/>
+                     <tbody>
+                        <tr>
+                           <td align="left" valign="top" styleCode="Toprule Botrule">
+                              <content styleCode="bold">Step 15:</content>
+                              <br/>
+                              <list listType="unordered" styleCode="Disc">
+                                 <item>Carefully replace the Outer Needle Shield.
+</item>
+                              </list>
+                           </td>
+                           <td align="center" valign="middle" styleCode="Toprule Botrule">
+                              <br/>
+                              <renderMultiMedia ID="f20-pen" referencedObject="mm20-pen"/>
+                           </td>
+                        </tr>
+                        <tr>
+                           <td align="left" valign="top" styleCode="Botrule">
+                              <content styleCode="bold">Step 16:</content>
+                              <br/>
+                              <list listType="unordered" styleCode="Disc">
+                                 <item>Unscrew the capped Needle and throw it away (see <content styleCode="bold">
+                                       <linkHtml href="#p01-pen">Disposing of Pens and Needles</linkHtml>
+                                    </content> section).
+</item>
+                                 <item>
+                                    <content styleCode="bold">Do not</content> store the Pen with the Needle attached to prevent leaking, blocking the Needle, and air from entering the Pen.
+</item>
+                              </list>
+                           </td>
+                           <td align="center" valign="middle" styleCode="Botrule">
+                              <br/>
+                              <renderMultiMedia ID="f21-pen" referencedObject="mm21-pen"/>
+                           </td>
+                        </tr>
+                        <tr>
+                           <td align="left" valign="top" styleCode="Botrule">
+                              <content styleCode="bold">Step 17:</content>
+                              <br/>
+                              <list listType="unordered" styleCode="Disc">
+                                 <item>Replace the Pen Cap by lining up the Cap Clip with the Dose Indicator and pushing straight on.
+</item>
+                              </list>
+                           </td>
+                           <td align="center" valign="middle" styleCode="Botrule">
+                              <br/>
+                              <renderMultiMedia ID="f22-pen" referencedObject="mm22-pen"/>
+                           </td>
+                        </tr>
+                     </tbody>
+                  </table>
+                  <paragraph ID="p01-pen">
+                     <content styleCode="bold">Disposing of Pens and Needles</content>
+                  </paragraph>
+                  <list listType="unordered" styleCode="Disc">
+                     <item>Put your used needles in a FDA-cleared sharps disposal container right away after use. Do not throw away (dispose of) loose needles in your household trash.
+</item>
+                     <item>If you do not have a FDA-cleared sharps disposal container, you may use a household container that is:<list listType="unordered" styleCode="Disc">
+                           <item>
+                              <caption>-</caption>made of a heavy-duty plastic,
+</item>
+                           <item>
+                              <caption>-</caption>can be closed with a tight-fitting, puncture-resistant lid, without sharps being able to come out,
+</item>
+                           <item>
+                              <caption>-</caption>upright and stable during use,
+</item>
+                           <item>
+                              <caption>-</caption>leak-resistant, and
+</item>
+                           <item>
+                              <caption>-</caption>properly labeled to warn of hazardous waste inside the container.
+</item>
+                        </list>
+                     </item>
+                     <item>When your sharps disposal container is almost full, you will need to follow your community guidelines for the right way to dispose of your sharps disposal container. There may be state or local laws about how you should throw away used needles and syringes. For more information about safe sharps disposal, and for specific information about sharps disposal in the state that you live in, go to the FDA's website at: http://www.fda.gov/safesharpsdisposal
+</item>
+                     <item>Do not dispose of your used sharps disposal container in your household trash unless your community guidelines permit this. Do not recycle your used sharps disposal container.
+</item>
+                     <item>The used Pen may be discarded in your household trash after you have removed the needle.
+</item>
+                  </list>
+                  <paragraph>
+                     <content styleCode="bold">Storing your Pen</content>
+                  </paragraph>
+                  <paragraph>
+                     <content styleCode="bold">Unused Pens</content>
+                  </paragraph>
+                  <list listType="unordered" styleCode="Disc">
+                     <item>Store unused Pens in the refrigerator at 36°F to 46°F (2°C to 8°C).
+</item>
+                     <item>
+                        <content styleCode="bold">Do not</content> freeze your insulin. <content styleCode="bold">Do not</content> use if it has been frozen.
+</item>
+                     <item>Unused Pens may be used until the expiration date printed on the Label, if the Pen has been kept in the refrigerator.
+</item>
+                  </list>
+                  <paragraph>
+                     <content styleCode="bold">In-use Pen</content>
+                  </paragraph>
+                  <list listType="unordered" styleCode="Disc">
+                     <item>Store the Pen you are currently using at room temperature [up to 86°F (30°C)]. Keep away from heat and light.
+</item>
+                     <item>Throw away the HUMALOG Mix50/50 Pen you are using after 10 days, even if it still has insulin left in it.
+</item>
+                  </list>
+                  <paragraph>
+                     <content styleCode="bold">General information about the safe and effective use of your Pen</content>
+                  </paragraph>
+                  <list listType="unordered" styleCode="Disc">
+                     <item>
+                        <content styleCode="bold">Keep your Pen and needles out of the reach of children.</content>
+                     </item>
+                     <item>
+                        <content styleCode="bold">Do not</content> use your Pen if any part looks broken or damaged.
+</item>
+                     <item>Always carry an extra Pen in case yours is lost or damaged.
+</item>
+                  </list>
+                  <paragraph>
+                     <content styleCode="bold">Troubleshooting</content>
+                  </paragraph>
+                  <list listType="unordered" styleCode="Disc">
+                     <item>If you can not remove the Pen Cap, gently twist the cap back and forth, and then pull the cap straight off.
+</item>
+                     <item>If the Dose Knob is hard to push:<list listType="unordered" styleCode="Disc">
+                           <item>
+                              <caption>-</caption>Pushing the Dose Knob more slowly will make it easier to inject.
+</item>
+                           <item>
+                              <caption>-</caption>Your Needle may be blocked. Put on a new Needle and prime the Pen.
+</item>
+                           <item>
+                              <caption>-</caption>You may have dust, food, or liquid inside the Pen. Throw the Pen away and get a new Pen.
+</item>
+                        </list>
+                     </item>
+                  </list>
+                  <paragraph>If you have any questions or problems with your HUMALOG Mix50/50 KwikPen, contact Lilly at 1-800-LillyRx (1-800-545-5979) or call your healthcare provider for help. For more information on HUMALOG Mix50/50 KwikPen and insulin, go to www.humalog.com.
+</paragraph>
+                  <renderMultiMedia ID="f23-pen" referencedObject="mm23-pen"/>
+                  <paragraph>Scan this code to launch
+</paragraph>
+                  <paragraph>www.humalog.com
+</paragraph>
+                  <paragraph>
+                     <content styleCode="italics">This Instructions for Use has been approved by the U.S. Food and Drug Administration.</content>
+                  </paragraph>
+                  <paragraph>HUMALOG<sup>®</sup> Mix50/50™ and HUMALOG<sup>®</sup> Mix50/50™ KwikPen<sup>®</sup> are trademarks of Eli Lilly and Company.
+</paragraph>
+                  <paragraph>Revised: January 6, 2017
+</paragraph>
+                  <paragraph>
+                     <content styleCode="bold">Marketed by: Lilly USA, LLC<br/>Indianapolis, IN 46285, USA</content>
+                  </paragraph>
+                  <paragraph>Copyright © 2007, 2017, Eli Lilly and Company. All rights reserved.
+</paragraph>
+                  <table width="100%">
+                     <col width="100.000%" align="left"/>
+                     <tbody>
+                        <tr>
+                           <td align="left" valign="top" styleCode="Toprule Botrule Lrule Rrule">
+                              <content styleCode="bold">HUMALOG Mix50/50 KwikPen</content> meets the current dose accuracy and functional requirements of ISO 11608-1:2014.
+</td>
+                        </tr>
+                     </tbody>
+                  </table>
+                  <paragraph>LOG5050KP-0002-IFU-20170106
+</paragraph>
+               </text>
+               <effectiveTime value="20170106"/>
+               <component>
+                  <observationMedia ID="mm01-pen">
+                     <text>Figure
+</text>
+                     <value xsi:type="ED" mediaType="image/jpeg">
+                        <reference value="humalogmix50-ifu-1-v3.jpg"/>
+                     </value>
+                  </observationMedia>
+               </component>
+               <component>
+                  <observationMedia ID="mm02-pen">
+                     <text>Figure
+</text>
+                     <value xsi:type="ED" mediaType="image/jpeg">
+                        <reference value="humalogmix50-ifu-2-v3.jpg"/>
+                     </value>
+                  </observationMedia>
+               </component>
+               <component>
+                  <observationMedia ID="mm03-pen">
+                     <text>Figure
+</text>
+                     <value xsi:type="ED" mediaType="image/jpeg">
+                        <reference value="humalogmix50-ifu-3-v2.jpg"/>
+                     </value>
+                  </observationMedia>
+               </component>
+               <component>
+                  <observationMedia ID="mm04-pen">
+                     <text>Figure
+</text>
+                     <value xsi:type="ED" mediaType="image/jpeg">
+                        <reference value="humalogmix50-ifu-4-v2.jpg"/>
+                     </value>
+                  </observationMedia>
+               </component>
+               <component>
+                  <observationMedia ID="mm05-pen">
+                     <text>Figure
+</text>
+                     <value xsi:type="ED" mediaType="image/jpeg">
+                        <reference value="humalogmix50-ifu-5-v2.jpg"/>
+                     </value>
+                  </observationMedia>
+               </component>
+               <component>
+                  <observationMedia ID="mm06-pen">
+                     <text>Figure
+</text>
+                     <value xsi:type="ED" mediaType="image/jpeg">
+                        <reference value="humalogmix50-ifu-6-v2.jpg"/>
+                     </value>
+                  </observationMedia>
+               </component>
+               <component>
+                  <observationMedia ID="mm07-pen">
+                     <text>Figure
+</text>
+                     <value xsi:type="ED" mediaType="image/jpeg">
+                        <reference value="humalogmix50-ifu-7-v2.jpg"/>
+                     </value>
+                  </observationMedia>
+               </component>
+               <component>
+                  <observationMedia ID="mm08-pen">
+                     <text>Figure
+</text>
+                     <value xsi:type="ED" mediaType="image/jpeg">
+                        <reference value="humalogmix50-ifu-8-v2.jpg"/>
+                     </value>
+                  </observationMedia>
+               </component>
+               <component>
+                  <observationMedia ID="mm09-pen">
+                     <text>Figure
+</text>
+                     <value xsi:type="ED" mediaType="image/jpeg">
+                        <reference value="humalogmix50-ifu-9-v2.jpg"/>
+                     </value>
+                  </observationMedia>
+               </component>
+               <component>
+                  <observationMedia ID="mm10-pen">
+                     <text>Figure
+</text>
+                     <value xsi:type="ED" mediaType="image/jpeg">
+                        <reference value="humalogmix50-ifu-10-v2.jpg"/>
+                     </value>
+                  </observationMedia>
+               </component>
+               <component>
+                  <observationMedia ID="mm11-pen">
+                     <text>Figure
+</text>
+                     <value xsi:type="ED" mediaType="image/jpeg">
+                        <reference value="humalogmix50-ifu-11-v2.jpg"/>
+                     </value>
+                  </observationMedia>
+               </component>
+               <component>
+                  <observationMedia ID="mm12-pen">
+                     <text>Figure
+</text>
+                     <value xsi:type="ED" mediaType="image/jpeg">
+                        <reference value="humalogmix50-ifu-12-v2.jpg"/>
+                     </value>
+                  </observationMedia>
+               </component>
+               <component>
+                  <observationMedia ID="mm13-pen">
+                     <text>Figure
+</text>
+                     <value xsi:type="ED" mediaType="image/jpeg">
+                        <reference value="humalogmix50-ifu-13-v2.jpg"/>
+                     </value>
+                  </observationMedia>
+               </component>
+               <component>
+                  <observationMedia ID="mm14-pen">
+                     <text>Figure
+</text>
+                     <value xsi:type="ED" mediaType="image/jpeg">
+                        <reference value="humalogmix50-ifu-14-v2.jpg"/>
+                     </value>
+                  </observationMedia>
+               </component>
+               <component>
+                  <observationMedia ID="mm15-pen">
+                     <text>Figure
+</text>
+                     <value xsi:type="ED" mediaType="image/jpeg">
+                        <reference value="humalogmix50-ifu-15-v2.jpg"/>
+                     </value>
+                  </observationMedia>
+               </component>
+               <component>
+                  <observationMedia ID="mm16-pen">
+                     <text>Figure
+</text>
+                     <value xsi:type="ED" mediaType="image/jpeg">
+                        <reference value="humalogmix50-ifu-16-v2.jpg"/>
+                     </value>
+                  </observationMedia>
+               </component>
+               <component>
+                  <observationMedia ID="mm17-pen">
+                     <text>Figure
+</text>
+                     <value xsi:type="ED" mediaType="image/jpeg">
+                        <reference value="humalogmix50-ifu-5sec-clock-v1.jpg"/>
+                     </value>
+                  </observationMedia>
+               </component>
+               <component>
+                  <observationMedia ID="mm18-pen">
+                     <text>Figure
+</text>
+                     <value xsi:type="ED" mediaType="image/jpeg">
+                        <reference value="humalogmix50-ifu-17-v2.jpg"/>
+                     </value>
+                  </observationMedia>
+               </component>
+               <component>
+                  <observationMedia ID="mm19-pen">
+                     <text>Figure
+</text>
+                     <value xsi:type="ED" mediaType="image/jpeg">
+                        <reference value="humalogmix50-ifu-23-v1.jpg"/>
+                     </value>
+                  </observationMedia>
+               </component>
+               <component>
+                  <observationMedia ID="mm20-pen">
+                     <text>Figure
+</text>
+                     <value xsi:type="ED" mediaType="image/jpeg">
+                        <reference value="humalogmix50-ifu-24-v1.jpg"/>
+                     </value>
+                  </observationMedia>
+               </component>
+               <component>
+                  <observationMedia ID="mm21-pen">
+                     <text>Figure
+</text>
+                     <value xsi:type="ED" mediaType="image/jpeg">
+                        <reference value="humalogmix50-ifu-25-v1.jpg"/>
+                     </value>
+                  </observationMedia>
+               </component>
+               <component>
+                  <observationMedia ID="mm22-pen">
+                     <text>Figure
+</text>
+                     <value xsi:type="ED" mediaType="image/jpeg">
+                        <reference value="humalogmix50-ifu-26-v1.jpg"/>
+                     </value>
+                  </observationMedia>
+               </component>
+               <component>
+                  <observationMedia ID="mm23-pen">
+                     <text>Figure
+</text>
+                     <value xsi:type="ED" mediaType="image/jpeg">
+                        <reference value="humalogmix50-ifu-QR.jpg"/>
+                     </value>
+                  </observationMedia>
+               </component>
+            </section>
+         </component>
+         <component>
+            <section ID="s46">
+               <id root="9270baf5-20be-4213-bcef-0a24d4f6608b"/>
+               <code code="51945-4" codeSystem="2.16.840.1.113883.6.1" displayName="PACKAGE LABEL.PRINCIPAL DISPLAY PANEL"/>
+               <title>PACKAGE CARTON – HUMALOG Mix50/50 10 mL vial</title>
+               <text>
+                  <paragraph>NDC 0002-7512-01
+</paragraph>
+                  <paragraph>10 mL
+</paragraph>
+                  <paragraph>VL-7512
+</paragraph>
+                  <paragraph>100 units per mL
+</paragraph>
+                  <paragraph>Humalog<sup>®</sup>
+                  </paragraph>
+                  <paragraph>Mix50/50™
+                  </paragraph>
+                  <paragraph>50% insulin lispro
+</paragraph>
+                  <paragraph>protamine suspension
+</paragraph>
+                  <paragraph>50% insulin lispro injection
+</paragraph>
+                  <paragraph>(rDNA origin)
+</paragraph>
+                  <paragraph>For subcutaneous use only.
+</paragraph>
+                  <paragraph>Rx only
+</paragraph>
+                  <paragraph>U-100
+</paragraph>
+                  <paragraph>www.humalog.com
+</paragraph>
+                  <paragraph>Lilly
+</paragraph>
+                  <renderMultiMedia ID="f27" referencedObject="mm27"/>
+               </text>
+               <effectiveTime value="20170717"/>
+               <component>
+                  <observationMedia ID="mm27">
+                     <text>PACKAGE CARTON – HUMALOG Mix50/50 10 mL vial 1ct
+</text>
+                     <value xsi:type="ED" mediaType="image/jpeg">
+                        <reference value="humalogmix50-vial-carton-015-00.jpg"/>
+                     </value>
+                  </observationMedia>
+               </component>
+            </section>
+         </component>
+         <component>
+            <section ID="s47">
+               <id root="ecaf8a2f-48b5-4eef-a6e3-b83d28fde7d2"/>
+               <code code="51945-4" codeSystem="2.16.840.1.113883.6.1" displayName="PACKAGE LABEL.PRINCIPAL DISPLAY PANEL"/>
+               <title>PACKAGE CARTON – HUMALOG Mix50/50 KwikPen</title>
+               <text>
+                  <paragraph>NDC 0002-8798-59
+</paragraph>
+                  <paragraph>Humalog<sup>®</sup> Mix50/50™
+                  </paragraph>
+                  <paragraph>KwikPen<sup>®</sup>
+                  </paragraph>
+                  <paragraph>50% insulin lispro protamine suspension
+</paragraph>
+                  <paragraph>50% insulin lispro injection (rDNA origin)
+</paragraph>
+                  <paragraph>For Single Patient Use Only
+</paragraph>
+                  <paragraph>HP-8798
+</paragraph>
+                  <paragraph>U-100
+</paragraph>
+                  <paragraph>Rx only
+</paragraph>
+                  <paragraph>100 units per mL
+</paragraph>
+                  <paragraph>Needles not included
+</paragraph>
+                  <paragraph>This device is recommended for use with Becton, Dickinson and Company's insulin pen needles
+</paragraph>
+                  <paragraph>For subcutaneous use only.
+</paragraph>
+                  <paragraph>prefilled insulin delivery device
+</paragraph>
+                  <paragraph>5 x 3 mL Prefilled Pens
+</paragraph>
+                  <paragraph>Read Insulin Delivery Device Instructions for Use
+</paragraph>
+                  <renderMultiMedia ID="f28" referencedObject="mm28"/>
+               </text>
+               <effectiveTime value="20171120"/>
+               <component>
+                  <observationMedia ID="mm28">
+                     <text>PACKAGE CARTON – HUMALOG Mix50/50 KwikPen
+</text>
+                     <value xsi:type="ED" mediaType="image/jpeg">
+                        <reference value="humalogmix50-kpen-carton-016-01.jpg"/>
+                     </value>
+                  </observationMedia>
+               </component>
+            </section>
+         </component>
+      </structuredBody>
+   </component>
+</document>

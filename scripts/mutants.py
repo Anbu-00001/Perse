@@ -19,11 +19,20 @@ M = [
  ('M12-strength', 'src/resolver/resolve.js', "label.nameText ?? ", ''),
  ('M13-prevcellforms', 'src/resolver/resolve.js', "return prev.length ? prev : findForms(text);", 'return findForms(text);'),
  ('M14-orsplit', 'src/resolver/spl.js', r"|\s+or\s+(?=\d)", ''),
+ ('H1-currentfirst', 'src/history/timeline.js', "if (current.result.status === STATUS.CURRENT) {", 'if (false) {'),
+ ('H2-lastmatch', 'src/history/timeline.js', "if (runs[i].result.status === STATUS.CURRENT) { last = i; break; }", 'if (runs[i].result.status === STATUS.CURRENT) { last = i; }'),
+ ('H3-manualguard', 'src/history/timeline.js', "if (current.result.status === STATUS.NEEDS_MANUAL && !(formGone && last >= 0)) {", 'if (false) {'),
+ ('H4-direction', 'src/history/timeline.js', "direction: days > mismatch.value ? DIRECTION.LOOSER : DIRECTION.STRICTER,", 'direction: DIRECTION.STRICTER,'),
+ ('H5-sort', 'src/history/timeline.js', "    .sort((a, b) => a.version - b.version)\n", ''),
+ ('H6-missing-null', 'src/dailymed/client.js', "if (res.status === 404) return null;", ''),
+ ('H7-notzip', 'src/dailymed/client.js', "if (bytes[0] !== 0x50 || bytes[1] !== 0x4b) return null;", ''),
+ ('H8-largest', 'src/dailymed/client.js', ".sort((a, b) => b[1].length - a[1].length)", ''),
 ]
 survived = 0
 for name, f, old, new in M:
     shutil.rmtree(work, ignore_errors=True); shutil.copytree(repo, work, ignore=shutil.ignore_patterns('.git'))
     p = os.path.join(work, f); s = open(p).read()
+    old = old.replace('\\n', '\n')
     if old not in s: print(name, 'PATCH NOT FOUND'); survived = 1; continue
     open(p, 'w').write(s.replace(old, new, 1))
     out = subprocess.run(['node', '--test', 'test/*.test.js'], cwd=work, capture_output=True, text=True).stdout
