@@ -24,8 +24,10 @@ export function describe(findings, { limit = 12 } = {}) {
   const out = findings.slice(0, limit).map((f) => {
     const parts = [`"${f.raw}" for ${f.product?.name ?? 'an unidentified product'}: ${SAY[f.verdict] ?? f.verdict}.`];
     if (f.message) parts.push(f.message);
+    // The label message often states the effect already; say it once.
+    const said = /thrown away|after it should be/.test(f.message ?? '');
     if (f.verdict === 'warmer_than_label') parts.push(WARM_EFFECT);
-    else if (f.direction && EFFECT[f.direction]) parts.push(EFFECT[f.direction]);
+    else if (f.direction && EFFECT[f.direction] && !said) parts.push(EFFECT[f.direction]);
     if (f.since) parts.push(`Last right in label version ${f.since.lastRight.version} (${f.since.lastRight.date}); changed in version ${f.since.firstWrong.version} (${f.since.firstWrong.date}).`);
     if (f.since?.unreadAfter) parts.push(`${f.since.unreadAfter} later label versions were not read; it was wrong in every later version that was.`);
     else if (f.quotes?.[0]) parts.push(`Label: "${f.quotes[0]}"`);
@@ -43,5 +45,7 @@ export async function checkText(text, { catalog, labels, now = Date.now }) {
   const m = new Map();
   const scratch = { get: async (k) => m.get(k), set: async (k, v) => { m.set(k, v); }, delete: async (k) => { m.delete(k); } };
   const rec = await checkPage({ pageId: 'rovo', title: '', body: clean.split(/\n+/).map((l) => `<p>${esc(l)}</p>`).join('') }, { catalog, labels, store: scratch, now });
-  return describe(rec.findings);
+  // Pasted text is not a page: say "the text" in the label messages.
+  const asText = (msg) => (msg ? msg.replace(/\b([Tt])he page\b/g, (_, t) => `${t}he text`) : msg);
+  return describe(rec.findings.map((f) => ({ ...f, message: asText(f.message) })));
 }

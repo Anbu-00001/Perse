@@ -40,3 +40,17 @@ test('the page comment lists only flagged, undismissed numbers, escaped, with th
   assert.doesNotMatch(html, /Dismissed|Current/);
   assert.equal(commentBody({ findings: [rec.findings[2]] }), null);
 });
+
+// Blind judge 3 (2026-11-27): pasted text was called "the page", and the waste sentence came twice.
+test('pasted text is called "the text", and the effect is said once', async () => {
+  const { describe } = await import('../src/app/rovo.js');
+  const f = { raw: '14 days', product: { name: 'Enbrel' }, verdict: 'stale', direction: 'stricter_than_label', message: 'Out of date: the page matched label version 198. The page is stricter than the label (14 days vs 30 days): good medicine is thrown away.' };
+  const once = describe([f]);
+  assert.equal(once.match(/thrown away/g).length, 1);
+  assert.match(describe([{ ...f, message: 'm' }]), /Effect: waste/, 'still said when the message does not say it');
+  const labels = { verdict: async () => ({ verdict: VERDICT.STALE, direction: 'stricter_than_label', message: f.message, current: { label: { version: 218 } } }) };
+  const out = await checkText('Enbrel prefilled syringe: room temperature up to 14 days.', { catalog, labels });
+  assert.match(out, /the text matched label version 198/);
+  assert.match(out, /The text is stricter/);
+  assert.doesNotMatch(out, /the page/i);
+});

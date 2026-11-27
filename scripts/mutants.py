@@ -146,6 +146,8 @@ M = [
  ('TM1-matched-line-ignored', 'src/app/labels.js', "checkTemperature(claim, cur.label, (t.current?.forms ?? []).flatMap((f) => f.lines.map((l) => l.quote)))", "checkTemperature(claim, cur.label)"),
  ('TM2-matched-ignored-inside', 'src/resolver/temperature.js', "  for (const q of matched) {", "  for (const q of []) {"),
  ('TM3-no-fallback', 'src/resolver/temperature.js', "  if (!labelMax) for (const q of sources) {", "  if (false) for (const q of sources) {"),
+ ('RV1-page-for-text', 'src/app/rovo.js', "message: asText(f.message) }", "message: f.message }"),
+ ('RV2-effect-twice', 'src/app/rovo.js', "EFFECT[f.direction] && !said)", "EFFECT[f.direction])"),
  ('LF8-comment-warm-as-time', 'src/app/notify.js', "if (f.verdict === 'warmer_than_label') parts.push(", "if (false) parts.push("),
 ]
 survived = 0
