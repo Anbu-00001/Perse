@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import ForgeReconciler, { Button, DynamicTable, Heading, Inline, Lozenge, SectionMessage, Spinner, Stack, Strong, Text } from '@forge/react';
+import ForgeReconciler, { Button, DynamicTable, Heading, Inline, Lozenge, SectionMessage, Spinner, Stack, Strong, Text, Textfield, User } from '@forge/react';
 import { invoke } from '@forge/bridge';
 
 const VERDICT_LABEL = {
@@ -19,10 +19,46 @@ const rowsOf = (list) => list.map((f, i) => ({
     { key: 'number', content: f.raw },
     { key: 'verdict', content: <Lozenge appearance={f.verdict === 'needs_manual_verification' ? 'inprogress' : 'removed'}>{VERDICT_LABEL[f.verdict] ?? f.verdict}</Lozenge> },
     { key: 'effect', content: EFFECT[f.direction] ?? '—' },
-    { key: 'why', content: f.message },
+    { key: 'why', content: f.written ? `${f.message} ${f.written.message}` : f.message },
   ],
 }));
 const head = { cells: ['Page', 'Product', 'Number', 'Verdict', 'Effect', 'Why'].map((c) => ({ key: c.toLowerCase(), content: c })) };
+
+function Products() {
+  const [name, setName] = useState('');
+  const [found, setFound] = useState(null);
+  const [mine, setMine] = useState([]);
+  const [msg, setMsg] = useState('');
+  const reload = () => invoke('listProducts').then(setMine);
+  useEffect(() => { reload(); }, []);
+  const search = async () => { setMsg(''); const r = await invoke('searchProducts', { name }); if (r.error) setMsg(r.error); setFound(r.results ?? []); };
+  const add = async (setId) => { const r = await invoke('addProduct', { setId }); setMsg(r.error ?? `Added ${r.added.names[0]}. Use "Check every page" to re-read pages that name it.`); reload(); };
+  const remove = async (setId) => { await invoke('removeProduct', { setId }); reload(); };
+  return (
+    <Stack space="space.100">
+      <Heading as="h2">Products</Heading>
+      <Text>Perse knows 46 products. Add another by finding its label on DailyMed; Perse reads the brand and generic names from the label itself.</Text>
+      <Inline space="space.100" alignBlock="center">
+        <Textfield name="product" placeholder="Product name, e.g. Humira" value={name} onChange={(e) => setName(e.target.value)} />
+        <Button onClick={search}>Find label</Button>
+      </Inline>
+      {msg ? <SectionMessage appearance="information"><Text>{msg}</Text></SectionMessage> : null}
+      {found ? (
+        <DynamicTable
+          head={{ cells: ['Label', 'Versions', 'Published', ''].map((c, i) => ({ key: `h${i}`, content: c })) }}
+          rows={found.map((r) => ({ key: r.setId, cells: [{ key: 't', content: r.title }, { key: 'v', content: String(r.version) }, { key: 'p', content: r.published }, { key: 'a', content: <Button appearance="subtle" onClick={() => add(r.setId)}>Add</Button> }] }))}
+          emptyView="No label with that name on DailyMed."
+        />
+      ) : null}
+      {mine.length ? (
+        <DynamicTable
+          head={{ cells: ['Added product', 'Generic', 'Added by', 'When', ''].map((c, i) => ({ key: `m${i}`, content: c })) }}
+          rows={mine.map((e) => ({ key: e.setId, cells: [{ key: 'n', content: e.names.join(', ') }, { key: 'g', content: (e.generics ?? []).join(', ') || '—' }, { key: 'b', content: e.addedBy ? <User accountId={e.addedBy} /> : '—' }, { key: 'w', content: e.addedAt?.slice(0, 10) ?? '' }, { key: 'r', content: <Button appearance="subtle" onClick={() => remove(e.setId)}>Remove</Button> }] }))}
+        />
+      ) : null}
+    </Stack>
+  );
+}
 
 function App() {
   const [data, setData] = useState(null);
@@ -59,6 +95,7 @@ function App() {
         rows={data.labels.map((l) => ({ key: l.setId, cells: [{ key: 't', content: l.title }, { key: 'v', content: String(l.version ?? '') }, { key: 'p', content: l.publishedDate ?? '—' }] }))}
         emptyView="No labels read yet."
       />
+      <Products />
     </Stack>
   );
 }

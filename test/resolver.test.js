@@ -186,3 +186,33 @@ test('shipping limits only fit a page about shipping', async () => {
   assert.equal(conditionFits({ use: null, temp: null }, ship), false);
   assert.equal(conditionFits(detectCondition('in transit: 8 days'), ship), true);
 });
+
+test('a repackaged label with storage only in Patient Information is still read, and tagged PPI', () => {
+  const lev = parseSpl(readFileSync(new URL('./fixtures/labels/levemir-asm-v24.xml', import.meta.url), 'utf8'));
+  assert.ok(lev.lines.length > 0 && lev.lines.every((l) => l.section === 'PPI'));
+  const r = resolveClaim({ text: 'Levemir insulin pen: Store at room temperature. Throw away 42 days after first use.', days: 42 }, lev);
+  assert.equal(r.status, STATUS.CURRENT);
+  // a label with prescriber storage lines never mixes in Patient Information lines
+  const enb = parseSpl(readFileSync(new URL('./fixtures/labels/etanercept-v218.xml', import.meta.url), 'utf8'));
+  assert.ok(enb.lines.length > 0 && enb.lines.every((l) => l.section !== 'PPI'));
+});
+
+test('"Prior to use refrigerate. May be kept at room temperature for up to 30 days": the days are not "unopened"', () => {
+  const by = parseSpl(readFileSync(new URL('./fixtures/labels/byetta-current.xml', import.meta.url), 'utf8'));
+  const r = resolveClaim({ text: 'Byetta | Prior to use refrigerate. May be kept at room temperature for up to 30 days', days: 30 }, by);
+  assert.equal(r.status, STATUS.CURRENT);
+  // the same words without the temperature contrast still read as unopened
+  const u = resolveClaim({ text: 'Byetta | Prior to use: may be kept for up to 30 days', days: 30 }, by);
+  assert.notEqual(u.status, STATUS.CURRENT);
+});
+
+// "Discard if not used within the 14-day period" names no temperature; it
+// belongs to the room-temperature sentence before it, not to the fridge.
+test('a follow-on sentence takes the temperature of the sentence it refers to', () => {
+  const humira = load('humira-v2152.xml');
+  const period = humira.lines.find((l) => /14-day period/.test(l.quote));
+  assert.ok(period, 'the 14-day period sentence is read');
+  assert.equal(period.condition.temp, 'rt');
+  assert.notEqual(resolve(humira, 'Humira pen: store at 2°C to 8°C for 14 days', 14).status, STATUS.CURRENT);
+  assert.equal(resolve(humira, 'Humira pen: room temperature up to 14 days', 14).status, STATUS.CURRENT);
+});

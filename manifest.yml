@@ -1,4 +1,43 @@
 modules:
+  rovo:agent:
+    - key: perse-agent
+      name: Perse
+      description: Checks drug storage and handling numbers against the FDA label, and says which label version a number came from.
+      prompt: |
+        Check storage and handling numbers (days at room temperature, days after opening, temperature limits) against the current FDA label on DailyMed.
+        When someone pastes a sentence, or an answer from an AI assistant, call check-storage-text with that text.
+        When someone asks about a Confluence page, call page-storage-findings with the page id from the context or the page URL.
+        Repeat what the action returns: the verdict, the label sentence and the label versions. Never invent a number or a label quote. If the action says a number needs manual verification, say so and do not guess.
+      conversationStarters:
+        - 'Which label version is "Enbrel syringe, room temp, 14 days" from?'
+        - Is anything on this page out of date against the FDA label?
+        - Check what an AI assistant told me about how long an opened insulin pen lasts
+      actions:
+        - check-storage-text
+        - page-storage-findings
+  action:
+    - key: check-storage-text
+      name: Check storage text
+      function: rovo-check-text
+      actionVerb: GET
+      description: Checks storage and handling numbers in a piece of text against the FDA label and its past versions.
+      inputs:
+        text:
+          title: Text
+          type: string
+          required: true
+          description: The sentence or answer to check, with the product name and the number of days or the temperature.
+    - key: page-storage-findings
+      name: Page storage findings
+      function: rovo-page-findings
+      actionVerb: GET
+      description: Lists the storage numbers Perse found on a Confluence page and whether each still matches the FDA label.
+      inputs:
+        pageId:
+          title: Page id
+          type: string
+          required: true
+          description: The numeric id of the Confluence page.
   confluence:contentBylineItem:
     - key: perse-byline
       resource: byline
@@ -32,6 +71,10 @@ modules:
       queue: perse-checks
       function: check-worker
   function:
+    - key: rovo-check-text
+      handler: index.rovoCheckText
+    - key: rovo-page-findings
+      handler: index.rovoPageFindings
     - key: ui
       handler: index.uiResolver
     - key: byline-props

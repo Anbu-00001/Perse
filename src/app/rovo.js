@@ -1,0 +1,44 @@
+// Rovo actions: answer in plain text an agent can quote. Each line names the
+// number, the verdict, and the label sentence (with version) it rests on.
+
+import { checkPage } from './check.js';
+import { VERDICT } from '../history/timeline.js';
+
+const SAY = {
+  [VERDICT.CURRENT]: 'matches the current FDA label',
+  [VERDICT.STALE]: 'OUT OF DATE: it matched an older version of the label',
+  [VERDICT.NOT_IN_LABEL]: 'NOT IN THE LABEL: no version of the label gives this number for this form',
+  [VERDICT.RIGHT_FOR_ANOTHER_LINE]: 'right for another form, not the one named',
+  [VERDICT.WARMER_THAN_LABEL]: 'TOO WARM: the days match but the temperature is above the label limit',
+  [VERDICT.NEEDS_MANUAL]: 'needs manual verification (Perse will not guess)',
+  dismissed: 'marked by a person as not a drug number',
+};
+const EFFECT = { stricter_than_label: 'Effect: waste (good medicine thrown away).', looser_than_label: 'Effect: patient risk (medicine kept past its limit).' };
+const esc = (s) => String(s).replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]);
+
+/** One paragraph per finding. */
+export function describe(findings, { limit = 12 } = {}) {
+  if (!findings.length) return 'No storage or handling numbers with a known product were found.';
+  const out = findings.slice(0, limit).map((f) => {
+    const parts = [`"${f.raw}" for ${f.product?.name ?? 'an unidentified product'}: ${SAY[f.verdict] ?? f.verdict}.`];
+    if (f.message) parts.push(f.message);
+    if (f.direction && EFFECT[f.direction]) parts.push(EFFECT[f.direction]);
+    if (f.since) parts.push(`Last right in label version ${f.since.lastRight.version} (${f.since.lastRight.date}); changed in version ${f.since.firstWrong.version} (${f.since.firstWrong.date}).`);
+    if (f.since?.unreadAfter) parts.push(`${f.since.unreadAfter} later label versions were not read; it was wrong in every later version that was.`);
+    else if (f.quotes?.[0]) parts.push(`Label: "${f.quotes[0]}"`);
+    if (f.written?.message) parts.push(f.written.message);
+    return parts.join(' ');
+  });
+  if (findings.length > limit) out.push(`${findings.length - limit} more not listed.`);
+  return out.join('\n\n');
+}
+
+/** Check a sentence someone pasted (or an AI wrote). Nothing is stored. */
+export async function checkText(text, { catalog, labels, now = Date.now }) {
+  const clean = String(text ?? '').trim().slice(0, 4000);
+  if (!clean) return 'Give me the sentence to check, with the product name and the number of days.';
+  const m = new Map();
+  const scratch = { get: async (k) => m.get(k), set: async (k, v) => { m.set(k, v); }, delete: async (k) => { m.delete(k); } };
+  const rec = await checkPage({ pageId: 'rovo', title: '', body: clean.split(/\n+/).map((l) => `<p>${esc(l)}</p>`).join('') }, { catalog, labels, store: scratch, now });
+  return describe(rec.findings);
+}

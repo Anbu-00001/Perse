@@ -6,7 +6,7 @@
 import { readdirSync, readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { DOMParser } from '@xmldom/xmldom';
-import { namesFromLabelXml } from '../src/products/catalog.js';
+import { entryFromLabelDoc } from '../src/products/catalog.js';
 
 const dirs = process.argv.slice(2);
 const newest = new Map();
@@ -26,13 +26,8 @@ for (const [key, { path }] of [...newest].sort()) {
   const xml = readFileSync(path, 'utf8');
   if (/<!ENTITY/i.test(xml)) continue;
   const doc = new DOMParser({ onError: () => {} }).parseFromString(xml, 'text/xml');
-  const setId = doc.getElementsByTagName('setId')[0]?.getAttribute('root');
-  // Brand names, minus diluents, plus each name without its device word
-  // ("Humalog Mix50/50 KwikPen" -> "Humalog Mix50/50").
-  const DEVICE = /\s*(?:Junior\s*)?(?:KwikPen|Kwik Pen|Tempo Pen|SoloStar|Solostar|Max|FlexPen|FlexTouch|Pen)$/i;
-  const raw = namesFromLabelXml(doc).filter((n) => !/diluent|diluting|medium/i.test(n));
-  const names = [...new Set([...raw, ...raw.map((n) => n.replace(DEVICE, '').trim()).filter((n) => n.length >= 3)])];
-  if (setId && names.length) out.push({ key, setId, names });
+  const entry = entryFromLabelDoc(doc, key);
+  if (entry) out.push(entry);
 }
 // Two labels sharing a brand name (e.g. two set ids for one product) would make
 // that name ambiguous: keep the name on neither and report it.

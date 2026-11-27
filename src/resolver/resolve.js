@@ -44,8 +44,16 @@ function pageCondition(text, at) {
   }
   let cond = detectCondition(clause);
   cond = fillCondition(cond, detectCondition(seg));
-  if (i > 0) cond = fillCondition(cond, detectCondition(text.slice(...segs[i - 1])));
-  return fillCondition(cond, detectCondition(text));
+  // Wider text lends its use (unopened / in use) only when it is about the
+  // same temperature: in "Prior to use refrigerate. May be kept at room
+  // temperature for up to 30 days" the room-temperature days are not "unopened".
+  const lend = (wider) => {
+    const w = detectCondition(wider);
+    if (cond.temp && w.temp && w.temp !== cond.temp) w.use = null;
+    return fillCondition(cond, w);
+  };
+  if (i > 0) cond = lend(text.slice(...segs[i - 1]));
+  return lend(text);
 }
 
 /** Forms named nearest the number: its clause, then its cell, then the whole text. */

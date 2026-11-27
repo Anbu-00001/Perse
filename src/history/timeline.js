@@ -23,6 +23,13 @@ export const VERDICT = {
 export const DIRECTION = { LOOSER: 'looser_than_label', STRICTER: 'stricter_than_label' };
 
 const at = (v) => ({ version: v.version, date: v.date });
+// The label sentence a version gave for the page's form and condition:
+// the matching line when it matched, the line it gave instead when not.
+const quoteOf = (result) => {
+  const f = result.forms?.find((x) => x.status === STATUS.CURRENT || x.status === STATUS.MISMATCH);
+  return f?.lines?.[0]?.quote ?? null;
+};
+const withQuote = (v) => ({ ...at(v), quote: quoteOf(v.result) });
 
 function directionOf(days, result) {
   const mismatch = result.forms?.find((f) => f.status === STATUS.MISMATCH && typeof f.value === 'number');
@@ -82,7 +89,7 @@ export function traceClaim(claim, versions) {
     return {
       ...base,
       verdict: VERDICT.STALE,
-      since: { lastRight: at(was), firstWrong: at(next) },
+      since: { lastRight: withQuote(was), firstWrong: withQuote(next) },
       direction,
       labelDays,
       message: `Out of date: the page matched label version ${was.version} (${was.date}); ${what} by version ${next.version} (${next.date}).${effect}`,

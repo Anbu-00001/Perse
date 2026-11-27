@@ -125,7 +125,7 @@ export function labelService({ store, fetch, now = () => Date.now() }) {
     }
 
     // Bisect between the match and the newer version that did not match.
-    if (lo >= 0) {
+    const narrow = async () => {
       while (hi - lo > 1) {
         const mid = (lo + hi) >> 1;
         // nearest index to mid between lo and hi that DailyMed keeps
@@ -135,17 +135,76 @@ export function labelService({ store, fetch, now = () => Date.now() }) {
             if (j > lo && j < hi && tried.get(j) !== null) { pick = j; break; }
           }
         }
-        if (pick < 0) break;
+        if (pick < 0) return;
         const hit = await probe(pick);
-        if (hit === undefined) break;
+        if (hit === undefined) return;
         if (hit === null) continue;
         if (hit) lo = pick; else hi = pick;
+      }
+    };
+    // A number can be right in two separate stretches, and the gallop may land
+    // in the older one. Spend the reads left on the widest unread gap newer
+    // than the change (newest first on ties); a match there moves the window.
+    const newerGap = () => {
+      const read = [...tried.keys()].filter((i) => i > lo).sort((a, b) => a - b);
+      const edges = [...read, listed.length];
+      let best = null;
+      for (let k = 1; k < edges.length; k += 1) {
+        const [a, b] = [edges[k - 1], edges[k]];
+        const open = [];
+        for (let j = a + 1; j < b; j += 1) if (!tried.has(j)) open.push(j);
+        if (open.length && (!best || open.length >= best.open.length)) best = { open, b };
+      }
+      return best;
+    };
+    if (lo >= 0) {
+      await narrow();
+      for (let gap = newerGap(); gap && tries < MAX_VERSIONS_BACK; gap = newerGap()) {
+        const j = gap.open[gap.open.length >> 1];
+        const hit = await probe(j);
+        if (hit === undefined) break;
+        if (hit) {
+          lo = j;
+          hi = [...tried.entries()].filter(([i, h]) => i > j && h === false).map(([i]) => i).sort((a, b) => a - b)[0] ?? listed.length;
+          await narrow();
+        }
       }
     }
     const missing = [...tried.values()].filter((x) => x === null).length;
     console.log(`history ${setId}: ${listed.length} older versions listed, ${tries} read, ${missing} not kept, held ${held.map((h) => h.version).join(',')}`);
-    return { ...traceClaim(claim, held), versionsRead: held.length, versionsTried: tries + 1 };
+    const out = { ...traceClaim(claim, held), versionsRead: held.length, versionsTried: tries + 1 };
+    // Versions after the change that were never read: "since" is the newest
+    // change among the versions read, and this says how much was not looked at.
+    if (out.since && lo >= 0) {
+      let unread = 0;
+      for (let j = lo + 1; j < listed.length; j += 1) if (!tried.has(j)) unread += 1;
+      out.since = { ...out.since, unreadAfter: unread };
+    }
+    return out;
   }
 
-  return { current, history, version, verdict };
+  /**
+   * The label in force on a date: the newest listed version published by then.
+   * DailyMed's list skips some numbers, so the answer is exact only when the
+   * next listed version is the very next number (or it is today's label).
+   */
+  async function asOf(setId, when) {
+    const t = Date.parse(when);
+    const cur = await current(setId);
+    const curDate = cur.publishedDate ?? cur.label.effectiveDate ?? null;
+    const dated = (await history(setId)).versions
+      .map((v) => ({ ...v, t: Date.parse(v.publishedDate) }))
+      .filter((v) => Number.isFinite(v.t) && v.version < cur.label.version)
+      .sort((a, b) => a.version - b.version);
+    if (curDate && Date.parse(curDate) <= t) return { version: cur.label.version, publishedDate: curDate, label: cur.label, exact: true };
+    const before = dated.filter((v) => v.t <= t);
+    if (!before.length) return { missing: 'DailyMed lists no version of this label from before that date.' };
+    const v = before[before.length - 1];
+    const nextNumber = dated.find((x) => x.version > v.version)?.version ?? cur.label.version;
+    const rec = await version(setId, v.version, v.publishedDate);
+    if (rec.missing) return { version: v.version, publishedDate: v.publishedDate, missing: `DailyMed does not keep version ${v.version}, the one in force then.` };
+    return { version: v.version, publishedDate: v.publishedDate, label: rec.label, exact: nextNumber === v.version + 1 };
+  }
+
+  return { current, history, version, verdict, asOf };
 }

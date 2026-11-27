@@ -6,6 +6,15 @@
 import { DOMParser } from '@xmldom/xmldom';
 import { findDurations } from '../resolver/durations.js';
 import { findProducts } from '../products/catalog.js';
+import { findForms } from '../resolver/forms.js';
+
+// A table row whose first cell names something other than a form ("Novolin R",
+// when the catalog does not know it) is about that thing, not about the
+// product in the heading or title.
+const rowNamesOtherThing = (text) => {
+  const first = text.split(' | ')[0].replace(/^[^:|]*:\s*/, '');
+  return /[A-Za-z]{3,}/.test(first) && findForms(first).length === 0 && findDurations(first).length === 0;
+};
 
 const BLOCKS = new Set(['p', 'li', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'td', 'th', 'tr', 'br', 'div', 'table', 'ul', 'ol', 'blockquote', 'pre']);
 const kids = (n) => Array.from(n.childNodes ?? []).filter((c) => c.nodeType === 1);
@@ -88,13 +97,14 @@ export function findClaims(page, catalog) {
       if (products.length) {
         // A table row is about one product; a sentence is about the product named before the number.
         const pool = seg.kind === 'row' ? products : before;
-        if (new Set(pool.map((p) => p.setId)).size === 1) {
+        if (new Set(pool.map((p) => p.setId ?? `generic:${p.name}`)).size === 1) {
           product = seg.kind === 'row' ? products[0] : before.at(-1);
           from = seg.kind === 'row' ? 'row' : 'sentence';
         }
-      } else {
-        const h = new Set(headingProducts.map((p) => p.setId));
-        const t = new Set(titleProducts.map((p) => p.setId));
+      } else if (!(seg.kind === 'row' && rowNamesOtherThing(seg.text))) {
+        const key = (p) => p.setId ?? `generic:${p.name}`;
+        const h = new Set(headingProducts.map(key));
+        const t = new Set(titleProducts.map(key));
         if (h.size === 1) { product = headingProducts[0]; from = 'heading'; }
         else if (h.size === 0 && t.size === 1) { product = titleProducts[0]; from = 'title'; }
       }
@@ -106,7 +116,7 @@ export function findClaims(page, catalog) {
         at: prefix.length + d.start,
         days: d.days,
         raw: d.raw,
-        product: product ? { setId: product.setId, name: product.name } : null,
+        product: product ? { setId: product.setId, name: product.name, ...(product.candidates ? { candidates: product.candidates } : {}) } : null,
         productFrom: from,
         heading: seg.heading,
       });

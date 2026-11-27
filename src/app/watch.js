@@ -15,12 +15,17 @@ export async function runWatch({ store, labels, listKeys, enqueue, fetchHistory,
       const listed = await fetchHistory(setId);
       const newest = listed.reduce((a, b) => (b.version > a.version ? b : a), { version: -1 });
       const heldVersion = value?.label?.version ?? -1;
+      let label = value?.label;
       if (newest.version > heldVersion) {
         await store.set(`hist:${setId}`, { checkedAt: now(), versions: listed });
-        const fresh = await labels.current(setId, { refresh: true });
-        const pages = (await listKeys(`use:${setId}:`)).map((u) => u.value.pageId);
-        for (const pageId of pages) await enqueue({ kind: 'check-page', pageId, reason: `label ${setId} v${heldVersion} -> v${fresh.label.version}` });
-        changed.push({ setId, title: fresh.label.title?.slice(0, 80), from: heldVersion, to: fresh.label.version, pages: pages.length });
+        label = (await labels.current(setId, { refresh: true })).label;
+      }
+      // Reopen every page checked against an older version than the newest,
+      // whoever refreshed the stored label first.
+      const behind = (await listKeys(`use:${setId}:`)).filter((u) => (u.value.labelVersion ?? -1) < label.version);
+      for (const u of behind) await enqueue({ kind: 'check-page', pageId: u.value.pageId, reason: `label ${setId} v${u.value.labelVersion ?? '?'} -> v${label.version}` });
+      if (behind.length || newest.version > heldVersion) {
+        changed.push({ setId, title: label.title?.slice(0, 80), from: Math.min(heldVersion, ...behind.map((u) => u.value.labelVersion ?? -1)), to: label.version, pages: behind.length });
       }
     } catch (e) {
       errors.push({ setId, error: String(e.message).slice(0, 200) });

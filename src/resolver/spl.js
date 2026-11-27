@@ -9,7 +9,10 @@ import { detectCondition, fillCondition } from './conditions.js';
 
 // LOINC section codes: 16 How Supplied/Storage and Handling, its Storage
 // subsection, and 2 Dosage and Administration (reconstitution limits live there).
-const SCOPE = { '34069-5': 'S16', '44425-7': 'S16', '34068-7': 'S2' };
+const SCOPE = { '34069-5': 'S16', '44425-7': 'S16', '34068-7': 'S2', '42230-3': 'PPI', '42231-1': 'PPI', '59845-8': 'PPI' };
+// Patient Information, Medication Guide and Instructions for Use are read only
+// when the prescriber sections hold no storage line at all (some repackaged
+// labels keep storage only there); their lines are tagged PPI.
 const SPACED = new Set(['paragraph', 'br', 'td', 'th', 'tr', 'item', 'caption', 'sup', 'list', 'table', 'title']);
 const WARMUP = /\bminutes?\b/i;
 // A number only counts as a storage limit when the text is about storage
@@ -118,6 +121,9 @@ export function parseSpl(xml) {
   const addLine = (line) => lines.push({ id: `L${lines.length + 1}`, ...line });
 
   const sentenceLines = (section, text) => {
+    // "Discard if not used within the 14-day period" names no temperature; it
+    // refers back to the sentence before it that gave the same days.
+    let before = null;
     for (const s of sentences(text)) {
       const sForms = findForms(s);
       addForms(sForms);
@@ -127,22 +133,23 @@ export function parseSpl(xml) {
         const values = [...new Set(findDurations(p).map((d) => d.days))];
         if (values.length === 0 || !STORAGE.test(s)) continue;
         const pForms = findForms(p);
+        let condition = fillCondition(detectCondition(p), sCond);
+        if (!condition.temp && before?.condition.temp && values.every((v) => before.values.includes(v))) condition = { ...condition, temp: before.condition.temp };
         addLine({
           section,
           source: 'sentence',
           forms: (pForms.length ? pForms : sForms).map(({ kind, dose, device }) => ({ kind, dose, device })),
           formText: null,
-          condition: fillCondition(detectCondition(p), sCond),
+          condition,
           values,
           quote: p,
         });
+        before = lines[lines.length - 1];
       }
     }
   };
 
-  for (const b of sentenceBlocks) sentenceLines(b.section, b.text);
-
-  for (const { section, grid } of tables) {
+  const readTables = (list) => { for (const { section, grid } of list) {
     const header = [];
     let dataStarted = false;
     for (const row of grid) {
@@ -188,6 +195,14 @@ export function parseSpl(xml) {
         }
       }
     }
+  } };
+
+  const prescriber = (b) => b.section !== 'PPI';
+  sentenceBlocks.filter(prescriber).forEach((b) => sentenceLines(b.section, b.text));
+  readTables(tables.filter(prescriber));
+  if (lines.length === 0) {
+    sentenceBlocks.filter((b) => !prescriber(b)).forEach((b) => sentenceLines(b.section, b.text));
+    readTables(tables.filter((t) => !prescriber(t)));
   }
 
   // Text that names the product's mixes and strengths ("MIX75/25", "U-100"):

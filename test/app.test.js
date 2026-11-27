@@ -7,6 +7,7 @@ import { checkPage, bylineTitle } from '../src/app/check.js';
 import { runWatch } from '../src/app/watch.js';
 import { buildCatalog } from '../src/products/catalog.js';
 import { VERDICT } from '../src/history/timeline.js';
+import { checkAsOf } from '../src/app/asof.js';
 
 const fx = (f) => readFileSync(new URL(`./fixtures/labels/${f}`, import.meta.url), 'utf8');
 const ENBREL = fx('etanercept-v218.xml').match(/<setId root="([^"]+)"/)[1];
@@ -23,12 +24,12 @@ function memoryStore() {
 }
 
 // A fake DailyMed serving real Enbrel label files.
-function fakeDailyMed({ current = 'etanercept-v218.xml', listed = [218, 199, 198, 196], archived = { 199: 'etanercept-v199.xml', 198: 'etanercept-v198.xml', 196: 'etanercept-v196.xml' } } = {}) {
+function fakeDailyMed({ current = 'etanercept-v218.xml', listed = [218, 199, 198, 196], archived = { 199: 'etanercept-v199.xml', 198: 'etanercept-v198.xml', 196: 'etanercept-v196.xml' }, dates = {} } = {}) {
   const calls = [];
   const reply = (status, body) => ({ ok: status < 300, status, text: async () => body, json: async () => JSON.parse(body), arrayBuffer: async () => (typeof body === 'string' ? strToU8(body) : body).buffer });
   const fetch = async (url) => {
     calls.push(url);
-    if (url.includes('/history.json')) return reply(200, JSON.stringify({ data: { history: listed.map((v) => ({ spl_version: v, published_date: `pub-${v}` })) }, metadata: { total_pages: 1 } }));
+    if (url.includes('/history.json')) return reply(200, JSON.stringify({ data: { history: listed.map((v) => ({ spl_version: v, published_date: dates[v] ?? `pub-${v}` })) }, metadata: { total_pages: 1 } }));
     if (url.includes('getFile.cfm')) {
       const v = Number(new URL(url).searchParams.get('version'));
       return archived[v] ? reply(200, zipSync({ 'label.xml': strToU8(fx(archived[v])) })) : reply(404, 'nf');
@@ -51,6 +52,9 @@ test('a stale number gets its dated window and its direction; history is read on
   assert.equal(stale.verdict, VERDICT.STALE);
   assert.equal(stale.since.lastRight.version, 198);
   assert.equal(stale.since.lastRight.date, 'pub-198');
+  // before and after: the sentence that held 14 days, and the one that replaced it
+  assert.match(stale.since.lastRight.quote, /14 days/);
+  assert.match(stale.since.firstWrong.quote, /30 days/);
   assert.equal(stale.direction, 'stricter_than_label');
   assert.equal(current.verdict, VERDICT.CURRENT);
   // 199 no, 196 yes, then 198 yes: 3 reads, no more
@@ -78,6 +82,34 @@ test('a change 19 versions back is found by bisection in a few reads, with the e
   assert.deepEqual([f.since.lastRight.version, f.since.firstWrong.version], [198, 199]);
   const reads = dm.calls.filter((u) => u.includes('getFile.cfm')).length;
   assert.ok(reads <= 12, `read ${reads} versions`);
+});
+
+// Right in two stretches (150-160 and 190-200): the gallop lands in the older
+// one, so the newer change (200 -> 201) must be found with the reads left over.
+test('a newer right stretch between the probes is found, so "since" is the latest change', async () => {
+  const listed = [218, ...Array.from({ length: 118 }, (_, i) => 217 - i)];
+  const archived = {};
+  for (const v of listed.slice(1)) archived[v] = (v >= 150 && v <= 160) || (v >= 190 && v <= 200) ? 'etanercept-v198.xml' : 'etanercept-v199.xml';
+  const dm = fakeDailyMed({ listed, archived });
+  const store = memoryStore();
+  const rec = await checkPage(page(SYRINGE_14), { catalog, labels: labelService({ store, fetch: dm.fetch }), store });
+  const f = rec.findings[0];
+  assert.equal(f.verdict, VERDICT.STALE);
+  assert.ok(f.since.lastRight.version >= 190 && f.since.lastRight.version <= 200, `lastRight ${f.since.lastRight.version}`);
+  assert.ok(f.since.firstWrong.version > f.since.lastRight.version && f.since.firstWrong.version <= 203);
+  assert.ok(f.since.unreadAfter > 0 && f.since.unreadAfter < 217 - f.since.lastRight.version, `unread ${f.since.unreadAfter}`);
+});
+
+// Right 185-200 and 212-213: the newer stretch is found from the reads left over.
+test('a match in a newer gap is narrowed to the exact pair when reads are left', async () => {
+  const listed = [218, ...Array.from({ length: 118 }, (_, i) => 217 - i)];
+  const archived = {};
+  for (const v of listed.slice(1)) archived[v] = (v >= 185 && v <= 200) || (v >= 212 && v <= 213) ? 'etanercept-v198.xml' : 'etanercept-v199.xml';
+  const dm = fakeDailyMed({ listed, archived });
+  const store = memoryStore();
+  const rec = await checkPage(page(SYRINGE_14), { catalog, labels: labelService({ store, fetch: dm.fetch }), store });
+  const f = rec.findings[0];
+  assert.deepEqual([f.since.lastRight.version, f.since.firstWrong.version], [213, 214]);
 });
 
 test('a version DailyMed does not keep is stepped over; the window widens to the next kept version', async () => {
@@ -119,9 +151,13 @@ test('unknown product, dismissed numbers, and a label outage are all shown, neve
   assert.equal(first.findings[0].code, 'PRODUCT_UNKNOWN');
   const rec = await store.get('page:101');
   rec.dismissed = [first.findings[0].id];
+  rec.dismissals = { [first.findings[0].id]: { by: 'acct-7', at: '2026-11-26T10:00:00.000Z' } };
   await store.set('page:101', rec);
   const again = await checkPage(page(body, 'Clinic fridge'), { catalog, labels, store });
   assert.equal(again.findings[0].verdict, 'dismissed');
+  assert.equal(again.findings[0].dismissedBy, 'acct-7');
+  assert.match(again.findings[0].message, /on 2026-11-26/);
+  assert.equal((await store.get('page:101')).dismissals[first.findings[0].id].by, 'acct-7', 'who is kept on later checks');
 
   const down = labelService({ store: memoryStore(), fetch: async () => ({ ok: false, status: 503, text: async () => '' }) });
   const out = await checkPage(page(body, 'Clinic fridge'), { catalog, labels: down, store: memoryStore() });
@@ -149,9 +185,41 @@ test('the watch reopens only pages that use a label with a new version', async (
   assert.deepEqual(queued.map((q) => q.pageId), ['101']);
   assert.equal((await store.get(`label:${ENBREL}`)).label.version, 218);
 
+  // the reopened page is checked again against v218; then the watch is quiet
+  await checkPage(page('<p>Enbrel prefilled syringe: room temperature, 30 days.</p>'), { catalog, labels, store });
   const quiet = [];
+  const downloads = dm.calls.length;
   const again = await runWatch({ store, labels, listKeys: store.list, enqueue: async (b) => quiet.push(b), fetchHistory: async () => [{ version: 218 }] });
   assert.equal(again.changed.length, 0);
   assert.equal(quiet.length, 0);
+  assert.equal(dm.calls.length, downloads, 'no new version: nothing downloaded');
   assert.ok(await store.get('watch:last'));
+});
+
+// Page written in 2020 with "14 days"; the label said 14 days until v199 (Jul 2022).
+test('as of a date: the page and the label as they stood then', async () => {
+  const dates = { 196: 'Jan 10, 2019', 198: 'Mar 01, 2021', 199: 'Jul 04, 2022', 218: 'Feb 01, 2026' };
+  const dm = fakeDailyMed({ dates });
+  const labels = labelService({ store: memoryStore(), fetch: dm.fetch });
+  const pageHistory = {
+    versions: async () => [{ number: 1, createdAt: '2020-05-01T00:00:00Z' }, { number: 2, createdAt: '2024-01-01T00:00:00Z' }],
+    bodyAt: async (n) => (n === 1 ? SYRINGE_14 : `${SYRINGE_14}<p>Enbrel prefilled syringe: room temperature up to 30 days.</p>`),
+  };
+  const in2021 = await checkAsOf('2021-06-01', { pageHistory, title: 'x', catalog, labels });
+  assert.equal(in2021.pageVersion, 1);
+  assert.equal(in2021.findings.length, 1);
+  assert.equal(in2021.findings[0].verdict, 'right');
+  assert.equal(in2021.findings[0].labelVersion, 198);
+  assert.doesNotMatch(in2021.findings[0].message, /does not list every version/, '198 -> 199 are consecutive: exact');
+  const in2020 = await checkAsOf('2020-06-01', { pageHistory, title: 'x', catalog, labels });
+  assert.equal(in2020.findings[0].labelVersion, 196);
+  assert.match(in2020.findings[0].message, /DailyMed does not list every version/, '196 -> 198 skips 197: not exact');
+  const in2025 = await checkAsOf('2025-03-01', { pageHistory, title: 'x', catalog, labels });
+  assert.equal(in2025.pageVersion, 2);
+  assert.deepEqual(in2025.findings.map((f) => [f.raw, f.verdict, f.labelVersion]), [['14 days', 'wrong', 199], ['30 days', 'right', 199]]);
+  const now = await checkAsOf('2026-06-01', { pageHistory, title: 'x', catalog, labels });
+  assert.equal(now.findings[0].labelVersion, 218, "after today's label was published, today's label applies");
+  const before = await checkAsOf('2019-01-01', { pageHistory, title: 'x', catalog, labels });
+  assert.match(before.note, /did not exist/);
+  assert.match((await checkAsOf('not a date', { pageHistory, title: 'x', catalog, labels })).error, /like 2024-03-01/);
 });

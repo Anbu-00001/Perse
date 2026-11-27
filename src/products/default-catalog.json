@@ -4,6 +4,9 @@
   "setId": "0691def8-4a7b-4de3-866f-a280989f47f1",
   "names": [
    "ADMELOG"
+  ],
+  "generics": [
+   "insulin lispro"
   ]
  },
  {
@@ -12,6 +15,9 @@
   "names": [
    "Apidra",
    "Apidra SoloStar"
+  ],
+  "generics": [
+   "insulin glulisine"
   ]
  },
  {
@@ -21,6 +27,9 @@
    "BASAGLAR KwikPen",
    "BASAGLAR Tempo Pen",
    "BASAGLAR"
+  ],
+  "generics": [
+   "insulin glargine"
   ]
  },
  {
@@ -28,6 +37,9 @@
   "setId": "53d03c03-ebf7-418d-88a8-533eabd2ee4f",
   "names": [
    "Byetta"
+  ],
+  "generics": [
+   "exenatide"
   ]
  },
  {
@@ -35,6 +47,19 @@
   "setId": "595f437d-2729-40bb-9c62-c8ece1f82780",
   "names": [
    "Dupixent"
+  ],
+  "generics": [
+   "dupilumab"
+  ]
+ },
+ {
+  "key": "epogen",
+  "setId": "1f2d0b28-9cc5-4523-80b8-637fdaf3f7a5",
+  "names": [
+   "EPOGEN"
+  ],
+  "generics": [
+   "epoetin alfa"
   ]
  },
  {
@@ -42,6 +67,9 @@
   "setId": "a002b40c-097d-47a5-957f-7a7b1807af7f",
   "names": [
    "ENBREL"
+  ],
+  "generics": [
+   "etanercept"
   ]
  },
  {
@@ -49,6 +77,10 @@
   "setId": "834e7efc-393f-4c55-9125-628562a8a5cf",
   "names": [
    "Fiasp"
+  ],
+  "generics": [
+   "insulin aspart injection",
+   "insulin aspart"
   ]
  },
  {
@@ -56,6 +88,9 @@
   "setId": "aae667c5-381f-4f92-93df-2ed6158d07b0",
   "names": [
    "Forteo"
+  ],
+  "generics": [
+   "teriparatide"
   ]
  },
  {
@@ -66,6 +101,9 @@
    "HumalogKwikPen",
    "Humalog Junior KwikPen",
    "Humalog Tempo Pen"
+  ],
+  "generics": [
+   "insulin lispro"
   ]
  },
  {
@@ -74,6 +112,9 @@
   "names": [
    "Humalog Mix75/25",
    "Humalog Mix75/25 KwikPen"
+  ],
+  "generics": [
+   "insulin lispro"
   ]
  },
  {
@@ -82,6 +123,9 @@
   "names": [
    "Humalog Mix50/50 KwikPen",
    "Humalog Mix50/50"
+  ],
+  "generics": [
+   "insulin lispro"
   ]
  },
  {
@@ -89,6 +133,9 @@
   "setId": "608d4f0d-b19f-46d3-749a-7159aa5f933d",
   "names": [
    "Humira"
+  ],
+  "generics": [
+   "adalimumab"
   ]
  },
  {
@@ -96,7 +143,11 @@
   "setId": "e245e0c5-b2d6-418b-baa4-1c3324292885",
   "names": [
    "Humulin 70/30",
-   "Humulin 70/30 KwikPen"
+   "Humulin 70/30 KwikPen",
+   "Humulin"
+  ],
+  "generics": [
+   "insulin human"
   ]
  },
  {
@@ -104,6 +155,9 @@
   "setId": "f6edd793-440b-40c2-96b5-c16133b7a921",
   "names": [
    "Humulin N"
+  ],
+  "generics": [
+   "insulin human"
   ]
  },
  {
@@ -111,6 +165,9 @@
   "setId": "b519bd83-038c-4ec5-a231-a51ec5cc291f",
   "names": [
    "Humulin R"
+  ],
+  "generics": [
+   "insulin human"
   ]
  },
  {
@@ -119,6 +176,9 @@
   "names": [
    "HumulinR U-500",
    "HumulinR U-500 KwikPen"
+  ],
+  "generics": [
+   "insulin human"
   ]
  },
  {
@@ -127,6 +187,9 @@
   "names": [
    "Lantus",
    "Lantus Solostar"
+  ],
+  "generics": [
+   "insulin glargine"
   ]
  },
  {
@@ -134,6 +197,9 @@
   "setId": "82192527-99aa-4b53-8ce9-9173668d309c",
   "names": [
    "Levemir"
+  ],
+  "generics": [
+   "insulin detemir"
   ]
  },
  {
@@ -141,6 +207,10 @@
   "setId": "5017a927-2a24-4f27-89f9-27c805bf7d59",
   "names": [
    "Lovenox"
+  ],
+  "generics": [
+   "enoxaparin sodium",
+   "enoxaparin"
   ]
  },
  {
@@ -151,6 +221,9 @@
    "LYUMJEV KwikPen",
    "LYUMJEVJunior KwikPen",
    "LYUMJEVTempo Pen"
+  ],
+  "generics": [
+   "insulin lispro-aabc"
   ]
  },
  {
@@ -159,6 +232,9 @@
   "names": [
    "Mounjaro",
    "Mounjaro KwikPen"
+  ],
+  "generics": [
+   "tirzepatide"
   ]
  },
  {
@@ -166,6 +242,9 @@
   "setId": "fdfe5d72-6b80-435a-afa4-c5d74dd852ce",
   "names": [
    "Neulasta"
+  ],
+  "generics": [
+   "pegfilgrastim"
   ]
  },
  {
@@ -173,13 +252,20 @@
   "setId": "97cc73cc-b5b7-458a-a933-77b00523e193",
   "names": [
    "NEUPOGEN"
+  ],
+  "generics": [
+   "filgrastim"
   ]
  },
  {
   "key": "novolin_7030",
   "setId": "508a2763-3cb7-4be5-9e53-544e84cd9b1f",
   "names": [
-   "Novolin70/30"
+   "Novolin70/30",
+   "Novolin"
+  ],
+  "generics": [
+   "human insulin"
   ]
  },
  {
@@ -187,6 +273,9 @@
   "setId": "82f1445c-b2c6-445a-82cf-ba8825fac776",
   "names": [
    "NovolinN"
+  ],
+  "generics": [
+   "human insulin"
   ]
  },
  {
@@ -194,6 +283,9 @@
   "setId": "aee7f1f3-612c-4027-8ce9-4fd1f41eed71",
   "names": [
    "NovolinR"
+  ],
+  "generics": [
+   "human insulin"
   ]
  },
  {
@@ -201,6 +293,9 @@
   "setId": "3a1e73a2-3009-40d0-876c-b4cb2be56fc5",
   "names": [
    "NOVOLOG"
+  ],
+  "generics": [
+   "insulin aspart"
   ]
  },
  {
@@ -208,6 +303,9 @@
   "setId": "1861fcee-7673-4afe-a206-08fa05c0add2",
   "names": [
    "NovoLog Mix 70/30"
+  ],
+  "generics": [
+   "insulin aspart"
   ]
  },
  {
@@ -215,6 +313,19 @@
   "setId": "adec4fd2-6858-4c99-91d4-531f5f2a2d79",
   "names": [
    "Ozempic"
+  ],
+  "generics": [
+   "semaglutide"
+  ]
+ },
+ {
+  "key": "procrit",
+  "setId": "0c721ba4-ae19-417f-aae1-221ed1a0866a",
+  "names": [
+   "PROCRIT"
+  ],
+  "generics": [
+   "erythropoietin"
   ]
  },
  {
@@ -222,6 +333,63 @@
   "setId": "49e5afe9-a0c7-40c4-af9f-f287a80c5c88",
   "names": [
    "Prolia"
+  ],
+  "generics": [
+   "denosumab"
+  ]
+ },
+ {
+  "key": "rezvoglar",
+  "setId": "f6af8706-2058-4fe1-99c8-43684c20bfa2",
+  "names": [
+   "Rezvoglar KwikPen",
+   "Rezvoglar"
+  ],
+  "generics": [
+   "insulin glargine-aglr"
+  ]
+ },
+ {
+  "key": "saxenda",
+  "setId": "3946d389-0926-4f77-a708-0acb8153b143",
+  "names": [
+   "Saxenda"
+  ],
+  "generics": [
+   "liraglutide"
+  ]
+ },
+ {
+  "key": "semglee",
+  "setId": "8cf5544f-87d6-468b-f6ae-898b1fdb5d80",
+  "names": [
+   "SEMGLEE"
+  ],
+  "generics": [
+   "insulin glargine-yfgn"
+  ]
+ },
+ {
+  "key": "soliqua",
+  "setId": "4bba538b-cf7c-4310-ae8f-cb711ed21bcc",
+  "names": [
+   "Soliqua 100/33",
+   "Soliqua"
+  ],
+  "generics": [
+   "insulin glargine and lixisenatide"
+  ]
+ },
+ {
+  "key": "symlin",
+  "setId": "4aea30ff-eb0d-45c1-b114-3127966328ff",
+  "names": [
+   "SymlinPen",
+   "Symlin"
+  ],
+  "generics": [
+   "pramlintide acetate",
+   "pramlintide"
   ]
  },
  {
@@ -230,6 +398,9 @@
   "names": [
    "TOUJEO",
    "TOUJEO Max"
+  ],
+  "generics": [
+   "insulin glargine"
   ]
  },
  {
@@ -237,6 +408,9 @@
   "setId": "456c5e87-3dfd-46fa-8ac0-c6128d4c97c6",
   "names": [
    "Tresiba"
+  ],
+  "generics": [
+   "insulin degludec"
   ]
  },
  {
@@ -244,6 +418,9 @@
   "setId": "463050bd-2b1c-40f5-b3c3-0a04bb433309",
   "names": [
    "Trulicity"
+  ],
+  "generics": [
+   "dulaglutide"
   ]
  },
  {
@@ -251,6 +428,9 @@
   "setId": "5a9ef4ea-c76a-4d34-a604-27c5b505f5a4",
   "names": [
    "Victoza"
+  ],
+  "generics": [
+   "liraglutide"
   ]
  },
  {
@@ -258,6 +438,9 @@
   "setId": "ee06186f-2aa3-4990-a760-757579d8f77b",
   "names": [
    "WEGOVY"
+  ],
+  "generics": [
+   "semaglutide"
   ]
  },
  {
@@ -265,6 +448,9 @@
   "setId": "a98595b3-9f47-48e0-b18d-550a2095f264",
   "names": [
    "XALATAN"
+  ],
+  "generics": [
+   "latanoprost"
   ]
  },
  {
@@ -272,6 +458,20 @@
   "setId": "628f0998-1206-4001-aeee-18133aa9f3bf",
   "names": [
    "XGEVA"
+  ],
+  "generics": [
+   "denosumab"
+  ]
+ },
+ {
+  "key": "xultophy",
+  "setId": "21335fe4-d395-4501-ac2a-2f20d7520da9",
+  "names": [
+   "Xultophy 100/3.6",
+   "Xultophy"
+  ],
+  "generics": [
+   "insulin degludec and liraglutide"
   ]
  },
  {
@@ -281,6 +481,9 @@
    "ZEPBOUND",
    "Zepbound",
    "Zepbound KwikPen"
+  ],
+  "generics": [
+   "tirzepatide"
   ]
  }
 ]

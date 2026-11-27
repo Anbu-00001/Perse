@@ -1,5 +1,5 @@
 # Mutation check: each mutant breaks one safety rule in a copy of the repo,
-# and the unit tests must fail for every one.  Usage: python3 scripts/mutants.py [repo]
+# and the unit tests must fail for every one.  Usage: python3 scripts/mutants.py [repo] [name-prefix ...]
 import sys, shutil, subprocess, os, re
 import tempfile
 repo = sys.argv[1] if len(sys.argv) > 1 else '.'
@@ -28,7 +28,7 @@ M = [
  ('H7-notzip', 'src/dailymed/client.js', "if (bytes[0] !== 0x50 || bytes[1] !== 0x4b) return null;", ''),
  ('H8-largest', 'src/dailymed/client.js', ".sort((a, b) => b[1].length - a[1].length)", ''),
  ('P1-variant-next', 'src/products/catalog.js', "if (VARIANT_NEXT.test(text.slice(e, e + 16)) && !VARIANT_IN.test(n.name)) continue;", ''),
- ('P2-two-products', 'src/page/claims.js', "if (new Set(pool.map((p) => p.setId)).size === 1) {", 'if (pool.length) {'),
+ ('P2-two-products', 'src/page/claims.js', "if (new Set(pool.map((p) => p.setId ?? `generic:${p.name}`)).size === 1) {", 'if (pool.length) {'),
  ('P3-heading', 'src/page/claims.js', "if (h.size === 1) { product = headingProducts[0]; from = 'heading'; }\n        else if", 'if'),
  ('P4-storage-filter', 'src/page/claims.js', "if (!STORAGE.test(seg.text) && seg.kind !== 'row') return;", ''),
  ('P5-header-prefix', 'src/page/claims.js', "(header?.[i] && i > 0 ? `${header[i]}: ${x}` : x)", 'x'),
@@ -49,11 +49,47 @@ M = [
  ('T6-wired', 'src/app/labels.js', "if (temperature) return", 'if (false) return'),
  ('C1-room-temp', 'src/resolver/conditions.js', "\\broom[- ]temp\\b|", ''),
  ('C2-removing', 'src/resolver/conditions.js', "remov(?:e|ed|ing|al) from", 'removed? from'),
- ('C3-bare-rt', 'src/resolver/conditions.js', "(?<![\\d.])(?:25|27|30|77|80|86)\\s*°\\s*[CF]\\b|", ''),
+ ('C3-bare-rt', 'src/resolver/conditions.js', "(?<![\\d.])(?:25|27|30|77|80|86)\\s*(?:°|degrees?)\\s*[CF]|", ''),
+ ('S1-ppi-fallback', 'src/resolver/spl.js', "  if (lines.length === 0) {\n    sentenceBlocks", "  if (false) {\n    sentenceBlocks"),
+ ('S2-ppi-only-fallback', 'src/resolver/spl.js', "const prescriber = (b) => b.section !== 'PPI';", 'const prescriber = () => true;'),
+ ('R1-lend-same-temp', 'src/resolver/resolve.js', "if (cond.temp && w.temp && w.temp !== cond.temp) w.use = null;", ''),
+ ('Q1-casebreak', 'src/products/catalog.js', ".replace(/([a-z])([A-Z])/g, '$1 $2')", ''),
+ ('Q2-row-other-thing', 'src/page/claims.js', "} else if (!(seg.kind === 'row' && rowNamesOtherThing(seg.text))) {", '} else {'),
+ ('Q3-fridge-no-degree', 'src/resolver/conditions.js', "(?:°|degrees|[CF]\\b)/i;", '°/i;'),
+ ('Q4-words-unit', 'src/resolver/temperature.js', "const UNIT = String.raw`\\s*(?:°|º|˚|degrees?)?\\s*([CF])(?:elsius|ahrenheit)?\\b`;", "const UNIT = String.raw`\\s*(?:°|º|˚|degrees?)?\\s*([CF])\\b`;"),
+ ('Q5-le-sign', 'src/resolver/temperature.js', "(?:[≤<]=?|\\b(?:up to", "(?:\\b(?:up to"),
+ ('Q6-stable-id', 'src/app/ids.js', "c.text.slice(Math.max(0, c.at - 48), c.at)", 'String(c.index)'),
+ ('Q7-watch-behind', 'src/app/watch.js', ".filter((u) => (u.value.labelVersion ?? -1) < label.version)", '.filter(() => newest.version > heldVersion)'),
+ ('G1-biosimilar', 'src/products/catalog.js', "if (n.generic && /^-[a-z]{4}\\b/i.test(text.slice(e, e + 6))) continue;", ''),
+ ('G2-every-label', 'src/app/check.js', "answers.every((a) => a.verdict === VERDICT.CURRENT)", 'answers.some((a) => a.verdict === VERDICT.CURRENT)'),
+ ('G3-salt', 'src/products/catalog.js', "if (bare !== t && bare.length >= 4) out.add(bare);", ''),
+ ('G4-swab', 'src/products/catalog.js', "|alcohol|swab/", '/'),
+ ('G5-wrong-every', 'src/app/check.js', "answers.every((a) => wrong.includes(a.verdict))", 'false'),
+ ('B1-before-after', 'src/history/timeline.js', "since: { lastRight: withQuote(was), firstWrong: withQuote(next) },", 'since: { lastRight: at(was), firstWrong: at(next) },'),
  ('A8-use-keys', 'src/app/watch.js', "listKeys(`use:${setId}:`)", "listKeys('use:')"),
+ ('W1-bisect-dir', 'src/app/written.js', "if (h.has(id)) hi = mid; else lo = mid;", "if (h.has(id)) lo = mid; else hi = mid;"),
+ ('W2-relation', 'src/app/written.js', "if (w >= changed) {", "if (w < changed) {"),
+ ('W3-date-once', 'src/app/check.js', "flagged.filter((f) => !known.has(f.id))", "flagged"),
+ ('W4-read-cap', 'src/app/written.js', "if (reads >= MAX_PAGE_READS) return undefined;", ""),
+ ('W5-wired', 'src/app/check.js', "if (toDate.length && pageHistory)", "if (false)"),
+ ('F1-newer-gap', 'src/app/labels.js', "for (let gap = newerGap(); gap && tries < MAX_VERSIONS_BACK; gap = newerGap())", "for (let gap = null; gap;)"),
+ ('F2-unread-count', 'src/app/labels.js', "if (!tried.has(j)) unread += 1;", "unread += 1;"),
+ ('D1-hyphen-day', 'src/resolver/durations.js', "\\)?\\s*-?\\s*([Dd]ay", "\\)?\\s*([Dd]ay"),
+ ('D2-bracket-dup', 'src/resolver/durations.js', "if (prev && sameDays(prev.days, d.days) && /^\\s*\\(\\s*$/.test(text.slice(prev.end, d.start))) continue;", ""),
+ ('D3-words', 'src/resolver/durations.js', "for (const m of text.matchAll(WORD)) {", "for (const m of []) {"),
+ ('D4-lend-before', 'src/resolver/spl.js', "if (!condition.temp && before?.condition.temp", "if (false && before?.condition.temp"),
+ ('PR1-maker-first', 'src/dailymed/client.js', ".sort((a, b) => b.version - a.version)", ".sort(() => 0)"),
+ ('PR2-known', 'src/app/products.js', " || known.some((e) => e.setId === setId)", ""),
+ ('X1-keep-who', 'src/app/check.js', "dismissals: Object.fromEntries(Object.entries(previous?.dismissals ?? {}).filter(([k]) => dismissed.has(k))),", "dismissals: {},"),
+ ('AO1-exact', 'src/app/labels.js', "exact: nextNumber === v.version + 1", "exact: true"),
+ ('AO2-today', 'src/app/labels.js', "if (curDate && Date.parse(curDate) <= t)", "if (false)"),
+ ('AO3-page-then', 'src/app/asof.js', ".filter((v) => Date.parse(v.createdAt) <= t)", ""),
+ ('F3-gap-rebisect', 'src/app/labels.js', "          await narrow();\n        }", "        }"),
 ]
 survived = 0
+only = sys.argv[2:]
 for name, f, old, new in M:
+    if only and not any(name.startswith(o) for o in only): continue
     shutil.rmtree(work, ignore_errors=True); shutil.copytree(repo, work, ignore=shutil.ignore_patterns('.git', 'node_modules', 'graphify-out')); os.symlink(os.path.abspath(os.path.join(repo, 'node_modules')), os.path.join(work, 'node_modules'))
     p = os.path.join(work, f); s = open(p).read()
     old = old.replace('\\n', '\n')

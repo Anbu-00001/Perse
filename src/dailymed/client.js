@@ -49,3 +49,14 @@ export async function archivedVersionXml(fetchImpl, setId, version) {
   const [largest] = Object.entries(files).sort((a, b) => b[1].length - a[1].length);
   return largest ? strFromU8(largest[1]) : null;
 }
+
+/** Labels whose drug name matches, the most-revised first (usually the maker's own label, not a repackager's). */
+export async function searchLabels(fetchImpl, name) {
+  const res = await get(fetchImpl, `${BASE}/services/v2/spls.json?drug_name=${encodeURIComponent(name)}&pagesize=50`);
+  if (!res.ok) throw new Error(`DailyMed search returned ${res.status}`);
+  const j = await res.json();
+  return (j.data ?? [])
+    .map((d) => ({ setId: d.setid, title: d.title, version: Number(d.spl_version), published: d.published_date }))
+    .sort((a, b) => b.version - a.version)
+    .slice(0, 8);
+}

@@ -10,6 +10,9 @@ import defaultCatalog from './products/default-catalog.json';
 import { buildCatalog } from './products/catalog.js';
 import { labelService } from './app/labels.js';
 import { checkPage, bylineTitle } from './app/check.js';
+import { checkText, describe } from './app/rovo.js';
+import { searchProducts, addProduct, removeProduct, listProducts } from './app/products.js';
+import { checkAsOf } from './app/asof.js';
 import { runWatch } from './app/watch.js';
 import { versionHistory } from './dailymed/client.js';
 import { VERDICT } from './history/timeline.js';
@@ -55,9 +58,44 @@ async function enqueue(body) {
   await queue.push({ body });
 }
 
+// The page's own history, read only when a flagged number has not been dated yet.
+function pageHistory(pageId) {
+  return {
+    async versions() {
+      const out = [];
+      let url = `/wiki/api/v2/pages/${pageId}/versions?limit=50`;
+      for (let i = 0; url && i < 20; i += 1) {
+        const res = await api.asApp().requestConfluence(assumeTrustedRoute(url));
+        if (!res.ok) throw new Error(`versions ${res.status}`);
+        const j = await res.json();
+        for (const v of j.results ?? []) out.push({ number: v.number, createdAt: v.createdAt });
+        const next = j._links?.next;
+        url = next ? (next.startsWith('/wiki') ? next : `/wiki${next}`) : null;
+      }
+      console.log(`page ${pageId}: ${out.length} versions listed`);
+      return out;
+    },
+    async bodyAt(n) {
+      const v2 = await api.asApp().requestConfluence(route`/wiki/api/v2/pages/${pageId}?body-format=storage&version=${n}`);
+      if (v2.ok) {
+        const p = await v2.json();
+        if (p.version?.number === n) return p.body?.storage?.value ?? '';
+      }
+      // Fallback: the v1 API is documented to return a past version's body.
+      const v1 = await api.asApp().requestConfluence(route`/wiki/rest/api/content/${pageId}?version=${n}&expand=body.storage,version`);
+      if (!v1.ok) throw new Error(`page ${pageId} version ${n}: ${v1.status}`);
+      const p = await v1.json();
+      console.log(`page ${pageId}: version ${n} read through v1 (v2 gave ${v2.status})`);
+      return p.body?.storage?.value ?? '';
+    },
+  };
+}
+
 async function checkOne(pageId) {
   const page = await readPage(pageId);
-  return checkPage(page, { catalog: await catalog(), labels: labelService({ store, fetch }), store });
+  const rec = await checkPage(page, { catalog: await catalog(), labels: labelService({ store, fetch }), store, pageHistory: pageHistory(pageId) });
+  for (const f of rec.findings) if (f.written) console.log(`page ${pageId}: ${f.raw} ${f.verdict} written v${f.written.pageVersion} ${f.written.relation}`);
+  return rec;
 }
 
 // --- Triggers -------------------------------------------------------------
@@ -117,20 +155,38 @@ resolver.define('checkNow', async ({ context }) => {
   return { queued: Boolean(pageId) };
 });
 
+// Only the page the person is looking at (Forge sets the context, not the caller).
 resolver.define('dismiss', async ({ payload, context }) => {
-  const pageId = contentId(context) ?? payload?.pageId;
+  const pageId = contentId(context);
+  if (!pageId) return { ok: false };
   const record = await store.get(`page:${pageId}`);
   if (!record) return { ok: false };
   const ids = new Set(record.dismissed ?? []);
-  if (payload.undo) ids.delete(payload.findingId); else ids.add(payload.findingId);
+  const who = { ...(record.dismissals ?? {}) };
+  if (payload.undo) { ids.delete(payload.findingId); delete who[payload.findingId]; } else { ids.add(payload.findingId); who[payload.findingId] = { by: context?.accountId ?? null, at: new Date().toISOString() }; }
   record.dismissed = [...ids];
+  record.dismissals = who;
   await store.set(`page:${pageId}`, record);
   await enqueue({ kind: 'check-page', pageId, reason: payload.undo ? 'dismissal undone' : 'marked not a drug number' });
   return { ok: true };
 });
 
+// The pages among `ids` the viewing person may read, asked as that person.
+async function visibleTo(ids) {
+  const ok = new Set();
+  for (let i = 0; i < ids.length; i += 200) {
+    const batch = ids.slice(i, i + 200);
+    const res = await api.asUser().requestConfluence(route`/wiki/api/v2/pages?id=${batch.join(',')}&limit=250`);
+    if (!res.ok) continue;
+    for (const p of (await res.json()).results ?? []) ok.add(String(p.id));
+  }
+  return ok;
+}
+
 resolver.define('overview', async () => {
-  const pages = (await store.list('page:')).map((r) => r.value);
+  const all = (await store.list('page:')).map((r) => r.value);
+  const canSee = await visibleTo(all.map((p) => p.pageId));
+  const pages = all.filter((p) => canSee.has(String(p.pageId)));
   const rows = [];
   for (const p of pages) for (const f of p.findings ?? []) rows.push({ pageId: p.pageId, pageTitle: p.title, checkedAt: p.checkedAt, ...f });
   const open = rows.filter((r) => [VERDICT.STALE, VERDICT.NOT_IN_LABEL, VERDICT.RIGHT_FOR_ANOTHER_LINE, VERDICT.WARMER_THAN_LABEL].includes(r.verdict));
@@ -159,6 +215,19 @@ resolver.define('watchNow', async () => {
   return { queued: true };
 });
 
+// "Was this page right on <date>?" for the page in context. Nothing is stored.
+resolver.define('asOf', async ({ payload, context }) => {
+  const pageId = contentId(context);
+  if (!pageId) return { error: 'No page in context.' };
+  const page = await readPage(pageId);
+  return checkAsOf(payload?.date, { pageHistory: pageHistory(pageId), title: page.title, catalog: await catalog(), labels: labelService({ store, fetch }) });
+});
+
+resolver.define('searchProducts', async ({ payload }) => searchProducts(payload?.name, { fetch }));
+resolver.define('addProduct', async ({ payload, context }) => addProduct(payload?.setId, { store, fetch, by: context?.accountId, known: defaultCatalog }));
+resolver.define('removeProduct', async ({ payload }) => removeProduct(payload?.setId, { store }));
+resolver.define('listProducts', async () => listProducts({ store }));
+
 export const uiResolver = resolver.getDefinitions();
 
 // Title shown under the page title, computed when the page loads.
@@ -166,4 +235,23 @@ export async function bylineProps(payload) {
   const pageId = contentId(payload?.context ?? payload);
   const record = pageId ? await store.get(`page:${pageId}`) : null;
   return { title: bylineTitle(record) };
+}
+
+// --- Rovo actions -----------------------------------------------------------
+
+export async function rovoCheckText(payload) {
+  console.log('rovo check-text');
+  return checkText(payload?.text, { catalog: await catalog(), labels: labelService({ store, fetch }) });
+}
+
+export async function rovoPageFindings(payload) {
+  const pageId = String(payload?.pageId ?? payload?.context?.confluence?.contentId ?? '').replace(/\D/g, '');
+  console.log(`rovo page-findings ${pageId}`);
+  if (!pageId) return 'Tell me which page: its numeric page id.';
+  if (!(await visibleTo([pageId])).has(pageId)) return 'You cannot see that page, or it does not exist.';
+  const record = await store.get(`page:${pageId}`);
+  if (!record) { await enqueue({ kind: 'check-page', pageId, reason: 'asked in Rovo' }); return 'Perse has not checked this page yet. It is being checked now; ask again in a minute.'; }
+  const dismissed = new Set(record.dismissed ?? []);
+  const shown = record.findings.filter((f) => !dismissed.has(f.id));
+  return `Checked ${new Date(record.checkedAt).toISOString().slice(0, 16)} UTC against FDA labels on DailyMed.\n\n${describe(shown)}`;
 }

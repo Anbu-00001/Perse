@@ -10,8 +10,8 @@ const IN_USE = /\bin[- ]?use\b|\bopened\b|\bopen\b|after (?:the )?first (?:use|d
 
 // Phrases that mention the refrigerator but mean room temperature.
 const OUT_OF_FRIDGE = /do not refrigerate|not refrigerated|unrefrigerated|without refrigeration|out of (?:the )?refrigerat\w*|remov(?:e|ed|ing|al) from (?:the )?refrigerat\w*|outside (?:of )?(?:the )?refrigerat\w*/gi;
-const RT = /room temperature|\broom[- ]temp\b|(?<![\d.])(?:25|27|30|77|80|86)\s*°\s*[CF]\b|\bRT\b|(?:up to|below|not above|not exceeding|under|≤|<)\s*(?:25|27|30|77|80|86)\s*°|(?:15|20|59|68)\s*°?\s*[CF]?\s*(?:to|-|–)\s*(?:25|27|30|77|80|86)\s*°/i;
-const FRIDGE = /refrigerat|\bfridge|\brefrig\b|(?:2|36)\s*°?\s*[CF]?\s*(?:to|-|–)\s*(?:8|46)\s*°/i;
+const RT = /room temperature|\broom[- ]temp\b|(?<![\d.])(?:25|27|30|77|80|86)\s*(?:°|degrees?)\s*[CF]|\bRT\b|(?:up to|below|not above|not exceeding|under|≤|<)\s*(?:25|27|30|77|80|86)\s*°|(?:15|20|59|68)\s*°?\s*[CF]?\s*(?:to|-|–)\s*(?:25|27|30|77|80|86)\s*°/i;
+const FRIDGE = /refrigerat|\bfridge|\brefrig\b|(?:2|36)\s*°?\s*[CF]?\s*(?:to|-|–)\s*(?:8|46)\s*(?:°|degrees|[CF]\b)/i;
 
 /** @param {string} text */
 const SHIPPING = /during shipment|\bshipping\b|in transit|during transport/i;

@@ -9,20 +9,40 @@ const escape = (s) => s.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&');
 
 function namePattern(name) {
   // split into letter, digit and punctuation runs, allow optional spaces/hyphens between them
-  const parts = name.trim().match(/[A-Za-z]+|\d+|[^A-Za-z\d\s]/g) ?? [];
+  // a case change is a word break too: "NovolinR" matches "Novolin R"
+  const parts = name.trim().replace(/([a-z])([A-Z])/g, '$1 $2').match(/[A-Za-z]+|\d+|[^A-Za-z\d\s]/g) ?? [];
   return parts.map(escape).join('[\\s-]?');
 }
 
+const pattern = (n) => new RegExp(`(?<![A-Za-z\\d])${namePattern(n)}(?![A-Za-z\\d])`, 'gi');
+
 /**
- * @param {{setId:string, title?:string, names:string[]}[]} entries
+ * Brand names point at one label. A generic name ("etanercept") points at
+ * every label that carries it: one label, it works like a brand; several
+ * ("insulin lispro"), the hit has setId null and lists its candidates.
+ * @param {{setId:string, title?:string, names:string[], generics?:string[]}[]} entries
  */
 export function buildCatalog(entries) {
   const names = [];
   for (const e of entries) {
     for (const n of e.names) {
       if (n.trim().length < 3) continue;
-      names.push({ name: n, setId: e.setId, re: new RegExp(`(?<![A-Za-z\\d])${namePattern(n)}(?![A-Za-z\\d])`, 'gi') });
+      names.push({ name: n, setId: e.setId, re: pattern(n) });
     }
+  }
+  const brands = new Set(names.map((n) => n.name.toLowerCase()));
+  const generic = new Map();
+  for (const e of entries) {
+    for (const g of e.generics ?? []) {
+      const k = g.toLowerCase().trim();
+      if (k.length < 4 || brands.has(k)) continue;
+      if (!generic.has(k)) generic.set(k, { name: g.trim(), labels: new Map() });
+      generic.get(k).labels.set(e.setId, e.names[0]);
+    }
+  }
+  for (const { name, labels } of generic.values()) {
+    const candidates = [...labels].map(([setId, brand]) => ({ setId, name: brand }));
+    names.push({ name, generic: true, setId: candidates.length === 1 ? candidates[0].setId : null, candidates: candidates.length > 1 ? candidates : null, re: pattern(name) });
   }
   names.sort((a, b) => b.name.length - a.name.length);
   return { entries, names };
@@ -38,10 +58,28 @@ export function findProducts(catalog, text) {
       // "Humalog" followed by "Mix 50/50" or "U-500" is a different product
       // whose name we do not hold: do not settle for the shorter name.
       if (VARIANT_NEXT.test(text.slice(e, e + 16)) && !VARIANT_IN.test(n.name)) continue;
-      hits.push({ setId: n.setId, name: n.name, text: m[0], start: s, end: e });
+      // "etanercept-szzs" is a biosimilar, not the product named "etanercept"
+      if (n.generic && /^-[a-z]{4}\b/i.test(text.slice(e, e + 6))) continue;
+      hits.push({ setId: n.setId, name: n.name, text: m[0], start: s, end: e, ...(n.candidates ? { candidates: n.candidates } : {}) });
     }
   }
   return hits.sort((a, b) => a.start - b.start);
+}
+
+/** Generic names for a catalog entry (diluents and water left out). */
+export function genericNamesFromLabelXml(doc) {
+  const out = new Set();
+  for (const g of Array.from(doc.getElementsByTagName('genericMedicine'))) {
+    for (const n of Array.from(g.childNodes).filter((c) => c.localName === 'name')) {
+      const t = n.textContent.replace(/\s+/g, ' ').trim().toLowerCase();
+      if (!t || t.length > 60 || /water|sodium chloride|diluent|alcohol|swab/.test(t)) continue;
+      out.add(t);
+      // "enoxaparin sodium" is written "enoxaparin" too
+      const bare = t.replace(/\s+(?:sodium|acetate|hydrochloride|injection)$/, '');
+      if (bare !== t && bare.length >= 4) out.add(bare);
+    }
+  }
+  return [...out];
 }
 
 /** Brand names for a catalog entry, read from a label's product data. */
@@ -54,4 +92,22 @@ export function namesFromLabelXml(doc) {
     }
   }
   return [...out];
+}
+
+// Brand names, minus diluents, plus each name without its device word
+// ("Humalog Mix50/50 KwikPen" -> "Humalog Mix50/50"). A fixed-ratio
+// combination ("Soliqua 100/33") is also named without its ratio; a Mix is
+// not ("Humalog Mix75/25" is a different product from Mix50/50).
+const DEVICE = /\s*(?:Junior\s*)?(?:KwikPen|Kwik Pen|Tempo Pen|SoloStar|Solostar|Max|FlexPen|FlexTouch|Pen)$/i;
+const RATIO = /\s*\d+(?:\.\d+)?\/\d+(?:\.\d+)?$/;
+
+/** A catalog entry from a parsed label document, or null. */
+export function entryFromLabelDoc(doc, key) {
+  const setId = doc.getElementsByTagName('setId')[0]?.getAttribute('root');
+  const raw = namesFromLabelXml(doc).filter((n) => !/diluent|diluting|medium/i.test(n));
+  const bare = raw.map((n) => n.replace(DEVICE, '').trim());
+  const unratioed = bare.filter((n) => RATIO.test(n) && !/mix\s*\d/i.test(n)).map((n) => n.replace(RATIO, '').trim());
+  const names = [...new Set([...raw, ...bare, ...unratioed].filter((n) => n.length >= 3))];
+  if (!setId || !names.length) return null;
+  return { key, setId, names, generics: genericNamesFromLabelXml(doc) };
 }

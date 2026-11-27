@@ -9,11 +9,11 @@ import { detectCondition } from './conditions.js';
 // Limits for prepared medicine, pumps and shipping are not storage limits.
 const SPECIAL = new Set(['reconstituted', 'shipping']);
 
-const UNIT = String.raw`\s*(?:°|º|˚|degrees?)?\s*([CF])\b`;
+const UNIT = String.raw`\s*(?:°|º|˚|degrees?)?\s*([CF])(?:elsius|ahrenheit)?\b`;
 // "68°F to 77°F", "8°C to 30°C", "46 - 86 F": the upper end is the limit.
-const RANGE = new RegExp(String.raw`(\d{2,3}(?:\.\d)?)\s*(?:(?:°|º|˚|degrees?)?\s*([CF])\b)?\s*(?:to|-|–|and)\s*(\d{2,3}(?:\.\d)?)` + UNIT, 'g');
+const RANGE = new RegExp(String.raw`(\d{2,3}(?:\.\d)?)\s*(?:(?:°|º|˚|degrees?)?\s*([CF])(?:elsius|ahrenheit)?\b)?\s*(?:to|-|–|and)\s*(\d{2,3}(?:\.\d)?)` + UNIT, 'g');
 // "up to 86 F", "below 25°C", "not above 30°C", "at or below 77°F".
-const CEILING = new RegExp(String.raw`\b(?:up to|below|under|not above|not exceeding|not to exceed|no (?:warmer|higher) than|cooler than|at or below|maximum(?: of)?|max(?:imum)?\.?)\s*(\d{2,3}(?:\.\d)?)` + UNIT, 'gi');
+const CEILING = new RegExp(String.raw`(?:[≤<]=?|\b(?:up to|below|under|not above|not exceeding|not to exceed|no (?:warmer|higher) than|cooler than|at or below|maximum(?: of)?|max(?:imum)?\.?))\s*(\d{2,3}(?:\.\d)?)` + UNIT, 'gi');
 
 const toC = (n, unit) => (unit.toUpperCase() === 'F' ? ((n - 32) * 5) / 9 : n);
 // Fridge ranges (2-8 °C, 36-46 °F) are not room-temperature limits.
