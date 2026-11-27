@@ -148,6 +148,10 @@ M = [
  ('TM3-no-fallback', 'src/resolver/temperature.js', "  if (!labelMax) for (const q of sources) {", "  if (false) for (const q of sources) {"),
  ('RV1-page-for-text', 'src/app/rovo.js', "message: asText(f.message) }", "message: f.message }"),
  ('RV2-effect-twice', 'src/app/rovo.js', "EFFECT[f.direction] && !said)", "EFFECT[f.direction])"),
+ ('DU1-no-d-unit', 'src/resolver/durations.js', "|[Hh]r|d(?=\\.|\\s|$|[|,;)]))", "|[Hh]r)"),
+ ('DU2-any-a-week', 'src/resolver/durations.js', "/\\b(?:up to|within|no (?:more|longer) than|not (?:more|longer) than|maximum of)\\s+(a)\\s+(week|month)", "/\\b(?:)\\s*(a)\\s+(week|month)"),
+ ('DU3-no-pfs', 'src/resolver/forms.js', "syringes?|PFS/", "syringes?/"),
+ ('DU4-upper-d', 'src/resolver/durations.js', "|[Hh]r|d(?=", "|[Hh]r|[dD](?="),
  ('LF8-comment-warm-as-time', 'src/app/notify.js', "if (f.verdict === 'warmer_than_label') parts.push(", "if (false) parts.push("),
 ]
 survived = 0

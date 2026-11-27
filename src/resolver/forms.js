@@ -24,7 +24,7 @@ const DEVICES = [
 const GENERIC = [
   [/dose\s+trays?/, 'tray'],
   [/on-?body\s+injectors?|OBI/, 'onbody'],
-  [/(?:pre-?filled\s+)?syringes?/, 'syringe'],
+  [/(?:pre-?filled\s+)?syringes?|PFS/, 'syringe'],
   [/auto-?injectors?/, 'pen'],
   [/pen[- ]injectors?/, 'pen'],
   [/(?:pre-?filled\s+)?pens?/, 'pen'],

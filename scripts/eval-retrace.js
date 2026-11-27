@@ -74,7 +74,7 @@ for (const row of rows) {
   } else {
     r = resolveClaim({ text: `${row.product} | ${row.claim_quote}`, days }, label);
     // --temperature: a matching number with a warmer limit than the label is flagged too.
-    const t = args.includes('--temperature') && r.status === STATUS.CURRENT ? checkTemperature({ text: `${row.product} | ${row.claim_quote}` }, label) : null;
+    const t = args.includes('--temperature') && r.status === STATUS.CURRENT ? checkTemperature({ text: `${row.product} | ${row.claim_quote}` }, label, (r.forms ?? []).flatMap((f) => (f.lines ?? []).map((l) => l.quote))) : null; // same matched lines as the app
     if (t) r = { status: STATUS.MISMATCH, code: 'WARMER_THAN_LABEL', message: t.message };
   }
   const truthCurrent = row.verdict === 'V1';

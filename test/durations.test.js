@@ -25,3 +25,18 @@ test('words that only look like numbers are not read', () => {
   assert.deepEqual(days('anyone weekly'), []);
   assert.deepEqual(days('none days'), []);
 });
+
+// Blind judge 3 (2026-11-27): "14 d", "up to a month" and "PFS" were missed.
+test('chart shorthand "14 d", "up to a month", and "PFS" are read', async () => {
+  const { findDurations } = await import('../src/resolver/durations.js');
+  const { findForms } = await import('../src/resolver/forms.js');
+  const days = (t) => findDurations(t).map((d) => d.days);
+  assert.deepEqual(days('Enbrel | PFS | 14 d'), [14]);
+  assert.deepEqual(days('28d. at room temperature'), [28]);
+  assert.deepEqual(days('may be kept up to a month'), [30]);
+  assert.deepEqual(days('no longer than a week out of the fridge'), [7]);
+  assert.deepEqual(days('inject once a week'), [], 'a dosing schedule is not a storage limit');
+  assert.deepEqual(days('2D barcode on the carton'), []);
+  assert.deepEqual(days('within one month'), [30], 'read once, not twice');
+  assert.ok(findForms('Enbrel PFS: 14 days').some((f) => f.kind === 'syringe'));
+});
