@@ -15,7 +15,7 @@ const FLAGGED = ['stale', 'not_in_label', 'right_for_another_line', 'warmer_than
 const EFFECT = { stricter_than_label: 'Stricter than the label: good medicine is thrown away.', looser_than_label: 'Looser than the label: medicine may be used after it should be thrown away.' };
 
 function Finding({ f, send, busy }) {
-  const [mode, setMode] = useState(null); // 'dismiss' | 'right' | 'wrong'
+  const [mode, setMode] = useState(null); // 'dismiss' | 'right' | 'wrong' | 'fix'
   const [words, setWords] = useState('');
   const [err, setErr] = useState('');
   const submit = async (name, payload) => { const r = await send(name, payload); if (r?.error) setErr(r.error); else { setMode(null); setWords(''); setErr(''); } };
@@ -46,7 +46,13 @@ function Finding({ f, send, busy }) {
             {f.resolved.by ? <User accountId={f.resolved.by} /> : null}
           </Inline>
         ) : null}
-        {mode ? (
+        {mode === 'fix' ? (
+          <Inline space="space.100" alignBlock="center">
+            <Text>Change “{f.raw}” to {f.labelDays} days on this page, as you? The page history keeps the old version.</Text>
+            <Button appearance="primary" isDisabled={busy} onClick={() => submit('fixNumber', { findingId: f.id })}>Change it</Button>
+            <Button appearance="subtle" onClick={() => { setMode(null); setErr(''); }}>Cancel</Button>
+          </Inline>
+        ) : mode ? (
           <Inline space="space.100" alignBlock="center">
             <Textfield name="words" placeholder={mode === 'dismiss' ? 'Why is this not a drug number?' : 'Note (what you checked)'} value={words} onChange={(e) => setWords(e.target.value)} />
             <Button isDisabled={busy} onClick={() => (mode === 'dismiss' ? submit('dismiss', { findingId: f.id, reason: words }) : submit('resolveManual', { findingId: f.id, outcome: mode, note: words }))}>Save</Button>
@@ -54,6 +60,7 @@ function Finding({ f, send, busy }) {
           </Inline>
         ) : (
           <Inline space="space.100">
+            {['stale', 'not_in_label', 'right_for_another_line'].includes(f.verdict) && f.direction && f.labelDays ? <Button isDisabled={busy} onClick={() => setMode('fix')}>Use the label's {f.labelDays} days</Button> : null}
             {f.verdict === 'needs_manual_verification' && !f.resolved ? <Button appearance="subtle" isDisabled={busy} onClick={() => setMode('right')}>Checked: right</Button> : null}
             {f.verdict === 'needs_manual_verification' && !f.resolved ? <Button appearance="subtle" isDisabled={busy} onClick={() => setMode('wrong')}>Checked: wrong</Button> : null}
             {f.resolved ? <Button appearance="subtle" isDisabled={busy} onClick={() => submit('resolveManual', { findingId: f.id, undo: true })}>Undo check</Button> : null}
@@ -124,6 +131,17 @@ function App() {
           {rec.findings.length === 0 ? <Text>No storage numbers were found on this page.</Text> : null}
           {rec.findings.map((f) => <Finding key={f.id} f={f} busy={busy} send={async (name, payload) => { let r; await act(async () => { r = await invoke(name, payload); }); return r; }} />)}
           {rec.notShown ? <Text>{rec.notShown} more numbers on this page are current and not listed.</Text> : null}
+          {(rec.fixes ?? []).length ? (
+            <Stack space="space.050">
+              <Text><Strong>Numbers changed to the label's</Strong> (each is a page version with the label version in its note):</Text>
+              {rec.fixes.slice(-5).reverse().map((x, i) => (
+                <Inline key={i} space="space.050" alignBlock="center">
+                  <Text>{x.at?.slice(0, 10)}: {x.product ?? ''} {x.from} → {x.to}{x.labelVersion != null ? `, label version ${x.labelVersion}` : ''}, by</Text>
+                  {x.by ? <User accountId={x.by} /> : <Text>someone</Text>}
+                </Inline>
+              ))}
+            </Stack>
+          ) : null}
         </>
       )}
       <Inline space="space.100">

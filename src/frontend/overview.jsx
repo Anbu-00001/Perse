@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import ForgeReconciler, { Button, DynamicTable, Heading, Inline, Lozenge, SectionMessage, Spinner, Stack, Strong, Text, Textfield, User, Select, Link } from '@forge/react';
+import ForgeReconciler, { Button, DynamicTable, Heading, Inline, Lozenge, SectionMessage, Spinner, Stack, Strong, Text, Textfield, User, Select, Link, Toggle, Label } from '@forge/react';
 import { invoke } from '@forge/bridge';
 
 const VERDICT_LABEL = {
@@ -29,15 +29,18 @@ function Products() {
   const [found, setFound] = useState(null);
   const [mine, setMine] = useState([]);
   const [msg, setMsg] = useState('');
-  const reload = () => invoke('listProducts').then(setMine);
+  const [admin, setAdmin] = useState(false);
+  const [removed, setRemoved] = useState([]);
+  const reload = () => { invoke('listProducts').then(setMine); invoke('getSettings').then((r) => { setAdmin(r.canAdmin === true); setRemoved(r.removed ?? []); }); };
   useEffect(() => { reload(); }, []);
   const search = async () => { setMsg(''); const r = await invoke('searchProducts', { name }); if (r.error) setMsg(r.error); setFound(r.results ?? []); };
   const add = async (setId) => { const r = await invoke('addProduct', { setId }); setMsg(r.error ?? `Added ${r.added.names[0]}. Use "Check every page" to re-read pages that name it.`); reload(); };
-  const remove = async (setId) => { await invoke('removeProduct', { setId }); reload(); };
+  const remove = async (setId) => { const r = await invoke('removeProduct', { setId }); if (r.error) setMsg(r.error); reload(); };
   return (
     <Stack space="space.100">
       <Heading as="h2">Products</Heading>
       <Text>Perse knows 46 products. Add another by finding its label on DailyMed; Perse reads the brand and generic names from the label itself.</Text>
+      {admin ? null : <Text>Only a Confluence administrator can add or remove products.</Text>}
       <Inline space="space.100" alignBlock="center">
         <Textfield name="product" placeholder="Product name, e.g. Humira" value={name} onChange={(e) => setName(e.target.value)} />
         <Button onClick={search}>Find label</Button>
@@ -46,16 +49,44 @@ function Products() {
       {found ? (
         <DynamicTable
           head={{ cells: ['Label', 'Versions', 'Published', ''].map((c, i) => ({ key: `h${i}`, content: c })) }}
-          rows={found.map((r) => ({ key: r.setId, cells: [{ key: 't', content: r.title }, { key: 'v', content: String(r.version) }, { key: 'p', content: r.published }, { key: 'a', content: <Button appearance="subtle" onClick={() => add(r.setId)}>Add</Button> }] }))}
+          rows={found.map((r) => ({ key: r.setId, cells: [{ key: 't', content: r.title }, { key: 'v', content: String(r.version) }, { key: 'p', content: r.published }, { key: 'a', content: admin ? <Button appearance="subtle" onClick={() => add(r.setId)}>Add</Button> : '' }] }))}
           emptyView="No label with that name on DailyMed."
         />
       ) : null}
       {mine.length ? (
         <DynamicTable
           head={{ cells: ['Added product', 'Generic', 'Added by', 'When', ''].map((c, i) => ({ key: `m${i}`, content: c })) }}
-          rows={mine.map((e) => ({ key: e.setId, cells: [{ key: 'n', content: e.names.join(', ') }, { key: 'g', content: (e.generics ?? []).join(', ') || '—' }, { key: 'b', content: e.addedBy ? <User accountId={e.addedBy} /> : '—' }, { key: 'w', content: e.addedAt?.slice(0, 10) ?? '' }, { key: 'r', content: <Button appearance="subtle" onClick={() => remove(e.setId)}>Remove</Button> }] }))}
+          rows={mine.map((e) => ({ key: e.setId, cells: [{ key: 'n', content: e.names.join(', ') }, { key: 'g', content: (e.generics ?? []).join(', ') || '—' }, { key: 'b', content: e.addedBy ? <User accountId={e.addedBy} /> : '—' }, { key: 'w', content: e.addedAt?.slice(0, 10) ?? '' }, { key: 'r', content: admin ? <Button appearance="subtle" onClick={() => remove(e.setId)}>Remove</Button> : '' }] }))}
         />
       ) : null}
+      {removed.length ? (
+        <DynamicTable
+          head={{ cells: ['Removed product', 'Removed by', 'When'].map((c, i) => ({ key: `r${i}`, content: c })) }}
+          rows={removed.slice().reverse().map((e, i) => ({ key: `${e.setId}-${i}`, cells: [{ key: 'n', content: (e.names ?? []).join(', ') || e.setId }, { key: 'b', content: e.by ? <User accountId={e.by} /> : '—' }, { key: 'w', content: e.at?.slice(0, 10) ?? '' }] }))}
+        />
+      ) : null}
+    </Stack>
+  );
+}
+
+function TellOwners() {
+  const [n, setN] = useState(null);
+  const [admin, setAdmin] = useState(false);
+  const [err, setErr] = useState('');
+  useEffect(() => { invoke('getSettings').then((r) => { setN(r.notify); setAdmin(r.canAdmin === true); }); }, []);
+  if (!n) return null;
+  const flip = async () => { const r = await invoke('setNotify', { on: !n.on }); if (r.error) setErr(r.error); else setN(r.notify); };
+  return (
+    <Stack space="space.100">
+      <Heading as="h2">Tell page owners</Heading>
+      <Inline space="space.100" alignBlock="center">
+        <Toggle id="tell-owners" isChecked={n.on} isDisabled={!admin} onChange={flip} />
+        <Label labelFor="tell-owners">When a check finds a wrong number, post one comment on the page that mentions its owner and last editor</Label>
+      </Inline>
+      {admin ? null : <Text>Only a Confluence administrator can turn this on or off.</Text>}
+      {err ? <SectionMessage appearance="warning"><Text>{err}</Text></SectionMessage> : null}
+      <Text>Off by default. Each number is announced once; the daily label watch uses this too, so a page that a label change made wrong tells its owner the same day.</Text>
+      {n.at ? <Text>Turned {n.on ? 'on' : 'off'} by {n.by ? <User accountId={n.by} /> : 'someone'} on {n.at.slice(0, 10)}.</Text> : null}
     </Stack>
   );
 }
@@ -98,7 +129,7 @@ function App() {
         <Text><Strong>{data.checkedByHand ?? 0}</Strong> checked by hand</Text>
       </Inline>
       <Inline space="space.100">
-        <Button onClick={async () => { const r = await invoke('checkSite'); setNote(`Queued ${r.spaces} spaces. Refresh in a minute.`); }}>Check every page</Button>
+        <Button onClick={async () => { const r = await invoke('checkSite'); setNote(r.error ?? `Queued ${r.spaces} spaces. Refresh in a minute.`); }}>Check every page</Button>
         <Button onClick={async () => { await invoke('watchNow'); setNote('Label check queued. Refresh in a minute.'); }}>Check labels for changes now</Button>
         <Button appearance="subtle" onClick={load}>Refresh</Button>
       </Inline>
@@ -107,6 +138,13 @@ function App() {
       <DynamicTable head={head} rows={rowsOf(data.open)} emptyView="Nothing out of date." />
       <Heading as="h2">Needs Manual Verification</Heading>
       <DynamicTable head={head} rows={rowsOf(data.manual)} emptyView="Nothing waiting." rowsPerPage={20} />
+      <Heading as="h2">Marked "not a drug number"</Heading>
+      <DynamicTable
+        head={{ cells: ['Page', 'Product', 'Number', 'Marked by', 'When', 'Reason'].map((c, i) => ({ key: `d${i}`, content: c })) }}
+        rows={(data.dismissed ?? []).map((d, i) => ({ key: `${d.pageId}-${d.id}-${i}`, cells: [{ key: 'p', content: d.pageTitle }, { key: 'pr', content: d.product?.name ?? '—' }, { key: 'n', content: d.raw ?? '—' }, { key: 'b', content: d.by ? <User accountId={d.by} /> : '—' }, { key: 'w', content: d.at?.slice(0, 10) ?? '' }, { key: 'r', content: d.reason ?? '—' }] }))}
+        emptyView="Nothing marked."
+      />
+      <TellOwners />
       <Heading as="h2">Label watch</Heading>
       <Text>{data.watch ? `Last run ${new Date(data.watch.at).toLocaleString()}: ${data.watch.labelsChecked} labels checked, ${data.watch.changed.length} changed.` : 'The daily label watch has not run yet.'}</Text>
       {(data.watch?.changed ?? []).map((c) => <Text key={c.setId}>{c.title}: version {c.from} → {c.to}, {c.pages} pages re-checked.</Text>)}

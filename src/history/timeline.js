@@ -83,16 +83,23 @@ export function traceClaim(claim, versions) {
 
   if (last >= 0) {
     const was = runs[last], next = runs[last + 1];
+    // The number the first changed version gave, which need not be today's
+    // (Toujeo went 28 -> 42 -> 56 days): say both when they differ.
+    const nextDays = directionOf(claim.days, next.result).labelDays;
     const what = formGone
-      ? 'the label no longer gives this number for this form'
-      : `the label changed to ${showDays(labelDays)}`;
+      ? `the label no longer gives this number for this form by version ${next.version} (${next.date})`
+      : nextDays != null && nextDays !== labelDays
+        ? `the label changed to ${showDays(nextDays)} by version ${next.version} (${next.date}) and gives ${showDays(labelDays)} today`
+        : nextDays == null && labelDays != null
+          ? `the label changed by version ${next.version} (${next.date}) and gives ${showDays(labelDays)} today`
+          : `the label changed to ${showDays(labelDays)} by version ${next.version} (${next.date})`;
     return {
       ...base,
       verdict: VERDICT.STALE,
       since: { lastRight: withQuote(was), firstWrong: withQuote(next) },
       direction,
       labelDays,
-      message: `Out of date: the page matched label version ${was.version} (${was.date}); ${what} by version ${next.version} (${next.date}).${effect}`,
+      message: `Out of date: the page matched label version ${was.version} (${was.date}); ${what}.${effect}`,
     };
   }
 

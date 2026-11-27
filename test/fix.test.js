@@ -1,0 +1,121 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { fixedBody, textOccurrences } from '../src/page/fix.js';
+import { findClaims } from '../src/page/claims.js';
+import { findingId } from '../src/app/ids.js';
+import { buildCatalog } from '../src/products/catalog.js';
+import { sampleBody } from '../src/app/sample.js';
+import { makeHandlers } from '../src/app/handlers.js';
+import { VERDICT } from '../src/history/timeline.js';
+import defaultCatalog from '../src/products/default-catalog.json' with { type: 'json' };
+
+const catalog = buildCatalog(defaultCatalog);
+const idOf = (page, product, days, nth = 0) => {
+  const seen = new Map();
+  const all = findClaims(page, catalog).map((c) => { const b = findingId(c); const n = (seen.get(b) ?? 0) + 1; seen.set(b, n); return { ...c, id: n > 1 ? `${b}-${n}` : b }; });
+  return all.filter((c) => c.product?.name?.toLowerCase().startsWith(product.toLowerCase()) && c.days === days)[nth].id;
+};
+
+test('only the chosen number changes, even when the same words appear in another row', () => {
+  const page = { title: 'Fridge chart', body: sampleBody() };
+  assert.equal(textOccurrences(page.body, '14 days').length, 3, 'Enbrel, Prolia and Soliqua all say 14 days');
+  const out = fixedBody({ page, catalog, id: idOf(page, 'Prolia', 14), days: 30 });
+  assert.equal(out.from, '14 days');
+  assert.equal(out.to, '30 days');
+  const after = findClaims({ title: page.title, body: out.body }, catalog);
+  const days = (name) => after.filter((c) => c.product?.name?.toLowerCase().startsWith(name)).map((c) => c.days);
+  assert.deepEqual(days('prolia'), [30]);
+  assert.deepEqual(days('enbrel'), [14]);
+  assert.deepEqual(days('soliqua'), [14]);
+  assert.equal(out.body.length, page.body.length, 'nothing else in the markup moved');
+});
+
+test('a number inside an attribute is never touched', () => {
+  const page = { title: '', body: '<p data-note="14 days">Enbrel prefilled syringe: may be kept at room temperature up to 14 days.</p>' };
+  const out = fixedBody({ page, catalog, id: idOf(page, 'Enbrel', 14), days: 30 });
+  assert.equal(out.body, '<p data-note="14 days">Enbrel prefilled syringe: may be kept at room temperature up to 30 days.</p>');
+});
+
+test('the second of two numbers in one sentence can be changed alone', () => {
+  const page = { title: '', body: '<p>Toujeo pen, in use: keep at room temperature for 28 days; the vial chart also says 28 days.</p>' };
+  const out = fixedBody({ page, catalog, id: idOf(page, 'Toujeo', 28, 1), days: 56 });
+  assert.equal(out.body, '<p>Toujeo pen, in use: keep at room temperature for 28 days; the vial chart also says 56 days.</p>');
+});
+
+test('refuses when formatting splits the number, or a no-break space joins it', () => {
+  const split = { title: '', body: '<p>Enbrel prefilled syringe: room temperature up to <strong>14</strong> days.</p>' };
+  assert.match(fixedBody({ page: split, catalog, id: idOf(split, 'Enbrel', 14), days: 30 }).error, /by hand/);
+  const nbsp = { title: '', body: '<p>Enbrel prefilled syringe: room temperature up to 14&nbsp;days.</p>' };
+  assert.match(fixedBody({ page: nbsp, catalog, id: idOf(nbsp, 'Enbrel', 14), days: 30 }).error, /by hand/);
+});
+
+test('refuses words, a missing number and a nonsense target', () => {
+  const words = { title: '', body: '<p>Enbrel prefilled syringe: room temperature up to two weeks.</p>' };
+  assert.match(fixedBody({ page: words, catalog, id: idOf(words, 'Enbrel', 14), days: 30 }).error, /plain day counts/);
+  const page = { title: '', body: '<p>Enbrel prefilled syringe: room temperature up to 14 days.</p>' };
+  assert.match(fixedBody({ page, catalog, id: 'fnothere', days: 30 }).error, /no longer on the page/);
+  assert.match(fixedBody({ page, catalog, id: idOf(page, 'Enbrel', 14), days: 0 }).error, /no single number/);
+  assert.match(fixedBody({ page, catalog, id: idOf(page, 'Enbrel', 14), days: 14 }).error, /already says/);
+});
+
+function setup(pageBody) {
+  const m = new Map();
+  const store = { get: async (k) => structuredClone(m.get(k)), set: async (k, v) => { m.set(k, structuredClone(v)); }, list: async () => [] };
+  const calls = [];
+  const queued = [];
+  const asUser = async (path, init) => {
+    calls.push({ path, init });
+    if (!init) return { ok: true, status: 200, json: async () => ({ id: '10', title: 'Chart', version: { number: 7 }, body: { storage: { value: pageBody } } }) };
+    return { ok: true, status: 200, json: async () => ({}) };
+  };
+  const h = makeHandlers({ store, enqueue: async (b) => { queued.push(b); }, asUser, readPage: async () => ({}), pageHistory: () => ({}), catalog: async () => catalog, labels: () => ({}), now: () => Date.UTC(2026, 10, 27) });
+  return { h, m, calls, queued };
+}
+
+test('fixNumber edits as the person, names the label version, and keeps a record', async () => {
+  const body = '<p>Enbrel prefilled syringe: may be kept at room temperature up to 14 days.</p>';
+  const { h, m, calls, queued } = setup(body);
+  const id = idOf({ title: 'Chart', body }, 'Enbrel', 14);
+  m.set('page:10', { pageId: '10', findings: [{ id, raw: '14 days', verdict: VERDICT.STALE, direction: 'stricter_than_label', labelDays: 30, product: { name: 'ENBREL' }, label: { version: 219, effectiveDate: '2026-05-11' } }] });
+  const r = await h.ui.fixNumber({ payload: { findingId: id }, context: { extension: { content: { id: '10' } }, accountId: 'acct-5' } });
+  assert.deepEqual(r, { ok: true, from: '14 days', to: '30 days' });
+  const put = calls.find((c) => c.init?.method === 'PUT');
+  assert.equal(put.path, '/wiki/api/v2/pages/10');
+  const sent = JSON.parse(put.init.body);
+  assert.equal(sent.version.number, 8);
+  assert.match(sent.version.message, /14 days -> 30 days, per FDA label version 219 \(2026-05-11\)/);
+  assert.match(sent.body.value, /up to 30 days/);
+  assert.equal(m.get('page:10').fixes[0].by, 'acct-5');
+  assert.equal(queued.at(-1).pageId, '10');
+});
+
+test('fixNumber offers nothing for a current number or a too-warm one, and needs a page', async () => {
+  const body = '<p>Enbrel prefilled syringe: may be kept at room temperature up to 30 days.</p>';
+  const { h, m, calls } = setup(body);
+  m.set('page:10', { pageId: '10', findings: [{ id: 'a', verdict: VERDICT.CURRENT, labelDays: 30 }, { id: 'b', verdict: VERDICT.WARMER_THAN_LABEL, direction: 'looser_than_label', labelDays: 28 }] });
+  const ctx = { extension: { content: { id: '10' } } };
+  assert.ok((await h.ui.fixNumber({ payload: { findingId: 'a' }, context: ctx })).error);
+  assert.ok((await h.ui.fixNumber({ payload: { findingId: 'b' }, context: ctx })).error);
+  assert.ok((await h.ui.fixNumber({ payload: { findingId: 'a' }, context: {} })).error);
+  assert.equal(calls.length, 0, 'Confluence is not even read');
+});
+
+test('the last check refuses an edit that changed a different row with the same number', async () => {
+  const { onlyThisChanged } = await import('../src/page/fix.js');
+  const page = { title: 'Fridge chart', body: sampleBody() };
+  const claims = findClaims(page, catalog);
+  const enbrel = claims.find((c) => c.product?.name?.toLowerCase().startsWith('enbrel'));
+  const prolia = claims.find((c) => c.product?.name?.toLowerCase().startsWith('prolia'));
+  const at = textOccurrences(page.body, '14 days');
+  const editProlia = page.body.slice(0, at[1]) + '30 days' + page.body.slice(at[1] + 7);
+  assert.equal(onlyThisChanged({ page, body: editProlia, claim: prolia, days: 30, catalog }), true);
+  assert.equal(onlyThisChanged({ page, body: editProlia, claim: enbrel, days: 30, catalog }), false, 'Prolia changed, not Enbrel');
+});
+
+test('a re-check keeps the record of numbers changed by people', async () => {
+  const { checkPage } = await import('../src/app/check.js');
+  const m = new Map([['page:10', { fixes: [{ from: '14 days', to: '30 days', by: 'acct-5' }] }]]);
+  const store = { get: async (k) => m.get(k), set: async (k, v) => { m.set(k, v); }, delete: async () => {} };
+  const rec = await checkPage({ pageId: '10', title: '', body: '<p>Nothing to check here.</p>' }, { catalog, labels: {}, store });
+  assert.deepEqual(rec.fixes, [{ from: '14 days', to: '30 days', by: 'acct-5' }]);
+});

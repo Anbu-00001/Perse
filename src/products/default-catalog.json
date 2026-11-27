@@ -143,8 +143,7 @@
   "setId": "e245e0c5-b2d6-418b-baa4-1c3324292885",
   "names": [
    "Humulin 70/30",
-   "Humulin 70/30 KwikPen",
-   "Humulin"
+   "Humulin 70/30 KwikPen"
   ],
   "generics": [
    "insulin human"
@@ -261,8 +260,7 @@
   "key": "novolin_7030",
   "setId": "508a2763-3cb7-4be5-9e53-544e84cd9b1f",
   "names": [
-   "Novolin70/30",
-   "Novolin"
+   "Novolin70/30"
   ],
   "generics": [
    "human insulin"

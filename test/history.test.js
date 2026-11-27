@@ -106,3 +106,23 @@ test('the published date is shown when DailyMed gives one', () => {
   assert.equal(t.since.lastRight.date, '2022-05-06');
   assert.equal(t.since.firstWrong.date, '2022-07-04');
 });
+
+// Found by blind judge 2 (2026-11-26): Toujeo went 28 -> 42 -> 56 days, and the
+// message said "changed to 56 days by version 6" above a version-6 quote of 42.
+test('the first changed version is described with its own number, and today\'s is added', () => {
+  const v199 = readFileSync(new URL('./fixtures/labels/etanercept-v199.xml', import.meta.url), 'utf8');
+  const fake199 = parseSpl(v199.replaceAll('30 days', '21 days'));
+  assert.ok(fake199.lines.some((l) => l.values?.includes(21)), 'the edited label says 21 days');
+  const chain = [enbrel[0], { version: 199, effectiveDate: fake199.effectiveDate, label: fake199 }, enbrel[2]];
+  const t = traceClaim({ text: 'Enbrel single-dose prefilled syringe: room temperature up to 14 days', days: 14 }, chain);
+  assert.equal(t.since.firstWrong.version, 199);
+  assert.match(t.message, /changed to 21 days by version 199 .* and gives 30 days today/);
+  assert.match(t.since.firstWrong.quote, /21 days/);
+  assert.equal(t.labelDays, 30, 'the fix still uses today\'s number');
+});
+
+test('when the first changed version already gives today\'s number, it is said once', () => {
+  const t = traceClaim({ text: 'Enbrel single-dose prefilled syringe: room temperature up to 14 days', days: 14 }, enbrel);
+  assert.match(t.message, /changed to 30 days by version 199/);
+  assert.doesNotMatch(t.message, /today/);
+});

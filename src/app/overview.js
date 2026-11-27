@@ -34,6 +34,12 @@ export function overviewOf(records, canSee) {
     open,
     manual: rows.filter((r) => r.verdict === VERDICT.NEEDS_MANUAL && !r.resolved),
     checkedByHand: rows.filter((r) => r.resolved).length,
+    // Every "not a drug number" mark, with who and why, so a silenced flag can be reviewed.
+    dismissed: pages.flatMap((p) => (p.dismissed ?? []).map((id) => {
+      const f = (p.findings ?? []).find((x) => x.id === id);
+      const d = p.dismissals?.[id] ?? {};
+      return { pageId: p.pageId, pageTitle: p.title, id, raw: f?.raw ?? null, product: f?.product ?? null, by: d.by ?? null, at: d.at ?? null, reason: d.reason ?? null };
+    })),
     current: rows.filter((r) => r.verdict === VERDICT.CURRENT).length,
     waste: open.filter((r) => r.direction === 'stricter_than_label').length,
     risk: open.filter((r) => r.direction === 'looser_than_label').length,

@@ -9,8 +9,13 @@ import { commentBody } from './comment.js';
 import { visibleTo, overviewOf } from './overview.js';
 import { SAMPLE_TITLE, sampleBody } from './sample.js';
 import { VERDICT } from '../history/timeline.js';
+import { announce } from './notify.js';
+import { fixedBody } from '../page/fix.js';
 
 const enc = encodeURIComponent;
+// A wrong number Perse can offer to change: the label gives one number for its form.
+const FIXABLE = [VERDICT.STALE, VERDICT.NOT_IN_LABEL, VERDICT.RIGHT_FOR_ANOTHER_LINE];
+export const ADMIN_ONLY = 'Only a Confluence administrator can change this.';
 const JSON_HEADERS = { 'Content-Type': 'application/json', Accept: 'application/json' };
 // Forge sets the context; a caller cannot choose another page through it.
 export const contentId = (context) => (context?.extension?.content?.id ? String(context.extension.content.id) : null);
@@ -18,9 +23,9 @@ export const contentId = (context) => (context?.extension?.content?.id ? String(
 /**
  * @param {{store:object, enqueue:(b:object)=>Promise<void>, asUser:(path:string, init?:object)=>Promise<Response>,
  *          readPage:(id:string)=>Promise<object>, pageHistory:(id:string)=>object, catalog:()=>Promise<object>,
- *          labels:()=>object, now?:()=>number, log?:(s:string)=>void}} deps
+ *          labels:()=>object, asApp?:(path:string, init?:object)=>Promise<Response>, now?:()=>number, log?:(s:string)=>void}} deps
  */
-export function makeHandlers({ store, enqueue, asUser, readPage, pageHistory, catalog, labels, now = Date.now, log = () => {} }) {
+export function makeHandlers({ store, enqueue, asUser, asApp, readPage, pageHistory, catalog, labels, now = Date.now, log = () => {} }) {
   const iso = () => new Date(now()).toISOString();
 
   const listVisible = async (batch) => {
@@ -29,6 +34,18 @@ export function makeHandlers({ store, enqueue, asUser, readPage, pageHistory, ca
     return ((await res.json()).results ?? []).map((p) => p.id);
   };
   const visible = (ids) => visibleTo(ids, listVisible);
+
+  // Site-wide controls are for Confluence administrators only. Confluence says
+  // who is one: the "administer" operation on the application. Any failure
+  // counts as "not an admin".
+  const isSiteAdmin = async () => {
+    try {
+      const res = await asUser('/wiki/rest/api/user/current?expand=operations');
+      if (!res.ok) { log(`admin check: ${res.status}`); return false; }
+      return ((await res.json()).operations ?? []).some((o) => o.operation === 'administer' && o.targetType === 'application');
+    } catch (e) { log(`admin check failed: ${e.message}`); return false; }
+  };
+  const adminOnly = (fn) => async (req = {}) => ((await isSiteAdmin()) ? fn(req) : { error: ADMIN_ONLY });
 
   const ui = {
     async getPage({ context }) {
@@ -89,6 +106,43 @@ export function makeHandlers({ store, enqueue, asUser, readPage, pageHistory, ca
       };
     },
 
+    // Change one wrong number to the label's number, as the person who
+    // clicked, with the label version in the page's version note. Never automatic.
+    async fixNumber({ payload = {}, context }) {
+      const pageId = contentId(context);
+      if (!pageId) return { error: 'No page in context.' };
+      const record = await store.get(`page:${pageId}`);
+      const f = record?.findings?.find((x) => x.id === payload.findingId);
+      if (!f || !FIXABLE.includes(f.verdict) || !f.direction) return { error: 'Perse has no label number to put here.' };
+      const res = await asUser(`/wiki/api/v2/pages/${enc(pageId)}?body-format=storage`);
+      if (!res.ok) return { error: `Confluence returned ${res.status}. You may not be able to edit this page.` };
+      const p = await res.json();
+      const page = { title: p.title ?? '', body: p.body?.storage?.value ?? '' };
+      const out = fixedBody({ page, catalog: await catalog(), id: f.id, days: f.labelDays });
+      if (out.error) return { error: out.error };
+      const v = f.label?.version != null ? `FDA label version ${f.label.version}${f.label.effectiveDate ? ` (${f.label.effectiveDate})` : ''}` : 'the current FDA label';
+      const message = `Perse: ${f.product?.name ?? 'storage number'} ${out.from} -> ${out.to}, per ${v} on DailyMed`.slice(0, 250);
+      const put = await asUser(`/wiki/api/v2/pages/${enc(pageId)}`, { method: 'PUT', headers: JSON_HEADERS, body: JSON.stringify({ id: pageId, status: 'current', title: p.title, body: { representation: 'storage', value: out.body }, version: { number: (p.version?.number ?? 0) + 1, message } }) });
+      log(`fix on page ${pageId}: ${put.status}`);
+      if (!put.ok) return { error: `Confluence returned ${put.status}. The page was not changed.` };
+      record.fixes = [...(record.fixes ?? []), { by: context?.accountId ?? null, at: iso(), product: f.product?.name ?? null, from: out.from, to: out.to, labelVersion: f.label?.version ?? null, pageVersion: (p.version?.number ?? 0) + 1 }].slice(-50);
+      await store.set(`page:${pageId}`, record);
+      await enqueue({ kind: 'check-page', pageId, reason: 'number fixed by a person' });
+      return { ok: true, from: out.from, to: out.to };
+    },
+
+    // "Tell page owners": off until someone turns it on; records who and when.
+    async getSettings() {
+      return { notify: (await store.get('settings:notify')) ?? { on: false }, canAdmin: await isSiteAdmin(), removed: (await store.get('products:removed')) ?? [] };
+    },
+
+    setNotify: adminOnly(async ({ payload = {}, context }) => {
+      const value = { on: payload.on === true, by: context?.accountId ?? null, at: iso() };
+      await store.set('settings:notify', value);
+      log(`tell page owners: ${value.on ? 'on' : 'off'}`);
+      return { notify: value };
+    }),
+
     async watchNow() {
       await enqueue({ kind: 'watch' });
       return { queued: true };
@@ -132,6 +186,24 @@ export function makeHandlers({ store, enqueue, asUser, readPage, pageHistory, ca
     },
   };
 
+  /**
+   * After a check has stored `record`: on a site that turned "Tell page owners"
+   * on, post one comment as the app for the numbers not yet announced. A failed
+   * post leaves them unannounced, so the next check tries again.
+   */
+  async function afterCheck({ previous, record, page, reason = '' }) {
+    const settings = await store.get('settings:notify');
+    const post = async (body) => {
+      const res = await asApp('/wiki/api/v2/footer-comments', { method: 'POST', headers: JSON_HEADERS, body: JSON.stringify({ pageId: String(record.pageId), body: { representation: 'storage', value: body } }) });
+      log(`owner comment on page ${record.pageId}: ${res.status}`);
+      if (!res.ok) throw new Error(`comment ${res.status}`);
+    };
+    let ids = [];
+    try { ids = await announce({ previous, record, page, settings, post, reason }); } catch (e) { log(`owner comment failed: ${e.message}`); }
+    await store.set(`page:${record.pageId}`, record);
+    return ids;
+  }
+
   async function rovoCheckText(payload) {
     return checkText(payload?.text, { catalog: await catalog(), labels: labels() });
   }
@@ -147,5 +219,5 @@ export function makeHandlers({ store, enqueue, asUser, readPage, pageHistory, ca
     return `Checked ${new Date(record.checkedAt).toISOString().slice(0, 16)} UTC against FDA labels on DailyMed.\n\n${describe(shown)}`;
   }
 
-  return { ui, rovoCheckText, rovoPageFindings, visible };
+  return { ui, afterCheck, rovoCheckText, rovoPageFindings, visible, adminOnly, isSiteAdmin };
 }

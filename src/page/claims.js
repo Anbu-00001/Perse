@@ -31,6 +31,10 @@ const clean = (s) => s.replace(/ /g, ' ').replace(/[®™]/g, '').replace(/\s+/
 // A storage number: a duration in a sentence that talks about storage.
 const STORAGE = /\bstor(?:e|ed|age|ing)\b|refrigerat|fridge|room temp|\bRT\b|discard|throw away|expir|use within|used within|in[- ]?use|unopened|opened|open\b|first use|stable|temperature|°|\bkeep\b|\bkept\b|beyond[- ]use|BUD\b/i;
 
+// The DOM nodes a segment came from, kept out of sight (not enumerable) so
+// that only the fix-a-number path, which needs them, sees them.
+const withNodes = (seg, nodes) => Object.defineProperty(seg, 'nodes', { value: nodes, enumerable: false });
+
 /**
  * Pull the text segments out of a storage-format page: paragraphs and list
  * items as they are, table rows as "header: cell | header: cell".
@@ -49,7 +53,7 @@ export function pageSegments(storageXhtml) {
         table(c);
       } else if (n === 'p' || (n === 'li' && !kids(c).some((k) => ['ul', 'ol', 'p'].includes(name(k))))) {
         const t = clean(textOf(c));
-        if (t) segments.push({ kind: 'text', text: t, heading });
+        if (t) segments.push(withNodes({ kind: 'text', text: t, heading }, [c]));
       } else {
         walk(c);
       }
@@ -69,7 +73,7 @@ export function pageSegments(storageXhtml) {
         continue;
       }
       const parts = texts.map((x, i) => (header?.[i] && i > 0 ? `${header[i]}: ${x}` : x)).filter(Boolean);
-      if (parts.length) segments.push({ kind: 'row', text: parts.join(' | '), heading });
+      if (parts.length) segments.push(withNodes({ kind: 'row', text: parts.join(' | '), heading }, cells));
     }
   };
   walk(doc.documentElement);

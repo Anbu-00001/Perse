@@ -105,6 +105,7 @@ permissions:
     - write:page:confluence
     - read:space:confluence
     - read:confluence-content.summary
+    - read:confluence-user
     - storage:app
   external:
     fetch:

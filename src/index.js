@@ -6,10 +6,11 @@ import apiModule, { route, assumeTrustedRoute } from '@forge/api';
 import { kvs, WhereConditions } from '@forge/kvs';
 import ResolverModule from '@forge/resolver';
 import { Queue } from '@forge/events';
-import defaultCatalog from './products/default-catalog.json';
+import defaultCatalog from './products/default-catalog.json' with { type: 'json' };
 import { buildCatalog } from './products/catalog.js';
 import { labelService } from './app/labels.js';
 import { checkPage, bylineTitle } from './app/check.js';
+import { afterCheckRetry, dailyRetries } from './app/retry.js';
 import { searchProducts, addProduct, removeProduct, listProducts } from './app/products.js';
 import { runWatch } from './app/watch.js';
 import { makeHandlers, contentId } from './app/handlers.js';
@@ -49,11 +50,11 @@ async function readPage(pageId) {
   const res = await api.asApp().requestConfluence(route`/wiki/api/v2/pages/${pageId}?body-format=storage`);
   if (!res.ok) throw new Error(`Confluence returned ${res.status} for page ${pageId}`);
   const p = await res.json();
-  return { pageId: String(p.id), title: p.title, spaceId: p.spaceId, version: p.version?.number, body: p.body?.storage?.value ?? '' };
+  return { pageId: String(p.id), title: p.title, spaceId: p.spaceId, version: p.version?.number, body: p.body?.storage?.value ?? '', ownerId: p.ownerId ?? p.authorId ?? null, lastEditorId: p.version?.authorId ?? null };
 }
 
-async function enqueue(body) {
-  await queue.push({ body });
+async function enqueue(body, opts = {}) {
+  await queue.push({ body, ...opts });
 }
 
 // The page's own history, read only when a flagged number has not been dated yet.
@@ -89,10 +90,13 @@ function pageHistory(pageId) {
   };
 }
 
-async function checkOne(pageId) {
+async function checkOne(pageId, reason = '') {
   const page = await readPage(pageId);
+  const previous = await store.get(`page:${pageId}`);
   const rec = await checkPage(page, { catalog: await catalog(), labels: labelService({ store, fetch }), store, pageHistory: pageHistory(pageId) });
   for (const f of rec.findings) if (f.written) console.log(`page ${pageId}: ${f.raw} ${f.verdict} written v${f.written.pageVersion} ${f.written.relation}`);
+  const told = await handlers.afterCheck({ previous, record: rec, page, reason });
+  if (told.length) console.log(`page ${pageId}: owner told about ${told.length}`);
   return rec;
 }
 
@@ -107,8 +111,10 @@ export async function onPageEvent(event) {
 export async function checkWorker(event) {
   const body = event?.body ?? event?.payload ?? {};
   if (body.kind === 'check-page') {
-    const rec = await checkOne(body.pageId);
+    const rec = await checkOne(body.pageId, body.reason);
     console.log(`checked page ${body.pageId} (${body.reason}): ${JSON.stringify(rec.counts)}`);
+    const retry = await afterCheckRetry({ record: rec, attempt: Number(body.attempt ?? 0), store, enqueue });
+    if (retry) console.log(`page ${body.pageId}: label retry ${retry}`);
   } else if (body.kind === 'check-space') {
     let url = route`/wiki/api/v2/spaces/${body.spaceId}/pages?limit=100&status=current`;
     for (let n = 0; url && n < 10; n += 1) {
@@ -131,6 +137,7 @@ export async function labelWatch() {
     listKeys: store.list,
     enqueue,
     fetchHistory: (setId) => versionHistory(fetch, setId),
+    retry: () => dailyRetries({ store, listKeys: store.list, enqueue }),
   });
 }
 
@@ -141,6 +148,7 @@ const handlers = makeHandlers({
   store,
   enqueue,
   asUser: (path, init) => api.asUser().requestConfluence(assumeTrustedRoute(path), init),
+  asApp: (path, init) => api.asApp().requestConfluence(assumeTrustedRoute(path), init),
   readPage,
   pageHistory,
   catalog,
@@ -149,7 +157,7 @@ const handlers = makeHandlers({
 });
 for (const [name, fn] of Object.entries(handlers.ui)) resolver.define(name, fn);
 
-resolver.define('checkSite', async () => {
+resolver.define('checkSite', handlers.adminOnly(async () => {
   let n = 0;
   let url = '/wiki/api/v2/spaces?limit=250';
   for (let i = 0; url && i < 40; i += 1) {
@@ -161,11 +169,11 @@ resolver.define('checkSite', async () => {
     url = next ? (next.startsWith('/wiki') ? next : `/wiki${next}`) : null;
   }
   return { spaces: n };
-});
+}));
 
 resolver.define('searchProducts', async ({ payload }) => searchProducts(payload?.name, { fetch }));
-resolver.define('addProduct', async ({ payload, context }) => addProduct(payload?.setId, { store, fetch, by: context?.accountId, known: defaultCatalog }));
-resolver.define('removeProduct', async ({ payload }) => removeProduct(payload?.setId, { store }));
+resolver.define('addProduct', handlers.adminOnly(async ({ payload, context }) => addProduct(payload?.setId, { store, fetch, by: context?.accountId, known: defaultCatalog })));
+resolver.define('removeProduct', handlers.adminOnly(async ({ payload, context }) => removeProduct(payload?.setId, { store, by: context?.accountId })));
 resolver.define('listProducts', async () => listProducts({ store }));
 
 export const uiResolver = resolver.getDefinitions();

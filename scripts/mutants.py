@@ -97,6 +97,43 @@ M = [
  ('HD3-rovo-visible', 'src/app/handlers.js', "if (!(await visible([pageId])).has(pageId)) return", "if (false) return"),
  ('HD4-context-page', 'src/app/handlers.js', "if (!pageId) return { ok: false };\n      const record = await store.get(`page:${pageId}`);\n      if (!record) return { ok: false };", "const record = await store.get(`page:${pageId ?? payload.pageId}`);\n      if (!record) return { ok: false };"),
  ('F3-gap-rebisect', 'src/app/labels.js', "          await narrow();\n        }", "        }"),
+ ('N1-not-twice', 'src/app/notify.js', "return (record?.findings ?? []).filter((f) => isWrong(f, dismissed) && !done.has(f.id));", "return (record?.findings ?? []).filter((f) => isWrong(f, dismissed));"),
+ ('N2-dismissed-quiet', 'src/app/notify.js', "&& !dismissed.has(f.id);", ";"),
+ ('N3-off-quiet', 'src/app/notify.js', "if (!settings?.on) return [];", ""),
+ ('N4-fixed-reopens', 'src/app/notify.js', "return (previous?.notified ?? []).filter((id) => wrong.has(id));", "return previous?.notified ?? [];"),
+ ('N5-mention-guard', 'src/app/notify.js', ".filter((id) => ACCOUNT.test(String(id)))", ""),
+ ('N6-hand-wrong', 'src/app/notify.js', " || f.resolved?.outcome === 'wrong')", ")"),
+ ('N7-fail-retry', 'src/app/handlers.js', "if (!res.ok) throw new Error(`comment ${res.status}`);", ""),
+ ('N8-strict-true', 'src/app/handlers.js', "on: payload.on === true,", "on: Boolean(payload.on),"),
+ ('N9-overview-dismissed', 'src/app/overview.js', "dismissed: pages.flatMap(", "dismissed: records.flatMap("),
+ ('CN1-u100-standard', 'src/products/catalog.js', "u-?\\s?(?!100\\b)\\d{3}\\b)/i;", "u-?\\s?\\d{3}\\b)/i;"),
+ ('CN2-premix-stem', 'src/products/catalog.js', " && !premix(n)).map", ").map"),
+ ('FX1-ordinal-global', 'src/page/fix.js', "return { claim: c, ordinal: before + local, total };", "return { claim: c, ordinal: local, total };"),
+ ('FX2-skip-tags', 'src/page/fix.js', "if (ch === '<') { inTag = true; continue; }", ""),
+ ('FX3-fixable-only', 'src/app/handlers.js', "if (!f || !FIXABLE.includes(f.verdict) || !f.direction)", "if (!f || !f.direction)"),
+ ('FX4-next-version', 'src/app/handlers.js', "version: { number: (p.version?.number ?? 0) + 1, message }", "version: { number: (p.version?.number ?? 0), message }"),
+ ('FX5-verify-segment', 'src/page/fix.js', " && diff[0].index === claim.index;", ";"),
+ ('FX6-carry-fixes', 'src/app/check.js', "fixes: previous?.fixes ?? [],", "fixes: [],"),
+ ('TL1-first-changed-number', 'src/history/timeline.js', ": nextDays != null && nextDays !== labelDays", ": false"),
+ ('AD1-space-admin-counts', 'src/app/handlers.js', "o.operation === 'administer' && o.targetType === 'application'", "o.operation === 'administer'"),
+ ('AD2-use-counts', 'src/app/handlers.js', "o.operation === 'administer' && o.targetType === 'application'", "o.targetType === 'application'"),
+ ('AD3-fail-open-status', 'src/app/handlers.js', "if (!res.ok) { log(`admin check: ${res.status}`); return false; }", "if (!res.ok) { log(`admin check: ${res.status}`); return true; }"),
+ ('AD4-notify-unguarded', 'src/app/handlers.js', "setNotify: adminOnly(async", "setNotify: (async"),
+ ('AD5-checksite-unguarded', 'src/index.js', "resolver.define('checkSite', handlers.adminOnly(", "resolver.define('checkSite', ("),
+ ('AD6-remove-unguarded', 'src/index.js', "resolver.define('removeProduct', handlers.adminOnly(", "resolver.define('removeProduct', ("),
+ ('AD7-add-unguarded', 'src/index.js', "resolver.define('addProduct', handlers.adminOnly(", "resolver.define('addProduct', ("),
+ ('AD8-removal-unlogged', 'src/app/products.js', "if (gone.length) {", "if (false) {"),
+ ('AD9-removal-always-logged', 'src/app/products.js', "if (gone.length) {", "if (true) {"),
+ ('AD10-canadmin-true', 'src/app/handlers.js', "canAdmin: await isSiteAdmin()", "canAdmin: true"),
+ ('RT1-fourth-quick', 'src/app/retry.js', "if (attempt < QUICK_RETRIES) {", "if (attempt <= QUICK_RETRIES) {"),
+ ('RT2-no-delay', 'src/app/retry.js', "{ delayInSeconds: RETRY_DELAY_S }", "{}"),
+ ('RT3-never-cleared', 'src/app/retry.js', "if (held) { await store.delete(key); return 'cleared'; }", "if (false) { await store.delete(key); return 'cleared'; }"),
+ ('RT4-since-reset', 'src/app/retry.js', "since: held?.since ?? now()", "since: now()"),
+ ('RT5-never-give-up', 'src/app/retry.js', "if (now() - (value?.since ?? 0) > DAILY_FOR_MS) {", "if (false) {"),
+ ('RT6-attempt-stuck', 'src/app/retry.js', "attempt: attempt + 1 }", "attempt }"),
+ ('RT7-worker-no-retry', 'src/index.js', "const retry = await afterCheckRetry({", "const retry = null && await afterCheckRetry({"),
+ ('RT8-watch-no-retry', 'src/app/watch.js', "retries = retry ? await retry() : null;", "retries = null;"),
+ ('RT9-old-message', 'src/app/check.js', "). ${RETRY_NOTE}`", "). Perse will try again.`"),
 ]
 survived = 0
 only = sys.argv[2:]
@@ -107,7 +144,7 @@ for name, f, old, new in M:
     old = old.replace('\\n', '\n')
     if old not in s: print(name, 'PATCH NOT FOUND'); survived = 1; continue
     open(p, 'w').write(s.replace(old, new, 1))
-    out = subprocess.run(['node', '--test', 'test/*.test.js'], cwd=work, capture_output=True, text=True).stdout
+    out = subprocess.run(['node', '--test', '--experimental-test-module-mocks', 'test/*.test.js'], cwd=work, capture_output=True, text=True).stdout
     fails = re.search(r'^# fail (\d+)', out, re.M).group(1)
     print(f'{name} -> failing tests: {fails}'); survived |= fails == '0'
 shutil.rmtree(work, ignore_errors=True); sys.exit(1 if survived else 0)

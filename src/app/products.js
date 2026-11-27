@@ -31,11 +31,17 @@ export async function addProduct(setId, { store, fetch, by, known = [], now = Da
   return { added };
 }
 
-export async function removeProduct(setId, { store }) {
+// Removing a product stops checks of its numbers on every page, so who did it is kept.
+export async function removeProduct(setId, { store, by = null, now = Date.now }) {
   const list = (await store.get(KEY)) ?? [];
+  const gone = list.filter((e) => e.setId === setId);
   const next = list.filter((e) => e.setId !== setId);
   await store.set(KEY, next);
-  return { removed: list.length - next.length };
+  if (gone.length) {
+    const log = (await store.get('products:removed')) ?? [];
+    await store.set('products:removed', [...log, { setId, names: gone[0].names ?? [], by, at: new Date(now()).toISOString() }].slice(-50));
+  }
+  return { removed: gone.length };
 }
 
 export async function listProducts({ store }) {

@@ -12,6 +12,7 @@ const excerpt = (text, at, width = 140) => {
 export { findingId } from './ids.js';
 import { findingId } from './ids.js';
 import { whenWritten, writtenStory } from './written.js';
+import { RETRY_NOTE } from './retry.js';
 
 export const MAX_STORED = 120;
 
@@ -64,7 +65,7 @@ export async function checkPage(page, { catalog, labels, store, now = () => Date
         temperature: t.temperature ?? null,
       });
     } catch (e) {
-      findings.push({ ...base, verdict: VERDICT.NEEDS_MANUAL, code: 'LABEL_UNAVAILABLE', message: `The label could not be read just now (${String(e.message).slice(0, 120)}). Perse will try again.` });
+      findings.push({ ...base, verdict: VERDICT.NEEDS_MANUAL, code: 'LABEL_UNAVAILABLE', message: `The label could not be read just now (${String(e.message).slice(0, 120)}). ${RETRY_NOTE}` });
     }
   }
   // When was each flagged number written? Kept from the last check when known;
@@ -113,6 +114,7 @@ export async function checkPage(page, { catalog, labels, store, now = () => Date
     dismissed: [...dismissed],
     dismissals: Object.fromEntries(Object.entries(previous?.dismissals ?? {}).filter(([k]) => dismissed.has(k))),
     resolutions,
+    fixes: previous?.fixes ?? [],
     products: [...products],
   };
   await store.set(`page:${page.pageId}`, record);

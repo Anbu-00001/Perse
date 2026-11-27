@@ -2,7 +2,8 @@
 // to one DailyMed label (set id). Longer names win ("Humalog Mix75/25" before
 // "Humalog"), and spacing inside a name is optional ("Mix 75/25" = "Mix75/25").
 
-const VARIANT_NEXT = /^[\s-]*(?:mix\b|\d{2}\s*\/\s*\d{2}|u-?\s?\d{3}\b)/i;
+// U-100 is the standard strength, not a variant: "Humulin R U-100" is Humulin R.
+const VARIANT_NEXT = /^[\s-]*(?:mix\b|\d{2}\s*\/\s*\d{2}|u-?\s?(?!100\b)\d{3}\b)/i;
 const VARIANT_IN = /mix|\d{2}\/\d{2}|u-?\s?\d{3}/i;
 
 const escape = (s) => s.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&');
@@ -96,17 +97,20 @@ export function namesFromLabelXml(doc) {
 
 // Brand names, minus diluents, plus each name without its device word
 // ("Humalog Mix50/50 KwikPen" -> "Humalog Mix50/50"). A fixed-ratio
-// combination ("Soliqua 100/33") is also named without its ratio; a Mix is
-// not ("Humalog Mix75/25" is a different product from Mix50/50).
+// combination ("Soliqua 100/33") is also named without its ratio; a premix
+// is not ("Humulin 70/30" without its ratio would be every Humulin, and
+// "Humalog Mix75/25" is a different product from Mix50/50). A premix ratio
+// adds up to 100; a fixed-ratio combination's does not.
 const DEVICE = /\s*(?:Junior\s*)?(?:KwikPen|Kwik Pen|Tempo Pen|SoloStar|Solostar|Max|FlexPen|FlexTouch|Pen)$/i;
 const RATIO = /\s*\d+(?:\.\d+)?\/\d+(?:\.\d+)?$/;
+const premix = (n) => { const m = n.match(/(\d+(?:\.\d+)?)\/(\d+(?:\.\d+)?)$/); return Boolean(m) && Number(m[1]) + Number(m[2]) === 100; };
 
 /** A catalog entry from a parsed label document, or null. */
 export function entryFromLabelDoc(doc, key) {
   const setId = doc.getElementsByTagName('setId')[0]?.getAttribute('root');
   const raw = namesFromLabelXml(doc).filter((n) => !/diluent|diluting|medium/i.test(n));
   const bare = raw.map((n) => n.replace(DEVICE, '').trim());
-  const unratioed = bare.filter((n) => RATIO.test(n) && !/mix\s*\d/i.test(n)).map((n) => n.replace(RATIO, '').trim());
+  const unratioed = bare.filter((n) => RATIO.test(n) && !/mix\s*\d/i.test(n) && !premix(n)).map((n) => n.replace(RATIO, '').trim());
   const names = [...new Set([...raw, ...bare, ...unratioed].filter((n) => n.length >= 3))];
   if (!setId || !names.length) return null;
   return { key, setId, names, generics: genericNamesFromLabelXml(doc) };

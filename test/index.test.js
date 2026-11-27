@@ -1,0 +1,156 @@
+// The Forge entry points in src/index.js, run with the Forge modules replaced
+// by fakes: a fake Confluence, a fake key-value store and queue, and a fake
+// DailyMed that serves real label files (Enbrel versions 198, 199 and 218).
+import { test, mock } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { zipSync, strToU8 } from 'fflate';
+
+const ENBREL = 'a002b40c-097d-47a5-957f-7a7b1807af7f';
+const label = (v) => readFileSync(new URL(`./fixtures/labels/etanercept-v${v}.xml`, import.meta.url), 'utf8');
+const LABELS = { 198: label(198), 199: label(199), 218: label(218) };
+
+const kv = new Map();
+const queued = [];
+const confluence = [];
+let page = { version: 3, body: '' };
+let adminOps = [{ operation: 'administer', targetType: 'application' }, { operation: 'use', targetType: 'application' }];
+
+const res = (status, body) => ({
+  ok: status < 300, status,
+  json: async () => body, text: async () => (typeof body === 'string' ? body : JSON.stringify(body)),
+  arrayBuffer: async () => body.buffer.slice(body.byteOffset, body.byteOffset + body.byteLength),
+});
+
+async function requestConfluence(path, init) {
+  confluence.push({ path, init });
+  if (path.startsWith('/wiki/rest/api/user/current')) return adminOps === 'fail' ? res(500, {}) : res(200, { accountId: 'acct-9', operations: adminOps });
+  if (init?.method === 'POST') return res(201, { id: 'c1' });
+  if (/\/pages\/10\/versions/.test(path)) return res(200, { results: Array.from({ length: page.version }, (_, i) => ({ number: i + 1, createdAt: `2026-01-0${i + 1}T00:00:00Z` })) });
+  if (/\/pages\/10\?/.test(path) || /\/content\/10\?/.test(path)) {
+    const n = Number((path.match(/version=(\d+)/) ?? [])[1] ?? page.version);
+    return res(200, { id: '10', title: 'Clinic fridge chart', spaceId: '5', ownerId: 'owner-1', version: { number: n, authorId: 'editor-1' }, body: { storage: { value: page.body } } });
+  }
+  return res(404, {});
+}
+
+let dailyMedDown = false;
+async function fetchDailyMed(url) {
+  if (dailyMedDown) return res(503, '');
+  if (url.endsWith(`/spls/${ENBREL}.xml`)) return res(200, LABELS[218]);
+  if (url.includes(`/spls/${ENBREL}/history.json`)) {
+    return res(200, { data: { history: [218, 199, 198].map((v) => ({ spl_version: String(v), published_date: { 218: 'May 11, 2026', 199: 'Jul 04, 2022', 198: 'May 06, 2022' }[v] })) }, metadata: { total_pages: '1' } });
+  }
+  const m = url.match(/getFile\.cfm\?type=zip&setid=([^&]+)&version=(\d+)/);
+  if (m && LABELS[m[2]]) return res(200, zipSync({ [`v${m[2]}.xml`]: strToU8(LABELS[m[2]]) }));
+  return res(404, '');
+}
+
+const query = () => {
+  let prefix = '';
+  const q = { where: (_k, p) => { prefix = p; return q; }, limit: () => q, cursor: () => q,
+    getMany: async () => ({ results: [...kv].filter(([k]) => k.startsWith(prefix)).map(([key, value]) => ({ key, value: structuredClone(value) })) }) };
+  return q;
+};
+
+mock.module('@forge/kvs', { namedExports: {
+  kvs: { get: async (k) => structuredClone(kv.get(k)), set: async (k, v) => { kv.set(k, structuredClone(v)); }, delete: async (k) => { kv.delete(k); }, query },
+  WhereConditions: { beginsWith: (p) => p },
+} });
+mock.module('@forge/api', {
+  defaultExport: { asApp: () => ({ requestConfluence }), asUser: () => ({ requestConfluence }), fetch: fetchDailyMed },
+  namedExports: { route: (s, ...v) => s.reduce((a, x, i) => a + x + (i < v.length ? encodeURIComponent(v[i]) : ''), ''), assumeTrustedRoute: (s) => s },
+});
+mock.module('@forge/resolver', { defaultExport: class { constructor() { this.d = {}; } define(n, f) { this.d[n] = f; } getDefinitions() { return this.d; } } });
+mock.module('@forge/events', { namedExports: { Queue: class { async push(x) { queued.push(x); } } } });
+
+const idx = await import('../src/index.js');
+const ROW = '<table><tbody><tr><th>Product</th><th>Form</th><th>Out of the refrigerator</th></tr><tr><td>Enbrel</td><td>single-dose prefilled syringe</td><td>May be kept at room temperature up to 14 days</td></tr></tbody></table>';
+
+test('a page event is queued, and the worker checks the page end to end', async () => {
+  page = { version: 3, body: ROW };
+  await idx.onPageEvent({ eventType: 'avi:confluence:updated:page', content: { id: 10 } });
+  assert.deepEqual(queued.at(-1), { body: { kind: 'check-page', pageId: '10', reason: 'avi:confluence:updated:page' } });
+  await idx.checkWorker(queued.at(-1));
+  const rec = kv.get('page:10');
+  const f = rec.findings[0];
+  assert.equal(f.verdict, 'stale');
+  assert.equal(f.since.lastRight.version, 198);
+  assert.equal(f.since.firstWrong.version, 199);
+  assert.equal(f.labelDays, 30);
+  assert.equal(f.written.pageVersion, 1, 'dated from the page history');
+  assert.ok(kv.has(`use:${ENBREL}:10`));
+  assert.equal(confluence.filter((c) => c.init?.method === 'POST').length, 0, 'no comment while "Tell page owners" is off');
+});
+
+test('with "Tell page owners" on, the next check posts one comment as the app, once', async () => {
+  kv.set('settings:notify', { on: true });
+  await idx.checkWorker({ body: { kind: 'check-page', pageId: '10', reason: 'label watch' } });
+  const posts = confluence.filter((c) => c.init?.method === 'POST');
+  assert.equal(posts.length, 1);
+  assert.equal(posts[0].path, '/wiki/api/v2/footer-comments');
+  const body = JSON.parse(posts[0].init.body).body.value;
+  assert.match(body, /ri:account-id="owner-1"/);
+  assert.match(body, /ri:account-id="editor-1"/);
+  assert.match(body, /version 199/);
+  await idx.checkWorker({ body: { kind: 'check-page', pageId: '10', reason: 'edit' } });
+  assert.equal(confluence.filter((c) => c.init?.method === 'POST').length, 1, 'never twice');
+});
+
+test('the byline title, the UI resolver and the Rovo action are wired to the same record', async () => {
+  assert.equal((await idx.bylineProps({ context: { extension: { content: { id: 10 } } } })).title, 'Perse: 1 out of date');
+  const got = await idx.uiResolver.getPage({ context: { extension: { content: { id: 10 } } } });
+  assert.equal(got.record.findings[0].verdict, 'stale');
+  const said = await idx.rovoCheckText({ text: 'Enbrel prefilled syringe: room temperature up to 14 days.' });
+  assert.match(said, /OUT OF DATE/);
+  assert.match(said, /version 198/);
+});
+
+test('site-wide controls refuse anyone Confluence does not call an administrator', async () => {
+  const before = structuredClone(kv.get('settings:notify'));
+  const posts = queued.length;
+  for (const ops of [[{ operation: 'use', targetType: 'application' }, { operation: 'administer', targetType: 'space' }], [], 'fail']) {
+    adminOps = ops;
+    const ctx = { context: { accountId: 'acct-9' } };
+    assert.equal((await idx.uiResolver.getSettings(ctx)).canAdmin, false);
+    assert.match((await idx.uiResolver.setNotify({ payload: { on: false }, ...ctx })).error, /administrator/);
+    assert.match((await idx.uiResolver.checkSite(ctx)).error, /administrator/);
+    assert.match((await idx.uiResolver.addProduct({ payload: { setId: ENBREL }, ...ctx })).error, /administrator/);
+    assert.match((await idx.uiResolver.removeProduct({ payload: { setId: ENBREL }, ...ctx })).error, /administrator/);
+  }
+  assert.deepEqual(kv.get('settings:notify'), before, 'the setting did not change');
+  assert.equal(queued.length, posts, 'nothing was queued');
+});
+
+test('an administrator can change them, and a removed product records who removed it', async () => {
+  adminOps = [{ operation: 'administer', targetType: 'application' }];
+  const ctx = { context: { accountId: 'acct-1' } };
+  assert.equal((await idx.uiResolver.getSettings(ctx)).canAdmin, true);
+  const r = await idx.uiResolver.setNotify({ payload: { on: false }, ...ctx });
+  assert.equal(r.notify.on, false);
+  assert.equal(r.notify.by, 'acct-1');
+  kv.set('catalog:custom', [{ setId: 'aaaaaaaa-0000-0000-0000-000000000001', names: ['TESTPRODUCT'], generics: [] }]);
+  assert.deepEqual(await idx.uiResolver.removeProduct({ payload: { setId: 'aaaaaaaa-0000-0000-0000-000000000001' }, ...ctx }), { removed: 1 });
+  const log = (await idx.uiResolver.getSettings(ctx)).removed;
+  assert.equal(log.length, 1);
+  assert.deepEqual([log[0].names, log[0].by], [['TESTPRODUCT'], 'acct-1']);
+  assert.deepEqual(await idx.uiResolver.removeProduct({ payload: { setId: 'aaaaaaaa-0000-0000-0000-000000000001' }, ...ctx }), { removed: 0 });
+  assert.equal((await idx.uiResolver.getSettings(ctx)).removed.length, 1, 'removing nothing logs nothing');
+});
+
+test('when DailyMed is down, the page says so, is queued again in 15 minutes, and clears once read', async () => {
+  for (const k of [...kv.keys()]) if (/^(label|hist|ver):/.test(k)) kv.delete(k);
+  dailyMedDown = true;
+  await idx.checkWorker({ body: { kind: 'check-page', pageId: '10', reason: 'edit' } });
+  const f = kv.get('page:10').findings[0];
+  assert.equal(f.code, 'LABEL_UNAVAILABLE');
+  assert.match(f.message, /15 minutes, and then once a day for a week/);
+  assert.deepEqual(queued.at(-1), { body: { kind: 'check-page', pageId: '10', reason: 'label could not be read', attempt: 1 }, delayInSeconds: 900 });
+  assert.ok(kv.has('retry:10'));
+  const watched = await idx.labelWatch();
+  assert.equal(watched.retries.queued, 1, 'the daily watch picks it up too');
+  dailyMedDown = false;
+  await idx.checkWorker(queued.at(-1));
+  assert.equal(kv.get('page:10').findings[0].verdict, 'stale');
+  assert.equal(kv.has('retry:10'), false);
+});

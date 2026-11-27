@@ -1,0 +1,60 @@
+// Telling the page's owner, only on a site where someone turned it on.
+// After a check, each newly wrong number is announced once, in one footer
+// comment that mentions the page owner and its last editor (Confluence then
+// notifies them). A number already announced is never announced again while
+// it stays wrong; if it is fixed and goes wrong again, it is new again.
+
+import { VERDICT } from '../history/timeline.js';
+
+const FLAGGED = [VERDICT.STALE, VERDICT.NOT_IN_LABEL, VERDICT.RIGHT_FOR_ANOTHER_LINE, VERDICT.WARMER_THAN_LABEL];
+const EFFECT = { stricter_than_label: 'waste: good medicine thrown away early', looser_than_label: 'patient risk: medicine kept past its limit' };
+const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+const ACCOUNT = /^[A-Za-z0-9:_-]{1,128}$/;
+
+const isWrong = (f, dismissed) => (FLAGGED.includes(f.verdict) || f.resolved?.outcome === 'wrong') && !dismissed.has(f.id);
+
+/** Wrong numbers in `record` not yet announced. */
+export function toAnnounce(record) {
+  const dismissed = new Set(record?.dismissed ?? []);
+  const done = new Set(record?.notified ?? []);
+  return (record?.findings ?? []).filter((f) => isWrong(f, dismissed) && !done.has(f.id));
+}
+
+/** Announced ids that are still wrong (a fixed number drops out, so it can be announced again). */
+export function stillAnnounced(previous, record) {
+  const dismissed = new Set(record?.dismissed ?? []);
+  const wrong = new Set((record?.findings ?? []).filter((f) => isWrong(f, dismissed)).map((f) => f.id));
+  return (previous?.notified ?? []).filter((id) => wrong.has(id));
+}
+
+/** The comment, as Confluence storage HTML. */
+export function ownerComment(findings, { mentions = [], reason = '' } = {}) {
+  const who = [...new Set(mentions)].filter((id) => ACCOUNT.test(String(id)))
+    .map((id) => `<ac:link><ri:user ri:account-id="${esc(id)}" /></ac:link>`).join(' ');
+  const items = findings.map((f) => {
+    const parts = [`<strong>${esc(f.raw)}</strong> (${esc(f.product?.name ?? 'product not identified')})`];
+    if (f.since?.firstWrong) parts.push(`the label changed in version ${esc(f.since.firstWrong.version)} (${esc(f.since.firstWrong.date)}): “${esc(f.since.firstWrong.quote ?? 'no number for this form')}”`);
+    else if (f.resolved?.outcome === 'wrong') parts.push(`checked by hand and found wrong${f.resolved.note ? `: “${esc(f.resolved.note)}”` : ''}`);
+    else parts.push(esc(f.message));
+    if (f.quotes?.[0] && !f.since?.firstWrong) parts.push(`label now: “${esc(f.quotes[0])}”`);
+    if (EFFECT[f.direction]) parts.push(EFFECT[f.direction]);
+    return `<li>${parts.join('; ')}</li>`;
+  });
+  const n = findings.length;
+  return `<p>${who ? `${who}: ` : ''}${n} storage number${n > 1 ? 's' : ''} on this page ${n > 1 ? 'do' : 'does'} not match the current FDA label on DailyMed${reason ? ` (found by ${esc(reason)})` : ''}.</p><ul>${items.join('')}</ul><p>Posted by Perse because this site turned on "Tell page owners". It is posted once per number. To stop these comments, turn the setting off on the Perse overview page.</p>`;
+}
+
+/**
+ * After a check. `post(body)` posts the footer comment and throws on failure.
+ * Returns the ids announced now; `record.notified` is updated and must be stored.
+ */
+export async function announce({ previous, record, page, settings, post, reason = '' }) {
+  record.notified = stillAnnounced(previous, record);
+  if (!settings?.on) return [];
+  const fresh = toAnnounce(record);
+  if (!fresh.length) return [];
+  const mentions = [page?.ownerId, page?.lastEditorId].filter(Boolean);
+  await post(ownerComment(fresh, { mentions, reason }));
+  record.notified = [...record.notified, ...fresh.map((f) => f.id)];
+  return fresh.map((f) => f.id);
+}

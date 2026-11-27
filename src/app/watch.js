@@ -5,7 +5,7 @@
 /**
  * @param {{store:object, labels:ReturnType<import('./labels.js').labelService>, listKeys:(prefix:string)=>Promise<{key:string,value:any}[]>, enqueue:(body:object)=>Promise<void>, fetchHistory:(setId:string)=>Promise<{version:number,publishedDate:string}[]>, now?:()=>number}} deps
  */
-export async function runWatch({ store, labels, listKeys, enqueue, fetchHistory, now = () => Date.now() }) {
+export async function runWatch({ store, labels, listKeys, enqueue, fetchHistory, retry = null, now = () => Date.now() }) {
   const labelsHeld = await listKeys('label:');
   const changed = [];
   const errors = [];
@@ -31,7 +31,10 @@ export async function runWatch({ store, labels, listKeys, enqueue, fetchHistory,
       errors.push({ setId, error: String(e.message).slice(0, 200) });
     }
   }
-  const log = { at: new Date(now()).toISOString(), labelsChecked: labelsHeld.length, changed, errors };
+  // Pages whose label could not be read at all hold no label to watch; try them again here.
+  let retries = null;
+  try { retries = retry ? await retry() : null; } catch (e) { errors.push({ setId: null, error: `retries: ${String(e.message).slice(0, 180)}` }); }
+  const log = { at: new Date(now()).toISOString(), labelsChecked: labelsHeld.length, changed, errors, ...(retries ? { retries } : {}) };
   await store.set(`watch:${log.at.slice(0, 10)}`, log);
   await store.set('watch:last', log);
   return log;
