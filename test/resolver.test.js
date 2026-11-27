@@ -216,3 +216,11 @@ test('a follow-on sentence takes the temperature of the sentence it refers to', 
   assert.notEqual(resolve(humira, 'Humira pen: store at 2°C to 8°C for 14 days', 14).status, STATUS.CURRENT);
   assert.equal(resolve(humira, 'Humira pen: room temperature up to 14 days', 14).status, STATUS.CURRENT);
 });
+
+test('"out of the fridge" is room temperature, as "out of the refrigerator" is', () => {
+  const enbrel = load('etanercept-v218.xml');
+  for (const t of ['Enbrel SureClick: out of fridge OK for 30 days', 'Enbrel SureClick can stay out of the fridge for one month', 'Enbrel SureClick: once taken out of the fridge, use within 30 days']) {
+    const r = resolve(enbrel, t, 30);
+    assert.equal(r.status, STATUS.CURRENT, `${t}: ${r.message}`);
+  }
+});

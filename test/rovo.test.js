@@ -24,3 +24,19 @@ test('long answers are cut and say how many were left out', () => {
   const out = describe(Array(15).fill(f));
   assert.match(out, /3 more not listed/);
 });
+
+import { commentBody } from '../src/app/comment.js';
+
+test('the page comment lists only flagged, undismissed numbers, escaped, with the label change', () => {
+  const rec = { checkedAt: Date.UTC(2026, 10, 26), dismissed: ['x2'], findings: [
+    { id: 'x1', verdict: VERDICT.STALE, raw: '14 days', product: { name: 'Enbrel <b>' }, direction: 'stricter_than_label', since: { firstWrong: { version: 199, date: 'Jul 4, 2022', quote: 'up to 30 days' } } },
+    { id: 'x2', verdict: VERDICT.STALE, raw: '7 days', product: { name: 'Dismissed' } },
+    { id: 'x3', verdict: VERDICT.CURRENT, raw: '28 days', product: { name: 'Current' } },
+  ] };
+  const html = commentBody(rec);
+  assert.match(html, /^<p>1 storage number on this page no longer matches/);
+  assert.match(html, /version 199 \(Jul 4, 2022\) changed it: “up to 30 days”; effect: waste/);
+  assert.match(html, /Enbrel &lt;b&gt;/);
+  assert.doesNotMatch(html, /Dismissed|Current/);
+  assert.equal(commentBody({ findings: [rec.findings[2]] }), null);
+});

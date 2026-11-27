@@ -10,12 +10,10 @@ import defaultCatalog from './products/default-catalog.json';
 import { buildCatalog } from './products/catalog.js';
 import { labelService } from './app/labels.js';
 import { checkPage, bylineTitle } from './app/check.js';
-import { checkText, describe } from './app/rovo.js';
 import { searchProducts, addProduct, removeProduct, listProducts } from './app/products.js';
-import { checkAsOf } from './app/asof.js';
 import { runWatch } from './app/watch.js';
+import { makeHandlers, contentId } from './app/handlers.js';
 import { versionHistory } from './dailymed/client.js';
-import { VERDICT } from './history/timeline.js';
 
 // In ESM the bundler hands over the CommonJS exports object, not its default.
 const api = apiModule.default ?? apiModule;
@@ -139,88 +137,30 @@ export async function labelWatch() {
 // --- UI -------------------------------------------------------------------
 
 const resolver = new Resolver();
-const contentId = (context) => context?.extension?.content?.id && String(context.extension.content.id);
-
-resolver.define('getPage', async ({ context }) => {
-  const pageId = contentId(context);
-  if (!pageId) return { error: 'No page in context.' };
-  const record = await store.get(`page:${pageId}`);
-  if (!record) await enqueue({ kind: 'check-page', pageId, reason: 'first view' });
-  return { pageId, record: record ?? null, title: bylineTitle(record) };
+const handlers = makeHandlers({
+  store,
+  enqueue,
+  asUser: (path, init) => api.asUser().requestConfluence(assumeTrustedRoute(path), init),
+  readPage,
+  pageHistory,
+  catalog,
+  labels: () => labelService({ store, fetch }),
+  log: (s) => console.log(s),
 });
-
-resolver.define('checkNow', async ({ context }) => {
-  const pageId = contentId(context);
-  if (pageId) await enqueue({ kind: 'check-page', pageId, reason: 'checked by a person' });
-  return { queued: Boolean(pageId) };
-});
-
-// Only the page the person is looking at (Forge sets the context, not the caller).
-resolver.define('dismiss', async ({ payload, context }) => {
-  const pageId = contentId(context);
-  if (!pageId) return { ok: false };
-  const record = await store.get(`page:${pageId}`);
-  if (!record) return { ok: false };
-  const ids = new Set(record.dismissed ?? []);
-  const who = { ...(record.dismissals ?? {}) };
-  if (payload.undo) { ids.delete(payload.findingId); delete who[payload.findingId]; } else { ids.add(payload.findingId); who[payload.findingId] = { by: context?.accountId ?? null, at: new Date().toISOString() }; }
-  record.dismissed = [...ids];
-  record.dismissals = who;
-  await store.set(`page:${pageId}`, record);
-  await enqueue({ kind: 'check-page', pageId, reason: payload.undo ? 'dismissal undone' : 'marked not a drug number' });
-  return { ok: true };
-});
-
-// The pages among `ids` the viewing person may read, asked as that person.
-async function visibleTo(ids) {
-  const ok = new Set();
-  for (let i = 0; i < ids.length; i += 200) {
-    const batch = ids.slice(i, i + 200);
-    const res = await api.asUser().requestConfluence(route`/wiki/api/v2/pages?id=${batch.join(',')}&limit=250`);
-    if (!res.ok) continue;
-    for (const p of (await res.json()).results ?? []) ok.add(String(p.id));
-  }
-  return ok;
-}
-
-resolver.define('overview', async () => {
-  const all = (await store.list('page:')).map((r) => r.value);
-  const canSee = await visibleTo(all.map((p) => p.pageId));
-  const pages = all.filter((p) => canSee.has(String(p.pageId)));
-  const rows = [];
-  for (const p of pages) for (const f of p.findings ?? []) rows.push({ pageId: p.pageId, pageTitle: p.title, checkedAt: p.checkedAt, ...f });
-  const open = rows.filter((r) => [VERDICT.STALE, VERDICT.NOT_IN_LABEL, VERDICT.RIGHT_FOR_ANOTHER_LINE, VERDICT.WARMER_THAN_LABEL].includes(r.verdict));
-  return {
-    pages: pages.length,
-    numbers: rows.filter((r) => r.verdict !== 'dismissed').length,
-    open,
-    manual: rows.filter((r) => r.verdict === VERDICT.NEEDS_MANUAL),
-    current: rows.filter((r) => r.verdict === VERDICT.CURRENT).length,
-    waste: open.filter((r) => r.direction === 'stricter_than_label').length,
-    risk: open.filter((r) => r.direction === 'looser_than_label').length,
-    watch: (await store.get('watch:last')) ?? null,
-    labels: (await store.list('label:')).map((l) => ({ setId: l.key.slice(6), version: l.value.label?.version, title: l.value.label?.title?.slice(0, 90), publishedDate: l.value.publishedDate, checkedAt: l.value.checkedAt })),
-  };
-});
+for (const [name, fn] of Object.entries(handlers.ui)) resolver.define(name, fn);
 
 resolver.define('checkSite', async () => {
   let n = 0;
-  const res = await api.asApp().requestConfluence(route`/wiki/api/v2/spaces?limit=50`);
-  if (res.ok) for (const s of (await res.json()).results ?? []) { await enqueue({ kind: 'check-space', spaceId: String(s.id) }); n += 1; }
+  let url = '/wiki/api/v2/spaces?limit=250';
+  for (let i = 0; url && i < 40; i += 1) {
+    const res = await api.asApp().requestConfluence(assumeTrustedRoute(url));
+    if (!res.ok) break;
+    const j = await res.json();
+    for (const s of j.results ?? []) { await enqueue({ kind: 'check-space', spaceId: String(s.id) }); n += 1; }
+    const next = j._links?.next;
+    url = next ? (next.startsWith('/wiki') ? next : `/wiki${next}`) : null;
+  }
   return { spaces: n };
-});
-
-resolver.define('watchNow', async () => {
-  await enqueue({ kind: 'watch' });
-  return { queued: true };
-});
-
-// "Was this page right on <date>?" for the page in context. Nothing is stored.
-resolver.define('asOf', async ({ payload, context }) => {
-  const pageId = contentId(context);
-  if (!pageId) return { error: 'No page in context.' };
-  const page = await readPage(pageId);
-  return checkAsOf(payload?.date, { pageHistory: pageHistory(pageId), title: page.title, catalog: await catalog(), labels: labelService({ store, fetch }) });
 });
 
 resolver.define('searchProducts', async ({ payload }) => searchProducts(payload?.name, { fetch }));
@@ -237,21 +177,14 @@ export async function bylineProps(payload) {
   return { title: bylineTitle(record) };
 }
 
-// --- Rovo actions -----------------------------------------------------------
+// --- Rovo actions (also exposed as Atlassian MCP tools) ----------------------
 
 export async function rovoCheckText(payload) {
   console.log('rovo check-text');
-  return checkText(payload?.text, { catalog: await catalog(), labels: labelService({ store, fetch }) });
+  return handlers.rovoCheckText(payload);
 }
 
 export async function rovoPageFindings(payload) {
-  const pageId = String(payload?.pageId ?? payload?.context?.confluence?.contentId ?? '').replace(/\D/g, '');
-  console.log(`rovo page-findings ${pageId}`);
-  if (!pageId) return 'Tell me which page: its numeric page id.';
-  if (!(await visibleTo([pageId])).has(pageId)) return 'You cannot see that page, or it does not exist.';
-  const record = await store.get(`page:${pageId}`);
-  if (!record) { await enqueue({ kind: 'check-page', pageId, reason: 'asked in Rovo' }); return 'Perse has not checked this page yet. It is being checked now; ask again in a minute.'; }
-  const dismissed = new Set(record.dismissed ?? []);
-  const shown = record.findings.filter((f) => !dismissed.has(f.id));
-  return `Checked ${new Date(record.checkedAt).toISOString().slice(0, 16)} UTC against FDA labels on DailyMed.\n\n${describe(shown)}`;
+  console.log('rovo page-findings');
+  return handlers.rovoPageFindings(payload);
 }

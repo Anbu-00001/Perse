@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import ForgeReconciler, { Box, Button, DatePicker, Heading, Inline, Lozenge, SectionMessage, Spinner, Stack, Strong, Text, User } from '@forge/react';
+import ForgeReconciler, { Box, Button, DatePicker, Heading, Inline, Lozenge, SectionMessage, Spinner, Stack, Strong, Text, Textfield, User } from '@forge/react';
 import { invoke } from '@forge/bridge';
 
 const LOOK = {
@@ -11,9 +11,14 @@ const LOOK = {
   warmer_than_label: { label: 'Too warm for the label', appearance: 'removed' },
   dismissed: { label: 'Not a drug number', appearance: 'default' },
 };
+const FLAGGED = ['stale', 'not_in_label', 'right_for_another_line', 'warmer_than_label'];
 const EFFECT = { stricter_than_label: 'Stricter than the label: good medicine is thrown away.', looser_than_label: 'Looser than the label: medicine may be used after it should be thrown away.' };
 
-function Finding({ f, onDismiss, busy }) {
+function Finding({ f, send, busy }) {
+  const [mode, setMode] = useState(null); // 'dismiss' | 'right' | 'wrong'
+  const [words, setWords] = useState('');
+  const [err, setErr] = useState('');
+  const submit = async (name, payload) => { const r = await send(name, payload); if (r?.error) setErr(r.error); else { setMode(null); setWords(''); setErr(''); } };
   const look = LOOK[f.verdict] ?? { label: f.verdict, appearance: 'default' };
   return (
     <Box padding="space.100" xcss={{ borderColor: 'color.border', borderWidth: 'border.width', borderStyle: 'solid', borderRadius: 'border.radius' }}>
@@ -35,11 +40,29 @@ function Finding({ f, onDismiss, busy }) {
             {f.since.unreadAfter ? <Text>{f.since.unreadAfter} later label versions were not read; the number was wrong in every later version that was.</Text> : null}
           </Stack>
         ) : (f.quotes ?? []).slice(0, 2).map((q, i) => <Text key={i}>Label: “{q}”</Text>)}
-        <Inline space="space.100">
-          {f.verdict === 'dismissed'
-            ? <Button appearance="subtle" isDisabled={busy} onClick={() => onDismiss(f.id, true)}>Undo</Button>
-            : <Button appearance="subtle" isDisabled={busy} onClick={() => onDismiss(f.id, false)}>Not a drug number</Button>}
-        </Inline>
+        {f.resolved ? (
+          <Inline space="space.050" alignBlock="center">
+            <Text><Strong>Checked by hand: {f.resolved.outcome}</Strong>{f.resolved.note ? ` (“${f.resolved.note}”)` : ''}, {f.resolved.at?.slice(0, 10)}, by</Text>
+            {f.resolved.by ? <User accountId={f.resolved.by} /> : null}
+          </Inline>
+        ) : null}
+        {mode ? (
+          <Inline space="space.100" alignBlock="center">
+            <Textfield name="words" placeholder={mode === 'dismiss' ? 'Why is this not a drug number?' : 'Note (what you checked)'} value={words} onChange={(e) => setWords(e.target.value)} />
+            <Button isDisabled={busy} onClick={() => (mode === 'dismiss' ? submit('dismiss', { findingId: f.id, reason: words }) : submit('resolveManual', { findingId: f.id, outcome: mode, note: words }))}>Save</Button>
+            <Button appearance="subtle" onClick={() => { setMode(null); setErr(''); }}>Cancel</Button>
+          </Inline>
+        ) : (
+          <Inline space="space.100">
+            {f.verdict === 'needs_manual_verification' && !f.resolved ? <Button appearance="subtle" isDisabled={busy} onClick={() => setMode('right')}>Checked: right</Button> : null}
+            {f.verdict === 'needs_manual_verification' && !f.resolved ? <Button appearance="subtle" isDisabled={busy} onClick={() => setMode('wrong')}>Checked: wrong</Button> : null}
+            {f.resolved ? <Button appearance="subtle" isDisabled={busy} onClick={() => submit('resolveManual', { findingId: f.id, undo: true })}>Undo check</Button> : null}
+            {f.verdict === 'dismissed'
+              ? <Button appearance="subtle" isDisabled={busy} onClick={() => submit('dismiss', { findingId: f.id, undo: true })}>Undo</Button>
+              : <Button appearance="subtle" isDisabled={busy} onClick={() => setMode('dismiss')}>Not a drug number</Button>}
+          </Inline>
+        )}
+        {err ? <Text>{err}</Text> : null}
       </Stack>
     </Box>
   );
@@ -78,8 +101,16 @@ function AsOf() {
 function App() {
   const [data, setData] = useState(null);
   const [busy, setBusy] = useState(false);
+  const [posted, setPosted] = useState('');
   const load = () => invoke('getPage').then(setData);
   useEffect(() => { load(); }, []);
+  // First view: the check runs in the background; look again every 4 s, for up to a minute.
+  const [tries, setTries] = useState(0);
+  useEffect(() => {
+    if (!data || data.record || data.error || tries >= 15) return undefined;
+    const t = setTimeout(() => { setTries((n) => n + 1); load(); }, 4000);
+    return () => clearTimeout(t);
+  }, [data, tries]);
   if (!data) return <Spinner label="Loading Perse" />;
   if (data.error) return <SectionMessage appearance="warning"><Text>{data.error}</Text></SectionMessage>;
   const rec = data.record;
@@ -87,17 +118,21 @@ function App() {
   return (
     <Stack space="space.150">
       <Heading as="h3">{data.title}</Heading>
-      {!rec ? <Text>This page is being checked now. Open this again in a few seconds.</Text> : (
+      {!rec ? (tries >= 15 ? <Text>The check is taking longer than usual. Use “Check again” below.</Text> : <Spinner label="Checking this page against the FDA labels" />) : (
         <>
           <Text>Checked {new Date(rec.checkedAt).toLocaleString()} against the FDA labels on DailyMed. Every verdict quotes the label line it relies on.</Text>
           {rec.findings.length === 0 ? <Text>No storage numbers were found on this page.</Text> : null}
-          {rec.findings.map((f) => <Finding key={f.id} f={f} busy={busy} onDismiss={(id, undo) => act(() => invoke('dismiss', { findingId: id, undo }))} />)}
+          {rec.findings.map((f) => <Finding key={f.id} f={f} busy={busy} send={async (name, payload) => { let r; await act(async () => { r = await invoke(name, payload); }); return r; }} />)}
           {rec.notShown ? <Text>{rec.notShown} more numbers on this page are current and not listed.</Text> : null}
         </>
       )}
       <Inline space="space.100">
         <Button isDisabled={busy} onClick={() => act(() => invoke('checkNow'))}>Check again</Button>
+        {rec?.findings?.some((f) => FLAGGED.includes(f.verdict)) ? (
+          <Button isDisabled={busy || posted} onClick={async () => { setBusy(true); try { const r = await invoke('postComment'); setPosted(r.ok ? 'Comment posted: the page\'s watchers are notified.' : r.error); } finally { setBusy(false); } }}>Tell this page's watchers</Button>
+        ) : null}
       </Inline>
+      {posted ? <Text>{posted}</Text> : null}
       <AsOf />
     </Stack>
   );

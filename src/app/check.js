@@ -35,7 +35,7 @@ export async function checkPage(page, { catalog, labels, store, now = () => Date
     const base = { id, raw: c.raw, days: c.days, excerpt: excerpt(c.text, c.at), heading: c.heading, product: c.product, productFrom: c.productFrom };
     if (dismissed.has(id)) {
       const who = previous?.dismissals?.[id];
-      findings.push({ ...base, verdict: 'dismissed', dismissedBy: who?.by ?? null, dismissedAt: who?.at ?? null, message: `Marked "not a drug number" by a person${who?.at ? ` on ${who.at.slice(0, 10)}` : ''}.` });
+      findings.push({ ...base, verdict: 'dismissed', dismissedBy: who?.by ?? null, dismissedAt: who?.at ?? null, dismissReason: who?.reason ?? null, message: `Marked "not a drug number" by a person${who?.at ? ` on ${who.at.slice(0, 10)}` : ''}${who?.reason ? `: "${who.reason}"` : ''}.` });
       continue;
     }
     if (!c.product) {
@@ -84,8 +84,18 @@ export async function checkPage(page, { catalog, labels, store, now = () => Date
     if (story) f.written = story;
   }
 
+  // A person's hand check of a "check by hand" number holds while the label
+  // it was made against is unchanged; a new label version reopens it.
+  const resolutions = {};
+  for (const f of findings) {
+    const r = previous?.resolutions?.[f.id];
+    if (f.verdict !== VERDICT.NEEDS_MANUAL || !r) continue;
+    if (r.labelVersion === (f.label?.version ?? null)) { f.resolved = r; resolutions[f.id] = r; }
+  }
+
   const counts = {};
-  for (const f of findings) counts[f.verdict] = (counts[f.verdict] ?? 0) + 1;
+  const countKey = (f) => (f.resolved ? (f.resolved.outcome === 'wrong' ? 'checked_wrong' : 'checked_right') : f.verdict);
+  for (const f of findings) counts[countKey(f)] = (counts[countKey(f)] ?? 0) + 1;
   // Forge stores at most 240 KiB per key: keep every finding that needs
   // action, then current ones, up to MAX_STORED; the counts stay complete.
   const rank = (f) => (f.verdict === VERDICT.CURRENT || f.verdict === 'dismissed' ? 1 : 0);
@@ -102,6 +112,7 @@ export async function checkPage(page, { catalog, labels, store, now = () => Date
     counts,
     dismissed: [...dismissed],
     dismissals: Object.fromEntries(Object.entries(previous?.dismissals ?? {}).filter(([k]) => dismissed.has(k))),
+    resolutions,
     products: [...products],
   };
   await store.set(`page:${page.pageId}`, record);
@@ -155,13 +166,14 @@ async function anyOf(c, base, labels, products) {
 export function bylineTitle(record) {
   if (!record) return 'Perse: not checked yet';
   const c = record.counts ?? {};
-  const wrong = (c[VERDICT.STALE] ?? 0) + (c[VERDICT.NOT_IN_LABEL] ?? 0) + (c[VERDICT.RIGHT_FOR_ANOTHER_LINE] ?? 0) + (c[VERDICT.WARMER_THAN_LABEL] ?? 0);
+  const wrong = (c[VERDICT.STALE] ?? 0) + (c[VERDICT.NOT_IN_LABEL] ?? 0) + (c[VERDICT.RIGHT_FOR_ANOTHER_LINE] ?? 0) + (c[VERDICT.WARMER_THAN_LABEL] ?? 0) + (c.checked_wrong ?? 0);
   const manual = c[VERDICT.NEEDS_MANUAL] ?? 0;
   const total = Object.entries(c).filter(([k]) => k !== 'dismissed').reduce((a, [, n]) => a + n, 0);
   if (!total) return 'Perse: no storage numbers';
   const parts = [];
   if (wrong) parts.push(`${wrong} out of date`);
   if (manual) parts.push(`${manual} to check by hand`);
+  if (!parts.length && c.checked_right) parts.push(`${total - c.checked_right} current, ${c.checked_right} checked by hand`);
   if (!parts.length) parts.push(`${total} current`);
   return `Perse: ${parts.join(', ')}`;
 }

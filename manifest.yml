@@ -15,6 +15,12 @@ modules:
       actions:
         - check-storage-text
         - page-storage-findings
+  rovo:mcp:
+    - key: perse-mcp
+      name: Perse label check
+      tools:
+        - check-storage-text
+        - page-storage-findings
   action:
     - key: check-storage-text
       name: Check storage text
@@ -95,6 +101,8 @@ resources:
 permissions:
   scopes:
     - read:page:confluence
+    - write:comment:confluence
+    - write:page:confluence
     - read:space:confluence
     - read:confluence-content.summary
     - storage:app

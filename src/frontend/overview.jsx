@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import ForgeReconciler, { Button, DynamicTable, Heading, Inline, Lozenge, SectionMessage, Spinner, Stack, Strong, Text, Textfield, User } from '@forge/react';
+import ForgeReconciler, { Button, DynamicTable, Heading, Inline, Lozenge, SectionMessage, Spinner, Stack, Strong, Text, Textfield, User, Select, Link } from '@forge/react';
 import { invoke } from '@forge/bridge';
 
 const VERDICT_LABEL = {
@@ -60,6 +60,25 @@ function Products() {
   );
 }
 
+function Sample() {
+  const [spaces, setSpaces] = useState([]);
+  const [space, setSpace] = useState(null);
+  const [out, setOut] = useState(null);
+  useEffect(() => { invoke('mySpaces').then(setSpaces); }, []);
+  return (
+    <Stack space="space.100">
+      <Heading as="h2">Try it on a sample page</Heading>
+      <Text>Creates one page, as you, with nine storage numbers. The out-of-date ones were all found in public US storage charts.</Text>
+      <Inline space="space.100" alignBlock="center">
+        <Select placeholder="Space" options={spaces.map((sp) => ({ label: sp.name, value: sp.id }))} onChange={(o) => setSpace(o?.value ?? null)} />
+        <Button isDisabled={!space} onClick={async () => setOut(await invoke('createSample', { spaceId: space }))}>Create a sample page</Button>
+      </Inline>
+      {out?.error ? <SectionMessage appearance="warning"><Text>{out.error}</Text></SectionMessage> : null}
+      {out?.ok ? <Text>Created “{out.title}”. {out.url ? <Link href={out.url}>Open it</Link> : null} The byline shows the result within a minute.</Text> : null}
+    </Stack>
+  );
+}
+
 function App() {
   const [data, setData] = useState(null);
   const [note, setNote] = useState('');
@@ -76,6 +95,7 @@ function App() {
         <Text><Strong>{data.current}</Strong> current</Text>
         <Text><Strong>{data.open.length}</Strong> out of date ({data.waste} waste, {data.risk} patient risk)</Text>
         <Text><Strong>{data.manual.length}</Strong> need manual verification</Text>
+        <Text><Strong>{data.checkedByHand ?? 0}</Strong> checked by hand</Text>
       </Inline>
       <Inline space="space.100">
         <Button onClick={async () => { const r = await invoke('checkSite'); setNote(`Queued ${r.spaces} spaces. Refresh in a minute.`); }}>Check every page</Button>
@@ -95,6 +115,7 @@ function App() {
         rows={data.labels.map((l) => ({ key: l.setId, cells: [{ key: 't', content: l.title }, { key: 'v', content: String(l.version ?? '') }, { key: 'p', content: l.publishedDate ?? '—' }] }))}
         emptyView="No labels read yet."
       />
+      <Sample />
       <Products />
     </Stack>
   );

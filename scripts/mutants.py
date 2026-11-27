@@ -84,6 +84,18 @@ M = [
  ('AO1-exact', 'src/app/labels.js', "exact: nextNumber === v.version + 1", "exact: true"),
  ('AO2-today', 'src/app/labels.js', "if (curDate && Date.parse(curDate) <= t)", "if (false)"),
  ('AO3-page-then', 'src/app/asof.js', ".filter((v) => Date.parse(v.createdAt) <= t)", ""),
+ ('FR1-out-of-fridge', 'src/resolver/conditions.js', "out of (?:the )?(?:refrigerat\\w*|fridge)|", "out of (?:the )?refrigerat\\w*|"),
+ ('V1-fail-closed', 'src/app/overview.js', "try { seen = (await listVisible(uniq.slice(i, i + BATCH))) ?? []; } catch { seen = []; }", "try { seen = (await listVisible(uniq.slice(i, i + BATCH))) ?? []; } catch { seen = uniq.slice(i, i + BATCH); }"),
+ ('V2-only-asked', 'src/app/overview.js', "if (asked.has(String(id))) ok.add(String(id));", "ok.add(String(id));"),
+ ('V3-filter', 'src/app/overview.js', "const pages = records.filter((p) => canSee.has(String(p.pageId)));", "const pages = records;"),
+ ('R1-label-reopens', 'src/app/check.js', "if (r.labelVersion === (f.label?.version ?? null))", "if (true)"),
+ ('R2-wrong-counts', 'src/app/check.js', " + (c.checked_wrong ?? 0);", ";"),
+ ('R3-manual-list', 'src/app/overview.js', "r.verdict === VERDICT.NEEDS_MANUAL && !r.resolved", "r.verdict === VERDICT.NEEDS_MANUAL"),
+ ('R4-open-wrong', 'src/app/overview.js', " || r.resolved?.outcome === 'wrong'", ""),
+ ('HD1-dismiss-reason', 'src/app/handlers.js', "if (!payload.undo && reason.length < 3) return", "if (false) return"),
+ ('HD2-space-digits', 'src/app/handlers.js', "const spaceId = String(payload?.spaceId ?? '').replace(/\\D/g, '');", "const spaceId = String(payload?.spaceId ?? '');"),
+ ('HD3-rovo-visible', 'src/app/handlers.js', "if (!(await visible([pageId])).has(pageId)) return", "if (false) return"),
+ ('HD4-context-page', 'src/app/handlers.js', "if (!pageId) return { ok: false };\n      const record = await store.get(`page:${pageId}`);\n      if (!record) return { ok: false };", "const record = await store.get(`page:${pageId ?? payload.pageId}`);\n      if (!record) return { ok: false };"),
  ('F3-gap-rebisect', 'src/app/labels.js', "          await narrow();\n        }", "        }"),
 ]
 survived = 0

@@ -28,13 +28,21 @@ For each wrong number Perse also says:
 
 **Label watch.** Once a day Perse checks DailyMed for new label versions. It re-checks only the pages that were checked against an older version.
 
-**Site overview.** One page lists every number that is out of date or needs checking, across the site. It is filtered to the pages the viewing person can open (checked in unit tests, not yet on a live site).
+**Site overview.** One page lists every number that is out of date or needs checking, across the site. It is filtered to the pages the viewing person can open. If Confluence cannot answer, the page is hidden, never shown (unit-tested; not yet tested on a live site).
 
 **Rovo agent.** Ask "Which label version is this number from?" and paste a sentence, or an answer an AI assistant gave you. Or ask about a page. The agent repeats Perse's verdict and the label quote, and it is told never to invent a number.
 
+**Atlassian MCP tools.** The same two checks are exposed through the Atlassian MCP server (`rovo:mcp`), so an outside agent can check a storage number before repeating it. `skills/perse-label-check/SKILL.md` tells such an agent how to use the answer: quote the label word for word, and never guess. (Deployed; not yet called from an outside agent.)
+
 **Add a product.** Perse knows 46 products by brand and generic name (insulins, GLP-1s and biologics). Anyone who can open the overview can add another by finding its label on DailyMed. Perse reads the names from the label itself and records who added it.
 
-**"Not a drug number".** A person can mark a false catch. Perse records who marked it and when. The mark stays on that number when other parts of the page are edited.
+**Tell the page's watchers.** One click posts a single comment, as the person who clicked, listing the out-of-date numbers and the label change behind each, so Confluence notifies everyone watching the page. Perse never comments on its own.
+
+**Check by hand.** A number Perse sends to manual checking can be marked "right" or "wrong" with a note. Perse records who checked it and against which label version. When that label changes, the number goes back to "check by hand".
+
+**"Not a drug number".** A person can mark a false catch, and must give a reason. Perse records who marked it and when. The mark stays on that number when other parts of the page are edited.
+
+**Try it in one click.** The overview can create a sample page in a space you pick. Its out-of-date numbers were all found in public US storage charts. On a live site, Perse checked it in 14 seconds: 4 out of date, 1 right for another form, 1 too warm, 3 current.
 
 ## What it does not do
 
@@ -54,11 +62,22 @@ There are two sets of rows taken from public storage charts. Every row is one pr
 
 The held-out set's first, pre-registered run failed its own bar. It marked 2 rows "current" that the truth called wrong. One was an error in the truth: the label does allow it, in a sentence the truth-maker's reader dropped. The other was a real miss. A 2025 public chart allows an insulin pen 28 days up to 86 °F, but that pen's label allows 77 °F. Perse checked only days then, so the temperature check was added. Every later run is reported separately as post-hoc. The per-row files are kept outside this repository.
 
+### Wrong numbers that are still published
+
+Across both sets, 17 numbers in US charts are wrong for the current US label. Three more rows came from Canadian or European labels and are not counted. On 2026-11-26 we downloaded the live versions of 7 of these charts: 5 still print the wrong number, 1 did not answer and 1 refused the download.
+
+- A health plan's refrigerated-drug chart still says Enbrel prefilled syringes keep 14 days at room temperature. The label changed to 30 days in July 2022 (version 199). This is waste: syringes are thrown away 16 days early.
+- A 2025 diabetes-education chart allows opened insulin "up to 86 F" for all insulins. Apidra's label allows 77 °F. This is patient risk.
+- A university table (42 days) and a hospital chart (28 days) both give Toujeo pens less than the label's 56 days. The hospital chart also gives Soliqua pens 14 days; the label says 28.
+
+Most errors are stricter than the label, so good medicine is thrown away. Two are looser, which puts patients at risk.
+
 ## Checks
 
-- `npm test` runs 89 unit tests against real FDA label files in `test/fixtures/labels/`.
-- `npm run mutants` breaks each of 80 rules in a copy of the code (for example "a vial's number is not a pen's") and confirms that at least one test fails every time.
+- `npm test` runs 104 unit tests against real FDA label files in `test/fixtures/labels/`.
+- `npm run mutants` breaks each of 92 rules in a copy of the code (for example "a vial's number is not a pen's") and confirms that at least one test fails every time.
 - `npm run eval:retrace -- --rows <file> --labels <dir>` runs the checker over a set of rows.
+- `node scripts/check-page.js <file>` checks a saved page against live DailyMed, with the same code the app runs.
 
 ## How it is built
 
@@ -69,3 +88,5 @@ A Forge app for Confluence, written in Node.js 24 with UI Kit. It calls DailyMed
 - `src/app/written.js`, `src/app/asof.js`: the page's own history.
 - `src/app/watch.js`: the daily label watch.
 - `src/app/rovo.js`, `src/app/products.js`: the Rovo actions and adding products.
+- `src/app/overview.js`, `src/app/comment.js`, `src/app/sample.js`: the visibility filter, the watchers' comment and the sample page.
+- `src/app/handlers.js`: every button and Rovo action, with Forge passed in so the tests can use fakes. `src/index.js` only connects them to Forge.

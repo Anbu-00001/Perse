@@ -1,5 +1,7 @@
-// Runs the form resolver over a set of hand-checked chart rows and counts how
-// often it agrees with the hand verdict.
+// Runs the form resolver over a set of chart rows and counts how often it
+// agrees with each row's recorded verdict. In our sets those verdicts were
+// made by a separate AI model that read only label sentences; no pharmacist
+// checked them.
 // The rows file is kept outside this repo; pass its path.
 //
 //   node scripts/eval-retrace.js --rows verdicts.csv --labels <dir> [--labels <dir>] [--out results.csv] [--map "<product prefix>=<label_dir>"]

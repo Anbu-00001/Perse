@@ -1,0 +1,89 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { makeHandlers } from '../src/app/handlers.js';
+import { VERDICT } from '../src/history/timeline.js';
+
+function setup({ canSee = ['10'], status = 200 } = {}) {
+  const m = new Map();
+  const store = { get: async (k) => structuredClone(m.get(k)), set: async (k, v) => { m.set(k, structuredClone(v)); }, list: async (p) => [...m].filter(([k]) => k.startsWith(p)).map(([key, value]) => ({ key, value })) };
+  const queued = [];
+  const calls = [];
+  const asUser = async (path, init) => {
+    calls.push({ path, init });
+    if (path.startsWith('/wiki/api/v2/pages?id=')) {
+      const ids = decodeURIComponent(path.match(/id=([^&]*)/)[1]).split(',');
+      return { ok: true, status: 200, json: async () => ({ results: ids.filter((i) => canSee.includes(i)).map((id) => ({ id })) }) };
+    }
+    if (path === '/wiki/api/v2/pages') return { ok: status < 300, status, json: async () => ({ id: 77, _links: { base: 'https://x/wiki', webui: '/p/77' } }) };
+    return { ok: status < 300, status, json: async () => ({}) };
+  };
+  const h = makeHandlers({ store, enqueue: async (b) => { queued.push(b); }, asUser, readPage: async () => ({}), pageHistory: () => ({}), catalog: async () => ({}), labels: () => ({}), now: () => Date.UTC(2026, 10, 26) });
+  return { h, m, queued, calls };
+}
+const ctx = (id, accountId = 'acct-1') => ({ extension: { content: { id } }, accountId });
+const record = (findings) => ({ pageId: '10', checkedAt: '2026-11-26T00:00:00Z', findings, dismissed: [] });
+
+test('dismiss acts only on the page in context, and needs a reason', async () => {
+  const { h, m, queued } = setup();
+  m.set('page:10', record([{ id: 'f1', verdict: VERDICT.STALE }]));
+  assert.match((await h.ui.dismiss({ payload: { findingId: 'f1', reason: '' }, context: ctx('10') })).error, /Say why/);
+  m.set('page:99', record([{ id: 'f1', verdict: VERDICT.STALE }]));
+  assert.equal((await h.ui.dismiss({ payload: { findingId: 'f1', reason: 'not mine', pageId: '99' }, context: {} })).ok, false, 'no page in context: nothing happens');
+  assert.equal(m.get('page:99').dismissals, undefined, 'another page named in the payload is untouched');
+  assert.equal((await h.ui.dismiss({ payload: { findingId: 'f1', reason: 'a lot number' }, context: ctx('10') })).ok, true);
+  assert.deepEqual(m.get('page:10').dismissals.f1, { by: 'acct-1', at: '2026-11-26T00:00:00.000Z', reason: 'a lot number' });
+  assert.equal(queued.at(-1).pageId, '10');
+});
+
+test('a hand check is only for "check by hand" numbers and records the label version', async () => {
+  const { h, m } = setup();
+  m.set('page:10', record([{ id: 'f1', verdict: VERDICT.STALE }, { id: 'f2', verdict: VERDICT.NEEDS_MANUAL, label: { version: 218 } }]));
+  assert.match((await h.ui.resolveManual({ payload: { findingId: 'f1', outcome: 'right' }, context: ctx('10') })).error, /does not need/);
+  assert.match((await h.ui.resolveManual({ payload: { findingId: 'f2', outcome: 'maybe' }, context: ctx('10') })).error, /right or wrong/);
+  await h.ui.resolveManual({ payload: { findingId: 'f2', outcome: 'wrong', note: 'vial only' }, context: ctx('10') });
+  assert.deepEqual(m.get('page:10').resolutions.f2, { by: 'acct-1', at: '2026-11-26T00:00:00.000Z', outcome: 'wrong', note: 'vial only', labelVersion: 218 });
+});
+
+test('the watchers comment is posted as the person, as storage HTML, and only when something is out of date', async () => {
+  const { h, m, calls } = setup();
+  m.set('page:10', record([{ id: 'f1', verdict: VERDICT.CURRENT, raw: '28 days' }]));
+  assert.match((await h.ui.postComment({ context: ctx('10') })).error, /Nothing on this page/);
+  m.set('page:10', record([{ id: 'f1', verdict: VERDICT.STALE, raw: '14 days', product: { name: 'Enbrel' }, message: 'm' }]));
+  assert.equal((await h.ui.postComment({ context: ctx('10') })).ok, true);
+  const post = calls.find((c) => c.path === '/wiki/api/v2/footer-comments');
+  const body = JSON.parse(post.init.body);
+  assert.equal(body.pageId, '10');
+  assert.equal(body.body.representation, 'storage');
+  assert.match(body.body.value, /14 days/);
+});
+
+test('the sample page goes to the chosen space only, and is checked straight away', async () => {
+  const { h, calls, queued } = setup();
+  assert.match((await h.ui.createSample({ payload: { spaceId: 'abc' } })).error, /Pick a space/);
+  const out = await h.ui.createSample({ payload: { spaceId: '42"; drop' } });
+  assert.equal(out.ok, true);
+  assert.equal(JSON.parse(calls.at(-1).init.body).spaceId, '42');
+  assert.deepEqual(queued.at(-1), { kind: 'check-page', pageId: '77', reason: 'sample page' });
+  const failed = setup({ status: 403 });
+  assert.match((await failed.h.ui.createSample({ payload: { spaceId: '42' } })).error, /403/);
+});
+
+test('Rovo page findings: only for a page the person can open; dismissed numbers are left out', async () => {
+  const { h, m, queued } = setup({ canSee: ['10'] });
+  assert.match(await h.rovoPageFindings({ pageId: '11' }), /cannot see/);
+  assert.match(await h.rovoPageFindings({ pageId: '10' }), /not checked this page yet/);
+  assert.equal(queued.at(-1).pageId, '10');
+  m.set('page:10', { ...record([{ id: 'a', verdict: VERDICT.STALE, raw: '14 days', product: { name: 'Enbrel' } }, { id: 'b', verdict: VERDICT.STALE, raw: '7 days', product: { name: 'Gone' } }]), dismissed: ['b'] });
+  const out = await h.rovoPageFindings({ pageId: 'page 10' });
+  assert.match(out, /"14 days" for Enbrel/);
+  assert.doesNotMatch(out, /Gone/);
+});
+
+test('the overview asks Confluence as the person, with the page ids encoded', async () => {
+  const { h, m, calls } = setup({ canSee: ['10'] });
+  m.set('page:10', record([{ id: 'a', verdict: VERDICT.STALE }]));
+  m.set('page:11', { ...record([{ id: 'b', verdict: VERDICT.STALE }]), pageId: '11' });
+  const o = await h.ui.overview();
+  assert.equal(o.pages, 1);
+  assert.match(calls[0].path, /^\/wiki\/api\/v2\/pages\?id=1[01],1[01]&limit=250$/);
+});
