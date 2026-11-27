@@ -143,6 +143,9 @@ M = [
  ('LF5-partial-not-retried', 'src/app/retry.js', " || f.versionsFailed > 0);", ");"),
  ('LF6-not-kept-on-finding', 'src/app/check.js', "...(t.versionsFailed ? { versionsFailed: t.versionsFailed } : {}),", ""),
  ('LF7-rovo-warm-as-time', 'src/app/rovo.js', "if (f.verdict === 'warmer_than_label') parts.push(WARM_EFFECT);", "if (false) parts.push(WARM_EFFECT);"),
+ ('TM1-matched-line-ignored', 'src/app/labels.js', "checkTemperature(claim, cur.label, (t.current?.forms ?? []).flatMap((f) => f.lines.map((l) => l.quote)))", "checkTemperature(claim, cur.label)"),
+ ('TM2-matched-ignored-inside', 'src/resolver/temperature.js', "  for (const q of matched) {", "  for (const q of []) {"),
+ ('TM3-no-fallback', 'src/resolver/temperature.js', "  if (!labelMax) for (const q of sources) {", "  if (false) for (const q of sources) {"),
  ('LF8-comment-warm-as-time', 'src/app/notify.js', "if (f.verdict === 'warmer_than_label') parts.push(", "if (false) parts.push("),
 ]
 survived = 0

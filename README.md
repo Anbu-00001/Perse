@@ -105,9 +105,9 @@ Most errors are stricter than the label, so good medicine is thrown away. Two ar
 
 ## Checks
 
-- `npm test` runs 144 unit tests. The parser and label-history tests read 14 real FDA label files in `test/fixtures/labels/`; the app tests use fakes for Confluence and storage.
+- `npm test` runs 146 unit tests. The parser and label-history tests read 15 real FDA label files in `test/fixtures/labels/`; the app tests use fakes for Confluence and storage.
 - `test/index.test.js` runs the Forge entry points themselves (page event, queue worker, owner comment, byline, Rovo action, administrator-only controls, a DailyMed outage and its retries) with fake Confluence, storage and queue, and a fake DailyMed serving real label files.
-- `npm run mutants` breaks each of 139 rules in a copy of the code (for example "a vial's number is not a pen's") and confirms that at least one test fails every time.
+- `npm run mutants` breaks each of 142 rules in a copy of the code (for example "a vial's number is not a pen's") and confirms that at least one test fails every time.
 - `npm run eval:retrace -- --rows <file> --labels <dir>` runs the checker over a set of rows.
 - `node scripts/check-page.js <file>` checks a saved page against live DailyMed, with the same code the app runs.
 - `node scripts/check-ai-answers.js <file>` checks AI-written answers, one per line, the same way, and prints a table.

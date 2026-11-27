@@ -92,7 +92,7 @@ export function labelService({ store, fetch, now = () => Date.now() }) {
     const formGone = ['FORM_NOT_IN_LABEL', 'NO_LINE'].includes(today.code);
     if (today.status === STATUS.CURRENT) {
       const t = traceClaim(claim, [toVersion(cur)]);
-      const temperature = checkTemperature(claim, cur.label);
+      const temperature = checkTemperature(claim, cur.label, (t.current?.forms ?? []).flatMap((f) => f.lines.map((l) => l.quote)));
       if (temperature) return { ...t, verdict: VERDICT.WARMER_THAN_LABEL, direction: DIRECTION.LOOSER, temperature, message: temperature.message, versionsRead: 1 };
       return { ...t, versionsRead: 1 };
     }

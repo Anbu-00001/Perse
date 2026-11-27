@@ -65,3 +65,20 @@ test('chart shorthand for room temperature is read as room temperature', () => {
   assert.equal(detectCondition('25°C up to 14 days').temp, 'rt');
   assert.equal(detectCondition('Store in the refrigerator at 2°C to 8°C').temp, 'fridge');
 });
+
+// Found by blind judge 3 (2026-11-27): "Novolin R vial, opened: up to 86°F,
+// 42 days" came out current. The vial row says 77 °F; 86 °F is the FlexPen's.
+test('the matched line\'s own limit is used when it states one', () => {
+  const NOVOLIN = { lines: [
+    { quote: '10 mL multiple-dose vial | In-use (Opened) | 42 days up to 77°F (25°C)' },
+    { quote: '3 mL single-patient-use FlexPen | In-use (Opened) | 28 days up to 86°F (30°C)' },
+  ], nameText: '' };
+  const vial = '10 mL multiple-dose vial | In-use (Opened) | 42 days up to 77°F (25°C)';
+  const t = checkTemperature({ text: 'Novolin R vial, opened: up to 86°F, 42 days' }, NOVOLIN, [vial]);
+  assert.ok(t, 'flagged');
+  assert.match(t.page, /86°F/);
+  assert.match(t.message, /the label line for this form allows up to 77°F/);
+  assert.equal(checkTemperature({ text: 'Novolin R vial, opened: up to 77°F, 42 days' }, NOVOLIN, [vial]), null);
+  assert.equal(checkTemperature({ text: 'Novolin R FlexPen, opened: up to 86°F, 28 days' }, NOVOLIN, [NOVOLIN.lines[1].quote]), null);
+  assert.equal(checkTemperature({ text: 'Novolin R vial, opened: up to 86°F, 42 days' }, NOVOLIN), null, 'without the matched line, the old rule (any line) still applies');
+});

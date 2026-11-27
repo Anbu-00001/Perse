@@ -1,8 +1,8 @@
 // Temperature limits. A page can give the right number of days with the wrong
 // temperature: "28 days at room temperature up to 86 F" when the label allows
-// 28 days only up to 77 F (25 C). We flag only a page limit that is higher than
-// every room-temperature limit the label gives anywhere, so a label that
-// allows the page's limit for any line never raises an alarm.
+// 28 days only up to 77 F (25 C). The limit is the matched line's own, when it
+// states one; otherwise the warmest room-temperature limit the label gives
+// anywhere, so a label that allows the page's limit on any line never alarms.
 
 import { detectCondition } from './conditions.js';
 
@@ -42,7 +42,7 @@ const show = (c) => `${Math.round((c * 9) / 5 + 32)}°F (${Math.round(c)}°C)`;
  * For a claim whose days match the label: does the page allow a warmer room
  * than the label ever does? Returns null when it does not, or cannot tell.
  */
-export function checkTemperature(claim, label) {
+export function checkTemperature(claim, label, matched = []) {
   const page = findCeilings(claim.text);
   if (!page.length) return null;
   const pageMax = page.reduce((a, b) => (b.c > a.c ? b : a));
@@ -50,7 +50,12 @@ export function checkTemperature(claim, label) {
   const sources = [...label.lines.map((l) => l.quote), ...String(label.nameText ?? '').split(/(?<=[.;])\s+/)]
     .filter((q) => !SPECIAL.has(detectCondition(q).use));
   let labelMax = null;
-  for (const q of sources) {
+  // The line the days matched comes first: if it states its own limit, that
+  // is the limit (a vial's 77 °F, not the pen's 86 °F on another line).
+  for (const q of matched) {
+    for (const x of findCeilings(q)) if (!labelMax || x.c > labelMax.c) labelMax = { ...x, quote: q.trim().slice(0, 300), own: true };
+  }
+  if (!labelMax) for (const q of sources) {
     for (const x of findCeilings(q)) if (!labelMax || x.c > labelMax.c) labelMax = { ...x, quote: q.trim().slice(0, 300) };
   }
   if (!labelMax) return null;
@@ -61,6 +66,6 @@ export function checkTemperature(claim, label) {
     label: show(labelMax.c),
     pageWords: pageMax.raw,
     quote: labelMax.quote,
-    message: `The days match the label, but the page allows up to ${show(pageMax.c)}; the warmest the label allows anywhere is ${show(labelMax.c)}: "${labelMax.quote}"`,
+    message: `The days match the label, but the page allows up to ${show(pageMax.c)}; ${labelMax.own ? 'the label line for this form allows up to' : 'the warmest the label allows anywhere is'} ${show(labelMax.c)}: "${labelMax.quote}"`,
   };
 }

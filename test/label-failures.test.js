@@ -79,3 +79,12 @@ test('each DailyMed request is tried twice: a dropped connection or a 5xx once i
   await assert.rejects(currentLabelXml(missing, ENBREL), /404/);
   assert.equal(missing.calls.length, 1, 'a 404 is an answer, not retried');
 });
+
+test('the label service checks a too-warm vial against the vial line, on the real Novolin R label', async () => {
+  const NR = 'aee7f1f3-612c-4027-8ce9-4fd1f41eed71';
+  const xml = readFileSync(new URL('./fixtures/labels/novolin-r-current.xml', import.meta.url), 'utf8');
+  const labels = labelService({ store: { get: async () => undefined, set: async () => {} }, fetch: async () => ok(xml) });
+  const t = await labels.verdict({ text: 'Novolin R vial, opened: up to 86°F, 42 days', days: 42, product: { setId: NR } }, NR);
+  assert.equal(t.verdict, 'warmer_than_label');
+  assert.match(t.message, /label line for this form allows up to 77°F/);
+});

@@ -1,0 +1,2440 @@
+<?xml version="1.0" encoding="UTF-8"?><?xml-stylesheet href="https://www.accessdata.fda.gov/spl/stylesheet/spl.xsl" type="text/xsl"?>
+<document xmlns="urn:hl7-org:v3" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="urn:hl7-org:v3 https://www.accessdata.fda.gov/spl/schema/spl.xsd">
+   <id root="46700b71-3f26-4aaa-8eb7-6ceeeb515c79"/>
+   <code code="34390-5" codeSystem="2.16.840.1.113883.6.1" displayName="HUMAN OTC DRUG LABEL"/>
+   <title>These highlights do not include all the information needed to use NOVOLIN R safely and effectively.  See full prescribing information for NOVOLIN R.<br/>
+      <br/>NOVOLIN<sup>®</sup> R (insulin human) injection, for subcutaneous or intravenous use<br/>Initial U.S. Approval: 1991</title>
+   <effectiveTime value="20221123"/>
+   <setId root="aee7f1f3-612c-4027-8ce9-4fd1f41eed71"/>
+   <versionNumber value="19"/>
+   <author>
+      <time/>
+      <assignedEntity>
+         <representedOrganization>
+            <id extension="622920320" root="1.3.6.1.4.1.519.1"/>
+            <name>Novo Nordisk</name>
+            <assignedEntity>
+               <assignedOrganization/>
+            </assignedEntity>
+         </representedOrganization>
+      </assignedEntity>
+   </author>
+   <component>
+      <structuredBody>
+         <component>
+            <section>
+               <id root="6b6836cf-8a67-4ea2-a510-f9e14c3016b6"/>
+               <code code="48780-1" codeSystem="2.16.840.1.113883.6.1" displayName="SPL product data elements section"/>
+               <effectiveTime value="20191115"/>
+               <subject>
+                  <manufacturedProduct>
+                     <manufacturedProduct>
+                        <code code="0169-1833" codeSystem="2.16.840.1.113883.6.69"/>
+                        <name>Novolin<suffix>R</suffix>
+                        </name>
+                        <formCode code="C42945" codeSystem="2.16.840.1.113883.3.26.1.1" displayName="INJECTION, SOLUTION"/>
+                        <asEntityWithGeneric>
+                           <genericMedicine>
+                              <name>Human Insulin</name>
+                           </genericMedicine>
+                        </asEntityWithGeneric>
+                        <ingredient classCode="ACTIB">
+                           <quantity>
+                              <numerator unit="[iU]" value="100"/>
+                              <denominator unit="mL" value="1"/>
+                           </quantity>
+                           <ingredientSubstance>
+                              <code code="1Y17CTI5SR" codeSystem="2.16.840.1.113883.4.9"/>
+                              <name>INSULIN HUMAN</name>
+                              <activeMoiety>
+                                 <activeMoiety>
+                                    <code code="1Y17CTI5SR" codeSystem="2.16.840.1.113883.4.9"/>
+                                    <name>INSULIN HUMAN</name>
+                                 </activeMoiety>
+                              </activeMoiety>
+                           </ingredientSubstance>
+                        </ingredient>
+                        <ingredient classCode="IACT">
+                           <quantity>
+                              <numerator unit="ug" value="21"/>
+                              <denominator unit="mL" value="1"/>
+                           </quantity>
+                           <ingredientSubstance>
+                              <code code="J41CSQ7QDS" codeSystem="2.16.840.1.113883.4.9"/>
+                              <name>ZINC</name>
+                           </ingredientSubstance>
+                        </ingredient>
+                        <ingredient classCode="IACT">
+                           <quantity>
+                              <numerator unit="mg" value="16"/>
+                              <denominator unit="mL" value="1"/>
+                           </quantity>
+                           <ingredientSubstance>
+                              <code code="PDC6A3C0OX" codeSystem="2.16.840.1.113883.4.9"/>
+                              <name>GLYCERIN</name>
+                           </ingredientSubstance>
+                        </ingredient>
+                        <ingredient classCode="IACT">
+                           <quantity>
+                              <numerator unit="mg" value="3"/>
+                              <denominator unit="mL" value="1"/>
+                           </quantity>
+                           <ingredientSubstance>
+                              <code code="GGO4Y809LO" codeSystem="2.16.840.1.113883.4.9"/>
+                              <name>METACRESOL</name>
+                           </ingredientSubstance>
+                        </ingredient>
+                        <ingredient classCode="IACT">
+                           <ingredientSubstance>
+                              <code code="QTT17582CB" codeSystem="2.16.840.1.113883.4.9"/>
+                              <name>HYDROCHLORIC ACID</name>
+                           </ingredientSubstance>
+                        </ingredient>
+                        <ingredient classCode="IACT">
+                           <ingredientSubstance>
+                              <code code="55X04QC32I" codeSystem="2.16.840.1.113883.4.9"/>
+                              <name>SODIUM HYDROXIDE</name>
+                           </ingredientSubstance>
+                        </ingredient>
+                        <ingredient classCode="IACT">
+                           <ingredientSubstance>
+                              <code code="059QF0KO0R" codeSystem="2.16.840.1.113883.4.9"/>
+                              <name>WATER</name>
+                           </ingredientSubstance>
+                        </ingredient>
+                        <asContent>
+                           <quantity>
+                              <numerator unit="mL" value="10"/>
+                              <denominator value="1"/>
+                           </quantity>
+                           <containerPackagedProduct>
+                              <code/>
+                              <formCode code="C43226" codeSystem="2.16.840.1.113883.3.26.1.1" displayName="VIAL"/>
+                              <asContent>
+                                 <quantity>
+                                    <numerator unit="1" value="1"/>
+                                    <denominator value="1"/>
+                                 </quantity>
+                                 <containerPackagedProduct>
+                                    <code code="0169-1833-11" codeSystem="2.16.840.1.113883.6.69"/>
+                                    <formCode code="C43182" codeSystem="2.16.840.1.113883.3.26.1.1" displayName="CARTON"/>
+                                 </containerPackagedProduct>
+                                 <subjectOf>
+                                    <marketingAct>
+                                       <code code="C53292" codeSystem="2.16.840.1.113883.3.26.1.1"/>
+                                       <statusCode code="active"/>
+                                       <effectiveTime>
+                                          <low value="19910625"/>
+                                       </effectiveTime>
+                                    </marketingAct>
+                                 </subjectOf>
+                              </asContent>
+                           </containerPackagedProduct>
+                           <subjectOf>
+                              <characteristic classCode="OBS">
+                                 <code code="SPLCMBPRDTP" codeSystem="2.16.840.1.113883.1.11.19255"/>
+                                 <value code="C112160" codeSystem="2.16.840.1.113883.3.26.1.1" displayName="Type 0: Not a Combination Product" xsi:type="CE"/>
+                              </characteristic>
+                           </subjectOf>
+                        </asContent>
+                        <asContent>
+                           <quantity>
+                              <numerator unit="mL" value="10"/>
+                              <denominator value="1"/>
+                           </quantity>
+                           <containerPackagedProduct>
+                              <code/>
+                              <formCode code="C43226" codeSystem="2.16.840.1.113883.3.26.1.1" displayName="VIAL"/>
+                              <asContent>
+                                 <quantity>
+                                    <numerator unit="1" value="1"/>
+                                    <denominator value="1"/>
+                                 </quantity>
+                                 <containerPackagedProduct>
+                                    <code code="0169-1833-02" codeSystem="2.16.840.1.113883.6.69"/>
+                                    <formCode code="C43182" codeSystem="2.16.840.1.113883.3.26.1.1" displayName="CARTON"/>
+                                 </containerPackagedProduct>
+                                 <subjectOf>
+                                    <marketingAct>
+                                       <code code="C53292" codeSystem="2.16.840.1.113883.3.26.1.1"/>
+                                       <statusCode code="active"/>
+                                       <effectiveTime>
+                                          <low value="19910625"/>
+                                       </effectiveTime>
+                                    </marketingAct>
+                                 </subjectOf>
+                              </asContent>
+                           </containerPackagedProduct>
+                           <subjectOf>
+                              <characteristic classCode="OBS">
+                                 <code code="SPLCMBPRDTP" codeSystem="2.16.840.1.113883.1.11.19255"/>
+                                 <value code="C112160" codeSystem="2.16.840.1.113883.3.26.1.1" displayName="Type 0: Not a Combination Product" xsi:type="CE"/>
+                              </characteristic>
+                           </subjectOf>
+                        </asContent>
+                     </manufacturedProduct>
+                     <subjectOf>
+                        <approval>
+                           <id extension="BLA019938" root="2.16.840.1.113883.3.150"/>
+                           <code code="C73585" codeSystem="2.16.840.1.113883.3.26.1.1" displayName="BLA"/>
+                           <author>
+                              <territorialAuthority>
+                                 <territory>
+                                    <code code="USA" codeSystem="2.16.840.1.113883.5.28"/>
+                                 </territory>
+                              </territorialAuthority>
+                           </author>
+                        </approval>
+                     </subjectOf>
+                     <subjectOf>
+                        <marketingAct>
+                           <code code="C53292" codeSystem="2.16.840.1.113883.3.26.1.1"/>
+                           <statusCode code="active"/>
+                           <effectiveTime>
+                              <low value="19910625"/>
+                           </effectiveTime>
+                        </marketingAct>
+                     </subjectOf>
+                     <consumedIn>
+                        <substanceAdministration>
+                           <routeCode code="C38299" codeSystem="2.16.840.1.113883.3.26.1.1" displayName="SUBCUTANEOUS"/>
+                        </substanceAdministration>
+                     </consumedIn>
+                  </manufacturedProduct>
+               </subject>
+               <subject>
+                  <manufacturedProduct>
+                     <manufacturedProduct>
+                        <code code="0169-3003" codeSystem="2.16.840.1.113883.6.69"/>
+                        <name>Novolin<suffix>R</suffix>
+                        </name>
+                        <formCode code="C42945" codeSystem="2.16.840.1.113883.3.26.1.1" displayName="INJECTION, SOLUTION"/>
+                        <asEntityWithGeneric>
+                           <genericMedicine>
+                              <name>Human Insulin</name>
+                           </genericMedicine>
+                        </asEntityWithGeneric>
+                        <ingredient classCode="ACTIB">
+                           <quantity>
+                              <numerator unit="[iU]" value="100"/>
+                              <denominator unit="mL" value="1"/>
+                           </quantity>
+                           <ingredientSubstance>
+                              <code code="1Y17CTI5SR" codeSystem="2.16.840.1.113883.4.9"/>
+                              <name>INSULIN HUMAN</name>
+                              <activeMoiety>
+                                 <activeMoiety>
+                                    <code code="1Y17CTI5SR" codeSystem="2.16.840.1.113883.4.9"/>
+                                    <name>INSULIN HUMAN</name>
+                                 </activeMoiety>
+                              </activeMoiety>
+                           </ingredientSubstance>
+                        </ingredient>
+                        <ingredient classCode="IACT">
+                           <quantity>
+                              <numerator unit="ug" value="21"/>
+                              <denominator unit="mL" value="1"/>
+                           </quantity>
+                           <ingredientSubstance>
+                              <code code="J41CSQ7QDS" codeSystem="2.16.840.1.113883.4.9"/>
+                              <name>ZINC</name>
+                           </ingredientSubstance>
+                        </ingredient>
+                        <ingredient classCode="IACT">
+                           <quantity>
+                              <numerator unit="mg" value="16"/>
+                              <denominator unit="mL" value="1"/>
+                           </quantity>
+                           <ingredientSubstance>
+                              <code code="PDC6A3C0OX" codeSystem="2.16.840.1.113883.4.9"/>
+                              <name>GLYCERIN</name>
+                           </ingredientSubstance>
+                        </ingredient>
+                        <ingredient classCode="IACT">
+                           <quantity>
+                              <numerator unit="mg" value="3"/>
+                              <denominator unit="mL" value="1"/>
+                           </quantity>
+                           <ingredientSubstance>
+                              <code code="GGO4Y809LO" codeSystem="2.16.840.1.113883.4.9"/>
+                              <name>METACRESOL</name>
+                           </ingredientSubstance>
+                        </ingredient>
+                        <ingredient classCode="IACT">
+                           <ingredientSubstance>
+                              <code code="QTT17582CB" codeSystem="2.16.840.1.113883.4.9"/>
+                              <name>HYDROCHLORIC ACID</name>
+                           </ingredientSubstance>
+                        </ingredient>
+                        <ingredient classCode="IACT">
+                           <ingredientSubstance>
+                              <code code="55X04QC32I" codeSystem="2.16.840.1.113883.4.9"/>
+                              <name>SODIUM HYDROXIDE</name>
+                           </ingredientSubstance>
+                        </ingredient>
+                        <ingredient classCode="IACT">
+                           <ingredientSubstance>
+                              <code code="059QF0KO0R" codeSystem="2.16.840.1.113883.4.9"/>
+                              <name>WATER</name>
+                           </ingredientSubstance>
+                        </ingredient>
+                        <asContent>
+                           <quantity>
+                              <numerator unit="mL" value="3"/>
+                              <denominator value="1"/>
+                           </quantity>
+                           <containerPackagedProduct>
+                              <code code="0169-3003-01" codeSystem="2.16.840.1.113883.6.69"/>
+                              <formCode code="C43204" codeSystem="2.16.840.1.113883.3.26.1.1" displayName="SYRINGE, PLASTIC"/>
+                              <asContent>
+                                 <quantity>
+                                    <numerator unit="1" value="5"/>
+                                    <denominator value="1"/>
+                                 </quantity>
+                                 <containerPackagedProduct>
+                                    <code code="0169-3003-15" codeSystem="2.16.840.1.113883.6.69"/>
+                                    <formCode code="C43182" codeSystem="2.16.840.1.113883.3.26.1.1" displayName="CARTON"/>
+                                 </containerPackagedProduct>
+                                 <subjectOf>
+                                    <marketingAct>
+                                       <code code="C53292" codeSystem="2.16.840.1.113883.3.26.1.1"/>
+                                       <statusCode code="active"/>
+                                       <effectiveTime>
+                                          <low value="20190906"/>
+                                       </effectiveTime>
+                                    </marketingAct>
+                                 </subjectOf>
+                              </asContent>
+                           </containerPackagedProduct>
+                           <subjectOf>
+                              <characteristic classCode="OBS">
+                                 <code code="SPLCMBPRDTP" codeSystem="2.16.840.1.113883.1.11.19255"/>
+                                 <value code="C102835" codeSystem="2.16.840.1.113883.3.26.1.1" displayName="Type 2: Prefilled Drug Delivery Device/System (syringe, patch, etc.)" xsi:type="CE"/>
+                              </characteristic>
+                           </subjectOf>
+                        </asContent>
+                        <asContent>
+                           <quantity>
+                              <numerator unit="mL" value="3"/>
+                              <denominator value="1"/>
+                           </quantity>
+                           <containerPackagedProduct>
+                              <code code="0169-3003-12" codeSystem="2.16.840.1.113883.6.69"/>
+                              <formCode code="C43204" codeSystem="2.16.840.1.113883.3.26.1.1" displayName="SYRINGE, PLASTIC"/>
+                              <asContent>
+                                 <quantity>
+                                    <numerator unit="1" value="5"/>
+                                    <denominator value="1"/>
+                                 </quantity>
+                                 <containerPackagedProduct>
+                                    <code code="0169-3003-25" codeSystem="2.16.840.1.113883.6.69"/>
+                                    <formCode code="C43182" codeSystem="2.16.840.1.113883.3.26.1.1" displayName="CARTON"/>
+                                 </containerPackagedProduct>
+                                 <subjectOf>
+                                    <marketingAct>
+                                       <code code="C53292" codeSystem="2.16.840.1.113883.3.26.1.1"/>
+                                       <statusCode code="active"/>
+                                       <effectiveTime>
+                                          <low value="20190906"/>
+                                       </effectiveTime>
+                                    </marketingAct>
+                                 </subjectOf>
+                              </asContent>
+                           </containerPackagedProduct>
+                           <subjectOf>
+                              <characteristic classCode="OBS">
+                                 <code code="SPLCMBPRDTP" codeSystem="2.16.840.1.113883.1.11.19255"/>
+                                 <value code="C102835" codeSystem="2.16.840.1.113883.3.26.1.1" displayName="Type 2: Prefilled Drug Delivery Device/System (syringe, patch, etc.)" xsi:type="CE"/>
+                              </characteristic>
+                           </subjectOf>
+                        </asContent>
+                     </manufacturedProduct>
+                     <subjectOf>
+                        <approval>
+                           <id extension="BLA019938" root="2.16.840.1.113883.3.150"/>
+                           <code code="C73585" codeSystem="2.16.840.1.113883.3.26.1.1" displayName="BLA"/>
+                           <author>
+                              <territorialAuthority>
+                                 <territory>
+                                    <code code="USA" codeSystem="2.16.840.1.113883.5.28"/>
+                                 </territory>
+                              </territorialAuthority>
+                           </author>
+                        </approval>
+                     </subjectOf>
+                     <subjectOf>
+                        <marketingAct>
+                           <code code="C53292" codeSystem="2.16.840.1.113883.3.26.1.1"/>
+                           <statusCode code="active"/>
+                           <effectiveTime>
+                              <low value="20190906"/>
+                           </effectiveTime>
+                        </marketingAct>
+                     </subjectOf>
+                     <consumedIn>
+                        <substanceAdministration>
+                           <routeCode code="C38299" codeSystem="2.16.840.1.113883.3.26.1.1" displayName="SUBCUTANEOUS"/>
+                        </substanceAdministration>
+                     </consumedIn>
+                  </manufacturedProduct>
+               </subject>
+            </section>
+         </component>
+         <component>
+            <section ID="ID_32b6b60d-55b2-4fa5-9043-c02456ce6f7a">
+               <id root="50cd889f-1a14-49d0-ab8b-68d8560e8859"/>
+               <code code="34067-9" codeSystem="2.16.840.1.113883.6.1" displayName="INDICATIONS &amp; USAGE SECTION"/>
+               <title>1 INDICATIONS AND USAGE</title>
+               <text>
+                  <paragraph>NOVOLIN R is indicated to improve glycemic control in adults and pediatric patients with diabetes mellitus.</paragraph>
+               </text>
+               <effectiveTime value="20180601"/>
+               <excerpt>
+                  <highlight>
+                     <text>
+                        <paragraph>NOVOLIN R is a short-acting human insulin indicated to improve glycemic control in adults and pediatric patients with diabetes mellitus (<linkHtml href="#_RefID_40ba9004-8e31-4ad7-9a59-f5f07d49a">1</linkHtml>).</paragraph>
+                     </text>
+                  </highlight>
+               </excerpt>
+            </section>
+         </component>
+         <component>
+            <section ID="ID_76ca7fe3-6f9c-4bab-904c-515e19551d23">
+               <id root="5647c0ea-7b4e-4830-abd2-28710bcc4600"/>
+               <code code="34068-7" codeSystem="2.16.840.1.113883.6.1" displayName="DOSAGE &amp; ADMINISTRATION SECTION"/>
+               <title>2 DOSAGE AND ADMINISTRATION</title>
+               <effectiveTime value="20221123"/>
+               <excerpt>
+                  <highlight>
+                     <text>
+                        <list listType="unordered">
+                           <item>
+                              <caption>•</caption>See Full Prescribing Information for important administration instructions. (<linkHtml href="#ID_977d6f9c-b757-4474-91f9-9895ceb9c259">2.1</linkHtml>)</item>
+                           <item>
+                              <caption>•</caption>
+                              <content styleCode="italics">Subcutaneous injection:</content> inject subcutaneously 30 minutes before a meal into the abdominal area, buttocks, thigh or the upper arm. Rotate injection sites to reduce risk of lipodystrophy and localized cutaneous amyloidosis. (<linkHtml href="#ID_e5e27c30-eccf-42de-b997-3f120dbda04d">2.2</linkHtml>)</item>
+                           <item>
+                              <caption>•</caption>
+                              <content styleCode="italics">Intravenous use:</content> administer intravenously ONLY under medical supervision at concentrations from 0.05 unit/mL to 1 unit/mL in infusion systems using polypropylene infusion bags. (<linkHtml href="#ID_e5e27c30-eccf-42de-b997-3f120dbda04d">2.2</linkHtml>)</item>
+                           <item>
+                              <caption>•</caption>Individualize dose based on route of administration, metabolic needs, blood glucose monitoring results and glycemic control goal. (<linkHtml href="#ID_6cccdafc-71df-4ea0-a89c-dbe485028858">2.3</linkHtml>)</item>
+                           <item>
+                              <caption>•</caption>NOVOLIN R given by subcutaneous injection should generally be used in regimens with an intermediate- or long-acting insulin. (<linkHtml href="#ID_6cccdafc-71df-4ea0-a89c-dbe485028858">2.3</linkHtml>)</item>
+                           <item>
+                              <caption>•</caption>Can be mixed with NOVOLIN N. (<linkHtml href="#ID_88cefc68-5175-46e8-a74a-0329ddfbe787">2.5</linkHtml>)</item>
+                        </list>
+                     </text>
+                  </highlight>
+               </excerpt>
+               <component>
+                  <section ID="ID_977d6f9c-b757-4474-91f9-9895ceb9c259">
+                     <id root="0320e469-43cb-4ca8-9434-684f77672dc4"/>
+                     <code code="42229-5" codeSystem="2.16.840.1.113883.6.1" displayName="SPL UNCLASSIFIED SECTION"/>
+                     <title>2.1 Important Administration Instructions</title>
+                     <text>
+                        <paragraph>Always check insulin labels before administration<content styleCode="italics"> [see Warnings and Precautions (<linkHtml href="#ID_009a8ab0-7123-4615-9e7f-f7851fceb728">5.4</linkHtml>)].</content>
+                        </paragraph>
+                        <list listType="unordered">
+                           <item>
+                              <caption>•</caption>Inspect NOVOLIN R visually before use. It should appear clear and colorless. Do not use NOVOLIN R if particulate matter or coloration is seen.</item>
+                           <item>
+                              <caption>•</caption>Use of NOVOLIN R in insulin pumps is not recommended because of the risk of precipitation.</item>
+                        </list>
+                     </text>
+                     <effectiveTime value="20180601"/>
+                  </section>
+               </component>
+               <component>
+                  <section ID="ID_e5e27c30-eccf-42de-b997-3f120dbda04d">
+                     <id root="3a8901be-68e4-4d73-b757-c1b47a63d4a9"/>
+                     <code code="42229-5" codeSystem="2.16.840.1.113883.6.1" displayName="SPL UNCLASSIFIED SECTION"/>
+                     <title>2.2 Route of Administration</title>
+                     <text>
+                        <paragraph>
+                           <content styleCode="underline">Subcutaneous Administration</content>
+                        </paragraph>
+                        <list listType="unordered">
+                           <item>
+                              <caption>•</caption>Inject NOVOLIN R subcutaneously approximately 30 minutes prior to the start of a meal into the abdominal area, buttocks, thigh, or the upper arm. </item>
+                           <item>
+                              <caption>•</caption>Rotate injection sites within the same region from one injection to the next to reduce the risk of lipodystrophy and localized cutaneous amyloidosis. Do not inject into areas of lipodystrophy or localized cutaneous amyloidosis <content styleCode="italics">[see Warnings and Precautions (<linkHtml href="#ID_16c926d9-7caa-4f71-a2e1-1e72f974b05d">5.2</linkHtml>), Adverse Reactions (<linkHtml href="#ID_8268e458-6c36-4917-a598-1320337d7343">6</linkHtml>)].</content>
+                           </item>
+                        </list>
+                        <paragraph>
+                           <content styleCode="underline">Intravenous Administration</content>
+                        </paragraph>
+                        <list listType="unordered">
+                           <item>
+                              <caption>•</caption>Administer NOVOLIN R intravenously ONLY under medical supervision with close monitoring of blood glucose and potassium levels to reduce the risk of hypoglycemia and hypokalemia <content styleCode="italics">[see Warnings and Precautions (<linkHtml href="#ID_b6491964-d031-43f0-99f6-404cf4dcebf4">5.3</linkHtml>, <linkHtml href="#ID_6c81cdc9-32b0-40ff-a400-dbcf385fe918">5.6</linkHtml>) and How Supplied/Storage and Handling (<linkHtml href="#ID_55c67219-4d5b-4200-b9c2-af8fc1b4235f">16.2</linkHtml>)]</content>.</item>
+                           <item>
+                              <caption>•</caption>Dilute NOVOLIN R to concentrations from 0.05 unit/mL to 1 unit/mL insulin in infusion systems using polypropylene infusion bags. NOVOLIN R is stable in infusion fluids such as 0.9% sodium chloride, 5% dextrose, or 10% dextrose with 40 mmol/L potassium chloride. Intravenous infusion bags are stable at room temperature for 24 hours.</item>
+                        </list>
+                     </text>
+                     <effectiveTime value="20221123"/>
+                  </section>
+               </component>
+               <component>
+                  <section ID="ID_6cccdafc-71df-4ea0-a89c-dbe485028858">
+                     <id root="cd9b7e7d-ca07-4ca8-8d15-e64353d80cc8"/>
+                     <code code="42229-5" codeSystem="2.16.840.1.113883.6.1" displayName="SPL UNCLASSIFIED SECTION"/>
+                     <title>2.3 Dosage Information </title>
+                     <text>
+                        <list listType="unordered">
+                           <item>
+                              <caption>•</caption>Individualize and adjust the dosage of NOVOLIN R based on route of administration, the individual's metabolic needs, blood glucose monitoring results and glycemic control goal. </item>
+                           <item>
+                              <caption>•</caption>NOVOLIN R given by subcutaneous injection should generally be used in regimens that include an intermediate or long-acting insulin<content styleCode="italics">.</content>
+                           </item>
+                           <item>
+                              <caption>•</caption>During changes to a patient’s insulin regimen, increase the frequency of blood glucose monitoring <content styleCode="italics">[see Warnings and Precautions (5.2)]</content>.</item>
+                           <item>
+                              <caption>•</caption>Dosage adjustments may be needed with changes in physical activity, changes in meal patterns (i.e., macronutrient content or timing of food intake), changes in renal or hepatic function or during acute illness <content styleCode="italics">[see Warnings and Precautions (<linkHtml href="#ID_16c926d9-7caa-4f71-a2e1-1e72f974b05d">5.2</linkHtml>, <linkHtml href="#ID_b6491964-d031-43f0-99f6-404cf4dcebf4">5.3</linkHtml>) and Use in Specific Populations (<linkHtml href="#ID_cf9d0bd0-6650-4c25-9624-1153b87fbaa5">8.6</linkHtml>,<content styleCode="underline"/>
+                                 <linkHtml href="#ID_7e5f2908-85e1-4782-a6f7-40bc188572af">8.7</linkHtml>)].</content>
+                           </item>
+                           <item>
+                              <caption>•</caption>Dosage adjustment may be needed when switching from another insulin to NOVOLIN R <content styleCode="italics">[see Warnings and Precautions (<linkHtml href="#ID_16c926d9-7caa-4f71-a2e1-1e72f974b05d">5.2</linkHtml>)].</content>
+                           </item>
+                        </list>
+                     </text>
+                     <effectiveTime value="20221123"/>
+                  </section>
+               </component>
+               <component>
+                  <section ID="ID_11f97bec-5521-419f-ab90-c0661842eced">
+                     <id root="756532a7-4a6a-421c-b240-15f5ae64bd44"/>
+                     <code code="42229-5" codeSystem="2.16.840.1.113883.6.1" displayName="SPL UNCLASSIFIED SECTION"/>
+                     <title>2.4 Dosage Adjustment due to Drug Interactions </title>
+                     <text>
+                        <list listType="unordered">
+                           <item>
+                              <caption>•</caption>Dosage adjustment may be needed when NOVOLIN R is co-administered with certain drugs <content styleCode="italics">[see Drug Interactions (<linkHtml href="#ID_0b3bd463-7493-4e9c-af40-509b2bb0a140">7</linkHtml>)]</content>.</item>
+                        </list>
+                     </text>
+                     <effectiveTime value="20190906"/>
+                  </section>
+               </component>
+               <component>
+                  <section ID="ID_88cefc68-5175-46e8-a74a-0329ddfbe787">
+                     <id root="4438d076-52cc-4468-9c59-841d96c5d749"/>
+                     <code code="42229-5" codeSystem="2.16.840.1.113883.6.1" displayName="SPL UNCLASSIFIED SECTION"/>
+                     <title>2.5 Instructions for Mixing with Other Insulins for Subcutaneous Injection </title>
+                     <text>
+                        <list listType="unordered">
+                           <item>
+                              <caption>•</caption>NOVOLIN R can be mixed with NOVOLIN N.</item>
+                           <item>
+                              <caption>•</caption>When mixing, the NOVOLIN R should be drawn into the syringe first and the mixture should be injected immediately after mixing.</item>
+                        </list>
+                     </text>
+                     <effectiveTime value="20221123"/>
+                  </section>
+               </component>
+            </section>
+         </component>
+         <component>
+            <section ID="ID_681263ad-cb7c-419f-b175-2aad1913d2d8">
+               <id root="3249b818-336a-4fc6-b923-3b53ce89dfff"/>
+               <code code="43678-2" codeSystem="2.16.840.1.113883.6.1" displayName="DOSAGE FORMS &amp; STRENGTHS SECTION"/>
+               <title>3 DOSAGE FORMS AND STRENGTHS</title>
+               <text>
+                  <list listType="unordered">
+                     <item>
+                        <caption> </caption>Injection: 100 units/mL (U-100), a clear and colorless solution available as:</item>
+                  </list>
+                  <list listType="unordered">
+                     <item>
+                        <caption>•</caption>10 mL multiple-dose vial</item>
+                     <item>
+                        <caption>•</caption>3 mL single-patient-use NOVOLIN R FlexPen prefilled pen</item>
+                  </list>
+               </text>
+               <effectiveTime value="20221123"/>
+               <excerpt>
+                  <highlight>
+                     <text>
+                        <paragraph>Injection: 100 units/mL (U-100) is available as:</paragraph>
+                        <list listType="unordered">
+                           <item>
+                              <caption>•</caption>10 mL multiple-dose vial (<linkHtml href="#ID_681263ad-cb7c-419f-b175-2aad1913d2d8">3</linkHtml>)</item>
+                           <item>
+                              <caption>•</caption>3 mL single-patient-use NOVOLIN R FlexPen prefilled pen (<linkHtml href="#ID_681263ad-cb7c-419f-b175-2aad1913d2d8">3</linkHtml>)</item>
+                        </list>
+                     </text>
+                  </highlight>
+               </excerpt>
+            </section>
+         </component>
+         <component>
+            <section ID="ID_05f08df6-3ce5-4751-b41f-7865a318b37e">
+               <id root="fa2a753b-4d8b-486a-801c-904833a88025"/>
+               <code code="34070-3" codeSystem="2.16.840.1.113883.6.1" displayName="CONTRAINDICATIONS SECTION"/>
+               <title>4 CONTRAINDICATIONS</title>
+               <text>
+                  <paragraph>NOVOLIN R is contraindicated:</paragraph>
+                  <list listType="unordered">
+                     <item>
+                        <caption>•</caption>During episodes of hypoglycemia</item>
+                     <item>
+                        <caption>•</caption>In patients with hypersensitivity to NOVOLIN R or any of its excipients</item>
+                  </list>
+               </text>
+               <effectiveTime value="20180601"/>
+               <excerpt>
+                  <highlight>
+                     <text>
+                        <list listType="unordered">
+                           <item>
+                              <caption>•</caption>During episodes of hypoglycemia (<linkHtml href="#ID_05f08df6-3ce5-4751-b41f-7865a318b37e">4</linkHtml>)</item>
+                           <item>
+                              <caption>•</caption>Hypersensitivity to NOVOLIN R or any of its excipients (<linkHtml href="#ID_05f08df6-3ce5-4751-b41f-7865a318b37e">4</linkHtml>)</item>
+                        </list>
+                     </text>
+                  </highlight>
+               </excerpt>
+            </section>
+         </component>
+         <component>
+            <section ID="ID_99ba38fa-bdb7-40c6-af5e-d25fd9eb8ec0">
+               <id root="255050c2-d43c-4f6a-a692-c049601ed43c"/>
+               <code code="43685-7" codeSystem="2.16.840.1.113883.6.1" displayName="WARNINGS AND PRECAUTIONS SECTION"/>
+               <title>5 WARNINGS AND PRECAUTIONS</title>
+               <effectiveTime value="20221123"/>
+               <excerpt>
+                  <highlight>
+                     <text>
+                        <list listType="unordered">
+                           <item>
+                              <caption>•</caption>Never share a NOVOLIN R FlexPen or syringe between patients, even if the needle is changed. (<linkHtml href="#ID_321a0bcf-bb5c-4dd7-94d2-affeb0f4017d">5.1</linkHtml>)</item>
+                           <item>
+                              <caption>•</caption>
+                              <content styleCode="italics">Hyperglycemia or Hypoglycemia with Changes in Insulin Regimen:</content> Make changes to a patient’s insulin regimen (e.g., insulin strength, manufacturer, type, injection site or method of administration) under close medical supervision with increased frequency of blood glucose monitoring. (<linkHtml href="#ID_16c926d9-7caa-4f71-a2e1-1e72f974b05d">5.2</linkHtml>)</item>
+                           <item>
+                              <caption>•</caption>
+                              <content styleCode="italics">Hypoglycemia:</content> May be life-threatening. Increase frequency of blood glucose monitoring with changes to: insulin dosage, co-administered glucose lowering medications, meal pattern, physical activity; in patients with renal or hepatic impairment or with hypoglycemia unawareness. (<linkHtml href="#ID_b6491964-d031-43f0-99f6-404cf4dcebf4">5.3</linkHtml>)</item>
+                           <item>
+                              <caption>•</caption>
+                              <content styleCode="italics">Hypoglycemia Due to Medication Errors:</content> Accidental mix-ups between insulin products can occur. Instruct patients to check insulin labels before injection. (<linkHtml href="#ID_009a8ab0-7123-4615-9e7f-f7851fceb728">5.4</linkHtml>)</item>
+                           <item>
+                              <caption>•</caption>
+                              <content styleCode="italics">Hypersensitivity Reactions:</content> Severe, life-threatening, generalized allergy, including anaphylaxis, can occur. Discontinue NOVOLIN R, monitor, and treat if indicated. (<linkHtml href="#ID_b0fa5b5b-1d1c-4468-a9ce-277ccb789bef">5.5</linkHtml>)</item>
+                           <item>
+                              <caption>•</caption>
+                              <content styleCode="italics">Hypokalemia:</content> May be life-threatening. Monitor potassium levels in patients at risk for hypokalemia and treat if indicated. (<linkHtml href="#ID_6c81cdc9-32b0-40ff-a400-dbcf385fe918">5.6</linkHtml>)</item>
+                           <item>
+                              <caption>•</caption>
+                              <content styleCode="italics"> Fluid Retention and Heart Failure with Concomitant Use of Thiazolidinediones (TZDs): </content>Observe for signs and symptoms of heart failure; consider dosage reduction or discontinuation if heart failure occurs. (<linkHtml href="#ID_2a564b13-ca96-4f15-a918-fb42ab87f568">5.7</linkHtml>)</item>
+                        </list>
+                     </text>
+                  </highlight>
+               </excerpt>
+               <component>
+                  <section ID="ID_321a0bcf-bb5c-4dd7-94d2-affeb0f4017d">
+                     <id root="0032b484-65ee-45ae-9b1f-aa3c7f32f26b"/>
+                     <code code="42229-5" codeSystem="2.16.840.1.113883.6.1" displayName="SPL UNCLASSIFIED SECTION"/>
+                     <title>5.1 Never Share a NOVOLIN R FlexPen or Syringe between Patients</title>
+                     <text>
+                        <paragraph>NOVOLIN R FlexPen must never be shared between patients, even if the needle is changed. Patients using NOVOLIN R vials must never share needles or syringes with another person. Sharing poses a risk for transmission of blood-borne pathogens.</paragraph>
+                     </text>
+                     <effectiveTime value="20180601"/>
+                  </section>
+               </component>
+               <component>
+                  <section ID="ID_16c926d9-7caa-4f71-a2e1-1e72f974b05d">
+                     <id root="ca5659f2-b86d-47d8-9e0f-94c4064ce260"/>
+                     <code code="42229-5" codeSystem="2.16.840.1.113883.6.1" displayName="SPL UNCLASSIFIED SECTION"/>
+                     <title>5.2 Hyperglycemia or Hypoglycemia with Changes in Insulin Regimen</title>
+                     <text>
+                        <paragraph>Changes in an insulin regimen (e.g., insulin strength, manufacturer, type, injection site or method of administration) may affect glycemic control and predispose to hypoglycemia <content styleCode="italics">[see Warnings and Precautions (<linkHtml href="#ID_b6491964-d031-43f0-99f6-404cf4dcebf4">5.3</linkHtml>)]</content> or hyperglycemia. Repeated insulin injections into areas of lipodystrophy or localized cutaneous amyloidosis have been reported to result in hyperglycemia; and a sudden change in the injection site (to an unaffected area) has been reported to result in hypoglycemia <content styleCode="italics">[see Adverse Reactions (<linkHtml href="#ID_8268e458-6c36-4917-a598-1320337d7343">6</linkHtml>)]</content>.</paragraph>
+                        <paragraph>Make any changes to a patient’s insulin regimen under close medical supervision with increased frequency of blood glucose monitoring. Advise patients who have repeatedly injected into areas of lipodystrophy or localized cutaneous amyloidosis to change the injection site to unaffected areas and closely monitor for hypoglycemia.  For patients with type 2 diabetes, dosage adjustments of concomitant anti-diabetic products may be needed.</paragraph>
+                     </text>
+                     <effectiveTime value="20221123"/>
+                  </section>
+               </component>
+               <component>
+                  <section ID="ID_b6491964-d031-43f0-99f6-404cf4dcebf4">
+                     <id root="a0d18ddb-e309-43e1-ae28-362653a5e263"/>
+                     <code code="42229-5" codeSystem="2.16.840.1.113883.6.1" displayName="SPL UNCLASSIFIED SECTION"/>
+                     <title>5.3 Hypoglycemia</title>
+                     <text>
+                        <paragraph> Hypoglycemia is the most common adverse reaction of all insulins, including NOVOLIN R.  Severe hypoglycemia can cause seizures, may lead to unconsciousness, may be life threatening or cause death. Hypoglycemia can impair concentration ability and reaction time; this may place the patient and others at risk in situations where these abilities are important (e.g., driving or operating other machinery).</paragraph>
+                        <paragraph>Hypoglycemia can happen suddenly and symptoms may differ in each patient and change over time in the same patient. Symptomatic awareness of hypoglycemia may be less pronounced in patients with longstanding diabetes in patients with diabetic neuropathy, in patients using medications that block the sympathetic nervous system (e.g., beta-blockers) <content styleCode="italics">[see Drug Interactions (<linkHtml href="#ID_0b3bd463-7493-4e9c-af40-509b2bb0a140">7</linkHtml>)]</content>, or in patients who experience recurrent hypoglycemia.</paragraph>
+                        <paragraph>
+                           <content styleCode="underline">Risk Factors for Hypoglycemia</content>
+                        </paragraph>
+                        <paragraph>The risk of hypoglycemia after an injection is related to the duration of action of the insulin and, in general, is highest when the glucose lowering effect of the insulin is maximal. As with all insulins, the glucose lowering effect time course of NOVOLIN R may vary in different individuals or at different times in the same individual and depends on many conditions, including the area of injection as well as the injection site blood supply and temperature <content styleCode="italics">[see Clinical Pharmacology (<linkHtml href="#ID_65c16400-e3cd-4ffc-abc9-661a3369f281">12.2</linkHtml>)].</content> Other factors which may increase the risk of hypoglycemia include changes in meal pattern (e.g., macronutrient content or timing of meals), changes in level of physical activity, or changes to concomitant drugs <content styleCode="italics">[see Drug Interactions (<linkHtml href="#ID_0b3bd463-7493-4e9c-af40-509b2bb0a140">7</linkHtml>)]. </content>Patients with renal or hepatic impairment may be at higher risk of hypoglycemia <content styleCode="italics">[see Use in Specific Populations (<linkHtml href="#ID_cf9d0bd0-6650-4c25-9624-1153b87fbaa5">8.6</linkHtml>, <linkHtml href="#ID_7e5f2908-85e1-4782-a6f7-40bc188572af">8.7</linkHtml>)].</content>
+                        </paragraph>
+                        <paragraph>
+                           <content styleCode="underline">Risk Mitigation Strategies for Hypoglycemia</content>
+                        </paragraph>
+                        <paragraph>Patients and caregivers must be educated to recognize and manage hypoglycemia. Self-monitoring of blood glucose plays an essential role in the prevention and management of hypoglycemia. In patients at higher risk for hypoglycemia and patients who have reduced symptomatic awareness of hypoglycemia, increased frequency of blood glucose monitoring is recommended.</paragraph>
+                     </text>
+                     <effectiveTime value="20221123"/>
+                  </section>
+               </component>
+               <component>
+                  <section ID="ID_009a8ab0-7123-4615-9e7f-f7851fceb728">
+                     <id root="deb812fc-5698-402b-b147-49c2b80c8162"/>
+                     <code code="42229-5" codeSystem="2.16.840.1.113883.6.1" displayName="SPL UNCLASSIFIED SECTION"/>
+                     <title>5.4 Hypoglycemia Due to Medication Errors</title>
+                     <text>
+                        <paragraph>Accidental mix-ups between NOVOLIN R and other insulin products have been reported. To avoid medication errors between NOVOLIN R and other insulins, instruct patients to always check the insulin label before each injection.</paragraph>
+                     </text>
+                     <effectiveTime value="20180601"/>
+                  </section>
+               </component>
+               <component>
+                  <section ID="ID_b0fa5b5b-1d1c-4468-a9ce-277ccb789bef">
+                     <id root="e3655dca-7bab-4d3c-b598-a06f733e9250"/>
+                     <code code="42229-5" codeSystem="2.16.840.1.113883.6.1" displayName="SPL UNCLASSIFIED SECTION"/>
+                     <title>5.5 Hypersensitivity Reactions</title>
+                     <text>
+                        <paragraph>Severe, life-threatening, generalized allergy, including anaphylaxis, can occur with NOVOLIN R. Generalized allergy to insulin may manifest as a whole body rash (including pruritus), dyspnea, wheezing, hypotension<content styleCode="italics">, </content>tachycardia, or diaphoresis. If hypersensitivity reactions occur, discontinue NOVOLIN R; treat per standard of care and monitor until symptoms and signs resolve. NOVOLIN R is contraindicated in patients who have had hypersensitivity reactions to insulin human injection or its excipients<content styleCode="italics">.</content>
+                        </paragraph>
+                     </text>
+                     <effectiveTime value="20221123"/>
+                  </section>
+               </component>
+               <component>
+                  <section ID="ID_6c81cdc9-32b0-40ff-a400-dbcf385fe918">
+                     <id root="c5aad7c5-f5bd-4417-90c5-18ecac14d1c4"/>
+                     <code code="42229-5" codeSystem="2.16.840.1.113883.6.1" displayName="SPL UNCLASSIFIED SECTION"/>
+                     <title>5.6 Hypokalemia</title>
+                     <text>
+                        <paragraph>All insulins, including NOVOLIN R, cause a shift in potassium from the extracellular to intracellular space, possibly leading to hypokalemia. Untreated hypokalemia may cause respiratory paralysis, ventricular arrhythmia, and death. Monitor potassium levels in patients at risk for hypokalemia if indicated (e.g., patients using potassium-lowering medications, patients taking medications sensitive to serum potassium concentration).</paragraph>
+                     </text>
+                     <effectiveTime value="20180601"/>
+                  </section>
+               </component>
+               <component>
+                  <section ID="ID_2a564b13-ca96-4f15-a918-fb42ab87f568">
+                     <id root="0e339713-89a9-49eb-93d1-f09f55c0320b"/>
+                     <code code="42229-5" codeSystem="2.16.840.1.113883.6.1" displayName="SPL UNCLASSIFIED SECTION"/>
+                     <title>5.7 Fluid Retention and Heart Failure with Concomitant Use of PPAR-gamma agonists</title>
+                     <text>
+                        <paragraph>Thiazolidinediones (TZDs), which are peroxisome proliferator-activated receptor (PPAR)-gamma agonists, can cause dose-related fluid retention when used in combination with insulin. Fluid retention may lead to or exacerbate heart failure. Patients treated with insulin, including NOVOLIN R, and a PPAR-gamma agonist should be observed for signs and symptoms of heart failure. If heart failure develops, it should be managed according to current standards of care, and discontinuation or dose reduction of the PPAR-gamma agonist must be considered.</paragraph>
+                     </text>
+                     <effectiveTime value="20221123"/>
+                  </section>
+               </component>
+            </section>
+         </component>
+         <component>
+            <section ID="ID_8268e458-6c36-4917-a598-1320337d7343">
+               <id root="050e9d3d-d2f2-44ad-9138-ac42e02e6201"/>
+               <code code="34084-4" codeSystem="2.16.840.1.113883.6.1" displayName="ADVERSE REACTIONS SECTION"/>
+               <title>6 ADVERSE REACTIONS</title>
+               <text>
+                  <paragraph>The following adverse reactions are also discussed elsewhere in the labeling: </paragraph>
+                  <list listType="unordered">
+                     <item>
+                        <caption>•</caption>Hypoglycemia <content styleCode="italics">[see Warnings and Precautions (<linkHtml href="#ID_b6491964-d031-43f0-99f6-404cf4dcebf4">5.3</linkHtml>)]</content>
+                     </item>
+                     <item>
+                        <caption>•</caption>Medication Errors <content styleCode="italics">[see Warnings and Precautions (<linkHtml href="#ID_009a8ab0-7123-4615-9e7f-f7851fceb728">5.4</linkHtml>)]</content>
+                     </item>
+                     <item>
+                        <caption>•</caption>Hypersensitivity Reactions <content styleCode="italics">[see Warnings and Precautions (<linkHtml href="#ID_b0fa5b5b-1d1c-4468-a9ce-277ccb789bef">5.5</linkHtml>)]</content>
+                     </item>
+                     <item>
+                        <caption>•</caption>Hypokalemia <content styleCode="italics">[see Warnings and Precautions (<linkHtml href="#ID_6c81cdc9-32b0-40ff-a400-dbcf385fe918">5.6</linkHtml>)]</content>
+                     </item>
+                  </list>
+                  <paragraph>
+                     <content styleCode="underline">Adverse Reactions from Clinical Studies or Postmarketing Reports</content>
+                  </paragraph>
+                  <paragraph>The following additional adverse reactions have been identified during clinical studies or from postmarketing reports with use of NOVOLIN R. Because some of these reactions are reported voluntarily from a population of uncertain size, it is not always possible to reliably estimate their frequency or to establish a causal relationship to drug exposure. </paragraph>
+                  <paragraph>
+                     <content styleCode="italics">Adverse reactions associated with insulin initiation and glucose control intensification</content>
+                  </paragraph>
+                  <paragraph>Intensification or rapid improvement in glucose control has been associated with a transitory, reversible ophthalmologic refraction disorder, worsening of diabetic retinopathy, and acute painful peripheral neuropathy. Over the long-term, improved glycemic control decreases the risk of diabetic retinopathy and neuropathy.</paragraph>
+                  <paragraph>
+                     <content styleCode="italics">Hypersensitivity reactions</content>
+                  </paragraph>
+                  <paragraph>Severe, life-threatening, generalized allergy, including anaphylaxis.</paragraph>
+                  <paragraph>
+                     <content styleCode="italics">Hypoglycemia</content>
+                  </paragraph>
+                  <paragraph>Hypoglycemia is the most commonly observed adverse reaction in NOVOLIN R.</paragraph>
+                  <paragraph>
+                     <content styleCode="italics">Hypokalemia</content>
+                  </paragraph>
+                  <paragraph>NOVOLIN R can cause a shift in potassium from the extracellular to intracellular space, possibly leading to hypokalemia.</paragraph>
+                  <paragraph>
+                     <content styleCode="italics">Injection site reactions</content>
+                  </paragraph>
+                  <paragraph>NOVOLIN R can cause local injection site reactions including redness, swelling, or itching at the site of injection.  These reactions usually resolve in a few days to a few weeks, but in some occasions, may require discontinuation.  Localized reactions and generalized myalgias have been reported with the use of metacresol, which is an excipient in NOVOLIN R.  </paragraph>
+                  <paragraph>
+                     <content styleCode="italics">Lipodystrophy</content>
+                  </paragraph>
+                  <paragraph>Administration of insulin subcutaneously, including NOVOLIN R, has resulted in lipoatrophy (depression in the skin) or lipohypertrophy (enlargement or thickening of tissue) <content styleCode="italics">[see Dosage and Administration (2.2)]</content> in some patients.</paragraph>
+                  <paragraph>
+                     <content styleCode="italics">Localized Cutaneous Amyloidosis</content>
+                  </paragraph>
+                  <paragraph>Localized cutaneous amyloidosis at the injection site has occurred. Hyperglycemia has been reported with repeated insulin injections into areas of localized cutaneous amyloidosis; hypoglycemia has been reported with a sudden change to an unaffected injection site.</paragraph>
+                  <paragraph>
+                     <content styleCode="italics">Medication Errors</content>
+                  </paragraph>
+                  <paragraph>Medication errors in which other insulins have been accidentally substituted for NOVOLIN R have been identified during postapproval use.</paragraph>
+                  <paragraph>
+                     <content styleCode="italics">Peripheral edema</content>
+                  </paragraph>
+                  <paragraph>Insulins, including NOVOLIN R, may cause sodium retention and edema, particularly if previously poor metabolic control is improved by intensified insulin therapy. </paragraph>
+                  <paragraph>
+                     <content styleCode="italics">Weight gain</content>
+                  </paragraph>
+                  <paragraph>Weight gain can occur with insulins, including NOVOLIN R, and has been attributed to the anabolic effects of insulin and the decrease in glucosuria. </paragraph>
+                  <paragraph>
+                     <content styleCode="underline">Immunogenicity</content>
+                  </paragraph>
+                  <paragraph>As with all therapeutic proteins, insulin administration may cause anti-insulin antibodies to form. Increases in titers of anti-insulin antibodies that react with human insulin have been observed in patients treated with NOVOLIN R.</paragraph>
+               </text>
+               <effectiveTime value="20221123"/>
+               <excerpt>
+                  <highlight>
+                     <text>
+                        <paragraph>Adverse reactions observed with NOVOLIN R include hypoglycemia, allergic reactions, injection site reactions, lipodystrophy, weight gain and edema (<linkHtml href="#ID_8268e458-6c36-4917-a598-1320337d7343">6</linkHtml>)<content styleCode="italics">.</content>
+                        </paragraph>
+                        <paragraph>
+                           <content styleCode="bold">To report SUSPECTED ADVERSE REACTIONS, contact Novo Nordisk Inc. at 1-800-727-6500 or FDA at 1-800-FDA-1088 or </content>
+                           <linkHtml href="http://www.fda.gov/medwatch">www.fda.gov/medwatch.</linkHtml>
+                        </paragraph>
+                     </text>
+                  </highlight>
+               </excerpt>
+            </section>
+         </component>
+         <component>
+            <section ID="ID_0b3bd463-7493-4e9c-af40-509b2bb0a140">
+               <id root="c0ff6664-5486-41b2-a1cb-61874d2f95fd"/>
+               <code code="34073-7" codeSystem="2.16.840.1.113883.6.1" displayName="DRUG INTERACTIONS SECTION"/>
+               <title>7 DRUG INTERACTIONS</title>
+               <text>
+                  <paragraph>
+                     <content styleCode="bold">Table 1: Clinically Significant Drug Interactions with NOVOLIN R</content>
+                  </paragraph>
+                  <table width="100%">
+                     <col width="22%"/>
+                     <col width="78%"/>
+                     <tbody>
+                        <tr>
+                           <td align="center" colspan="2" styleCode="Rrule Botrule Lrule Toprule " valign="top">
+                              <paragraph>
+                                 <content styleCode="bold">Drugs that May Increase the Risk of Hypoglycemia</content>
+                              </paragraph>
+                           </td>
+                        </tr>
+                        <tr>
+                           <td styleCode="Rrule Lrule Botrule " valign="top">
+                              <paragraph>
+                                 <content styleCode="italics">Drugs:</content>
+                              </paragraph>
+                           </td>
+                           <td styleCode="Rrule Lrule Toprule Botrule " valign="top">
+                              <paragraph>Antidiabetic agents, ACE inhibitors, angiotensin II receptor blocking agents, disopyramide, fibrates, fluoxetine, monoamine oxidase inhibitors, pentoxifylline, pramlintide, salicylates, somatostatin analog (e.g., octreotide), and sulfonamide antibiotics</paragraph>
+                           </td>
+                        </tr>
+                        <tr>
+                           <td styleCode="Rrule Lrule Botrule " valign="top">
+                              <paragraph>
+                                 <content styleCode="italics">Intervention:</content>
+                              </paragraph>
+                           </td>
+                           <td styleCode="Rrule Lrule Toprule Botrule " valign="top">
+                              <paragraph>Dose adjustment and increased frequency of glucose monitoring may be required when NOVOLIN R is co-administered with these drugs. </paragraph>
+                           </td>
+                        </tr>
+                        <tr>
+                           <td align="center" colspan="2" styleCode="Rrule Lrule Botrule " valign="top">
+                              <paragraph>
+                                 <content styleCode="bold">Drugs that May Decrease the Blood Glucose Lowering Effect of NOVOLIN R</content>
+                              </paragraph>
+                           </td>
+                        </tr>
+                        <tr>
+                           <td styleCode="Rrule Lrule Botrule " valign="top">
+                              <paragraph>
+                                 <content styleCode="italics">Drugs:</content>
+                              </paragraph>
+                           </td>
+                           <td styleCode="Rrule Lrule Toprule Botrule " valign="top">
+                              <paragraph>Atypical antipsychotics (e.g., olanzapine and clozapine), corticosteroids, danazol, diuretics, estrogens, glucagon, isoniazid, niacin, oral contraceptives, phenothiazines, progestogens (e.g., in oral contraceptives), protease inhibitors, somatropin, sympathomimetic agents (e.g., albuterol, epinephrine, terbutaline), and thyroid hormones. </paragraph>
+                           </td>
+                        </tr>
+                        <tr>
+                           <td styleCode="Rrule Lrule Botrule " valign="top">
+                              <paragraph>
+                                 <content styleCode="italics">Intervention:</content>
+                              </paragraph>
+                           </td>
+                           <td styleCode="Rrule Lrule Toprule Botrule " valign="top">
+                              <paragraph>Dose adjustment and increased frequency of glucose monitoring may be required when NOVOLIN R is co-administered with these drugs.</paragraph>
+                           </td>
+                        </tr>
+                        <tr>
+                           <td align="center" colspan="2" styleCode="Rrule Lrule Botrule " valign="top">
+                              <paragraph>
+                                 <content styleCode="bold">Drugs that May Increase or Decrease the Blood Glucose Lowering Effect of NOVOLIN R</content>
+                              </paragraph>
+                           </td>
+                        </tr>
+                        <tr>
+                           <td styleCode="Rrule Lrule Botrule " valign="top">
+                              <paragraph>
+                                 <content styleCode="italics">Drugs:</content>
+                              </paragraph>
+                           </td>
+                           <td styleCode="Rrule Lrule Toprule Botrule " valign="top">
+                              <paragraph>Alcohol, beta-blockers, clonidine, and lithium salts. Pentamidine may cause hypoglycemia, which may sometimes be followed by hyperglycemia. </paragraph>
+                           </td>
+                        </tr>
+                        <tr>
+                           <td styleCode="Rrule Lrule Botrule " valign="top">
+                              <paragraph>
+                                 <content styleCode="italics">Intervention:</content>
+                              </paragraph>
+                           </td>
+                           <td styleCode="Rrule Lrule Toprule Botrule " valign="top">
+                              <paragraph>Dose adjustment and increased frequency of glucose monitoring may be required when NOVOLIN R is co-administered with these drugs.</paragraph>
+                           </td>
+                        </tr>
+                        <tr>
+                           <td align="center" colspan="2" styleCode="Rrule Lrule Botrule " valign="top">
+                              <paragraph>
+                                 <content styleCode="bold">Drugs that May Blunt Signs and Symptoms of Hypoglycemia</content>
+                              </paragraph>
+                           </td>
+                        </tr>
+                        <tr>
+                           <td styleCode="Rrule Lrule Botrule " valign="top">
+                              <paragraph>
+                                 <content styleCode="italics">Drugs:</content>
+                              </paragraph>
+                           </td>
+                           <td styleCode="Rrule Lrule Toprule Botrule " valign="top">
+                              <paragraph>Beta-blockers, clonidine, guanethidine, and reserpine</paragraph>
+                           </td>
+                        </tr>
+                        <tr>
+                           <td styleCode="Rrule Botrule Lrule Toprule " valign="top">
+                              <paragraph>
+                                 <content styleCode="italics">Intervention:</content>
+                              </paragraph>
+                           </td>
+                           <td styleCode="Rrule Botrule Lrule Toprule " valign="top">
+                              <paragraph>Increased frequency of glucose monitoring may be required when NOVOLIN R is co-administered with these drugs.</paragraph>
+                           </td>
+                        </tr>
+                     </tbody>
+                  </table>
+               </text>
+               <effectiveTime value="20221123"/>
+               <excerpt>
+                  <highlight>
+                     <text>
+                        <list listType="unordered">
+                           <item>
+                              <caption>•</caption>
+                              <content styleCode="italics"> Drugs that Affect Glucose Metabolism:</content> Adjustment of insulin dosage may be needed. (<linkHtml href="#ID_0b3bd463-7493-4e9c-af40-509b2bb0a140">7</linkHtml>)</item>
+                           <item>
+                              <caption>•</caption>
+                              <content styleCode="italics">Antiadrenergic Drugs </content>(e.g., beta-blockers, clonidine, guanethidine, and reserpine): Signs and symptoms of hypoglycemia may be reduced or absent. (<linkHtml href="#ID_b6491964-d031-43f0-99f6-404cf4dcebf4">5.3</linkHtml>, <linkHtml href="#ID_0b3bd463-7493-4e9c-af40-509b2bb0a140">7</linkHtml>)</item>
+                        </list>
+                     </text>
+                  </highlight>
+               </excerpt>
+            </section>
+         </component>
+         <component>
+            <section ID="ID_464dd789-c028-4ffe-9227-89ddba42aeda">
+               <id root="ac887268-a484-4232-8f83-acc66ad76626"/>
+               <code code="43684-0" codeSystem="2.16.840.1.113883.6.1" displayName="USE IN SPECIFIC POPULATIONS SECTION"/>
+               <title>8 USE IN SPECIFIC POPULATIONS</title>
+               <effectiveTime value="20191115"/>
+               <component>
+                  <section ID="ID_44fb0331-7e39-43c7-987d-08c2b8161088">
+                     <id root="2744fbf7-f189-4545-aa70-421d1b0ac0cc"/>
+                     <code code="42228-7" codeSystem="2.16.840.1.113883.6.1" displayName="PREGNANCY SECTION"/>
+                     <title>8.1 Pregnancy</title>
+                     <text>
+                        <paragraph>
+                           <content styleCode="underline">Risk Summary</content>
+                        </paragraph>
+                        <paragraph>Available data from published studies over decades have not established an association with human insulin use during pregnancy and major birth defects, miscarriage or adverse maternal or fetal outcomes <content styleCode="italics">(see Data).</content> There are risks to the mother and fetus associated with poorly controlled diabetes in pregnancy <content styleCode="italics">(see Clinical Considerations).</content> Animal reproduction studies were not performed.</paragraph>
+                        <paragraph>The estimated background risk of major birth defects is 6-10% in women with pre-gestational diabetes with a HbA<sub>1c</sub> &gt;7 and has been reported to be as high as 20-25% in women with a HbA<sub>1c</sub> &gt;10.  The estimated background risk of miscarriage for the indicated population is unknown.  In the U.S. general population, the estimated background risk of major birth defects and miscarriage in clinically recognized pregnancies is 2-4% and 15-20%, respectively.</paragraph>
+                        <paragraph>
+                           <content styleCode="underline">Clinical Considerations </content>
+                        </paragraph>
+                        <paragraph>
+                           <content styleCode="italics">Disease-associated maternal and/or embryo/fetal risk</content>
+                        </paragraph>
+                        <paragraph>Poorly controlled diabetes in pregnancy increases the maternal risk for diabetic ketoacidosis, pre-eclampsia, spontaneous abortions, preterm delivery, and delivery complications.  Poorly controlled diabetes increases the fetal risk for major birth defects, stillbirth, and macrosomia-related morbidity.</paragraph>
+                        <paragraph>
+                           <content styleCode="underline">Data</content>
+                        </paragraph>
+                        <paragraph>
+                           <content styleCode="italics">Human Data</content>
+                        </paragraph>
+                        <paragraph>While available studies cannot definitively establish the absence of risk, published data from retrospective studies, open-label, randomized, parallel studies and meta-analyses have not established an association with human insulin use during pregnancy and major birth defects, miscarriage, or adverse maternal or fetal outcomes. All available studies have methodological limitations including lack of blinding, unclear methods of randomization, and small sample size.</paragraph>
+                     </text>
+                     <effectiveTime value="20191115"/>
+                  </section>
+               </component>
+               <component>
+                  <section ID="ID_727bdc4d-968e-4deb-add7-0fc2938e5fb9">
+                     <id root="583136c1-eadc-443d-9d36-daa20ecc3f4e"/>
+                     <code code="77290-5" codeSystem="2.16.840.1.113883.6.1" displayName="LACTATION SECTION"/>
+                     <title>8.2 Lactation</title>
+                     <text>
+                        <paragraph>
+                           <content styleCode="underline">Risk Summary</content>
+                        </paragraph>
+                        <paragraph>Available data from published literature suggest that exogenous human insulin products, including NOVOLIN R, are transferred into human milk. There are no adverse reactions reported in the breastfed infants in the literature. There are no data on the effects of exogenous human insulin products, including NOVOLIN R, on milk production. The developmental and health benefits of breastfeeding should be considered along with the mother’s clinical need for NOVOLIN R and any potential adverse effects on the breastfed infant from NOVOLIN R or from the underlying maternal condition.</paragraph>
+                     </text>
+                     <effectiveTime value="20180601"/>
+                  </section>
+               </component>
+               <component>
+                  <section ID="ID_9b03da35-9078-482d-b335-eb81f412e0f8">
+                     <id root="524a9f74-4cdc-4472-a6bc-40af3f65373c"/>
+                     <code code="34081-0" codeSystem="2.16.840.1.113883.6.1" displayName="PEDIATRIC USE SECTION"/>
+                     <title>8.4 Pediatric Use</title>
+                     <text>
+                        <paragraph>NOVOLIN R is indicated to improve glycemic control in pediatric patients with diabetes mellitus.</paragraph>
+                        <paragraph>The dosage of NOVOLIN R must be individualized in pediatric patients based on metabolic needs and frequent monitoring of blood glucose to reduce the risk of hypoglycemia <content styleCode="italics">[see Dosage and Administration (<linkHtml href="#ID_6cccdafc-71df-4ea0-a89c-dbe485028858">2.3</linkHtml>) and Warnings and Precautions (<linkHtml href="#ID_b6491964-d031-43f0-99f6-404cf4dcebf4">5.3</linkHtml>)]</content>.</paragraph>
+                     </text>
+                     <effectiveTime value="20180601"/>
+                  </section>
+               </component>
+               <component>
+                  <section ID="ID_ed66f641-93f1-41a9-88ef-ac87ffcfcebe">
+                     <id root="51752fb4-1abb-4402-9493-0c14480ad6c0"/>
+                     <code code="34082-8" codeSystem="2.16.840.1.113883.6.1" displayName="GERIATRIC USE SECTION"/>
+                     <title>8.5 Geriatric Use</title>
+                     <text>
+                        <paragraph>In clinical trials 18 of 1285 patients (1.4%) with type 1 diabetes and 151 of 635 patients (24%) with type 2 diabetes treated with NOVOLIN R were ≥65 years of age. Therefore, conclusions are limited regarding the efficacy and safety of NOVOLIN R in patients ≥65 years of age. The effect of age on the pharmacokinetics and pharmacodynamics of NOVOLIN R has not been studied. </paragraph>
+                        <paragraph>Elderly patients using NOVOLIN R, may be at increased risk of hypoglycemia due to co-morbid disease <content styleCode="italics">[see Warnings and Precautions (<linkHtml href="#ID_b6491964-d031-43f0-99f6-404cf4dcebf4">5.3</linkHtml>)]</content>.</paragraph>
+                     </text>
+                     <effectiveTime value="20180601"/>
+                  </section>
+               </component>
+               <component>
+                  <section ID="ID_cf9d0bd0-6650-4c25-9624-1153b87fbaa5">
+                     <id root="4603bc0e-7e92-4bba-9578-7da2a5dd50d6"/>
+                     <code code="42229-5" codeSystem="2.16.840.1.113883.6.1" displayName="SPL UNCLASSIFIED SECTION"/>
+                     <title>8.6 Renal Impairment </title>
+                     <text>
+                        <paragraph>The effect of renal impairment on the pharmacokinetics and pharmacodynamics of NOVOLIN R has not been studied. Patients with renal impairment are at increased risk of hypoglycemia and may require more frequent NOVOLIN R dose adjustment and more frequent blood glucose monitoring <content styleCode="italics">[see Warnings and Precautions (<linkHtml href="#ID_b6491964-d031-43f0-99f6-404cf4dcebf4">5.3</linkHtml>)]</content>.</paragraph>
+                     </text>
+                     <effectiveTime value="20180601"/>
+                  </section>
+               </component>
+               <component>
+                  <section ID="ID_7e5f2908-85e1-4782-a6f7-40bc188572af">
+                     <id root="dac74d5d-d048-4fdd-a39a-d7b8ee11401d"/>
+                     <code code="42229-5" codeSystem="2.16.840.1.113883.6.1" displayName="SPL UNCLASSIFIED SECTION"/>
+                     <title>8.7 Hepatic Impairment </title>
+                     <text>
+                        <paragraph>The effect of hepatic impairment on the pharmacokinetics and pharmacodynamics of NOVOLIN R has not been studied. Patients with hepatic impairment are at increased risk of hypoglycemia and may require more frequent NOVOLIN R dose adjustment and more frequent blood glucose monitoring <content styleCode="italics">[see Warnings and Precautions (<linkHtml href="#ID_b6491964-d031-43f0-99f6-404cf4dcebf4">5.3</linkHtml>)]</content>.</paragraph>
+                     </text>
+                     <effectiveTime value="20180601"/>
+                  </section>
+               </component>
+            </section>
+         </component>
+         <component>
+            <section ID="ID_08a06ae8-44df-456d-a145-750973b5f87c">
+               <id root="5c04a229-ff6f-411a-a977-b808bbfb4108"/>
+               <code code="34088-5" codeSystem="2.16.840.1.113883.6.1" displayName="OVERDOSAGE SECTION"/>
+               <title>10 OVERDOSAGE</title>
+               <text>
+                  <paragraph>Excess insulin administration may cause hypoglycemia and, particularly when given intravenously, hypokalemia.  Mild episodes of hypoglycemia usually can be treated with oral glucose.  Adjustments in drug dosage, meal patterns, or exercise may be needed.  More severe episodes with coma, seizure, or neurologic impairment can be treated with intramuscular or subcutaneous glucagon or intravenous glucose.  Sustained carbohydrate intake and observation may be necessary because hypoglycemia may recur after apparent clinical recovery. Hypokalemia must be corrected appropriately  <content styleCode="italics">[see Warnings and Precautions (<linkHtml href="#ID_b6491964-d031-43f0-99f6-404cf4dcebf4">5.3</linkHtml>, <linkHtml href="#ID_6c81cdc9-32b0-40ff-a400-dbcf385fe918">5.6</linkHtml>)].</content>
+                  </paragraph>
+               </text>
+               <effectiveTime value="20180601"/>
+            </section>
+         </component>
+         <component>
+            <section ID="ID_bee7437f-f080-4e1b-bc8c-33a30a5af579">
+               <id root="3a78d81b-65dd-46c3-a77e-c48c0bfe5330"/>
+               <code code="34089-3" codeSystem="2.16.840.1.113883.6.1" displayName="DESCRIPTION SECTION"/>
+               <title>11 DESCRIPTION</title>
+               <text>
+                  <paragraph>Insulin human is a short-acting human insulin produced by recombinant DNA technology, utilizing <content styleCode="italics">Saccharomyces cerevisiae</content> (baker’s yeast) as the production organism and has the empirical formula C<sub>257</sub>H<sub>383</sub>N<sub>65</sub>O<sub>77</sub>S<sub>6</sub> with a molecular weight of 5808 Da.</paragraph>
+                  <renderMultiMedia ID="id-444455137" referencedObject="BF12619F-8559-4428-88F8-37E54CC9BB1E"/>
+                  <paragraph>
+                     <content styleCode="bold">Figure 1:  Structural formula of NOVOLIN R</content>
+                  </paragraph>
+                  <paragraph>NOVOLIN R (insulin human) injection is a sterile, clear and colorless solution for subcutaneous or intravenous use. Each mililiter of NOVOLIN R contains 100 units of insulin human, and glycerin (16 mg), metacresol (3 mg), zinc (approximately 21 mcg/mL) and Water for Injection. Hydrochloric acid 2N and sodium hydroxide 2N may be added during manufacture to adjust pH. The pH is 7.0 to 7.8.</paragraph>
+               </text>
+               <effectiveTime value="20221123"/>
+               <component>
+                  <observationMedia ID="BF12619F-8559-4428-88F8-37E54CC9BB1E">
+                     <text>Structural formula of Novolin R</text>
+                     <value mediaType="image/jpeg" xsi:type="ED">
+                        <reference value="6ede8238-f902-478d-8cee-997855045083-01.jpg"/>
+                     </value>
+                  </observationMedia>
+               </component>
+            </section>
+         </component>
+         <component>
+            <section ID="ID_5e215a76-88db-40b6-ba96-fb39f7155a62">
+               <id root="38e5a1f9-614c-4640-9b56-e7124f4f17ec"/>
+               <code code="34090-1" codeSystem="2.16.840.1.113883.6.1" displayName="CLINICAL PHARMACOLOGY SECTION"/>
+               <title>12 CLINICAL PHARMACOLOGY</title>
+               <effectiveTime value="20180601"/>
+               <component>
+                  <section ID="ID_6ac6eef5-3e81-495e-9ea9-28f30c3af0fc">
+                     <id root="9d379f90-fb85-45d4-8eaa-0b7840b6e287"/>
+                     <code code="43679-0" codeSystem="2.16.840.1.113883.6.1" displayName="MECHANISM OF ACTION SECTION"/>
+                     <title>12.1 Mechanism of Action</title>
+                     <text>
+                        <paragraph>The primary activity of insulin, including NOVOLIN R is the regulation of glucose metabolism.  Insulins lower blood glucose by stimulating peripheral glucose uptake, especially by skeletal muscle and fat, and by inhibiting hepatic glucose production. Insulin inhibits lipolysis and proteolysis, and enhances protein synthesis. </paragraph>
+                     </text>
+                     <effectiveTime value="20180601"/>
+                  </section>
+               </component>
+               <component>
+                  <section ID="ID_65c16400-e3cd-4ffc-abc9-661a3369f281">
+                     <id root="bbef0a02-cfd5-4b6a-828d-2a85592e5a83"/>
+                     <code code="43681-6" codeSystem="2.16.840.1.113883.6.1" displayName="PHARMACODYNAMICS SECTION"/>
+                     <title>12.2 Pharmacodynamics</title>
+                     <text>
+                        <paragraph>NOVOLIN R is a short-acting insulin. The time course of insulin action (i.e., glucose lowering) may vary considerably in different individuals, within the same individual, and different doses. When injected subcutaneously, the glucose-lowering effect of NOVOLIN R begins approximately 30 minutes post-dose, is maximal between 1.5 and 3.5 hours post-dose and terminates approximately 8 hours post-dose. The onset of action of NOVOLIN R, when administered intravenously, is more rapid in comparison to the subcutaneous administration.  When injected subcutaneously, NOVOLIN R has a slower onset of action and longer duration of action compared to the rapid-acting insulin analogs.</paragraph>
+                     </text>
+                     <effectiveTime value="20180601"/>
+                  </section>
+               </component>
+               <component>
+                  <section ID="ID_3ada60b6-c21f-4060-a4ad-4418770e4505">
+                     <id root="c1b62130-4c87-4533-8f2c-63f25990214d"/>
+                     <code code="43682-4" codeSystem="2.16.840.1.113883.6.1" displayName="PHARMACOKINETICS SECTION"/>
+                     <title>12.3 Pharmacokinetics</title>
+                     <text>
+                        <paragraph>After single subcutaneous administration of 0.1 unit/kg of NOVOLIN R to healthy subjects, peak insulin concentrations occurred between 1.5 to 2.5 hours post-dose.  On average, insulin concentrations returned to baseline at around 5 hours post-dose. </paragraph>
+                        <paragraph>The effects of gender, age, obesity, renal and hepatic impairment on the pharmacodynamics and pharmacokinetics of NOVOLIN R have not been studied.</paragraph>
+                     </text>
+                     <effectiveTime value="20180601"/>
+                  </section>
+               </component>
+            </section>
+         </component>
+         <component>
+            <section ID="ID_dd6259f4-29d3-45df-b0a1-90892ef229c6">
+               <id root="d98f6195-5b3a-407d-aa81-4b2b09ee4235"/>
+               <code code="43680-8" codeSystem="2.16.840.1.113883.6.1" displayName="NONCLINICAL TOXICOLOGY SECTION"/>
+               <title>13 NONCLINICAL TOXICOLOGY</title>
+               <effectiveTime value="20180601"/>
+               <component>
+                  <section ID="ID_52e8f93b-c293-4191-b70e-eb3abd8d61f3">
+                     <id root="a6d7f061-aa29-4ef1-8e2b-0021471ad193"/>
+                     <code code="34083-6" codeSystem="2.16.840.1.113883.6.1" displayName="CARCINOGENESIS &amp; MUTAGENESIS &amp; IMPAIRMENT OF FERTILITY SECTION"/>
+                     <title>13.1 Carcinogenesis, Mutagenesis, Impairment of Fertility</title>
+                     <text>
+                        <paragraph>Standard 2-year carcinogenicity studies in animals have not been performed to evaluate the carcinogenic potential of NOVOLIN R.</paragraph>
+                        <paragraph>NOVOLIN R is not mutagenic in the following <content styleCode="italics">in vitro</content> tests: The chromosomal aberration assay in human lymphocytes, the micronucleus assay in mouse polychromatic erythrocytes, and the mutation frequency assay in Chinese hamster cells.</paragraph>
+                        <paragraph>Standard reproduction and teratology studies in animals, including fertility assessments have not been conducted with NOVOLIN R. </paragraph>
+                     </text>
+                     <effectiveTime value="20180601"/>
+                  </section>
+               </component>
+            </section>
+         </component>
+         <component>
+            <section ID="ID_dc257cfa-0738-4f03-beac-5ef409032fe5">
+               <id root="aa350fa3-7eeb-4816-9fcb-fb3936e287b3"/>
+               <code code="34069-5" codeSystem="2.16.840.1.113883.6.1" displayName="HOW SUPPLIED SECTION"/>
+               <title>16 HOW SUPPLIED/STORAGE AND HANDLING</title>
+               <effectiveTime value="20221123"/>
+               <component>
+                  <section ID="ID_bef8e3b2-3193-4739-a06e-d9c7314e988b">
+                     <id root="a57b8f18-d03e-4b8d-8881-257e26596064"/>
+                     <code code="42229-5" codeSystem="2.16.840.1.113883.6.1" displayName="SPL UNCLASSIFIED SECTION"/>
+                     <title>16.1 How Supplied</title>
+                     <text>
+                        <paragraph>NOVOLIN R (insulin human) injection is 100 units/mL (U-100), a clear and colorless solution available as:</paragraph>
+                        <table width="100%">
+                           <col width="33%"/>
+                           <col width="27%"/>
+                           <col width="26%"/>
+                           <tbody>
+                              <tr>
+                                 <td rowspan="2" styleCode="Rrule Botrule Lrule Toprule " valign="middle">
+                                    <paragraph>10 mL multiple-dose vial</paragraph>
+                                 </td>
+                                 <td styleCode="Rrule Botrule Lrule Toprule " valign="top"/>
+                                 <td styleCode="Rrule Botrule Lrule Toprule " valign="top">
+                                    <paragraph>NDC 0169-1833-11</paragraph>
+                                 </td>
+                              </tr>
+                              <tr>
+                                 <td styleCode="Rrule Lrule Toprule Botrule " valign="top">
+                                    <paragraph>ReliOn<content styleCode="italics">
+                                          <sup>®</sup>
+                                       </content> brand</paragraph>
+                                 </td>
+                                 <td styleCode="Rrule Lrule Toprule Botrule " valign="top">
+                                    <paragraph>NDC 0169-1833-02</paragraph>
+                                 </td>
+                              </tr>
+                              <tr>
+                                 <td rowspan="2" styleCode="Rrule Lrule Botrule " valign="middle">
+                                    <paragraph>3 mL single-patient-use FlexPen</paragraph>
+                                 </td>
+                                 <td styleCode="Rrule Lrule Toprule Botrule " valign="top"/>
+                                 <td styleCode="Rrule Lrule Toprule Botrule " valign="top">
+                                    <paragraph>NDC 0169-3003-15</paragraph>
+                                 </td>
+                              </tr>
+                              <tr>
+                                 <td styleCode="Rrule Botrule Lrule Toprule " valign="top">
+                                    <paragraph>ReliOn<content styleCode="italics">
+                                          <sup>®</sup>
+                                       </content> brand</paragraph>
+                                 </td>
+                                 <td styleCode="Rrule Botrule Lrule Toprule " valign="top">
+                                    <paragraph>NDC 0169-3003-25</paragraph>
+                                 </td>
+                              </tr>
+                           </tbody>
+                        </table>
+                        <paragraph>The NOVOLIN R FlexPen dials in 1-unit increments.</paragraph>
+                     </text>
+                     <effectiveTime value="20221123"/>
+                  </section>
+               </component>
+               <component>
+                  <section ID="ID_55c67219-4d5b-4200-b9c2-af8fc1b4235f">
+                     <id root="52be0a5e-730e-41ea-9ed3-dd59ade82e59"/>
+                     <code code="42229-5" codeSystem="2.16.840.1.113883.6.1" displayName="SPL UNCLASSIFIED SECTION"/>
+                     <title>16.2 Storage and Handling</title>
+                     <text>
+                        <list listType="ordered">
+                           <item>
+                              <caption> </caption>Dispense in the original sealed carton with the enclosed Instructions for Use.</item>
+                           <item>
+                              <caption>•</caption>Do not freeze. </item>
+                           <item>
+                              <caption>•</caption>Do not use if it has been frozen. </item>
+                           <item>
+                              <caption>•</caption>Do not use after the expiration date.</item>
+                           <item>
+                              <caption>•</caption>Do not expose to excessive heat or light. </item>
+                        </list>
+                        <paragraph>NOVOLIN R FlexPen must never be shared between patients, even if the needle is changed. Always remove and discard the needle after each injection from the NOVOLIN R FlexPen and store without a needle attached.</paragraph>
+                        <paragraph>Patients using NOVOLIN R vials must never share needles or syringes with another person.  Always use a new disposable syringe or needle for each injection to prevent contamination.</paragraph>
+                        <paragraph>
+                           <content styleCode="bold">Table 2: Storage Conditions and Expiration Dates for NOVOLIN R </content>
+                        </paragraph>
+                        <table width="100%">
+                           <col width="25%"/>
+                           <col width="25%"/>
+                           <col width="25%"/>
+                           <col width="25%"/>
+                           <tbody>
+                              <tr>
+                                 <td styleCode="Rrule Botrule Lrule Toprule " valign="top"/>
+                                 <td align="center" styleCode="Rrule Botrule Lrule Toprule " valign="top">
+                                    <paragraph>
+                                       <content styleCode="bold">Not In-use</content>
+                                    </paragraph>
+                                    <paragraph>
+                                       <content styleCode="bold">(Unopened)</content>
+                                    </paragraph>
+                                    <paragraph>
+                                       <content styleCode="bold">Refrigerated</content>
+                                    </paragraph>
+                                    <paragraph>
+                                       <content styleCode="bold">(36°F - 46°F</content>
+                                    </paragraph>
+                                    <paragraph>
+                                       <content styleCode="bold">[2°C - 8°C])</content>
+                                    </paragraph>
+                                 </td>
+                                 <td align="center" styleCode="Rrule Botrule Lrule Toprule " valign="top">
+                                    <paragraph>
+                                       <content styleCode="bold">Not In-use</content>
+                                    </paragraph>
+                                    <paragraph>
+                                       <content styleCode="bold">(Unopened )</content>
+                                    </paragraph>
+                                    <paragraph>
+                                       <content styleCode="bold">Room Temperature</content>
+                                    </paragraph>
+                                    <paragraph>
+                                       <content styleCode="bold">(see temperature below)</content>
+                                    </paragraph>
+                                 </td>
+                                 <td align="center" styleCode="Rrule Botrule Lrule Toprule " valign="top">
+                                    <paragraph>
+                                       <content styleCode="bold">In-use</content>
+                                    </paragraph>
+                                    <paragraph>
+                                       <content styleCode="bold">(Opened)</content>
+                                    </paragraph>
+                                    <paragraph>
+                                       <content styleCode="bold">Room Temperature</content>
+                                    </paragraph>
+                                    <paragraph>
+                                       <content styleCode="bold">(see temperature below)</content>
+                                    </paragraph>
+                                 </td>
+                              </tr>
+                              <tr>
+                                 <td align="center" styleCode="Rrule Lrule Botrule " valign="top">
+                                    <paragraph>10 mL multiple-dose vial</paragraph>
+                                 </td>
+                                 <td align="center" styleCode="Rrule Lrule Toprule Botrule " valign="top">
+                                    <paragraph>Until expiration date</paragraph>
+                                 </td>
+                                 <td align="center" styleCode="Rrule Lrule Toprule Botrule " valign="top">
+                                    <paragraph>42 days</paragraph>
+                                    <paragraph>up to 77°F (25°C)</paragraph>
+                                 </td>
+                                 <td align="center" styleCode="Rrule Lrule Toprule Botrule " valign="top">
+                                    <paragraph>42 days</paragraph>
+                                    <paragraph>up to 77°F (25°C)</paragraph>
+                                    <paragraph>(Do not refrigerate)</paragraph>
+                                 </td>
+                              </tr>
+                              <tr>
+                                 <td align="center" styleCode="Rrule Botrule Lrule Toprule " valign="top">
+                                    <paragraph>3 mL single-patient-use FlexPen</paragraph>
+                                 </td>
+                                 <td align="center" styleCode="Rrule Botrule Lrule Toprule " valign="top">
+                                    <paragraph>Until expiration date</paragraph>
+                                 </td>
+                                 <td align="center" styleCode="Rrule Botrule Lrule Toprule " valign="top">
+                                    <paragraph>28 days</paragraph>
+                                    <paragraph>up to 86°F (30°C)</paragraph>
+                                 </td>
+                                 <td align="center" styleCode="Rrule Botrule Lrule Toprule " valign="top">
+                                    <paragraph>28 days</paragraph>
+                                    <paragraph>up to 86°F (30°C)</paragraph>
+                                    <paragraph>(Do not refrigerate)</paragraph>
+                                 </td>
+                              </tr>
+                           </tbody>
+                        </table>
+                        <paragraph>Intravenous infusion bags prepared as indicated <content styleCode="italics">[see Dosage and Administration (<linkHtml href="#ID_e5e27c30-eccf-42de-b997-3f120dbda04d">2.2</linkHtml>)]</content> are stable at room temperature for 24 hours.</paragraph>
+                     </text>
+                     <effectiveTime value="20221123"/>
+                  </section>
+               </component>
+            </section>
+         </component>
+         <component>
+            <section ID="ID_43618bb6-caed-41a3-9b4e-27aebf06bc97">
+               <id root="6e79fc31-8e02-46b3-9624-2756fc93784b"/>
+               <code code="34076-0" codeSystem="2.16.840.1.113883.6.1" displayName="INFORMATION FOR PATIENTS SECTION"/>
+               <title>17 PATIENT COUNSELING INFORMATION</title>
+               <text>
+                  <paragraph>
+                     <content styleCode="italics">Advise the patient to read the FDA-approved patient labeling (Patient Information and Instructions for Use).</content>
+                  </paragraph>
+                  <paragraph>
+                     <content styleCode="bold">Never Share a NOVOLIN R FlexPen or Syringe between Patients</content>
+                  </paragraph>
+                  <paragraph>Advise patients using NOVOLIN R vials or FlexPen not to share needles, syringes or FlexPen with another person. Sharing poses a risk for transmission of blood-borne pathogens <content styleCode="italics">[see Warnings and Precautions (<linkHtml href="#ID_321a0bcf-bb5c-4dd7-94d2-affeb0f4017d">5.1</linkHtml>)]</content>.  </paragraph>
+                  <paragraph>
+                     <content styleCode="bold">Hyperglycemia or Hypoglycemia</content>
+                  </paragraph>
+                  <paragraph>Inform patients that hypoglycemia is the most common adverse reaction with insulin. Instruct patients on self-management procedures including glucose monitoring, proper injection technique, and management of hypoglycemia and hyperglycemia, especially at initiation of NOVOLIN R therapy. Instruct patients on handling of special situations such as intercurrent conditions (illness, stress, or emotional disturbances), an inadequate or skipped insulin dose, inadvertent administration of an increased insulin dose, inadequate food intake, and skipped meals. Instruct patients on the management of hypoglycemia <content styleCode="italics">[see Warnings and Precautions (<linkHtml href="#ID_b6491964-d031-43f0-99f6-404cf4dcebf4">5.3</linkHtml>)]</content>.</paragraph>
+                  <paragraph/>
+                  <paragraph>Inform patients that their ability to concentrate and react may be impaired as a result of hypoglycemia. Advise patients who have frequent hypoglycemia or reduced or absent warning signs of hypoglycemia to use caution when driving or operating machinery.</paragraph>
+                  <paragraph>Advise patients that changes in insulin regimen can predispose to hyperglycemia or hypoglycemia and that changes in insulin regimen should be made under close medical supervision <content styleCode="italics">[see Warnings and Precautions (<linkHtml href="#ID_16c926d9-7caa-4f71-a2e1-1e72f974b05d">5.2</linkHtml>)</content>.</paragraph>
+                  <paragraph>
+                     <content styleCode="bold">Hypoglycemia due to Medication Errors</content>
+                  </paragraph>
+                  <paragraph>Instruct patients to always check the insulin label before each injection to avoid mix-ups between insulin products<content styleCode="italics"> [see Warnings and Precautions (<linkHtml href="#ID_009a8ab0-7123-4615-9e7f-f7851fceb728">5.4</linkHtml>)]</content>.</paragraph>
+                  <paragraph>
+                     <content styleCode="bold">Hypersensitivity Reactions</content>
+                  </paragraph>
+                  <paragraph>Advise patients that hypersensitivity reactions have occurred with NOVOLIN R. Inform patients on the symptoms of hypersensitivity reactions and to seek medical attention if they occur <content styleCode="italics">[see Warnings and Precautions (<linkHtml href="#ID_b0fa5b5b-1d1c-4468-a9ce-277ccb789bef">5.5</linkHtml>)]</content>.</paragraph>
+                  <paragraph>
+                     <content styleCode="italics">Novolin<sup>®</sup>, FlexPen<sup>®</sup> and Novo Nordisk<sup>®</sup> are registered trademarks of Novo Nordisk A/S.</content>
+                  </paragraph>
+                  <paragraph>
+                     <content styleCode="italics">ReliOn<sup>® </sup>is a registered trademark of Walmart Inc. and is used under license by Novo Nordisk Inc.</content>
+                  </paragraph>
+                  <paragraph>
+                     <content styleCode="italics">Patent Information: http://novonordisk-us.com/products/product-patents.html</content>
+                  </paragraph>
+                  <paragraph>© 2022 Novo Nordisk </paragraph>
+                  <paragraph>Manufactured by: </paragraph>
+                  <paragraph>Novo Nordisk Inc. </paragraph>
+                  <paragraph>800 Scudders Mill Road</paragraph>
+                  <paragraph>Plainsboro, New Jersey 08536</paragraph>
+                  <paragraph>1-800-727-6500 </paragraph>
+                  <paragraph>U.S. License Number 1261</paragraph>
+                  <paragraph>For information about NOVOLIN R contact:</paragraph>
+                  <paragraph>Novo Nordisk Inc. </paragraph>
+                  <paragraph>800 Scudders Mill Road</paragraph>
+                  <paragraph>Plainsboro, New Jersey 08536</paragraph>
+                  <paragraph>www.novonordisk-us.com</paragraph>
+                  <paragraph>1-800-727-6500 (Se habla español)</paragraph>
+               </text>
+               <effectiveTime value="20221123"/>
+               <component>
+                  <section ID="ID_d41206f5-419b-4ec9-995f-b87e696b96e2">
+                     <id root="0186204e-7f6a-448f-8d45-38479d62717a"/>
+                     <code code="55106-9" codeSystem="2.16.840.1.113883.6.1" displayName="OTC - ACTIVE INGREDIENT SECTION"/>
+                     <effectiveTime value="20180601"/>
+                  </section>
+               </component>
+               <component>
+                  <section ID="ID_484e6835-aa7e-4ca4-894a-146b5e269e68">
+                     <id root="e87a4d22-4c49-4f3f-8171-508ed18be17f"/>
+                     <code code="55105-1" codeSystem="2.16.840.1.113883.6.1" displayName="OTC - PURPOSE SECTION"/>
+                     <effectiveTime value="20180601"/>
+                  </section>
+               </component>
+               <component>
+                  <section ID="ID_51bb2786-e214-495c-bdc9-396d27ab4051">
+                     <id root="5c76fab1-321f-4881-89e3-48db00667eac"/>
+                     <code code="50565-1" codeSystem="2.16.840.1.113883.6.1" displayName="OTC - KEEP OUT OF REACH OF CHILDREN SECTION"/>
+                     <effectiveTime value="20180601"/>
+                  </section>
+               </component>
+               <component>
+                  <section ID="ID_d7f96b46-785f-4d38-8bf8-cc3d34a62922">
+                     <id root="e3a4803f-7179-484c-9c64-701e193c892d"/>
+                     <code code="34071-1" codeSystem="2.16.840.1.113883.6.1" displayName="WARNINGS SECTION"/>
+                     <effectiveTime value="20180601"/>
+                  </section>
+               </component>
+               <component>
+                  <section ID="ID_aebb5ee1-cb61-4f4c-a63a-0ee522f396ae">
+                     <id root="4be59aab-3640-48cd-aed7-bab87784ca6b"/>
+                     <code code="51727-6" codeSystem="2.16.840.1.113883.6.1" displayName="INACTIVE INGREDIENT SECTION"/>
+                     <effectiveTime value="20180601"/>
+                  </section>
+               </component>
+            </section>
+         </component>
+         <component>
+            <section ID="ID_c9ede386-e532-4b72-9ebb-0f8b8483aca5">
+               <id root="cd0886c4-4b04-426e-88dc-f20241feac4e"/>
+               <code code="42230-3" codeSystem="2.16.840.1.113883.6.1" displayName="SPL PATIENT PACKAGE INSERT SECTION"/>
+               <title>Patient Package Insert </title>
+               <text>
+                  <paragraph>
+                     <content styleCode="bold">Patient Information </content>
+                  </paragraph>
+                  <paragraph>
+                     <content styleCode="bold">NOVOLIN<sup>® </sup>R (NO-voe-lin)</content>
+                  </paragraph>
+                  <paragraph>(insulin human) injection for subcutaneous or intravenous use</paragraph>
+                  <paragraph>
+                     <content styleCode="bold">Do not share your Novolin R FlexPen or syringes with other people, even if the needle has been changed.  You may give other people a serious infection, or get a serious infection from them.</content>
+                  </paragraph>
+                  <paragraph>
+                     <content styleCode="bold">What is Novolin R? </content>
+                  </paragraph>
+                  <paragraph>Novolin R is a man-made insulin that is used to control high blood sugar in adults and children with diabetes mellitus.</paragraph>
+                  <paragraph>
+                     <content styleCode="bold">Who should not use Novolin R?</content>
+                  </paragraph>
+                  <paragraph>
+                     <content styleCode="bold">Do not use Novolin R if you:</content>
+                  </paragraph>
+                  <list listType="unordered">
+                     <item>
+                        <caption>•</caption>are having an episode of low blood sugar (hypoglycemia). </item>
+                     <item>
+                        <caption>•</caption>have an allergy to human insulin or any of the ingredients in Novolin R. See the end of this Patient Information leaflet for a complete list of ingredients in Novolin R. </item>
+                  </list>
+                  <paragraph>
+                     <content styleCode="bold">Before using Novolin R, tell your healthcare provider about all of your medical conditions, including if you:</content>
+                  </paragraph>
+                  <list listType="unordered">
+                     <item>
+                        <caption>•</caption>have liver or kidney problems.</item>
+                     <item>
+                        <caption>•</caption>take other medicines, especially ones called TZDs (thiazolidinediones).</item>
+                     <item>
+                        <caption>•</caption>have heart failure or other heart problems.  If you have heart failure, it may get worse while you take TZDs with Novolin R. </item>
+                     <item>
+                        <caption>•</caption>
+                        <content styleCode="bold">are pregnant or plan to become pregnant.  </content>Talk with your healthcare provider about the best way to control your blood sugar if you plan to become pregnant or while you are pregnant. </item>
+                     <item>
+                        <caption>•</caption>
+                        <content styleCode="bold">are breastfeeding or plan to breastfeed. </content>Novolin R may pass into your breast milk. Talk with your healthcare provider about the best way to feed your baby while using Novolin R. </item>
+                  </list>
+                  <paragraph>
+                     <content styleCode="bold">Tell your healthcare provider about all of the medicines you take, </content>including prescription and over-the-counter medicines, vitamins and herbal supplements. </paragraph>
+                  <paragraph>
+                     <content styleCode="bold">Before you start using Novolin R, talk to your healthcare provider about low blood sugar and how to manage it.</content>
+                  </paragraph>
+                  <paragraph>
+                     <content styleCode="bold">How should I use Novolin R?</content>
+                  </paragraph>
+                  <list listType="unordered">
+                     <item>
+                        <caption>•</caption>
+                        <content styleCode="bold">Read the detailed Instructions for Use that comes with your Novolin R.</content>
+                     </item>
+                     <item>
+                        <caption>•</caption>Use Novolin R exactly as your healthcare provider tells you to. Your healthcare provider should tell you how much Novolin R to use and when to use it. </item>
+                     <item>
+                        <caption>•</caption>Use Novolin R about <content styleCode="bold">30 minutes</content> before eating a meal. </item>
+                     <item>
+                        <caption>•</caption>Know the type, strength, and amount of insulin you use. <content styleCode="bold">Do not</content> change the type or amount of insulin you use unless your healthcare provider tells you to. The amount of insulin and the best time for you to take your insulin may need to change if you use different types of insulin.</item>
+                     <item>
+                        <caption>•</caption>Check your insulin label each time you give your injection to make sure you are using the correct insulin.</item>
+                     <item>
+                        <caption>•</caption>Inject Novolin R under the skin (subcutaneously) of your stomach area, buttocks, upper legs (thighs), or upper arms.<content styleCode="bold"> Do not</content> inject Novolin R into your vein (intravenously) or use in an insulin infusion pump. Novolin R may be given into your vein only by your healthcare provider.    </item>
+                     <item>
+                        <caption>o</caption>
+                        <content styleCode="bold">Do not</content> mix Novolin R with any other insulin except Novolin N.  If Novolin R is mixed with Novolin N, Novolin R should be drawn into the syringe first. Inject immediately after mixing. </item>
+                     <item>
+                        <caption>•</caption>
+                        <content styleCode="bold">Change (rotate) your injection sites within the area you choose with each dose</content> to reduce your risk of getting lipodystrophy (pits in skin or thickened skin) and localized cutaneous amyloidosis (skin with lumps) at the injection sites.</item>
+                     <item>
+                        <caption>o</caption>
+                        <content styleCode="bold">Do not </content>use the exact same spot for each injection.</item>
+                     <item>
+                        <caption>o</caption>
+                        <content styleCode="bold">Do not </content>inject where the skin has pits, is thickened, or has lumps.</item>
+                     <item>
+                        <caption>o</caption>
+                        <content styleCode="bold">Do not inject </content>where the skin is tender, bruised, scaly or hard, or into scars or damaged skin.</item>
+                     <item>
+                        <caption>•</caption>
+                        <content styleCode="bold">Check your blood sugar levels.</content> Ask your healthcare provider what your blood sugars should be and when you should check your blood sugar levels.</item>
+                  </list>
+                  <paragraph>
+                     <content styleCode="bold">Keep Novolin R and all medicines out of the reach of children.</content>
+                  </paragraph>
+                  <paragraph>
+                     <content styleCode="bold">Your dose of Novolin R may need to change because of:</content>
+                  </paragraph>
+                  <list listType="unordered">
+                     <item>
+                        <caption>•</caption>change in level of physical activity or exercise, weight gain or loss, increased stress, illness, change in diet, or because of other medicines you take.</item>
+                  </list>
+                  <paragraph>
+                     <content styleCode="bold">What should I avoid while using Novolin R?</content>
+                  </paragraph>
+                  <paragraph>While using Novolin R<content styleCode="bold"> do not:</content>
+                  </paragraph>
+                  <list listType="unordered">
+                     <item>
+                        <caption>•</caption>drive or operate heavy machinery until you know how Novolin R affects you.</item>
+                     <item>
+                        <caption>•</caption>drink alcohol or use prescription or over-the-counter medicines that contain alcohol.</item>
+                  </list>
+                  <paragraph>
+                     <content styleCode="bold">What are the possible side effects of Novolin R?</content>
+                  </paragraph>
+                  <paragraph>
+                     <content styleCode="bold">Novolin R may cause serious side effects that can lead to death, including:</content>
+                  </paragraph>
+                  <list listType="unordered">
+                     <item>
+                        <caption>•</caption>
+                        <content styleCode="bold">low blood sugar (hypoglycemia). </content>Signs and symptoms of low blood sugar may include:</item>
+                     <item>
+                        <caption>o</caption>dizziness or lightheadedness, sweating, confusion, headache, blurred vision, slurred speech, shakiness, fast heartbeat,  anxiety, irritability or mood changes, hunger.</item>
+                     <item>
+                        <caption>o</caption>Your healthcare provider may prescribe a glucagon emergency kit so that others can give you an injection if your blood sugar becomes too low (hypoglycemia) and you are unable to take sugar by mouth. </item>
+                     <item>
+                        <caption>•</caption>
+                        <content styleCode="bold">severe allergic reaction (whole body reaction).  Get medical help right away if you have any of these signs or symptoms of a severe allergic reaction:</content>
+                     </item>
+                     <item>
+                        <caption>o</caption>
+                        <content styleCode="bold">a rash over your whole body, have trouble breathing, a fast heartbeat, or sweating.</content>
+                     </item>
+                     <item>
+                        <caption>•</caption>
+                        <content styleCode="bold">low potassium in your blood (hypokalemia). </content>
+                     </item>
+                     <item>
+                        <caption>•</caption>
+                        <content styleCode="bold">heart failure. </content>Taking certain diabetes pills called thiazolidinediones or “TZDs” with Novolin R may cause heart failure in some people. This can happen even if you have never had heart failure or heart problems before.  If you already have heart failure it may get worse while you take TZDs with Novolin R.  Your healthcare provider should monitor you closely while you are taking TZDs with Novolin R.  Tell your healthcare provider if you have any new or worse symptoms of heart failure including:</item>
+                     <item>
+                        <caption>o</caption>shortness of breath, swelling of your ankles or feet, sudden weight gain.</item>
+                     <item>
+                        <caption>o</caption>Treatment with TZDs and Novolin R may need to be adjusted or stopped by your healthcare provider if you have new or worse heart failure. </item>
+                  </list>
+                  <paragraph>
+                     <content styleCode="bold">Get emergency medical help if you have:</content>
+                  </paragraph>
+                  <list listType="unordered">
+                     <item>
+                        <caption>•</caption>severe hypoglycemia needing hospitalization or emergency room care, and be sure to tell the hospital staff the units of Novolin R your healthcare provider has prescribed for you.</item>
+                     <item>
+                        <caption>•</caption>trouble breathing, shortness of breath, fast heartbeat, swelling of your face, tongue, or throat, sweating, extreme drowsiness, dizziness, confusion.</item>
+                  </list>
+                  <paragraph>
+                     <content styleCode="bold">The most common side effects of Novolin R include:</content>
+                  </paragraph>
+                  <list listType="unordered">
+                     <item>
+                        <caption>•</caption>low blood sugar (hypoglycemia), allergic reactions including reactions at your injection site, skin thickening or pits at the injection site (lipodystrophy), weight gain, and swelling (edema) in hands or feet.</item>
+                  </list>
+                  <paragraph>These are not all of the possible side effects of Novolin R. Call your doctor for medical advice about side effects. You may report side effects to FDA at 1-800-FDA-1088.</paragraph>
+                  <paragraph>
+                     <content styleCode="bold">General information about the safe and effective use of Novolin R</content>
+                  </paragraph>
+                  <paragraph>Medicines are sometimes prescribed for purposes other than those listed in a Patient Information leaflet. Do not use Novolin R for a condition for which it was not prescribed. Do not give Novolin R to other people, even if they have the same symptoms you have. It may harm them.</paragraph>
+                  <paragraph>This Patient Information leaflet summarizes the most important information about Novolin R. If you would like more information, talk with your healthcare provider. You can ask your healthcare provider or pharmacist for information about Novolin R that is written for healthcare providers.</paragraph>
+                  <paragraph>For more information about Novolin R, call 1-800-727-6500 or go to <linkHtml href="http://www.novonordisk-us.com">www.novonordisk-us.com</linkHtml>.</paragraph>
+                  <paragraph>
+                     <content styleCode="bold">What are the ingredients in Novolin R?</content>
+                  </paragraph>
+                  <paragraph>
+                     <content styleCode="bold">Active ingredient:</content> insulin human</paragraph>
+                  <paragraph>
+                     <content styleCode="bold">Inactive ingredients:</content> glycerin, metacresol, zinc, Water for Injection. Hydrochloric acid and sodium hydroxide may be added. </paragraph>
+                  <paragraph>
+                     <content styleCode="italics">Novolin<sup>®</sup>, FlexPen<sup>®</sup> and Novo Nordisk<sup>®</sup> are registered trademarks of Novo Nordisk A/S.</content>
+                  </paragraph>
+                  <paragraph>© 2022 Novo Nordisk</paragraph>
+                  <paragraph>Manufactured by: </paragraph>
+                  <paragraph>Novo Nordisk Inc. </paragraph>
+                  <paragraph>800 Scudders Mill Road </paragraph>
+                  <paragraph>Plainsboro, New Jersey 08536</paragraph>
+                  <paragraph>U.S. License Number 1261 </paragraph>
+                  <paragraph>For information about Novolin R contact: </paragraph>
+                  <paragraph>Novo Nordisk Inc. </paragraph>
+                  <paragraph>800 Scudders Mill Road </paragraph>
+                  <paragraph>Plainsboro, New Jersey 08536</paragraph>
+                  <paragraph>1-800-727-6500 (Se habla español)</paragraph>
+                  <paragraph>www.novonordisk-us.com</paragraph>
+                  <paragraph>This Patient Information has been approved by the U.S. Food and Drug Administration.</paragraph>
+                  <paragraph>Revised: 11/2022</paragraph>
+                  <paragraph>
+                     <content styleCode="bold">INSTRUCTIONS FOR USE</content>
+                  </paragraph>
+                  <paragraph>
+                     <content styleCode="bold">Novolin<sup>®</sup> R</content>
+                  </paragraph>
+                  <paragraph>
+                     <content styleCode="bold">(insulin human)</content>
+                  </paragraph>
+                  <paragraph>
+                     <content styleCode="bold">injection, for subcutaneous use</content>
+                  </paragraph>
+                  <paragraph>
+                     <content styleCode="bold">10 mL multiple-dose vial (100 units/mL, U-100)</content>
+                  </paragraph>
+                  <paragraph>Please read the following Instructions for Use carefully before using your Novolin<sup>®</sup> R 10 mL vial and each time you get a refill. You should read the instructions in this manual even if you have used an insulin 10 mL vial before. There may be new information.</paragraph>
+                  <paragraph>Before starting, gather all of the supplies that you will need to use for preparing and giving your insulin injection.</paragraph>
+                  <paragraph>Never re-use syringes and needles. </paragraph>
+                  <paragraph>
+                     <content styleCode="bold">How should I use the Novolin R vial? </content>
+                  </paragraph>
+                  <paragraph>1. Check to make sure that you have the correct type of insulin.  This is especially important if you use different types of insulin.</paragraph>
+                  <paragraph>2. Look at the vial and the insulin.  The insulin should be clear and colorless.  The tamper-resistant cap should be in place before the first use.  If the cap had been removed before your first use of the vial, or if the insulin is cloudy, colored, or contains any particles, do not use it and call Novo Nordisk at 1-800-727-6500.</paragraph>
+                  <paragraph>3. Wash your hands with soap and water.  Clean your injection site with an alcohol swab and let the injection site dry before you inject.  Talk with your healthcare provider about how to rotate injection sites and how to give an injection.</paragraph>
+                  <paragraph>4. If you are using a new vial, pull off the tamper-resistant cap. </paragraph>
+                  <renderMultiMedia ID="id1490292783" referencedObject="F7D440DD-EA16-4C33-8A21-39BCB6B762CC"/>
+                  <paragraph>Wipe the rubber stopper with an alcohol swab.</paragraph>
+                  <renderMultiMedia ID="id903801225" referencedObject="ID_8e1a4e6b-6071-4c24-bc73-6e98dbec4ccf"/>
+                  <paragraph>5. Do not roll or shake the vial.  Shaking right before the dose is drawn into the syringe may cause bubbles or foam. This can cause you to draw up the wrong dose of insulin.</paragraph>
+                  <paragraph>6. Pull back the plunger on the syringe until the black tip reaches the marking for the number of units you will inject.</paragraph>
+                  <renderMultiMedia ID="id-1418783007" referencedObject="ID_606f1d3a-1c06-4ce2-be2a-800d0cc8329d"/>
+                  <paragraph>7. Push the needle through the rubber stopper of the vial. </paragraph>
+                  <renderMultiMedia ID="id-195239432" referencedObject="ID_0f8e6450-2069-4a24-8896-71190b905af4"/>
+                  <paragraph>8. Push the plunger all the way in to force air into the vial.</paragraph>
+                  <renderMultiMedia ID="id1629195937" referencedObject="F36542E8-50CA-4033-A960-2B804F3F5CA4"/>
+                  <paragraph>9. Turn the vial and syringe upside down and slowly pull the plunger back to a few units beyond the correct dose. </paragraph>
+                  <renderMultiMedia ID="id376135930" referencedObject="ID_142740fe-5507-4571-b325-6898686c169d"/>
+                  <paragraph>10. If there are any air bubbles, tap the syringe gently with your finger to raise the air bubbles to the top.  Then slowly push the plunger to the marking for your correct dose.  This process should move any air bubbles present in the syringe back into the vial. </paragraph>
+                  <renderMultiMedia ID="id-1352795847" referencedObject="ID_18d55e2e-45ec-4ec6-a945-fe682b0b3a82"/>
+                  <paragraph>11. Check to make sure you have the right dose of Novolin R in the syringe.</paragraph>
+                  <paragraph>12. Pull the syringe out of the vial’s rubber stopper. </paragraph>
+                  <paragraph>13. Novolin R can be injected under the skin (subcutaneously) of your stomach area, buttocks, upper legs (thighs), or upper arms. Change (rotate) your injection sites within the area you choose for each dose to reduce your risk of getting lipodystrophy (pits in skin or thickened skin) and localized cutaneous amyloidosis (skin with lumps) at the injection sites. For each injection, change (rotate) your injection site within the area of skin that you use. Do not use the same injection site for reach injection. Do not inject where the skin has pits, is thickened, or has lumps. Do not inject where the skin is tender, bruised, scaly or hard, or into scars or damaged skin. Your healthcare provider should tell you if you need to pinch the skin before and while inserting the needle.  This can vary from patient to patient so it is important to ask your healthcare provider if you did not receive instructions on pinching the skin. Insert the needle into the skin.  Press the plunger of the syringe to inject the insulin. When you are finished injecting the insulin, pull the needle out of your skin. You may see a drop of Novolin R at the needle tip.  This is normal and has no effect on the dose you just received.  If you see blood after you take the needle out of your skin, press the injection site lightly with a piece of gauze or an alcohol wipe.  <content styleCode="bold">Do not rub the area.</content>
+                  </paragraph>
+                  <renderMultiMedia ID="id1533762806" referencedObject="ID_663dd7a6-0f2e-4ae0-9171-ddced589e579"/>
+                  <paragraph>14. After your injection, do not recap the needle. Place used syringes, needles and used insulin vials in a disposable puncture-resistant sharps container, or some type of hard plastic or metal container with a screw on cap such as a detergent bottle or coffee can.</paragraph>
+                  <paragraph>15. Ask your healthcare provider about the right way to throw away used syringes and needles.  There may be state or local laws about the right way to throw away used syringes and needles. Do not throw away used needles and syringes in household trash or recycle.</paragraph>
+                  <paragraph>
+                     <content styleCode="bold">How should I mix Novolin R with Novolin N? </content>
+                  </paragraph>
+                  <paragraph>Different insulins should be mixed only under instruction from a healthcare provider. <content styleCode="bold">Do not mix Novolin R with any other type of insulin except Novolin N.</content> Novolin R should be mixed with Novolin N right before use.  When you are mixing Novolin R insulin with Novolin N, always <content styleCode="bold">draw the Novolin R (clear) insulin into the syringe first. </content>
+                  </paragraph>
+                  <paragraph>1. Add together the total number of units of Novolin N and Novolin R that you need to inject.  Your total dose of medicine to inject will be the amount of Novolin N and Novolin R in the syringe after drawing up both insulins. For example, if you need 5 units of Novolin N and 2 units of Novolin R, the total dose of insulin in the syringe would be 7 units.</paragraph>
+                  <paragraph>
+                     <content styleCode="bold">Preparing your Novolin N and Novolin R insulins for injection:</content>
+                  </paragraph>
+                  <paragraph>2. Roll the Novolin N vial between your hands until all of the liquid in the vial is cloudy.</paragraph>
+                  <paragraph>3. Pull the plunger of the syringe down so that the dark end is lined up to the number of units needed for your Novolin N.  This will draw into the syringe the same amount of air as the Novolin N dose needed. </paragraph>
+                  <paragraph>4. Put the needle through the rubber stopper of the cloudy Novolin N bottle. After you inject the air into the Novolin N vial, remove the needle from the vial but do not withdraw any of the Novolin N insulin.  Putting air in the bottle makes it easier to draw the insulin out of the bottle.</paragraph>
+                  <paragraph>5. Pull the plunger of the syringe down to the number of units needed for your Novolin R insulin.  After you draw the air into the syringe, inject the air into the Novolin R vial.  </paragraph>
+                  <paragraph>
+                     <content styleCode="bold">Drawing up and mixing your Novolin N and Novolin R insulins for injection:</content>
+                  </paragraph>
+                  <paragraph>6. With the needle in place, turn the clear insulin vial of Novolin R upside down and slowly pull the plunger back to a few units beyond the right dose of Novolin R. The tip of the needle must be in the Novolin R liquid to get the full dose and not an air dose.</paragraph>
+                  <paragraph>7. Check the syringe for air bubbles. If you see air bubbles, tap the syringe gently with your finger to raise the air bubbles to the top.  Then slowly push the plunger to the marking for your correct dose. This process should move any air bubbles in the syringe back into the vial.</paragraph>
+                  <paragraph>8. After withdrawing the needle from the Novolin R vial, insert the needle into the Novolin N vial. </paragraph>
+                  <paragraph>9. Turn the Novolin N vial upside down with the syringe and needle still in the vial. Slowly pull the plunger back to withdraw your Novolin N dose.</paragraph>
+                  <paragraph>
+                     <content styleCode="bold">Remember the total dose of medicine in the syringe should be your total dose of Novolin N and Novolin R insulins. (See Step 1 under “How should I mix Novolin R with Novolin N?”)</content>
+                  </paragraph>
+                  <paragraph>10.  Inject your insulin right away otherwise it might not work properly.</paragraph>
+                  <paragraph>
+                     <content styleCode="bold">How should I store Novolin<sup>®</sup> R?</content>
+                  </paragraph>
+                  <list listType="unordered">
+                     <item>
+                        <caption>•</caption>
+                        <content styleCode="bold">Do not</content> freeze Novolin R.  <content styleCode="bold">Do not</content> use Novolin R if it has been frozen.</item>
+                     <item>
+                        <caption>•</caption>Keep Novolin R away from heat or light.</item>
+                     <item>
+                        <caption>•</caption>
+                        <content styleCode="bold">All unopened vials:</content>
+                     </item>
+                     <item>
+                        <caption>o</caption>Store unopened Novolin R vials in the refrigerator at 36<sup>°</sup>F to 46<sup>°</sup>F (2<sup>°</sup>C to 8<sup>°</sup>C).  </item>
+                     <item>
+                        <caption>o</caption>Unopened vials may be used until the expiration date printed on the label, if they have been stored in the refrigerator.  </item>
+                     <item>
+                        <caption>o</caption>Unopened vials should be thrown away after 42 days, if they are stored at room temperature up to 77<sup>°</sup>F (25<sup>°</sup>C).</item>
+                     <item>
+                        <caption>•</caption>
+                        <content styleCode="bold">After vials have been opened:</content>
+                     </item>
+                     <item>
+                        <caption>o</caption>Opened Novolin R vials can be stored at room temperature up to 77<sup>°</sup>F (25<sup>°</sup>C). Do not refrigerate.</item>
+                     <item>
+                        <caption>o</caption>Throw away all opened Novolin R vials after 42 days, even if they still have insulin left in them.</item>
+                  </list>
+                  <paragraph>This Patient Instructions for Use has been approved by the Food and Drug Administration.</paragraph>
+                  <paragraph>Manufactured by:</paragraph>
+                  <paragraph>Novo Nordisk Inc.</paragraph>
+                  <paragraph>800 Scudders Mill Road</paragraph>
+                  <paragraph>Plainsboro, New Jersey 08536</paragraph>
+                  <paragraph>1-800-727-6500</paragraph>
+                  <paragraph>U.S. License Number 1261</paragraph>
+                  <paragraph>Revised:  11/2022</paragraph>
+                  <paragraph>
+                     <content styleCode="bold">INSTRUCTIONS FOR USE</content>
+                  </paragraph>
+                  <paragraph>
+                     <content styleCode="bold">Novolin<sup>®</sup> R FlexPen<sup>®</sup>
+                     </content>
+                  </paragraph>
+                  <paragraph>(insulin human)</paragraph>
+                  <paragraph>injection, for subcutaneous use</paragraph>
+                  <paragraph>
+                     <content styleCode="bold">Introduction</content>
+                  </paragraph>
+                  <paragraph>Please read the following instructions carefully before using your Novolin R FlexPen.</paragraph>
+                  <paragraph>
+                     <content styleCode="bold">Do not share your Novolin R FlexPen with other people, even if the needle has been changed. You may give other people a serious infection, or get a serious infection from them.</content>
+                  </paragraph>
+                  <paragraph>Novolin R FlexPen is a disposable, single-patient-use, dial-a-dose insulin pen.  You can select doses from 1 to 60 units in increments of 1 unit.  Novolin R FlexPen is designed to be used with NovoFine, NovoFine Plus or NovoTwist needles.</paragraph>
+                  <paragraph>
+                     <renderMultiMedia ID="id-1565329875" referencedObject="E1F48725-24C9-4359-97D7-F64BBF30BB25"/>
+                     <content styleCode="bold">People who are blind or have vision problems should not use Novolin R FlexPen without help from a person trained to use Novolin R FlexPen.</content>
+                  </paragraph>
+                  <paragraph>
+                     <content styleCode="bold">Getting ready</content>
+                  </paragraph>
+                  <paragraph>Make sure you have the following items:</paragraph>
+                  <list listType="unordered">
+                     <item>
+                        <caption>•</caption>Novolin R FlexPen</item>
+                     <item>
+                        <caption>•</caption>New NovoFine, NovoFine Plus or NovoTwist needle</item>
+                     <item>
+                        <caption>•</caption>Alcohol swab</item>
+                     <item>
+                        <caption>•</caption>Gauze pad</item>
+                  </list>
+                  <renderMultiMedia ID="id-2031950531" referencedObject="D5EAF7B3-5777-40C5-B932-366783740DE9"/>
+                  <renderMultiMedia ID="id-758829519" referencedObject="ID_98ecffe0-c9cb-4bfb-b568-232fd6527646"/>
+                  <paragraph>
+                     <content styleCode="bold">Preparing your Novolin R FlexPen </content>
+                  </paragraph>
+                  <paragraph>Wash your hands with soap and water.  Before you start to prepare your injection, check the label to make sure that you are taking the right type of insulin.  This is especially important if you take more than 1 type of insulin.  Novolin R should look clear and colorless. Do not use your Novolin R FlexPen if the liquid contains particles or is colored.</paragraph>
+                  <paragraph>
+                     <content styleCode="bold">A.</content> Pull off the pen cap (see diagram A).</paragraph>
+                  <paragraph>Wipe the rubber stopper with an alcohol swab.</paragraph>
+                  <renderMultiMedia ID="id1835717494" referencedObject="ID_972fad3c-b7d0-45e8-a315-c833175cf32f"/>
+                  <paragraph>
+                     <content styleCode="bold">Attaching the needle</content>
+                  </paragraph>
+                  <paragraph>
+                     <content styleCode="bold">B.</content> Remove the protective tab from a disposable needle.</paragraph>
+                  <paragraph>Screw the needle tightly onto your Novolin R FlexPen.  It is important that the needle is put on straight (see diagram B).  </paragraph>
+                  <paragraph>Never place a disposable needle on your Novolin R FlexPen until you are ready to take your injection.</paragraph>
+                  <renderMultiMedia ID="id-788046977" referencedObject="D018E85E-7F7B-4D33-8CD8-09247511DB2F"/>
+                  <paragraph>
+                     <content styleCode="bold">C.</content> Pull off the big outer needle cap (see diagram C).</paragraph>
+                  <renderMultiMedia ID="id2024051100" referencedObject="CC0D65BF-FF98-44F2-B9F9-B31D0396B0A8"/>
+                  <paragraph>
+                     <content styleCode="bold">D.</content> Pull off the inner needle cap and dispose of it (see diagram D).</paragraph>
+                  <renderMultiMedia ID="id1642527308" referencedObject="ID_6ec85a7d-f29c-45c5-9f84-d5705b9523f5"/>
+                  <paragraph>
+                     <renderMultiMedia ID="id-1589386968" referencedObject="ID_69ac0609-aa92-49e5-a354-3e3a438240bf"/>  Always use a new needle for each injection to help ensure sterility and prevent blocked needles. Do not reuse or share your needles with other people. You may give other people a serious infection, or get a serious infection from them.</paragraph>
+                  <paragraph>
+                     <renderMultiMedia ID="id530617608" referencedObject="ID_7db2e539-c8f6-45ca-860b-8f1a375ffe8b"/>  Be careful not to bend or damage the needle before use.</paragraph>
+                  <paragraph>
+                     <renderMultiMedia ID="id-1602487182" referencedObject="ID_8b1365e8-4710-4b97-a4b0-2c8210844f9d"/>  To reduce the risk of unexpected needle sticks, <content styleCode="bold">never put the inner needle cap back on the needle</content>.</paragraph>
+                  <paragraph>
+                     <content styleCode="bold">Giving the airshot before each injection </content>
+                  </paragraph>
+                  <paragraph>Before each injection small amounts of air may collect in the cartridge during normal use.  To avoid injecting air and to make sure you take the right dose of insulin:</paragraph>
+                  <paragraph>
+                     <content styleCode="bold">E.</content> Turn the dose selector to select 2 units (see diagram E).</paragraph>
+                  <renderMultiMedia ID="id170540988" referencedObject="ID_423347c7-4b19-4e72-9bbb-5d2b751211b0"/>
+                  <paragraph>
+                     <content styleCode="bold">F.</content> Hold your Novolin R FlexPen with the needle pointing up. Tap the cartridge gently with your finger a few times to make any air bubbles collect at the top of the cartridge (see diagram F).</paragraph>
+                  <renderMultiMedia ID="id1449968426" referencedObject="ID_73a83802-96f3-48a1-bc11-341b43baec2d"/>
+                  <paragraph>
+                     <content styleCode="bold">G. </content>Keep the needle pointing upwards, press the push-button all the way in (see diagram G).  The dose selector returns to 0.</paragraph>
+                  <list listType="unordered">
+                     <item>
+                        <caption> </caption>A drop of insulin should appear at the needle tip.  If not, change the needle and repeat the procedure no more than 6 times.  </item>
+                     <item>
+                        <caption> </caption>If you do not see a drop of insulin after 6 times, do not use the Novolin R FlexPen and contact Novo Nordisk at 1-800-727-6500.  </item>
+                     <item>
+                        <caption> </caption>A small air bubble may remain at the needle tip, but it will not be injected.</item>
+                     <item>
+                        <caption> </caption>
+                        <renderMultiMedia ID="id26143912" referencedObject="F71C398A-0E9D-4EB4-AA1A-A87CC3C62583"/>
+                     </item>
+                  </list>
+                  <paragraph>
+                     <content styleCode="bold">Selecting your dose</content>
+                  </paragraph>
+                  <paragraph>Check and make sure that the dose selector is set at 0.</paragraph>
+                  <paragraph>
+                     <content styleCode="bold">H.</content> Turn the dose selector to the number of units you need to inject.  The pointer should line up with your dose.</paragraph>
+                  <paragraph>The dose can be corrected either up or down by turning the dose selector in either direction until the correct dose lines up with the pointer (see diagram H).  When turning the dose selector, be careful not to press the push-button as insulin will come out.  </paragraph>
+                  <paragraph>You cannot select a dose larger than the number of units left in the cartridge.  </paragraph>
+                  <paragraph>You will hear a click for every single unit dialed.  Do not set the dose by counting the number of clicks you hear.</paragraph>
+                  <paragraph>
+                     <renderMultiMedia ID="id1446494760" referencedObject="ID_2a5b0456-c92a-4b32-b0fe-d69d317c1aeb"/> Do not use the cartridge scale printed on the cartridge to measure your dose of insulin.</paragraph>
+                  <renderMultiMedia ID="id-829600579" referencedObject="CDDBE32B-0E7C-45F6-B1F2-2B1568790C3C"/>
+                  <paragraph>
+                     <content styleCode="bold">Giving the injection</content>
+                  </paragraph>
+                  <paragraph>Give the injection exactly as shown to you by your healthcare provider.  Your healthcare provider should tell you if you need to pinch the skin before injecting. Wipe the skin with an alcohol swab and let the area dry.</paragraph>
+                  <paragraph>Novolin R can be injected under the skin (subcutaneously) of your stomach area, buttocks, upper legs (thighs), or upper arms.</paragraph>
+                  <paragraph>Change (rotate) your injection sites within the area you choose for each dose to reduce your risk of getting lipodystrophy (pits in skin or thickened skin) and localized cutaneous amyloidosis (skin with lumps) at the injection sites. <content styleCode="bold">Do not</content> use the same injection site for each injection. <content styleCode="bold">Do not</content> inject where the skin has pits, is thickened, or has lumps. <content styleCode="bold">Do not</content> inject where the skin is tender, bruised, scaly or hard, or into scars or damaged skin.</paragraph>
+                  <paragraph>
+                     <content styleCode="bold">I.</content> Insert the needle into your skin.</paragraph>
+                  <list listType="unordered">
+                     <item>
+                        <caption> </caption>Inject the dose by pressing the push-button all the way in until the 0 lines up with the pointer (see diagram I).  Be careful only to push the button when injecting.</item>
+                     <item>
+                        <caption> </caption>Turning the dose selector will not inject insulin.</item>
+                  </list>
+                  <renderMultiMedia ID="id909352571" referencedObject="FF806299-1AB0-498F-99DC-19B5D1E2A89F"/>
+                  <paragraph>
+                     <content styleCode="bold">J.</content> Keep the needle in the skin for at least 6 seconds, and keep the push-button pressed all the way in until the needle has been pulled out from the skin (see diagram J).  This will make sure that the full dose has been given.</paragraph>
+                  <list listType="unordered">
+                     <item>
+                        <caption> </caption>You may see a drop of insulin at the needle tip.  This is normal and has no effect on the dose you just received.  If blood appears after you take the needle out of your skin, press the injection site lightly with a gauze pad or an alcohol swab.  <content styleCode="bold">Do not rub the area.</content>
+                     </item>
+                  </list>
+                  <renderMultiMedia ID="id779225654" referencedObject="F89C6029-192B-41D8-8D49-408DC6403125"/>
+                  <paragraph>
+                     <content styleCode="bold">After the injection</content>
+                  </paragraph>
+                  <paragraph>
+                     <content styleCode="bold">Do not recap the needle.</content>  Recapping can lead to a needle stick injury.  Remove the needle from the Novolin R FlexPen after each injection and dispose of it.  This helps to prevent infection, leakage of insulin, and will help to make sure you inject the right dose of insulin.</paragraph>
+                  <paragraph>If you do not have a sharps container, carefully slip the needle into the outer needle cap. Safely remove the needle and throw it away as soon as you can.</paragraph>
+                  <list listType="unordered">
+                     <item>
+                        <caption>•</caption>The used Novolin R FlexPen may be thrown away in your household trash after you have removed the needle.</item>
+                     <item>
+                        <caption>•</caption>Put your used needles in a FDA-cleared sharps disposal container right away after use. Do not throw away (dispose of) loose needles in your household trash.</item>
+                     <item>
+                        <caption>•</caption>If you do not have a FDA-cleared sharps disposal container, you may use a household container that is:</item>
+                     <item>
+                        <caption>o</caption>made of a heavy-duty plastic</item>
+                     <item>
+                        <caption>o</caption>can be closed with a tight-fitting, puncture-resistant lid, without sharps being able to come out</item>
+                     <item>
+                        <caption>o</caption>upright and stable during use</item>
+                     <item>
+                        <caption>o</caption>leak-resistant</item>
+                     <item>
+                        <caption>o</caption>properly labeled to warn of hazardous waste inside the container</item>
+                     <item>
+                        <caption>•</caption>When your sharps disposal container is almost full, you will need to follow your community guidelines for the right way to dispose of your sharps disposal container. There may be state or local laws about how you should throw away used needles and syringes. For more information about safe sharps disposal, and for specific information about sharps disposal in the state that you live in, go to the FDA’s website at: <linkHtml href="http://www.fda.gov/safesharpsdisposal">http://www.fda.gov/safesharpsdisposal</linkHtml>.<paragraph>Do not dispose of your used sharps disposal container in your household trash unless your community guidelines permit this. Do not recycle your used sharps disposal container.</paragraph>
+                     </item>
+                     <item>
+                        <caption>•</caption>When there is not enough medicine left in your Novolin R FlexPen for your prescribed dose, the Novolin R FlexPen may be thrown away in your household trash after you have removed the needle.  The Novolin R FlexPen prevents the cartridge from being completely emptied.  It is designed to deliver 300 units.</item>
+                  </list>
+                  <paragraph>
+                     <content styleCode="bold">K.</content> Put the pen cap on the Novolin R FlexPen and store the Novolin R FlexPen without the needle attached (see diagram K).  Storing without the needle attached helps prevent leaking, blocking of the needle, and air from entering the Pen.</paragraph>
+                  <renderMultiMedia ID="id353229889" referencedObject="ID_0dd8fb7e-653c-4f51-9a77-f6fc078b233f"/>
+                  <paragraph>
+                     <content styleCode="bold">How should I store Novolin R FlexPen?</content>
+                  </paragraph>
+                  <list listType="unordered">
+                     <item>
+                        <caption>•</caption>
+                        <content styleCode="bold">Do not</content> freeze Novolin R.  <content styleCode="bold">Do not</content> use Novolin R if it has been frozen.</item>
+                     <item>
+                        <caption>•</caption>Keep Novolin R away from heat and light.</item>
+                     <item>
+                        <caption>•</caption>
+                        <content styleCode="bold">Until first use: </content>
+                     </item>
+                     <item>
+                        <caption>o</caption>Store unused Novolin R FlexPen in the refrigerator at 36°F to 46°F (2°C to 8°C).</item>
+                     <item>
+                        <caption>o</caption>Unused Novolin R FlexPen may be used until the expiration date printed on the label, if kept in the refrigerator at 36°F to 46°F (2°C to 8°C).</item>
+                     <item>
+                        <caption>o</caption>Unused Novolin R FlexPen stored at room temperature should be thrown away after 28 days.</item>
+                     <item>
+                        <caption>•</caption>
+                        <content styleCode="bold">In-use: </content>
+                     </item>
+                     <item>
+                        <caption>o</caption>Store the Novolin R FlexPen you are currently using out of the refrigerator at room temperature up to 86°F (30°C) for up to 28 days.</item>
+                     <item>
+                        <caption>o</caption>The Novolin R FlexPen you are using should be thrown away after 28 days, even if it still has insulin left in it.</item>
+                     <item>
+                        <caption>o</caption>Store the Novolin R FlexPen without the needle attached.</item>
+                  </list>
+                  <paragraph>
+                     <content styleCode="bold">Maintenance</content>
+                  </paragraph>
+                  <paragraph>For the safe and proper use of your Novolin R FlexPen be sure to handle it with care.  Avoid dropping your Novolin R FlexPen as it may damage it.  If you are concerned that your Novolin R FlexPen is damaged, use a new one.  You can clean the outside of your Novolin R FlexPen by wiping it with a damp cloth.  Do not soak or wash your Novolin R FlexPen as it may damage it.  Do not refill your Novolin R FlexPen.</paragraph>
+                  <paragraph>
+                     <renderMultiMedia ID="id300966589" referencedObject="FCBF2B4C-CB82-4D1D-9642-B1E78EA0454F"/>Remove the needle from Novolin R FlexPen after each injection. This helps to ensure sterility, prevent leakage of insulin, and will help to make sure you inject the right dose of insulin for future injections.</paragraph>
+                  <paragraph>
+                     <renderMultiMedia ID="id888083549" referencedObject="ID_3267c0b3-eca6-4c9c-bc63-7726da976bf1"/>Be careful when handling used needles to avoid needle sticks and transfer of infectious diseases.</paragraph>
+                  <paragraph>
+                     <renderMultiMedia ID="id1957446252" referencedObject="A067585A-6975-4DBE-A1E8-4A5154D9BA69"/>Keep your Novolin R FlexPen and needles out of the reach of children.</paragraph>
+                  <paragraph>
+                     <renderMultiMedia ID="id-2064628170" referencedObject="ID_5fdc0752-bb21-4166-b897-bace2e0488fe"/>Use Novolin R FlexPen as directed to treat your diabetes.</paragraph>
+                  <paragraph>
+                     <renderMultiMedia ID="id-898670824" referencedObject="ID_15183489-045d-463e-88ab-0fa7a2330b83"/>
+                     <content styleCode="bold">Do not</content> share your Novolin R FlexPen or needles with other people. You may give other people a serious infection, or get a serious infection from them.</paragraph>
+                  <paragraph>
+                     <renderMultiMedia ID="id1695571422" referencedObject="ID_71c7ae14-dca9-45da-b4a2-35d348394f33"/>Always use a new needle for each injection.</paragraph>
+                  <paragraph>
+                     <renderMultiMedia ID="id1432708212" referencedObject="C7439553-2668-4DDB-865F-97096E8558D5"/>Novo Nordisk is not responsible for harm due to using this insulin pen with products not recommended by Novo Nordisk.</paragraph>
+                  <paragraph>
+                     <renderMultiMedia ID="id141931640" referencedObject="B98A3C85-03C6-4958-AADE-C11EAACFA084"/>As a precautionary measure, always carry a spare insulin delivery device in case your Novolin R FlexPen is lost or damaged.</paragraph>
+                  <paragraph>
+                     <renderMultiMedia ID="id-1147817632" referencedObject="E24589B5-6A90-407B-96D3-07FF4DDC1852"/>Remember to keep the disposable Novolin R FlexPen with you.  Do not leave it in a car or other location where it can get too hot or too cold.</paragraph>
+                  <paragraph>This Instructions for Use has been approved by the U.S. Food and Drug Administration.</paragraph>
+                  <paragraph>
+                     <content styleCode="bold">Manufactured by:</content>
+                  </paragraph>
+                  <paragraph>Novo Nordisk Inc. </paragraph>
+                  <paragraph>800 Scudders Mill Road</paragraph>
+                  <paragraph>Plainsboro, New Jersey 08536</paragraph>
+                  <paragraph>1-800-727-6500</paragraph>
+                  <paragraph>U.S. License Number 1261</paragraph>
+                  <paragraph>Revised: 11/2022</paragraph>
+               </text>
+               <effectiveTime value="20221123"/>
+               <component>
+                  <observationMedia ID="F7D440DD-EA16-4C33-8A21-39BCB6B762CC">
+                     <text>Pull off tamper resistant cap</text>
+                     <value mediaType="image/jpeg" xsi:type="ED">
+                        <reference value="image-01.jpg"/>
+                     </value>
+                  </observationMedia>
+               </component>
+               <component>
+                  <observationMedia ID="ID_8e1a4e6b-6071-4c24-bc73-6e98dbec4ccf">
+                     <text>Wipe the rubber stopper with an alcohol swab</text>
+                     <value mediaType="image/jpeg" xsi:type="ED">
+                        <reference value="image-02.jpg"/>
+                     </value>
+                  </observationMedia>
+               </component>
+               <component>
+                  <observationMedia ID="ID_606f1d3a-1c06-4ce2-be2a-800d0cc8329d">
+                     <text>Pull back the plunger</text>
+                     <value mediaType="image/jpeg" xsi:type="ED">
+                        <reference value="image-03.jpg"/>
+                     </value>
+                  </observationMedia>
+               </component>
+               <component>
+                  <observationMedia ID="ID_0f8e6450-2069-4a24-8896-71190b905af4">
+                     <text>Push the needle through the rubber stopper of the vial</text>
+                     <value mediaType="image/jpeg" xsi:type="ED">
+                        <reference value="image-04.jpg"/>
+                     </value>
+                  </observationMedia>
+               </component>
+               <component>
+                  <observationMedia ID="F36542E8-50CA-4033-A960-2B804F3F5CA4">
+                     <text>Push the plunger all the way in</text>
+                     <value mediaType="image/jpeg" xsi:type="ED">
+                        <reference value="image-05.jpg"/>
+                     </value>
+                  </observationMedia>
+               </component>
+               <component>
+                  <observationMedia ID="ID_142740fe-5507-4571-b325-6898686c169d">
+                     <text>Turn the vial and syringe up and down</text>
+                     <value mediaType="image/jpeg" xsi:type="ED">
+                        <reference value="image-06.jpg"/>
+                     </value>
+                  </observationMedia>
+               </component>
+               <component>
+                  <observationMedia ID="ID_18d55e2e-45ec-4ec6-a945-fe682b0b3a82">
+                     <text>Tap the syringe gently</text>
+                     <value mediaType="image/jpeg" xsi:type="ED">
+                        <reference value="image-07.jpg"/>
+                     </value>
+                  </observationMedia>
+               </component>
+               <component>
+                  <observationMedia ID="ID_663dd7a6-0f2e-4ae0-9171-ddced589e579">
+                     <text>Press the plunger of the syringe to inject the insulin</text>
+                     <value mediaType="image/jpeg" xsi:type="ED">
+                        <reference value="image-08.jpg"/>
+                     </value>
+                  </observationMedia>
+               </component>
+               <component>
+                  <observationMedia ID="E1F48725-24C9-4359-97D7-F64BBF30BB25">
+                     <text>Exclamation point.</text>
+                     <value mediaType="image/jpeg" xsi:type="ED">
+                        <reference value="image-09.jpg"/>
+                     </value>
+                  </observationMedia>
+               </component>
+               <component>
+                  <observationMedia ID="D5EAF7B3-5777-40C5-B932-366783740DE9">
+                     <text>FlexPen IFU 1</text>
+                     <value mediaType="image/jpeg" xsi:type="ED">
+                        <reference value="image-10.jpg"/>
+                     </value>
+                  </observationMedia>
+               </component>
+               <component>
+                  <observationMedia ID="ID_98ecffe0-c9cb-4bfb-b568-232fd6527646">
+                     <text>FlexPen IFU 2</text>
+                     <value mediaType="image/jpeg" xsi:type="ED">
+                        <reference value="image-11.jpg"/>
+                     </value>
+                  </observationMedia>
+               </component>
+               <component>
+                  <observationMedia ID="ID_972fad3c-b7d0-45e8-a315-c833175cf32f">
+                     <text>Pull off pen cap.</text>
+                     <value mediaType="image/jpeg" xsi:type="ED">
+                        <reference value="image-12.jpg"/>
+                     </value>
+                  </observationMedia>
+               </component>
+               <component>
+                  <observationMedia ID="D018E85E-7F7B-4D33-8CD8-09247511DB2F">
+                     <text>FlexPen IFU B</text>
+                     <value mediaType="image/jpeg" xsi:type="ED">
+                        <reference value="image-13.jpg"/>
+                     </value>
+                  </observationMedia>
+               </component>
+               <component>
+                  <observationMedia ID="CC0D65BF-FF98-44F2-B9F9-B31D0396B0A8">
+                     <text>FlexPen IFU C</text>
+                     <value mediaType="image/jpeg" xsi:type="ED">
+                        <reference value="image-14.jpg"/>
+                     </value>
+                  </observationMedia>
+               </component>
+               <component>
+                  <observationMedia ID="ID_6ec85a7d-f29c-45c5-9f84-d5705b9523f5">
+                     <text>FlexPen IFU D</text>
+                     <value mediaType="image/jpeg" xsi:type="ED">
+                        <reference value="image-15.jpg"/>
+                     </value>
+                  </observationMedia>
+               </component>
+               <component>
+                  <observationMedia ID="ID_69ac0609-aa92-49e5-a354-3e3a438240bf">
+                     <text>Exclamation point</text>
+                     <value mediaType="image/jpeg" xsi:type="ED">
+                        <reference value="image-16.jpg"/>
+                     </value>
+                  </observationMedia>
+               </component>
+               <component>
+                  <observationMedia ID="ID_7db2e539-c8f6-45ca-860b-8f1a375ffe8b">
+                     <text>Exclamation point</text>
+                     <value mediaType="image/jpeg" xsi:type="ED">
+                        <reference value="image-17.jpg"/>
+                     </value>
+                  </observationMedia>
+               </component>
+               <component>
+                  <observationMedia ID="ID_8b1365e8-4710-4b97-a4b0-2c8210844f9d">
+                     <text>Exclamation point</text>
+                     <value mediaType="image/jpeg" xsi:type="ED">
+                        <reference value="image-19.jpg"/>
+                     </value>
+                  </observationMedia>
+               </component>
+               <component>
+                  <observationMedia ID="ID_423347c7-4b19-4e72-9bbb-5d2b751211b0">
+                     <text>Select 2 units.</text>
+                     <value mediaType="image/jpeg" xsi:type="ED">
+                        <reference value="image-20.jpg"/>
+                     </value>
+                  </observationMedia>
+               </component>
+               <component>
+                  <observationMedia ID="ID_73a83802-96f3-48a1-bc11-341b43baec2d">
+                     <text>Tap the cartridge.</text>
+                     <value mediaType="image/jpeg" xsi:type="ED">
+                        <reference value="image-21.jpg"/>
+                     </value>
+                  </observationMedia>
+               </component>
+               <component>
+                  <observationMedia ID="F71C398A-0E9D-4EB4-AA1A-A87CC3C62583">
+                     <text>Keep the needle pointing upwards.</text>
+                     <value mediaType="image/jpeg" xsi:type="ED">
+                        <reference value="image-22.jpg"/>
+                     </value>
+                  </observationMedia>
+               </component>
+               <component>
+                  <observationMedia ID="ID_2a5b0456-c92a-4b32-b0fe-d69d317c1aeb">
+                     <text>Exclamation point</text>
+                     <value mediaType="image/jpeg" xsi:type="ED">
+                        <reference value="image-23.jpg"/>
+                     </value>
+                  </observationMedia>
+               </component>
+               <component>
+                  <observationMedia ID="CDDBE32B-0E7C-45F6-B1F2-2B1568790C3C">
+                     <text>Turn the dose selector.</text>
+                     <value mediaType="image/jpeg" xsi:type="ED">
+                        <reference value="image-24.jpg"/>
+                     </value>
+                  </observationMedia>
+               </component>
+               <component>
+                  <observationMedia ID="FF806299-1AB0-498F-99DC-19B5D1E2A89F">
+                     <text>Inject the dose.</text>
+                     <value mediaType="image/jpeg" xsi:type="ED">
+                        <reference value="image-25.jpg"/>
+                     </value>
+                  </observationMedia>
+               </component>
+               <component>
+                  <observationMedia ID="F89C6029-192B-41D8-8D49-408DC6403125">
+                     <text>Keep the needle in the skin for at least 6 seconds.</text>
+                     <value mediaType="image/jpeg" xsi:type="ED">
+                        <reference value="image-26.jpg"/>
+                     </value>
+                  </observationMedia>
+               </component>
+               <component>
+                  <observationMedia ID="ID_0dd8fb7e-653c-4f51-9a77-f6fc078b233f">
+                     <text>Put the pen cap on.</text>
+                     <value mediaType="image/jpeg" xsi:type="ED">
+                        <reference value="image-27.jpg"/>
+                     </value>
+                  </observationMedia>
+               </component>
+               <component>
+                  <observationMedia ID="FCBF2B4C-CB82-4D1D-9642-B1E78EA0454F">
+                     <text>Exclamation point</text>
+                     <value mediaType="image/jpeg" xsi:type="ED">
+                        <reference value="image-28.jpg"/>
+                     </value>
+                  </observationMedia>
+               </component>
+               <component>
+                  <observationMedia ID="ID_3267c0b3-eca6-4c9c-bc63-7726da976bf1">
+                     <text>Exclamation point</text>
+                     <value mediaType="image/jpeg" xsi:type="ED">
+                        <reference value="image-29.jpg"/>
+                     </value>
+                  </observationMedia>
+               </component>
+               <component>
+                  <observationMedia ID="A067585A-6975-4DBE-A1E8-4A5154D9BA69">
+                     <text>Exclamation point</text>
+                     <value mediaType="image/jpeg" xsi:type="ED">
+                        <reference value="image-30.jpg"/>
+                     </value>
+                  </observationMedia>
+               </component>
+               <component>
+                  <observationMedia ID="ID_5fdc0752-bb21-4166-b897-bace2e0488fe">
+                     <text>Exclamation point</text>
+                     <value mediaType="image/jpeg" xsi:type="ED">
+                        <reference value="image-31.jpg"/>
+                     </value>
+                  </observationMedia>
+               </component>
+               <component>
+                  <observationMedia ID="ID_15183489-045d-463e-88ab-0fa7a2330b83">
+                     <text>Exclamation point</text>
+                     <value mediaType="image/jpeg" xsi:type="ED">
+                        <reference value="image-32.jpg"/>
+                     </value>
+                  </observationMedia>
+               </component>
+               <component>
+                  <observationMedia ID="ID_71c7ae14-dca9-45da-b4a2-35d348394f33">
+                     <text>Exclamation point</text>
+                     <value mediaType="image/jpeg" xsi:type="ED">
+                        <reference value="image-33.jpg"/>
+                     </value>
+                  </observationMedia>
+               </component>
+               <component>
+                  <observationMedia ID="C7439553-2668-4DDB-865F-97096E8558D5">
+                     <text>Exclamation point</text>
+                     <value mediaType="image/jpeg" xsi:type="ED">
+                        <reference value="image-34.jpg"/>
+                     </value>
+                  </observationMedia>
+               </component>
+               <component>
+                  <observationMedia ID="B98A3C85-03C6-4958-AADE-C11EAACFA084">
+                     <text>Exclamation point</text>
+                     <value mediaType="image/jpeg" xsi:type="ED">
+                        <reference value="image-35.jpg"/>
+                     </value>
+                  </observationMedia>
+               </component>
+               <component>
+                  <observationMedia ID="E24589B5-6A90-407B-96D3-07FF4DDC1852">
+                     <text>Exclamation point</text>
+                     <value mediaType="image/jpeg" xsi:type="ED">
+                        <reference value="image-36.jpg"/>
+                     </value>
+                  </observationMedia>
+               </component>
+            </section>
+         </component>
+         <component>
+            <section ID="ID_a2533673-fb77-41dc-a1dc-0956abb10ada">
+               <id root="7bc2e2fe-0ae1-4744-8704-24f2b72c95ca"/>
+               <code code="51945-4" codeSystem="2.16.840.1.113883.6.1" displayName="PACKAGE LABEL.PRINCIPAL DISPLAY PANEL"/>
+               <title>PRINCIPAL DISPLAY PANEL – 10 mL Vial</title>
+               <text>
+                  <paragraph>NDC <content styleCode="bold">0169-1833-11</content>
+                  </paragraph>
+                  <paragraph>
+                     <content styleCode="bold">Novolin<sup>® </sup>R</content>
+                  </paragraph>
+                  <paragraph>(insulin human) injection<br/>
+                  </paragraph>
+                  <paragraph>
+                     <content styleCode="bold">100 units/mL (U-100)</content>
+                  </paragraph>
+                  <paragraph>
+                     <content styleCode="bold">For subcutaneous or intravenous use</content>
+                  </paragraph>
+                  <paragraph>
+                     <content styleCode="bold">10 mL multiple-dose vial</content>
+                  </paragraph>
+                  <paragraph>
+                     <content styleCode="bold">Novo Nordisk<sup>® </sup>
+                     </content>
+                  </paragraph>
+                  <renderMultiMedia ID="id-136951238" referencedObject="FE4FFDD8-82F8-4A6B-B6DB-403D3FDFC660"/>
+               </text>
+               <effectiveTime value="20221123"/>
+               <component>
+                  <observationMedia ID="FE4FFDD8-82F8-4A6B-B6DB-403D3FDFC660">
+                     <text>Image of Novolin R vial carton</text>
+                     <value mediaType="image/jpeg" xsi:type="ED">
+                        <reference value="image-18.jpg"/>
+                     </value>
+                  </observationMedia>
+               </component>
+            </section>
+         </component>
+         <component>
+            <section ID="ID_206d5857-6b33-43e0-a193-2711fd193118">
+               <id root="3e553bbd-fb7d-4259-9250-35e9efce7eb0"/>
+               <code code="51945-4" codeSystem="2.16.840.1.113883.6.1" displayName="PACKAGE LABEL.PRINCIPAL DISPLAY PANEL"/>
+               <title>Principal Display Panel – 10 mL Vial ReliOn </title>
+               <text>
+                  <paragraph>NDC <content styleCode="bold">0169-1833-02</content>
+                  </paragraph>
+                  <paragraph>
+                     <content styleCode="bold">Novolin<sup>®</sup>R</content>
+                  </paragraph>
+                  <paragraph>(insulin human) injection</paragraph>
+                  <paragraph>
+                     <content styleCode="bold">100 units/mL (U-100)</content>
+                  </paragraph>
+                  <paragraph>
+                     <content styleCode="bold">For subcutaneous or intravenous use</content>
+                  </paragraph>
+                  <paragraph>
+                     <content styleCode="bold">10 mL multiple-dose vial</content>
+                  </paragraph>
+                  <paragraph>
+                     <content styleCode="bold">ReliOn<sup>®</sup>
+                     </content>
+                  </paragraph>
+                  <renderMultiMedia ID="id-1498416458" referencedObject="ID_69ffd87c-09cd-4337-bcc2-9be260a84009"/>
+               </text>
+               <effectiveTime value="20221123"/>
+               <component>
+                  <observationMedia ID="ID_69ffd87c-09cd-4337-bcc2-9be260a84009">
+                     <text>Image of Novolin R vial carton - ReliOn</text>
+                     <value mediaType="image/jpeg" xsi:type="ED">
+                        <reference value="image-37.jpg"/>
+                     </value>
+                  </observationMedia>
+               </component>
+            </section>
+         </component>
+         <component>
+            <section ID="ID_7cc9c3dd-9f0c-465e-9c86-1f82e0c32384">
+               <id root="9076bfc6-8f2a-4a6d-81cf-1d962a97cf34"/>
+               <code code="51945-4" codeSystem="2.16.840.1.113883.6.1" displayName="PACKAGE LABEL.PRINCIPAL DISPLAY PANEL"/>
+               <title>PRINCIPAL DISPLAY PANEL - 3 mL FlexPen </title>
+               <text>
+                  <list listType="ordered">
+                     <item>
+                        <caption> </caption>NDC 0169-3003-15	List 300315</item>
+                  </list>
+                  <paragraph>
+                     <content styleCode="bold">Novolin<sup>®</sup>R</content>
+                  </paragraph>
+                  <paragraph>FlexPen<sup>®</sup>
+                  </paragraph>
+                  <paragraph>(insulin human) injection</paragraph>
+                  <paragraph>
+                     <content styleCode="bold">For Single Patient Use Only</content>
+                  </paragraph>
+                  <paragraph>
+                     <br/>100 units/mL (U-100)</paragraph>
+                  <paragraph>5 x 3 mL Prefilled Pens</paragraph>
+                  <paragraph>
+                     <content styleCode="bold">For subcutaneous use only</content>
+                  </paragraph>
+                  <paragraph>
+                     <content styleCode="bold">Recommended for use with NovoFine<sup>®</sup>, NovoFine<sup>®</sup>
+                     </content>
+                  </paragraph>
+                  <paragraph>
+                     <content styleCode="bold">Plus or NovoTwist<sup>®</sup> disposable needles.</content>
+                  </paragraph>
+                  <paragraph>
+                     <content styleCode="bold">Store unopened pens refrigerated at 36°F to 46°F</content>
+                  </paragraph>
+                  <paragraph>
+                     <content styleCode="bold">(2°C to 8°C) in the original carton to protect from</content>
+                  </paragraph>
+                  <paragraph>
+                     <content styleCode="bold">light until expiration date or first use.</content>
+                  </paragraph>
+                  <paragraph>
+                     <content styleCode="bold">Do not freeze. After first use, store at room</content>
+                  </paragraph>
+                  <paragraph>
+                     <content styleCode="bold">temperature (up to 86°F [30°C]),  discard after 28 days.</content>
+                  </paragraph>
+                  <paragraph>
+                     <content styleCode="bold">Dispense in this sealed carton.</content>
+                  </paragraph>
+                  <list listType="ordered">
+                     <item>
+                        <caption> </caption>
+                        <content styleCode="bold">R</content>
+                     </item>
+                  </list>
+                  <paragraph>novo nordisk<sup>®</sup>
+                  </paragraph>
+                  <renderMultiMedia ID="id-1930026506" referencedObject="BFFDDDED-1FCD-4051-9623-0444E8E51785"/>
+               </text>
+               <effectiveTime value="20221123"/>
+               <component>
+                  <observationMedia ID="BFFDDDED-1FCD-4051-9623-0444E8E51785">
+                     <text>Image of Novolin R FlexPen carton</text>
+                     <value mediaType="image/jpeg" xsi:type="ED">
+                        <reference value="image-38.jpg"/>
+                     </value>
+                  </observationMedia>
+               </component>
+            </section>
+         </component>
+         <component>
+            <section ID="ID_8fd998f8-5a10-4cfe-a494-6939e3aff0da">
+               <id root="4b533a07-19bc-4aa6-8a4c-ccbcba11f61e"/>
+               <code code="51945-4" codeSystem="2.16.840.1.113883.6.1" displayName="PACKAGE LABEL.PRINCIPAL DISPLAY PANEL"/>
+               <title>Principal Display Panel – 3 mL FlexPen ReliOn </title>
+               <text>
+                  <list listType="ordered">
+                     <item>
+                        <caption> </caption>NDC 0169-3003-25	List 300325</item>
+                  </list>
+                  <paragraph>
+                     <content styleCode="bold">Novolin<sup>® </sup>R</content>
+                  </paragraph>
+                  <paragraph>FlexPen<sup>®</sup>
+                  </paragraph>
+                  <paragraph>(insulin human) injection</paragraph>
+                  <paragraph>
+                     <content styleCode="bold">For Single Patient Use Only</content>
+                  </paragraph>
+                  <paragraph>100 units/mL (U-100)</paragraph>
+                  <paragraph>5 x 3 mL Prefilled Pens</paragraph>
+                  <paragraph>
+                     <content styleCode="bold">For subcutaneous use only</content>
+                  </paragraph>
+                  <paragraph>
+                     <content styleCode="bold">Recommended for use with NovoFine<sup>®</sup>, NovoFine<sup>®</sup>
+                     </content>
+                  </paragraph>
+                  <paragraph>
+                     <content styleCode="bold">Plus or NovoTwist<sup>®</sup> disposable needles.</content>
+                  </paragraph>
+                  <paragraph>
+                     <content styleCode="bold">Store unopened pens refrigerated at 36°F to 46°F</content>
+                  </paragraph>
+                  <paragraph>
+                     <content styleCode="bold">(2°C to 8°C) in the original carton to protect from</content>
+                  </paragraph>
+                  <paragraph>
+                     <content styleCode="bold">light until expiration date or first use.</content>
+                  </paragraph>
+                  <paragraph>
+                     <content styleCode="bold">Do not freeze. After first use, store pen at</content>
+                  </paragraph>
+                  <paragraph>
+                     <content styleCode="bold">room temperature (up to 86°F [30°C]), discard</content>
+                  </paragraph>
+                  <paragraph>
+                     <content styleCode="bold">after 28 days.</content>
+                  </paragraph>
+                  <paragraph>
+                     <content styleCode="bold">Dispense in this sealed carton.</content>
+                  </paragraph>
+                  <list listType="ordered">
+                     <item>
+                        <caption> </caption>
+                        <content styleCode="bold">R</content>
+                     </item>
+                  </list>
+                  <paragraph>ReliOn<sup>®</sup>
+                  </paragraph>
+                  <renderMultiMedia ID="id-1122531701" referencedObject="EDB5B06E-39F1-40A4-9461-B42E4E3F5A3A"/>
+               </text>
+               <effectiveTime value="20221123"/>
+               <component>
+                  <observationMedia ID="EDB5B06E-39F1-40A4-9461-B42E4E3F5A3A">
+                     <text>Image of Novolin R FlexPen carton - ReliOn</text>
+                     <value mediaType="image/jpeg" xsi:type="ED">
+                        <reference value="image-39.jpg"/>
+                     </value>
+                  </observationMedia>
+               </component>
+            </section>
+         </component>
+      </structuredBody>
+   </component>
+</document>
