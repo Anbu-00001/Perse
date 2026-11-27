@@ -2,7 +2,7 @@
 
 Perse checks the medicine storage numbers in Confluence pages against the FDA label, and dates every change from the label's own version history on DailyMed. For each number it says whether it is still right. If it is not, Perse says which label version changed it and when, which product form it applies to, and whether the error throws good medicine away or keeps medicine past its limit.
 
-The same check works on an answer an AI assistant gives. When we asked two AI models for fridge-chart lines, Perse caught Enbrel at 14 days (the label has said 30 since 2022) in both. In all, 23 of their numbers were wrong for the current label (4 of them Enbrel's).
+The same check works on an answer an AI assistant gives. When we asked two AI models for fridge-chart lines, Perse caught Enbrel syringes at 14 days in both (the label has said 30 for single-dose forms since 2022). In all, 23 of their numbers were wrong for the current label (4 of them Enbrel's).
 
 Clinics and pharmacies keep fridge charts, handling guides and policies in Confluence: "Enbrel prefilled syringe: room temperature up to 14 days." Those numbers come from the drug's label, and labels change. When they do, nothing tells the page. Perse reads the label's version history on DailyMed, so it can say "this was right until version 199 (July 2022)" rather than just "this is wrong".
 
@@ -50,7 +50,7 @@ For each wrong number Perse also says:
 
 **Atlassian MCP tools.** The same two checks are exposed through the Atlassian MCP server (`rovo:mcp`), so an outside agent can check a storage number before repeating it. `skills/perse-label-check/SKILL.md` tells such an agent how to use the answer: quote the label word for word, and never guess. Outside access is off until a site or organisation admin turns it on: in Atlassian Administration, **Apps > Sites > your site > Connected apps**, select Perse, open its details and turn on its tools. The endpoint is `https://mcp.atlassian.com/forge/c751eaef-f63f-4eb8-91d5-5c297643e384`. (Deployed; not yet called from an outside agent.)
 
-**Add a product.** Perse knows 46 products by brand and generic name (insulins, GLP-1s and biologics). A Confluence administrator can add another by finding its label on DailyMed. Perse reads the names from the label itself and records who added it. Removing a product stops checks of its numbers everywhere, so the overview also lists who removed which product and when.
+**Add a product.** Perse knows 46 products by brand and generic name (mostly insulins, GLP-1s and biologics, plus Xalatan and Lovenox). A Confluence administrator can add another by finding its label on DailyMed. Perse reads the names from the label itself and records who added it. Removing a product stops checks of its numbers everywhere, so the overview also lists who removed which product and when.
 
 **Tell the page's watchers.** One click posts a single comment, as the person who clicked, listing the out-of-date numbers and the label change behind each, so Confluence notifies everyone watching the page. Perse never comments on its own unless the site turns on the next setting.
 
