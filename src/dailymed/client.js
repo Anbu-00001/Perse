@@ -12,9 +12,23 @@ import { unzipSync, strFromU8 } from 'fflate';
 const BASE = 'https://dailymed.nlm.nih.gov/dailymed';
 const MAX_ZIP_BYTES = 60_000_000;
 
+// DailyMed now and then drops a connection or answers 5xx during a burst of
+// requests (seen 2026-11-27; the same URL worked a second later), so each
+// request is tried twice. `net.waitMs` is the pause between the two.
+export const net = { waitMs: 1000, tries: 2 };
+const pause = () => new Promise((r) => { setTimeout(r, net.waitMs); });
+
 async function get(fetchImpl, url) {
-  const res = await fetchImpl(url, { headers: { Accept: '*/*' } });
-  return res;
+  for (let i = 1; ; i += 1) {
+    try {
+      const res = await fetchImpl(url, { headers: { Accept: '*/*' } });
+      if (res.status >= 500 && i < net.tries) { await pause(); continue; }
+      return res;
+    } catch (e) {
+      if (i >= net.tries) throw e;
+      await pause();
+    }
+  }
 }
 
 export async function currentLabelXml(fetchImpl, setId) {

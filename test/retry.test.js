@@ -39,3 +39,20 @@ test('the daily watch re-checks waiting pages for a week, then gives up', async 
   assert.equal(m.has('retry:2'), false);
   assert.equal(m.has('retry:1'), true);
 });
+
+test('a page whose label history was only partly read is tried again too', async () => {
+  const { store } = mem();
+  const q = [];
+  const partly = { pageId: '8', findings: [{ id: 'b', raw: '14 days', code: null, verdict: 'stale', versionsFailed: 1 }] };
+  assert.equal(await afterCheckRetry({ record: partly, store, enqueue: async (b) => { q.push(b); } }), 'quick');
+  assert.equal(q.length, 1);
+});
+
+test('a check keeps the count of label versions it could not read on the finding', async () => {
+  const { checkPage } = await import('../src/app/check.js');
+  const { buildCatalog } = await import('../src/products/catalog.js');
+  const { default: cat } = await import('../src/products/default-catalog.json', { with: { type: 'json' } });
+  const labels = { verdict: async () => ({ verdict: 'stale', message: 'm', versionsRead: 2, versionsFailed: 1, current: null }) };
+  const rec = await checkPage({ pageId: '8', title: '', body: '<p>Enbrel prefilled syringe: room temperature up to 14 days.</p>' }, { catalog: buildCatalog(cat), labels, store: mem().store });
+  assert.equal(rec.findings[0].versionsFailed, 1);
+});

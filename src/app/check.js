@@ -62,6 +62,7 @@ export async function checkPage(page, { catalog, labels, store, now = () => Date
         quotes: (t.current?.forms ?? []).flatMap((f) => f.lines.map((l) => l.quote)).slice(0, 4),
         otherLine: t.otherLine?.quote ?? t.current?.otherLine?.quote ?? null,
         versionsRead: t.versionsRead,
+        ...(t.versionsFailed ? { versionsFailed: t.versionsFailed } : {}),
         temperature: t.temperature ?? null,
       });
     } catch (e) {

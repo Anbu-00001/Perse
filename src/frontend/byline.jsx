@@ -31,7 +31,7 @@ function Finding({ f, send, busy }) {
         <Text>“{f.excerpt}”</Text>
         <Text>{f.message}</Text>
         {f.dismissedBy ? <Inline space="space.050" alignBlock="center"><Text>Marked by</Text><User accountId={f.dismissedBy} /></Inline> : null}
-        {f.direction ? <Text><Strong>{EFFECT[f.direction]}</Strong></Text> : null}
+        {f.direction ? <Text><Strong>{f.verdict === 'warmer_than_label' ? 'Warmer than the label: medicine may be kept too warm.' : EFFECT[f.direction]}</Strong></Text> : null}
         {f.written ? <Text><Strong>When written:</Strong> {f.written.message}</Text> : null}
         {f.since ? (
           <Stack space="space.050">

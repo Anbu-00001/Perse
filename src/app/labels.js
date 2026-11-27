@@ -2,6 +2,7 @@
 // versions read only when a number on a page does not match today's label.
 // Parsed labels are cached in storage; the raw XML never is.
 
+import { RETRY_NOTE } from './retry.js';
 import { parseSpl } from '../resolver/spl.js';
 import { resolveClaim, STATUS } from '../resolver/resolve.js';
 import { traceClaim, VERDICT, DIRECTION } from '../history/timeline.js';
@@ -63,7 +64,14 @@ export function labelService({ store, fetch, now = () => Date.now() }) {
     if (memo.has(key)) return memo.get(key);
     let rec = await store.get(key);
     if (!rec) {
-      const xml = await archivedVersionXml(fetch, setId, v);
+      // A version that cannot be fetched (the client already tried twice) is
+      // skipped for this check only and never stored, so the next check reads it.
+      let xml;
+      try { xml = await archivedVersionXml(fetch, setId, v); } catch (e) {
+        rec = { missing: true, failed: String(e.message).slice(0, 80) };
+        memo.set(key, rec);
+        return rec;
+      }
       rec = xml ? { version: v, label: slim(parseSpl(xml)), publishedDate } : { missing: true };
       await store.set(key, rec);
     }
@@ -94,6 +102,7 @@ export function labelService({ store, fetch, now = () => Date.now() }) {
     const held = [toVersion(cur)];
     const listed = (await history(setId)).versions.filter((v) => v.version < cur.label.version).sort((a, b) => a.version - b.version);
     let tries = 0;
+    let failed = 0;
     const tried = new Map(); // index -> true (matched) | false (did not) | null (not kept by DailyMed)
     const probe = async (i) => {
       if (tried.has(i)) return tried.get(i);
@@ -101,6 +110,7 @@ export function labelService({ store, fetch, now = () => Date.now() }) {
       tries += 1;
       const rec = await version(setId, listed[i].version, listed[i].publishedDate);
       let hit = null;
+      if (rec.failed) failed += 1;
       if (!rec.missing) {
         held.push(toVersion(rec));
         hit = resolveClaim(claim, rec.label).status === STATUS.CURRENT;
@@ -172,7 +182,14 @@ export function labelService({ store, fetch, now = () => Date.now() }) {
     }
     const missing = [...tried.values()].filter((x) => x === null).length;
     console.log(`history ${setId}: ${listed.length} older versions listed, ${tries} read, ${missing} not kept, held ${held.map((h) => h.version).join(',')}`);
+    // Without a matching older version Perse cannot tell "out of date" from
+    // "not in label", so a failed read must not become a verdict.
+    if (failed && lo < 0) throw new Error(`${failed} older label version${failed > 1 ? 's' : ''} could not be read`);
     const out = { ...traceClaim(claim, held), versionsRead: held.length, versionsTried: tries + 1 };
+    if (failed) {
+      out.versionsFailed = failed;
+      out.message = `${out.message} ${failed} older label version${failed > 1 ? 's' : ''} could not be read just now, so the change may be dated more widely than it is. ${RETRY_NOTE}`;
+    }
     // Versions after the change that were never read: "since" is the newest
     // change among the versions read, and this says how much was not looked at.
     if (out.since && lo >= 0) {

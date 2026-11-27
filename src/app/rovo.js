@@ -13,6 +13,8 @@ const SAY = {
   [VERDICT.NEEDS_MANUAL]: 'needs manual verification (Perse will not guess)',
   dismissed: 'marked by a person as not a drug number',
 };
+// A too-warm number has the right days; its risk is heat, not time.
+const WARM_EFFECT = 'Effect: patient risk (medicine kept warmer than the label allows).';
 const EFFECT = { stricter_than_label: 'Effect: waste (good medicine thrown away).', looser_than_label: 'Effect: patient risk (medicine kept past its limit).' };
 const esc = (s) => String(s).replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]);
 
@@ -22,7 +24,8 @@ export function describe(findings, { limit = 12 } = {}) {
   const out = findings.slice(0, limit).map((f) => {
     const parts = [`"${f.raw}" for ${f.product?.name ?? 'an unidentified product'}: ${SAY[f.verdict] ?? f.verdict}.`];
     if (f.message) parts.push(f.message);
-    if (f.direction && EFFECT[f.direction]) parts.push(EFFECT[f.direction]);
+    if (f.verdict === 'warmer_than_label') parts.push(WARM_EFFECT);
+    else if (f.direction && EFFECT[f.direction]) parts.push(EFFECT[f.direction]);
     if (f.since) parts.push(`Last right in label version ${f.since.lastRight.version} (${f.since.lastRight.date}); changed in version ${f.since.firstWrong.version} (${f.since.firstWrong.date}).`);
     if (f.since?.unreadAfter) parts.push(`${f.since.unreadAfter} later label versions were not read; it was wrong in every later version that was.`);
     else if (f.quotes?.[0]) parts.push(`Label: "${f.quotes[0]}"`);

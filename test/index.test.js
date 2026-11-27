@@ -65,6 +65,7 @@ mock.module('@forge/resolver', { defaultExport: class { constructor() { this.d =
 mock.module('@forge/events', { namedExports: { Queue: class { async push(x) { queued.push(x); } } } });
 
 const idx = await import('../src/index.js');
+(await import('../src/dailymed/client.js')).net.waitMs = 0;
 const ROW = '<table><tbody><tr><th>Product</th><th>Form</th><th>Out of the refrigerator</th></tr><tr><td>Enbrel</td><td>single-dose prefilled syringe</td><td>May be kept at room temperature up to 14 days</td></tr></tbody></table>';
 
 test('a page event is queued, and the worker checks the page end to end', async () => {

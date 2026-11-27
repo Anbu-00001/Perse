@@ -37,7 +37,8 @@ export function ownerComment(findings, { mentions = [], reason = '' } = {}) {
     else if (f.resolved?.outcome === 'wrong') parts.push(`checked by hand and found wrong${f.resolved.note ? `: “${esc(f.resolved.note)}”` : ''}`);
     else parts.push(esc(f.message));
     if (f.quotes?.[0] && !f.since?.firstWrong) parts.push(`label now: “${esc(f.quotes[0])}”`);
-    if (EFFECT[f.direction]) parts.push(EFFECT[f.direction]);
+    if (f.verdict === 'warmer_than_label') parts.push('patient risk: medicine kept warmer than the label allows');
+    else if (EFFECT[f.direction]) parts.push(EFFECT[f.direction]);
     return `<li>${parts.join('; ')}</li>`;
   });
   const n = findings.length;

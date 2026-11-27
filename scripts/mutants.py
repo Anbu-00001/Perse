@@ -134,6 +134,16 @@ M = [
  ('RT7-worker-no-retry', 'src/index.js', "const retry = await afterCheckRetry({", "const retry = null && await afterCheckRetry({"),
  ('RT8-watch-no-retry', 'src/app/watch.js', "retries = retry ? await retry() : null;", "retries = null;"),
  ('RT9-old-message', 'src/app/check.js', "). ${RETRY_NOTE}`", "). Perse will try again.`"),
+ ('LF1-no-second-try', 'src/dailymed/client.js', "if (i >= net.tries) throw e;", "throw e;"),
+ ('LF9-5xx-not-retried', 'src/dailymed/client.js', "if (res.status >= 500 && i < net.tries)", "if (false)"),
+ ('LF10-endless-retry', 'src/dailymed/client.js', "if (i >= net.tries) throw e;", "if (i >= 99) throw e;"),
+ ('LF2-failure-cached', 'src/app/labels.js', "        memo.set(key, rec);\n        return rec;", "        memo.set(key, rec);\n        await store.set(key, rec);\n        return rec;"),
+ ('LF3-fake-verdict', 'src/app/labels.js', "if (failed && lo < 0) throw", "if (false) throw"),
+ ('LF4-uncounted', 'src/app/labels.js', "if (rec.failed) failed += 1;", ""),
+ ('LF5-partial-not-retried', 'src/app/retry.js', " || f.versionsFailed > 0);", ");"),
+ ('LF6-not-kept-on-finding', 'src/app/check.js', "...(t.versionsFailed ? { versionsFailed: t.versionsFailed } : {}),", ""),
+ ('LF7-rovo-warm-as-time', 'src/app/rovo.js', "if (f.verdict === 'warmer_than_label') parts.push(WARM_EFFECT);", "if (false) parts.push(WARM_EFFECT);"),
+ ('LF8-comment-warm-as-time', 'src/app/notify.js', "if (f.verdict === 'warmer_than_label') parts.push(", "if (false) parts.push("),
 ]
 survived = 0
 only = sys.argv[2:]

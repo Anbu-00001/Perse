@@ -8,6 +8,9 @@ import { runWatch } from '../src/app/watch.js';
 import { buildCatalog } from '../src/products/catalog.js';
 import { VERDICT } from '../src/history/timeline.js';
 import { checkAsOf } from '../src/app/asof.js';
+import { net } from '../src/dailymed/client.js';
+
+net.waitMs = 0;
 
 const fx = (f) => readFileSync(new URL(`./fixtures/labels/${f}`, import.meta.url), 'utf8');
 const ENBREL = fx('etanercept-v218.xml').match(/<setId root="([^"]+)"/)[1];
