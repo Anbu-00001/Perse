@@ -1,12 +1,14 @@
 import React, { useEffect, useState } from 'react';
 import ForgeReconciler, { Box, Button, DatePicker, Heading, Inline, Lozenge, SectionMessage, Spinner, Stack, Strong, Text, Textfield, User } from '@forge/react';
 import { invoke } from '@forge/bridge';
+import { summaryLine } from './summary.js';
 
 const LOOK = {
   current: { label: 'Current', appearance: 'success' },
   stale: { label: 'Out of date', appearance: 'removed' },
   not_in_label: { label: 'Not in label', appearance: 'removed' },
   right_for_another_line: { label: 'Right for another form', appearance: 'moved' },
+  right_for_another_condition: { label: 'Right for another condition', appearance: 'moved' },
   needs_manual_verification: { label: 'Needs Manual Verification', appearance: 'inprogress' },
   warmer_than_label: { label: 'Too warm for the label', appearance: 'removed' },
   dismissed: { label: 'Not a drug number', appearance: 'default' },
@@ -18,8 +20,9 @@ function Finding({ f, send, busy }) {
   const [mode, setMode] = useState(null); // 'dismiss' | 'right' | 'wrong' | 'fix'
   const [words, setWords] = useState('');
   const [err, setErr] = useState('');
+  const [open, setOpen] = useState(false);
   const submit = async (name, payload) => { const r = await send(name, payload); if (r?.error) setErr(r.error); else { setMode(null); setWords(''); setErr(''); } };
-  const look = LOOK[f.verdict] ?? { label: f.verdict, appearance: 'default' };
+  const look = LOOK[(f.verdict === 'right_for_another_line' && f.otherKind === 'condition' ? 'right_for_another_condition' : f.verdict)] ?? { label: f.verdict, appearance: 'default' };
   return (
     <Box padding="space.100" xcss={{ borderColor: 'color.border', borderWidth: 'border.width', borderStyle: 'solid', borderRadius: 'border.radius' }}>
       <Stack space="space.050">
@@ -33,7 +36,8 @@ function Finding({ f, send, busy }) {
         {f.dismissedBy ? <Inline space="space.050" alignBlock="center"><Text>Marked by</Text><User accountId={f.dismissedBy} /></Inline> : null}
         {f.direction ? <Text><Strong>{f.verdict === 'warmer_than_label' ? 'Warmer than the label: medicine may be kept too warm.' : EFFECT[f.direction]}</Strong></Text> : null}
         {f.written ? <Text><Strong>When written:</Strong> {f.written.message}</Text> : null}
-        {f.since ? (
+        {(f.since || (f.quotes ?? []).length) ? <Button appearance="subtle" onClick={() => setOpen(!open)}>{open ? 'Hide the label lines' : 'Show the label lines'}</Button> : null}
+        {!open ? null : f.since ? (
           <Stack space="space.050">
             <Text><Strong>Label version {f.since.lastRight.version} ({f.since.lastRight.date}), when the page was right:</Strong> “{f.since.lastRight.quote ?? 'the same number'}”</Text>
             <Text><Strong>Label version {f.since.firstWrong.version} ({f.since.firstWrong.date}), changed:</Strong> “{f.since.firstWrong.quote ?? 'no longer gives a number for this form'}”</Text>
@@ -127,6 +131,7 @@ function App() {
       <Heading as="h3">{data.title}</Heading>
       {!rec ? (tries >= 15 ? <Text>The check is taking longer than usual. Use “Check again” below.</Text> : <Spinner label="Checking this page against the FDA labels" />) : (
         <>
+          <Text><Strong>{summaryLine(rec)}</Strong></Text>
           <Text>Checked {new Date(rec.checkedAt).toLocaleString()} against the FDA labels on DailyMed. Every verdict quotes the label line it relies on.</Text>
           {rec.findings.length === 0 ? <Text>No storage numbers were found on this page.</Text> : null}
           {rec.findings.map((f) => <Finding key={f.id} f={f} busy={busy} send={async (name, payload) => { let r; await act(async () => { r = await invoke(name, payload); }); return r; }} />)}

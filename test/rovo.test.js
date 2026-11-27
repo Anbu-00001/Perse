@@ -54,3 +54,31 @@ test('pasted text is called "the text", and the effect is said once', async () =
   assert.match(out, /The text is stricter/);
   assert.doesNotMatch(out, /the page/i);
 });
+
+// Blind judge 3 (2026-11-27): a number right for another condition was called "right for another form".
+test('a number right only for another condition says so; one right for another form says that', async () => {
+  const { resolveClaim } = await import('../src/resolver/resolve.js');
+  const vial = { kind: 'vial', dose: null, device: null };
+  const pen = { kind: 'pen', dose: null, device: null };
+  const line = (id, quote, v, use, form) => ({ id, section: '16', quote, values: [v], condition: { use, temp: 'rt' }, forms: [form] });
+  const label = { lines: [
+    line('a', 'Vial | Not in-use (unopened) Room Temperature | 28 days', 28, 'unopened', vial),
+    line('b', 'Vial | In-use (opened) Room Temperature | 42 days', 42, 'in_use', vial),
+    line('c', 'Pen | In-use (opened) Room Temperature | 14 days', 14, 'in_use', pen),
+  ], inventory: [vial, pen] };
+  const byCondition = resolveClaim({ text: 'Insulin vial, in use (opened), at room temperature: 28 days', days: 28 }, label);
+  assert.equal(byCondition.code, 'RIGHT_FOR_ANOTHER_LINE');
+  assert.equal(byCondition.otherLine.kind, 'condition');
+  const byForm = resolveClaim({ text: 'Insulin vial, in use (opened), at room temperature: 14 days', days: 14 }, label);
+  assert.equal(byForm.code, 'RIGHT_FOR_ANOTHER_LINE');
+  assert.equal(byForm.otherLine.kind, 'form');
+  const f = { raw: '28 days', product: { name: 'X' }, verdict: 'right_for_another_line', otherKind: 'condition', message: 'm' };
+  assert.match(describe([f]), /right for another condition/);
+  assert.match(describe([{ ...f, otherKind: 'form' }]), /right for another form/);
+});
+
+test('the check keeps which kind of other line it was, so the answer can say "another condition"', async () => {
+  const labels = { verdict: async () => ({ verdict: 'right_for_another_line', direction: 'stricter_than_label', message: 'm', otherLine: { quote: 'Vial unopened 28 days', kind: 'condition' }, current: { label: { version: 3 } } }) };
+  const out = await checkText('Enbrel prefilled syringe: room temperature up to 14 days.', { catalog, labels });
+  assert.match(out, /right for another condition/);
+});

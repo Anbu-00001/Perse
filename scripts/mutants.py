@@ -152,6 +152,11 @@ M = [
  ('DU2-any-a-week', 'src/resolver/durations.js', "/\\b(?:up to|within|no (?:more|longer) than|not (?:more|longer) than|maximum of)\\s+(a)\\s+(week|month)", "/\\b(?:)\\s*(a)\\s+(week|month)"),
  ('DU3-no-pfs', 'src/resolver/forms.js', "syringes?|PFS/", "syringes?/"),
  ('DU4-upper-d', 'src/resolver/durations.js', "|[Hh]r|d(?=", "|[Hh]r|[dD](?="),
+ ('OK1-always-form', 'src/resolver/resolve.js', "(sameCondition ? 'form' : 'condition')", "'form'"),
+ ('OK2-kind-dropped', 'src/app/check.js', "?.kind ? { otherKind: (t.otherLine ?? t.current?.otherLine).kind } : {}),", "?.kind ? {} : {}),"),
+ ('OK3-rovo-ignores-kind', 'src/app/rovo.js', "f.otherKind === 'condition' ?", "false ?"),
+ ('SM1-warm-not-risk', 'src/frontend/summary.js', "f.verdict === 'warmer_than_label' || f.direction === 'looser_than_label'", "f.direction === 'looser_than_label' && f.verdict !== 'warmer_than_label'"),
+ ('SM2-checked-wrong-ignored', 'src/frontend/summary.js', " + (c.checked_wrong ?? 0);", ";"),
  ('LF8-comment-warm-as-time', 'src/app/notify.js', "if (f.verdict === 'warmer_than_label') parts.push(", "if (false) parts.push("),
 ]
 survived = 0

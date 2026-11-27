@@ -9,6 +9,7 @@ const SAY = {
   [VERDICT.STALE]: 'OUT OF DATE: it matched an older version of the label',
   [VERDICT.NOT_IN_LABEL]: 'NOT IN THE LABEL: no version of the label gives this number for this form',
   [VERDICT.RIGHT_FOR_ANOTHER_LINE]: 'right for another form, not the one named',
+  right_for_another_condition: 'right for another condition (for example opened instead of unopened), not the one named',
   [VERDICT.WARMER_THAN_LABEL]: 'TOO WARM: the days match but the temperature is above the label limit',
   [VERDICT.NEEDS_MANUAL]: 'needs manual verification (Perse will not guess)',
   dismissed: 'marked by a person as not a drug number',
@@ -19,10 +20,13 @@ const EFFECT = { stricter_than_label: 'Effect: waste (good medicine thrown away)
 const esc = (s) => String(s).replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]);
 
 /** One paragraph per finding. */
+// A number right only for another condition is not "right for another form".
+export const verdictKey = (f) => (f.verdict === 'right_for_another_line' && f.otherKind === 'condition' ? 'right_for_another_condition' : f.verdict);
+
 export function describe(findings, { limit = 12 } = {}) {
   if (!findings.length) return 'No storage or handling numbers with a known product were found.';
   const out = findings.slice(0, limit).map((f) => {
-    const parts = [`"${f.raw}" for ${f.product?.name ?? 'an unidentified product'}: ${SAY[f.verdict] ?? f.verdict}.`];
+    const parts = [`"${f.raw}" for ${f.product?.name ?? 'an unidentified product'}: ${SAY[verdictKey(f)] ?? f.verdict}.`];
     if (f.message) parts.push(f.message);
     // The label message often states the effect already; say it once.
     const said = /thrown away|after it should be/.test(f.message ?? '');

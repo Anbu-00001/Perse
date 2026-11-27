@@ -31,7 +31,7 @@ Your own pages work the same way: Perse checks a page when it is created or edit
 | Current | Matches the current label for that form and condition. |
 | Out of date | Matched an older version of the label. Perse shows the last label sentence that agreed and the first one that changed, with version numbers and dates. |
 | Not in label | No version of the label it read gives this number for this form. |
-| Right for another form | The number is real, but the label gives it for a different form (a vial's limit written next to a pen). |
+| Right for another form, or another condition | The number is real, but the label gives it for a different form (a vial's limit written next to a pen), or for a different condition (the unopened limit given for an opened vial). |
 | Too warm for the label | The days are right, but the page allows a warmer room than the label ever does (86 °F where the label says 77 °F). |
 | Needs Manual Verification | The page does not say enough to pick one label line, or the label has no line for it. Perse does not guess. |
 
@@ -95,9 +95,9 @@ Both models gave Enbrel and Prolia 14 days; their labels changed to 30 days in 2
 
 ### Wrong numbers that are still published
 
-Across both sets, 17 numbers in US charts are wrong for the current US label. Three more rows came from Canadian or European labels and are not counted. On 2026-11-26 we downloaded the live versions of 7 of these charts: 5 still print the wrong number, 1 did not answer and 1 refused the download.
+Across both sets, 17 numbers in US charts are wrong for the current US label (labels as of 2026-11-26; a new label version or an edited chart can change these counts, so rerunning the scripts may give different numbers). Three more rows came from Canadian or European labels and are not counted. On 2026-11-26 we downloaded the live versions of 7 of these charts: 5 still print the wrong number, 1 did not answer and 1 refused the download.
 
-- A health plan's refrigerated-drug chart still says Enbrel prefilled syringes keep 14 days at room temperature. The label changed to 30 days in July 2022 (version 199). This is waste: syringes are thrown away 16 days early.
+- A health plan's refrigerated-drug chart still says Enbrel prefilled syringes keep 14 days at room temperature. The label changed to 30 days in July 2022 (version 199). This is waste: syringes are thrown away 16 days early. A 50 mg syringe holds 1 mL (label section 3), and US pharmacies pay about $2,081 per mL (Medicaid NADAC price for this syringe, effective 2026-11-18), so each syringe thrown away between day 14 and day 30 costs about $2,081.
 - A 2025 diabetes-education chart allows opened insulin "up to 86 F" for all insulins. Apidra's label allows 77 °F. This is patient risk.
 - A university table (42 days) and a hospital chart (28 days) both give Toujeo pens less than the label's 56 days. The hospital chart also gives Soliqua pens 14 days; the label says 28.
 
@@ -105,9 +105,9 @@ Most errors are stricter than the label, so good medicine is thrown away. Two ar
 
 ## Checks
 
-- `npm test` runs 148 unit tests. The parser and label-history tests read 15 real FDA label files in `test/fixtures/labels/`; the app tests use fakes for Confluence and storage.
+- `npm test` runs 151 unit tests. The parser and label-history tests read 15 real FDA label files in `test/fixtures/labels/`; the app tests use fakes for Confluence and storage.
 - `test/index.test.js` runs the Forge entry points themselves (page event, queue worker, owner comment, byline, Rovo action, administrator-only controls, a DailyMed outage and its retries) with fake Confluence, storage and queue, and a fake DailyMed serving real label files.
-- `npm run mutants` breaks each of 148 rules in a copy of the code (for example "a vial's number is not a pen's") and confirms that at least one test fails every time.
+- `npm run mutants` breaks each of 153 rules in a copy of the code (for example "a vial's number is not a pen's") and confirms that at least one test fails every time.
 - `npm run eval:retrace -- --rows <file> --labels <dir>` runs the checker over a set of rows.
 - `node scripts/check-page.js <file>` checks a saved page against live DailyMed, with the same code the app runs.
 - `node scripts/check-ai-answers.js <file>` checks AI-written answers, one per line, the same way, and prints a table.

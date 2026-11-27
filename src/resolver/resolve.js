@@ -171,9 +171,11 @@ export function resolveClaim(claim, label) {
     // A wrong number may still be right for another line of the same label:
     // look first among lines for the same condition, then anywhere.
     const fitting = label.lines.filter((l) => conditionFits(cond, l.condition));
-    const other =
-      fitting.find((l) => l.values.some((v) => sameDays(v, days))) ??
-      label.lines.find((l) => l.values.some((v) => sameDays(v, days)));
+    const sameCondition = fitting.find((l) => l.values.some((v) => sameDays(v, days)));
+    const other = sameCondition ?? label.lines.find((l) => l.values.some((v) => sameDays(v, days)));
+    // Found among lines for the same condition: another form's number. Found
+    // only elsewhere: the number belongs to another condition (opened, unopened ...).
+    const otherKind = other ? (sameCondition ? 'form' : 'condition') : null;
     mismatches.forEach((r) => reasons.push(`${r.form}: the label says ${showDays(r.value)}, the page says ${showDays(days)}.`));
     if (other) reasons.push(`${showDays(days)} is what the label gives for another line: "${other.quote}"`);
     return {
@@ -183,7 +185,7 @@ export function resolveClaim(claim, label) {
       message: reasons.join(' '),
       condition: describeCondition(cond),
       forms: perForm,
-      otherLine: other ? lineView(other) : null,
+      otherLine: other ? { ...lineView(other), kind: otherKind } : null,
       candidates: [],
     };
   }

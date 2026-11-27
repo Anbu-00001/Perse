@@ -61,6 +61,7 @@ export async function checkPage(page, { catalog, labels, store, now = () => Date
         label: t.current?.label ?? null,
         quotes: (t.current?.forms ?? []).flatMap((f) => f.lines.map((l) => l.quote)).slice(0, 4),
         otherLine: t.otherLine?.quote ?? t.current?.otherLine?.quote ?? null,
+        ...((t.otherLine ?? t.current?.otherLine)?.kind ? { otherKind: (t.otherLine ?? t.current?.otherLine).kind } : {}),
         versionsRead: t.versionsRead,
         ...(t.versionsFailed ? { versionsFailed: t.versionsFailed } : {}),
         temperature: t.temperature ?? null,

@@ -6,6 +6,7 @@ const VERDICT_LABEL = {
   stale: 'Out of date',
   not_in_label: 'Not in label',
   right_for_another_line: 'Right for another form',
+  right_for_another_condition: 'Right for another condition',
   warmer_than_label: 'Too warm for the label',
   needs_manual_verification: 'Needs Manual Verification',
 };
@@ -17,7 +18,7 @@ const rowsOf = (list) => list.map((f, i) => ({
     { key: 'page', content: f.pageTitle },
     { key: 'product', content: f.product?.name ?? '—' },
     { key: 'number', content: f.raw },
-    { key: 'verdict', content: <Lozenge appearance={f.verdict === 'needs_manual_verification' ? 'inprogress' : 'removed'}>{VERDICT_LABEL[f.verdict] ?? f.verdict}</Lozenge> },
+    { key: 'verdict', content: <Lozenge appearance={f.verdict === 'needs_manual_verification' ? 'inprogress' : 'removed'}>{VERDICT_LABEL[(f.verdict === 'right_for_another_line' && f.otherKind === 'condition' ? 'right_for_another_condition' : f.verdict)] ?? f.verdict}</Lozenge> },
     { key: 'effect', content: EFFECT[f.direction] ?? '—' },
     { key: 'why', content: f.written ? `${f.message} ${f.written.message}` : f.message },
   ],
