@@ -86,12 +86,12 @@ The held-out set's first, pre-registered run failed its own bar. It marked 2 row
 
 We asked two AI models (Claude Haiku and Claude Sonnet, from memory, no web) to write refrigerator-chart lines for all 46 products, and ran every line through Perse's Rovo check. An AI (Claude Opus) then checked each flagged line against the label sentence Perse quoted. No pharmacist has checked them.
 
-| Model | Numbers checked | Current | Flagged | Wrong for the current label | Form no longer in the label | Perse wrong |
-|---|---|---|---|---|---|---|
-| Haiku | 35 | 17 | 14 | 13 | 1 | 0 |
-| Sonnet | 116 | 100 | 12 | 10 | 2 | 0 |
+| Model | Numbers checked | Current | Sent to manual checking | Flagged | Of the flagged: wrong for the current label | Of the flagged: form no longer in the label | Of the flagged: Perse wrong |
+|---|---|---|---|---|---|---|---|
+| Haiku | 35 | 17 | 4 | 14 | 13 | 1 | 0 |
+| Sonnet | 116 | 100 | 4 | 12 | 10 | 2 | 0 |
 
-Both models gave Enbrel and Prolia 14 days; their labels changed to 30 days in 2022 and 2025. Several answers gave a pen the vial's limit (Novolin pens 42 days; the label says 28), which keeps insulin past its limit. The run also found one Perse error: it read "Humulin R U-100" as Humulin 70/30. That is fixed and tested; the table counts the fixed run. Two models and one run each: these are examples, not a rate.
+Both models gave Enbrel and Prolia 14 days; their labels changed to 30 days in 2022 and 2025. Several answers gave a pen the vial's limit (Novolin pens 42 days; the label says 28), which keeps insulin past its limit. The run also found one Perse error: it read "Humulin R U-100" as Humulin 70/30. That is fixed and tested; the table counts the fixed run. Only 6 of the 117 "current" verdicts were spot-checked (all 6 agreed with the label). Two models and one run each: these are examples, not a rate.
 
 ### Wrong numbers that are still published
 
