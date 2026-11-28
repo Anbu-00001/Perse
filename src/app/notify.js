@@ -33,7 +33,7 @@ export function ownerComment(findings, { mentions = [], reason = '' } = {}) {
     .map((id) => `<ac:link><ri:user ri:account-id="${esc(id)}" /></ac:link>`).join(' ');
   const items = findings.map((f) => {
     const parts = [`<strong>${esc(f.raw)}</strong> (${esc(f.product?.name ?? 'product not identified')})`];
-    if (f.since?.firstWrong) parts.push(`the label changed in version ${esc(f.since.firstWrong.version)} (${esc(f.since.firstWrong.date)}): “${esc(f.since.firstWrong.quote ?? 'no number for this form')}”`);
+    if (f.since?.firstWrong) parts.push(`the label changed in version ${esc(f.since.firstWrong.version)} (${esc(f.since.firstWrong.date)})${f.slim ? '' : `: “${esc(f.since.firstWrong.quote ?? 'no number for this form')}”`}`);
     else if (f.resolved?.outcome === 'wrong') parts.push(`checked by hand and found wrong${f.resolved.note ? `: “${esc(f.resolved.note)}”` : ''}`);
     else parts.push(esc(f.message));
     if (f.quotes?.[0] && !f.since?.firstWrong) parts.push(`label now: “${esc(f.quotes[0])}”`);

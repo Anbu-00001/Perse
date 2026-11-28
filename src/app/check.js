@@ -2,7 +2,7 @@
 // and store the result for the byline and the overview.
 
 import { findClaims } from '../page/claims.js';
-import { VERDICT } from '../history/timeline.js';
+import { VERDICT, versionStrip } from '../history/timeline.js';
 
 const excerpt = (text, at, width = 140) => {
   const start = Math.max(0, at - width / 2);
@@ -15,6 +15,8 @@ import { whenWritten, writtenStory } from './written.js';
 import { RETRY_NOTE } from './retry.js';
 
 export const MAX_STORED = 120;
+// Bytes of findings per stored page record; Forge allows 240 KiB per value, and the rest of the record needs room.
+export const FINDINGS_BUDGET = 190 * 1024;
 
 /**
  * @param {{pageId:string, title:string, spaceId?:string, version?:number, body:string}} page
@@ -58,6 +60,7 @@ export async function checkPage(page, { catalog, labels, store, now = () => Date
         direction: t.direction ?? null,
         labelDays: t.labelDays ?? null,
         since: t.since ?? null,
+        ...(versionStrip(t) ? { strip: versionStrip(t) } : {}),
         label: t.current?.label ?? null,
         quotes: (t.current?.forms ?? []).flatMap((f) => f.lines.map((l) => l.quote)).slice(0, 4),
         otherLine: t.otherLine?.quote ?? t.current?.otherLine?.quote ?? null,
@@ -103,8 +106,24 @@ export async function checkPage(page, { catalog, labels, store, now = () => Date
   // Forge stores at most 240 KiB per key: keep every finding that needs
   // action, then current ones, up to MAX_STORED; the counts stay complete.
   const rank = (f) => (f.verdict === VERDICT.CURRENT || f.verdict === 'dismissed' ? 1 : 0);
-  const kept = [...findings].sort((a, b) => rank(a) - rank(b)).slice(0, MAX_STORED)
-    .map((f) => ({ ...f, message: f.message?.slice(0, 600), quotes: f.quotes?.slice(0, 2) }));
+  // A byte budget too (150 out-of-date rows with their quotes came to 345 KB):
+  // past it, a finding keeps its verdict, numbers and versions but not the
+  // label sentences, and the byline and comments say so instead of quoting.
+  // Every row first as slim, then full rows back in rank order while they fit.
+  const size = (x) => JSON.stringify(x).length;
+  const kept = [];
+  let used = 0;
+  for (const f of [...findings].sort((a, b) => rank(a) - rank(b)).slice(0, MAX_STORED)) {
+    const full = { ...f, message: f.message?.slice(0, 600), quotes: f.quotes?.slice(0, 2) };
+    const slim = { ...full, quotes: [], otherLine: null, strip: undefined, slim: true, ...(f.since ? { since: { lastRight: { version: f.since.lastRight.version, date: f.since.lastRight.date }, firstWrong: { version: f.since.firstWrong.version, date: f.since.firstWrong.date }, unreadAfter: f.since.unreadAfter } } : {}) };
+    if (used + size(slim) > FINDINGS_BUDGET) break;
+    used += size(slim);
+    kept.push({ full, slim });
+  }
+  for (const k of kept) {
+    if (used - size(k.slim) + size(k.full) <= FINDINGS_BUDGET) { used += size(k.full) - size(k.slim); k.pick = k.full; } else k.pick = k.slim;
+  }
+  kept.splice(0, kept.length, ...kept.map((k) => k.pick));
   const record = {
     pageId: page.pageId,
     title: page.title,

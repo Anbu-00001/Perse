@@ -60,6 +60,9 @@ test('a stale number gets its dated window and its direction; history is read on
   assert.match(stale.since.firstWrong.quote, /30 days/);
   assert.equal(stale.direction, 'stricter_than_label');
   assert.equal(current.verdict, VERDICT.CURRENT);
+  // The one-line picture: 196 and 198 gave 14 days, 199 and today changed it.
+  assert.deepEqual(stale.strip.map((v) => `${v.version}:${v.mark}`), ['196:right', '198:right', '199:changed', '218:changed']);
+  assert.equal(current.strip, undefined);
   // 199 no, 196 yes, then 198 yes: 3 reads, no more
   assert.ok(dm.calls.filter((u) => u.includes('getFile.cfm')).length <= 3);
   assert.equal(bylineTitle(rec), 'Perse: 1 out of date');
@@ -83,6 +86,8 @@ test('a change 19 versions back is found by bisection in a few reads, with the e
   const f = rec.findings[0];
   assert.equal(f.verdict, VERDICT.STALE);
   assert.deepEqual([f.since.lastRight.version, f.since.firstWrong.version], [198, 199]);
+  // Versions older than the right stretch did not give 14 days yet: "before", never "changed".
+  for (const v of f.strip) assert.equal(v.mark, v.version >= 199 ? 'changed' : v.version >= 180 ? 'right' : 'before', `v${v.version}`);
   const reads = dm.calls.filter((u) => u.includes('getFile.cfm')).length;
   assert.ok(reads <= 12, `read ${reads} versions`);
 });
@@ -131,7 +136,28 @@ test('a short right stretch the gallop jumped over is still found and dated', as
   // it was found in (up to the gallop's probe at 203), never undated.
   assert.ok(f.since.lastRight.version >= 194 && f.since.lastRight.version <= 197, `lastRight ${f.since.lastRight.version}`);
   assert.ok(f.since.firstWrong.version > f.since.lastRight.version && f.since.firstWrong.version <= 203, `firstWrong ${f.since.firstWrong.version}`);
+  // Reads older than the stretch (100, 155, 187 ...) are grey "before", never red "changed".
+  for (const v of f.strip) assert.equal(v.mark, v.version > f.since.lastRight.version ? 'changed' : v.version >= 194 ? 'right' : 'before', `v${v.version}`);
+  assert.ok(f.strip.some((v) => v.mark === 'before'));
   assert.ok(dm.calls.filter((u) => u.includes('getFile.cfm')).length <= MAX_VERSIONS_BACK);
+});
+
+// Forge keeps at most 240 KiB per stored value: a page of 150 out-of-date rows
+// (each with its quotes and version strip) must still fit.
+test('a page with 150 out-of-date rows still stores under 240 KiB', async () => {
+  const store = memoryStore();
+  const dm = longHistory();
+  const rows = Array.from({ length: 150 }, (_, i) => `<tr><td>Enbrel</td><td>single-dose prefilled syringe, lot ${i}</td><td>14 days</td></tr>`).join('');
+  await checkPage(page(`<table><tr><th>Product</th><th>Form</th><th>Room temperature</th></tr>${rows}</table>`), { catalog, labels: labelService({ store, fetch: dm.fetch }), store });
+  const [key, value] = [...store.m].find(([k]) => k.startsWith('page:'));
+  const bytes = Buffer.byteLength(JSON.stringify(value));
+  assert.ok(value.findings.length >= 100, `${key}: ${value.findings.length} findings kept`);
+  assert.ok(value.findings[0].strip?.length > 0);
+  assert.ok(bytes < 240 * 1024, `${bytes} bytes`);
+  // Rows past the byte budget keep verdict and versions, never a made-up sentence.
+  const slim = value.findings.find((f) => f.slim);
+  assert.ok(slim && slim.since.firstWrong.version === 199 && slim.since.firstWrong.quote === undefined);
+  assert.equal(value.findings.filter((f) => !f.slim).every((f) => f.since.firstWrong.quote), true);
 });
 
 test('a version DailyMed does not keep is stepped over; the window widens to the next kept version', async () => {

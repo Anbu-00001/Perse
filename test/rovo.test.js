@@ -82,3 +82,12 @@ test('the check keeps which kind of other line it was, so the answer can say "an
   const out = await checkText('Enbrel prefilled syringe: room temperature up to 14 days.', { catalog, labels });
   assert.match(out, /right for another condition/);
 });
+
+test('a row stored without its label sentences gets no made-up sentence in either comment', async () => {
+  const { ownerComment } = await import('../src/app/notify.js');
+  const f = { id: 's1', verdict: VERDICT.STALE, raw: '14 days', product: { name: 'Enbrel' }, slim: true, since: { lastRight: { version: 198, date: 'May 6, 2022' }, firstWrong: { version: 199, date: 'Jul 4, 2022' } } };
+  for (const html of [commentBody({ findings: [f] }), ownerComment([f])]) {
+    assert.match(html, /version 199 \(Jul 4, 2022\)/);
+    assert.doesNotMatch(html, /no number for this form/);
+  }
+});

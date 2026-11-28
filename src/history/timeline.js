@@ -41,6 +41,20 @@ function directionOf(days, result) {
 }
 
 /**
+ * The label versions read for an out-of-date number, oldest first, each marked
+ * "right" (it gave the page's number), "changed" (from the change on) or
+ * "before" (older, the number not given yet), for a one-line picture.
+ */
+export function versionStrip(trace) {
+  const last = trace.since?.lastRight?.version;
+  if (last == null || !trace.history) return null;
+  return trace.history.map((h) => ({
+    version: h.version,
+    mark: h.status === STATUS.CURRENT ? 'right' : h.version > last ? 'changed' : 'before',
+  }));
+}
+
+/**
  * @param {{text:string, days:number, at?:number}} claim
  * @param {{version:number, effectiveDate:string, publishedDate?:string, label:object}[]} versions  any order; the highest version is taken as current
  */

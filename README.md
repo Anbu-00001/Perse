@@ -14,10 +14,10 @@ You need a Confluence Cloud site where you can install apps. Perse needs no sett
 
 1. **Install.** Open the installation link (it is on the submission page) and pick your site.
 2. **Make a sample page.** In Confluence, open **Apps → Perse**. Under "Try it on a sample page", pick a space and click **Create a sample page**. It creates one page, as you, with a nine-row fridge chart.
-3. **Read the verdicts.** Open the new page and click **Perse** under its title. Within a minute it shows 4 out of date, 1 right for another form, 1 too warm and 3 current. Open the Enbrel row: it quotes label version 198 (May 2022), the last that allowed 14 days, and version 199 (July 2022), which changed it to 30.
-4. **Fix one.** On the Enbrel row, click **Use the label's 30 days**, then **Change it**. The page now says 30 days, and the page history shows a version whose note names the label version.
+3. **Read the verdicts.** Open the new page and click **Perse** under its title. Within a minute it shows 4 out of date, 1 right for another form, 1 too warm and 3 current. Open the Enbrel row: it quotes label version 198 (May 2022), the last that allowed 14 days, and version 199 (July 2022), which changed it to 30. A row of version tags shows each label version Perse read: green where the label gave the page's number, red from the change on.
+4. **Fix one.** On the Enbrel row, click **Use the label's 30 days**, then **Change it**. The page should then say 30 days, with a page-history version whose note names the label version. (So far this step has run only in tests against a fake Confluence, not on a live site.)
 5. **Ask about a past date.** On one of your own older pages with a storage number, open the byline, pick a date under "Was this page right on a past date?" and click **Check that date**. (The sample page is new, so it has no past to check.)
-6. **See the whole site.** Back in **Apps → Perse**: every out-of-date number on the pages you can open, every "not a drug number" mark with who made it and why, and the label watch. Turn on **Tell page owners** (you need to be a Confluence administrator), then edit a number on the sample page (for example Toujeo 28 → 27 days): one comment appears that mentions the page owner.
+6. **See the whole site.** Back in **Apps → Perse**: every out-of-date number on the pages you can open, every "not a drug number" mark with who made it and why, and the label watch. Turn on **Tell page owners** (you need to be a Confluence administrator), then edit a number on the sample page (for example Toujeo 28 → 27 days): one comment should appear that mentions the page owner. (Tested against a fake Confluence only; not yet run live.)
 7. **Rovo.** If Rovo is on for your site, open the Perse agent in Rovo chat and ask: "Which label version is 'Enbrel syringe, room temp, 14 days' from?"
 
 Your own pages work the same way: Perse checks a page when it is created or edited, and **Check every page** on the overview checks the whole site.
@@ -105,9 +105,9 @@ Most errors are stricter than the label, so good medicine is thrown away. Two ar
 
 ## Checks
 
-- `npm test` runs 166 unit tests. The parser and label-history tests read 15 real FDA label files in `test/fixtures/labels/`; the app tests use fakes for Confluence and storage.
+- `npm test` runs 170 unit tests. The parser and label-history tests read 16 real FDA label files in `test/fixtures/labels/`; the app tests use fakes for Confluence and storage.
 - `test/index.test.js` runs the Forge entry points themselves (page event, queue worker, owner comment, byline, Rovo action, administrator-only controls, a DailyMed outage and its retries) with fake Confluence, storage and queue, and a fake DailyMed serving real label files.
-- `npm run mutants` breaks each of 169 rules in a copy of the code (for example "a vial's number is not a pen's") and confirms that at least one test fails every time.
+- `npm run mutants` breaks each of 173 rules in a copy of the code (for example "a vial's number is not a pen's") and confirms that at least one test fails every time.
 - `npm run eval:retrace -- --rows <file> --labels <dir>` runs the checker over a set of rows.
 - Self-checks on real FDA labels (run 2026-11-27). Labels: the 174 refrigerated injectables openFDA lists for subcutaneous use, 180 more for IV, eye, oral and intramuscular use, and the 327 current and archived versions saved for our evals (back to 2005).
 
@@ -116,7 +116,7 @@ Most errors are stricter than the label, so good medicine is thrown away. Two ar
   | `scripts/selfcheck-labels.js <folder>` | A storage line copied word for word from its own label is never called wrong | 2,748 numbers, no crash; 2 called wrong, both right (a 4-hour line for diluted solution, checked without the word "diluted") | A pump line lost "For insulin pump use" and was compared with the vial's 28 days |
   | `scripts/selfcheck-shorthand.js <folder>` | Each number rewritten as charts write it ("28d", "twenty-eight days", "28-day", "4 wks") is still found and gets the same answer | 12,850 rewrites, all the same but one (the label itself has "up to14 days") | "28d*": a footnote mark after the short unit hid the number |
   | `scripts/selfcheck-temperature.js <folder>` | Each temperature rewritten ("86 F", "86F", "86 deg F", "86ºF") gives the same limit and the same fridge or room condition | 9,678 rewrites, all the same | "86 deg F", "86 F", "86F" and "36 deg F to 46 deg F" were not read |
-  | `scripts/selfcheck-dating.js <folder>` | For every number an older label gave and today's label changed, Perse's "last right / first wrong" versions (from at most 12 reads) match a read of every saved version (run 2026-11-28 on 15 products, 119 versions) | 7 changed numbers, all 7 the same; 54 versions read instead of 68 | A 14-day line that lasted 3 versions sat between two of Perse's reads, so the change was left undated (4 of 7) |
+  | `scripts/selfcheck-dating.js <folder>` | For every number an older label gave and today's label changed, Perse's "last right / first wrong" versions (from at most 12 reads) match a read of every saved version (run 2026-11-28 on two saved sets: 15 products with 119 versions, and 32 products with 169) | 7 of 7 and 14 of 14 changed numbers the same. The fix was made on the first set; on the second, the code before it got 10 of 14 | A 14-day line that lasted 3 versions sat between two of Perse's reads, so the change was left undated (4 of 7) |
   | `scripts/selfcheck-names.js` | Each of the 117 catalog names in upper case, lower case, with ® or ™ finds the same single product | 585 spellings, all the same | none |
 
 - `node scripts/check-page.js <file>` checks a saved page against live DailyMed, with the same code the app runs.
