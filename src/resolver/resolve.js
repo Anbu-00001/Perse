@@ -43,6 +43,10 @@ function pageCondition(text, at) {
     pos += c.length + 1;
   }
   let cond = detectCondition(clause);
+  // "For insulin pump use, the total in-use time is 19 days": a pump, prepared
+  // or shipping context earlier in the sentence governs the clause after it.
+  const before = clause === seg ? { use: null } : detectCondition(seg.slice(0, pos));
+  if (['reconstituted', 'shipping'].includes(before.use) && (cond.use == null || cond.use === 'in_use')) cond = { ...cond, use: before.use };
   cond = fillCondition(cond, detectCondition(seg));
   // Wider text lends its use (unopened / in use) only when it is about the
   // same temperature: in "Prior to use refrigerate. May be kept at room
@@ -198,7 +202,9 @@ export function resolveClaim(claim, label) {
     const message =
       u.code === 'NO_LINE'
         ? `The label gives no number for ${u.form} ${describeCondition(cond)}.`
-        : u.code === 'FORM_UNCLEAR'
+        : u.code === 'FORM_UNCLEAR' && u.lines.every((l) => l.forms.length === 0)
+          ? `The label gives more than one number here (${describeCondition(cond)}), and the page does not say which one it means: ${options.join('; ')}.`
+          : u.code === 'FORM_UNCLEAR'
           ? `The page does not say which form it means, and the label gives different numbers: ${options.join('; ')}.`
           : `The page does not say enough about the condition for ${u.form}, and the label gives different numbers: ${options.join('; ')}.`;
     return { ...base, status: STATUS.NEEDS_MANUAL, code: u.code, message, condition: describeCondition(cond), forms: perForm, candidates: u.lines };

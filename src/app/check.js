@@ -64,6 +64,7 @@ export async function checkPage(page, { catalog, labels, store, now = () => Date
         ...((t.otherLine ?? t.current?.otherLine)?.kind ? { otherKind: (t.otherLine ?? t.current?.otherLine).kind } : {}),
         versionsRead: t.versionsRead,
         ...(t.versionsFailed ? { versionsFailed: t.versionsFailed } : {}),
+        ...(t.labelStale ? { labelStale: t.labelStale } : {}),
         temperature: t.temperature ?? null,
       });
     } catch (e) {

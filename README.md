@@ -2,7 +2,7 @@
 
 Perse checks the medicine storage numbers in Confluence pages against the FDA label, and dates every change from the label's own version history on DailyMed. For each number it says whether it is still right. If it is not, Perse says which label version changed it and when, which product form it applies to, and whether the error throws good medicine away or keeps medicine past its limit.
 
-The same check works on an answer an AI assistant gives. When we asked two AI models for fridge-chart lines, Perse caught Enbrel syringes at 14 days in both (the label has said 30 for single-dose forms since 2022). In all, 23 of their numbers were wrong for the current label (4 of them Enbrel's).
+It has already found real ones. A health plan's public fridge chart, still online in November 2026, tells clinics that Enbrel prefilled syringes keep 14 days at room temperature. The label has said 30 days for single-dose forms since July 2022 (version 199), so syringes are thrown away up to 16 days early, at about $2,081 each (what US pharmacies pay). In all we found 17 such numbers in public US charts; of 7 charts downloaded again on 2026-11-26, 5 still print the wrong number. The same check works on AI answers: two AI models asked for fridge-chart lines also gave Enbrel 14 days, and 23 of their numbers were wrong for the current label.
 
 Clinics and pharmacies keep fridge charts, handling guides and policies in Confluence: "Enbrel prefilled syringe: room temperature up to 14 days." Those numbers come from the drug's label, and labels change. When they do, nothing tells the page. Perse reads the label's version history on DailyMed, so it can say "this was right until version 199 (July 2022)" rather than just "this is wrong".
 
@@ -42,7 +42,7 @@ For each wrong number Perse also says:
 
 **Was this page right on a past date?** Pick a date. Perse reads the page as it stood then and each label as it stood then. Where DailyMed's version list skips numbers, the answer says it may not be exact.
 
-**Label watch.** Once a day Perse checks DailyMed for new label versions. It re-checks only the pages that were checked against an older version. If DailyMed cannot be reached, the number is marked for manual verification with that reason, and Perse checks the page again three times, 15 minutes apart, then once a day for a week.
+**Label watch.** Once a day Perse checks DailyMed for new label versions. It re-checks only the pages that were checked against an older version. If DailyMed cannot be reached and Perse already holds a copy of the label, it checks against that copy and says the date it read it; with no copy, the number is marked for manual verification with that reason. Either way Perse checks the page again three times, 15 minutes apart, then once a day for a week.
 
 **Site overview.** One page lists every number that is out of date or needs checking, across the site. It is filtered to the pages the viewing person can open. If Confluence cannot answer, the page is hidden, never shown (unit-tested; not yet tested on a live site). Its site-wide controls (Tell page owners, adding or removing a product, Check every page) work only for Confluence administrators. Perse asks Confluence whether the person is one, and if Confluence does not answer, the controls stay locked.
 
@@ -105,10 +105,19 @@ Most errors are stricter than the label, so good medicine is thrown away. Two ar
 
 ## Checks
 
-- `npm test` runs 151 unit tests. The parser and label-history tests read 15 real FDA label files in `test/fixtures/labels/`; the app tests use fakes for Confluence and storage.
+- `npm test` runs 166 unit tests. The parser and label-history tests read 15 real FDA label files in `test/fixtures/labels/`; the app tests use fakes for Confluence and storage.
 - `test/index.test.js` runs the Forge entry points themselves (page event, queue worker, owner comment, byline, Rovo action, administrator-only controls, a DailyMed outage and its retries) with fake Confluence, storage and queue, and a fake DailyMed serving real label files.
-- `npm run mutants` breaks each of 153 rules in a copy of the code (for example "a vial's number is not a pen's") and confirms that at least one test fails every time.
+- `npm run mutants` breaks each of 168 rules in a copy of the code (for example "a vial's number is not a pen's") and confirms that at least one test fails every time.
 - `npm run eval:retrace -- --rows <file> --labels <dir>` runs the checker over a set of rows.
+- Self-checks on real FDA labels (run 2026-11-27). Labels: the 174 refrigerated injectables openFDA lists for subcutaneous use, 180 more for IV, eye, oral and intramuscular use, and the 327 current and archived versions saved for our evals (back to 2005).
+
+  | Script | What it checks | Result | Bug it found (now fixed and tested) |
+  |---|---|---|---|
+  | `scripts/selfcheck-labels.js <folder>` | A storage line copied word for word from its own label is never called wrong | 2,748 numbers, no crash; 2 called wrong, both right (a 4-hour line for diluted solution, checked without the word "diluted") | A pump line lost "For insulin pump use" and was compared with the vial's 28 days |
+  | `scripts/selfcheck-shorthand.js <folder>` | Each number rewritten as charts write it ("28d", "twenty-eight days", "28-day", "4 wks") is still found and gets the same answer | 12,850 rewrites, all the same but one (the label itself has "up to14 days") | "28d*": a footnote mark after the short unit hid the number |
+  | `scripts/selfcheck-temperature.js <folder>` | Each temperature rewritten ("86 F", "86F", "86 deg F", "86ºF") gives the same limit and the same fridge or room condition | 9,678 rewrites, all the same | "86 deg F", "86 F", "86F" and "36 deg F to 46 deg F" were not read |
+  | `scripts/selfcheck-names.js` | Each of the 117 catalog names in upper case, lower case, with ® or ™ finds the same single product | 585 spellings, all the same | none |
+
 - `node scripts/check-page.js <file>` checks a saved page against live DailyMed, with the same code the app runs.
 - `node scripts/check-ai-answers.js <file>` checks AI-written answers, one per line, the same way, and prints a table.
 

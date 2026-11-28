@@ -34,7 +34,12 @@ async function get(fetchImpl, url) {
 export async function currentLabelXml(fetchImpl, setId) {
   const res = await get(fetchImpl, `${BASE}/services/v2/spls/${encodeURIComponent(setId)}.xml`);
   if (!res.ok) throw new Error(`DailyMed returned ${res.status} for the current label of ${setId}`);
-  return res.text();
+  const xml = await res.text();
+  // A busy server can answer 200 with an error page: never store that as the label.
+  if (!/<document[\s>]/.test(xml) || !xml.toLowerCase().includes(String(setId).toLowerCase())) {
+    throw new Error(`DailyMed did not return the label document for ${setId}`);
+  }
+  return xml;
 }
 
 /** @returns {Promise<{version:number, publishedDate:string}[]>} newest first, as DailyMed lists them */

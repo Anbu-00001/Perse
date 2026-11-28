@@ -35,8 +35,12 @@ export function labelService({ store, fetch, now = () => Date.now() }) {
     if (memo.has(key)) return memo.get(key);
     let h = await store.get(key);
     if (!h || now() - h.checkedAt > DAY) {
-      h = { checkedAt: now(), versions: await versionHistory(fetch, setId) };
-      await store.set(key, h);
+      try {
+        h = { checkedAt: now(), versions: await versionHistory(fetch, setId) };
+        await store.set(key, h);
+      } catch (e) {
+        if (!h) throw e; // DailyMed down: the list read earlier still dates the versions it names
+      }
     }
     memo.set(key, h);
     return h;
@@ -48,7 +52,16 @@ export function labelService({ store, fetch, now = () => Date.now() }) {
     if (!refresh && memo.has(key)) return memo.get(key);
     let rec = await store.get(key);
     if (refresh || !rec || now() - rec.checkedAt > DAY) {
-      const label = slim(parseSpl(await currentLabelXml(fetch, setId)));
+      let xml;
+      try { xml = await currentLabelXml(fetch, setId); } catch (e) {
+        // DailyMed down and Perse holds a copy: check against the copy and say
+        // so. Never when the watch knows a newer version exists (refresh).
+        if (refresh || !rec) throw e;
+        rec = { ...rec, stale: { readAt: rec.checkedAt } };
+        memo.set(key, rec);
+        return rec;
+      }
+      const label = slim(parseSpl(xml));
       const listed = (await history(setId)).versions.find((v) => v.version === label.version);
       rec = { checkedAt: now(), publishedDate: listed?.publishedDate ?? null, label };
       await store.set(key, rec);
@@ -86,6 +99,14 @@ export function labelService({ store, fetch, now = () => Date.now() }) {
    * match and the next version read form a true window.
    */
   async function verdict(claim, setId) {
+    const out = await verdictOn(claim, setId);
+    const cur = memo.get(`label:${setId}`);
+    if (!cur?.stale) return out;
+    const day = new Date(cur.stale.readAt).toISOString().slice(0, 10);
+    return { ...out, labelStale: cur.stale, message: `${out.message} DailyMed could not be read just now, so this used Perse's copy of the label read on ${day}. ${RETRY_NOTE}` };
+  }
+
+  async function verdictOn(claim, setId) {
     const cur = await current(setId);
     const toVersion = (r) => ({ version: r.version ?? r.label.version, effectiveDate: r.label.effectiveDate, publishedDate: r.publishedDate ?? undefined, label: r.label });
     const today = resolveClaim(claim, cur.label);

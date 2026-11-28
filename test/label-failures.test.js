@@ -65,13 +65,14 @@ test('a too-warm number is described as a heat risk, not as kept too long', () =
   assert.match(describe([{ ...f, verdict: 'stale' }]), /past its limit/, 'a number that is too long still says so');
 });
 
+const DOC = `<document><setId root="${ENBREL}"/></document>`;
 test('each DailyMed request is tried twice: a dropped connection or a 5xx once is not a failure', async () => {
-  const seq = (...steps) => { let i = 0; const calls = []; const f = async (u) => { calls.push(u); const s = steps[Math.min(i, steps.length - 1)]; i += 1; if (s === 'drop') throw new TypeError('fetch failed'); return { ok: s < 300, status: s, text: async () => '<document/>' }; }; f.calls = calls; return f; };
+  const seq = (...steps) => { let i = 0; const calls = []; const f = async (u) => { calls.push(u); const s = steps[Math.min(i, steps.length - 1)]; i += 1; if (s === 'drop') throw new TypeError('fetch failed'); return { ok: s < 300, status: s, text: async () => DOC }; }; f.calls = calls; return f; };
   const dropOnce = seq('drop', 200);
-  assert.equal(await currentLabelXml(dropOnce, ENBREL), '<document/>');
+  assert.equal(await currentLabelXml(dropOnce, ENBREL), DOC);
   assert.equal(dropOnce.calls.length, 2);
   const busyOnce = seq(503, 200);
-  assert.equal(await currentLabelXml(busyOnce, ENBREL), '<document/>');
+  assert.equal(await currentLabelXml(busyOnce, ENBREL), DOC);
   const down = seq('drop', 'drop', 200);
   await assert.rejects(currentLabelXml(down, ENBREL), /fetch failed/);
   assert.equal(down.calls.length, 2, 'two tries, not more');
@@ -87,4 +88,12 @@ test('the label service checks a too-warm vial against the vial line, on the rea
   const t = await labels.verdict({ text: 'Novolin R vial, opened: up to 86°F, 42 days', days: 42, product: { setId: NR } }, NR);
   assert.equal(t.verdict, 'warmer_than_label');
   assert.match(t.message, /label line for this form allows up to 77°F/);
+});
+
+test('a 200 answer that is not the label (an error page) is a failed read, never a label', async () => {
+  const page = '<html><body>Service temporarily unavailable</body></html>';
+  await assert.rejects(currentLabelXml(async () => ok(page), ENBREL), /did not return the label document/);
+  const other = L[218].replaceAll(ENBREL, '00000000-0000-0000-0000-000000000000');
+  await assert.rejects(currentLabelXml(async () => ok(other), ENBREL), /did not return the label document/, 'another label is not this one');
+  assert.equal(await currentLabelXml(async () => ok(L[218]), ENBREL), L[218]);
 });

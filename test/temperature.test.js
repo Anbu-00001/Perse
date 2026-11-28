@@ -82,3 +82,26 @@ test('the matched line\'s own limit is used when it states one', () => {
   assert.equal(checkTemperature({ text: 'Novolin R FlexPen, opened: up to 86°F, 28 days' }, NOVOLIN, [NOVOLIN.lines[1].quote]), null);
   assert.equal(checkTemperature({ text: 'Novolin R vial, opened: up to 86°F, 42 days' }, NOVOLIN), null, 'without the matched line, the old rule (any line) still applies');
 });
+
+// Found by scripts/selfcheck-temperature.js on real labels: "86 deg F" was
+// not read as a temperature at all.
+test('"deg" as the unit word', () => {
+  assert.deepEqual(findCeilings('Room temperature (up to 86 deg F [30 deg C])').map((x) => Math.round(x.c)), [30], 'same as "up to 86°F [30°C]"');
+  assert.deepEqual(findCeilings('store at 68 deg. F to 77 deg. F').map((x) => Math.round(x.c)), [25]);
+});
+
+// Found by scripts/selfcheck-temperature.js: "86 F", "86F", "86ºF" and
+// "36 deg F to 46 deg F" were not read as room temperature / refrigerator.
+test('room and fridge temperatures without a degree sign', () => {
+  for (const t of ['stored at 86 F for 14 days', 'stored at 86F', 'kept at 30ºC']) assert.equal(detectCondition(t).temp, 'rt', t);
+  assert.equal(detectCondition('keep at 36 deg F to 46 deg F').temp, 'fridge');
+  assert.equal(detectCondition('30 Capsules per bottle').temp, null, '"30 C..." in a word is not a temperature');
+});
+
+test('chart condition words: ambient, CRT, 1st use', () => {
+  assert.equal(detectCondition('ambient temperature: 14 days').temp, 'rt');
+  assert.equal(detectCondition('store at CRT up to 30 days').temp, 'rt');
+  assert.equal(detectCondition('Opened pens: room temp, 28 days').temp, 'rt', '"room temp" with no number');
+  assert.equal(detectCondition('after 1st use discard after 28 days').use, 'in_use');
+  assert.equal(detectCondition('before 1st use keep refrigerated').use, 'unopened');
+});

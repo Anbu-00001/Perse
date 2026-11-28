@@ -1,6 +1,10 @@
 // Check a saved page (plain text or storage HTML) with the same code the app
 // runs, against live DailyMed. Nothing is written anywhere.
 // Usage: node scripts/check-page.js <file> [--title "Page title"]
+import net from 'node:net';
+// Node tries each DailyMed address for only 250 ms by default; on slow networks
+// every try times out (ETIMEDOUT in under a second) while curl works.
+net.setDefaultAutoSelectFamilyAttemptTimeout(2000);
 import { readFileSync } from 'node:fs';
 import { buildCatalog } from '../src/products/catalog.js';
 import { labelService } from '../src/app/labels.js';

@@ -49,14 +49,14 @@ M = [
  ('T6-wired', 'src/app/labels.js', "if (temperature) return", 'if (false) return'),
  ('C1-room-temp', 'src/resolver/conditions.js', "\\broom[- ]temp\\b|", ''),
  ('C2-removing', 'src/resolver/conditions.js', "remov(?:e|ed|ing|al) from", 'removed? from'),
- ('C3-bare-rt', 'src/resolver/conditions.js', "(?<![\\d.])(?:25|27|30|77|80|86)\\s*(?:°|degrees?)\\s*[CF]|", ''),
+ ('C3-bare-rt', 'src/resolver/conditions.js', "(?<![\\d.])(?:25|27|30|77|80|86)\\s*(?:°|º|˚|degrees?|deg\\.?)?\\s*[CF]\\b|", ''),
  ('S1-ppi-fallback', 'src/resolver/spl.js', "  if (lines.length === 0) {\n    sentenceBlocks", "  if (false) {\n    sentenceBlocks"),
  ('S2-ppi-only-fallback', 'src/resolver/spl.js', "const prescriber = (b) => b.section !== 'PPI';", 'const prescriber = () => true;'),
  ('R1-lend-same-temp', 'src/resolver/resolve.js', "if (cond.temp && w.temp && w.temp !== cond.temp) w.use = null;", ''),
  ('Q1-casebreak', 'src/products/catalog.js', ".replace(/([a-z])([A-Z])/g, '$1 $2')", ''),
  ('Q2-row-other-thing', 'src/page/claims.js', "} else if (!(seg.kind === 'row' && rowNamesOtherThing(seg.text))) {", '} else {'),
- ('Q3-fridge-no-degree', 'src/resolver/conditions.js', "(?:°|degrees|[CF]\\b)/i;", '°/i;'),
- ('Q4-words-unit', 'src/resolver/temperature.js', "const UNIT = String.raw`\\s*(?:°|º|˚|degrees?)?\\s*([CF])(?:elsius|ahrenheit)?\\b`;", "const UNIT = String.raw`\\s*(?:°|º|˚|degrees?)?\\s*([CF])\\b`;"),
+ ('Q3-fridge-no-degree', 'src/resolver/conditions.js', "(?:°|º|˚|degrees?|deg\\.?|[CF]\\b)/i;", '°/i;'),
+ ('Q4-words-unit', 'src/resolver/temperature.js', "const UNIT = String.raw`\\s*(?:°|º|˚|degrees?|deg\\.?)?\\s*([CF])(?:elsius|ahrenheit)?\\b`;", "const UNIT = String.raw`\\s*(?:°|º|˚|degrees?|deg\\.?)?\\s*([CF])\\b`;"),
  ('Q5-le-sign', 'src/resolver/temperature.js', "(?:[≤<]=?|\\b(?:up to", "(?:\\b(?:up to"),
  ('Q6-stable-id', 'src/app/ids.js', "c.text.slice(Math.max(0, c.at - 48), c.at)", 'String(c.index)'),
  ('Q7-watch-behind', 'src/app/watch.js', ".filter((u) => (u.value.labelVersion ?? -1) < label.version)", '.filter(() => newest.version > heldVersion)'),
@@ -137,10 +137,10 @@ M = [
  ('LF1-no-second-try', 'src/dailymed/client.js', "if (i >= net.tries) throw e;", "throw e;"),
  ('LF9-5xx-not-retried', 'src/dailymed/client.js', "if (res.status >= 500 && i < net.tries)", "if (false)"),
  ('LF10-endless-retry', 'src/dailymed/client.js', "if (i >= net.tries) throw e;", "if (i >= 99) throw e;"),
- ('LF2-failure-cached', 'src/app/labels.js', "        memo.set(key, rec);\n        return rec;", "        memo.set(key, rec);\n        await store.set(key, rec);\n        return rec;"),
+ ('LF2-failure-cached', 'src/app/labels.js', "slice(0, 80) };\n        memo.set(key, rec);", "slice(0, 80) };\n        memo.set(key, rec);\n        await store.set(key, rec);"),
  ('LF3-fake-verdict', 'src/app/labels.js', "if (failed && lo < 0) throw", "if (false) throw"),
  ('LF4-uncounted', 'src/app/labels.js', "if (rec.failed) failed += 1;", ""),
- ('LF5-partial-not-retried', 'src/app/retry.js', " || f.versionsFailed > 0);", ");"),
+ ('LF5-partial-not-retried', 'src/app/retry.js', " || f.versionsFailed > 0 || f.labelStale);", " || f.labelStale);"),
  ('LF6-not-kept-on-finding', 'src/app/check.js', "...(t.versionsFailed ? { versionsFailed: t.versionsFailed } : {}),", ""),
  ('LF7-rovo-warm-as-time', 'src/app/rovo.js', "if (f.verdict === 'warmer_than_label') parts.push(WARM_EFFECT);", "if (false) parts.push(WARM_EFFECT);"),
  ('TM1-matched-line-ignored', 'src/app/labels.js', "checkTemperature(claim, cur.label, (t.current?.forms ?? []).flatMap((f) => f.lines.map((l) => l.quote)))", "checkTemperature(claim, cur.label)"),
@@ -148,7 +148,7 @@ M = [
  ('TM3-no-fallback', 'src/resolver/temperature.js', "  if (!labelMax) for (const q of sources) {", "  if (false) for (const q of sources) {"),
  ('RV1-page-for-text', 'src/app/rovo.js', "message: asText(f.message) }", "message: f.message }"),
  ('RV2-effect-twice', 'src/app/rovo.js', "EFFECT[f.direction] && !said)", "EFFECT[f.direction])"),
- ('DU1-no-d-unit', 'src/resolver/durations.js', "|[Hh]r|d(?=\\.|\\s|$|[|,;)]))", "|[Hh]r)"),
+ ('DU1-no-d-unit', 'src/resolver/durations.js', "|[Hh]r|d(?=\\.|\\s|$|[|,;)*†‡]))", "|[Hh]r)"),
  ('DU2-any-a-week', 'src/resolver/durations.js', "/\\b(?:up to|within|no (?:more|longer) than|not (?:more|longer) than|maximum of)\\s+(a)\\s+(week|month)", "/\\b(?:)\\s*(a)\\s+(week|month)"),
  ('DU3-no-pfs', 'src/resolver/forms.js', "syringes?|PFS/", "syringes?/"),
  ('DU4-upper-d', 'src/resolver/durations.js', "|[Hh]r|d(?=", "|[Hh]r|[dD](?="),
@@ -158,6 +158,21 @@ M = [
  ('SM1-warm-not-risk', 'src/frontend/summary.js', "f.verdict === 'warmer_than_label' || f.direction === 'looser_than_label'", "f.direction === 'looser_than_label' && f.verdict !== 'warmer_than_label'"),
  ('SM2-checked-wrong-ignored', 'src/frontend/summary.js', " + (c.checked_wrong ?? 0);", ";"),
  ('LF8-comment-warm-as-time', 'src/app/notify.js', "if (f.verdict === 'warmer_than_label') parts.push(", "if (false) parts.push("),
+ ('ST1-copy-after-refresh', 'src/app/labels.js', "if (refresh || !rec) throw e;", "if (!rec) throw e;"),
+ ('ST2-stale-not-retried', 'src/app/retry.js', " || f.labelStale);", ");"),
+ ('ST3-stale-not-said', 'src/app/labels.js', "if (!cur?.stale) return out;", "return out;"),
+ ('ST4-history-no-fallback', 'src/app/labels.js', "if (!h) throw e; // DailyMed", "throw e; // DailyMed"),
+ ('PC1-pump-context-lost', 'src/resolver/resolve.js', "if (['reconstituted', 'shipping'].includes(before.use)", "if (false && ['reconstituted', 'shipping'].includes(before.use)"),
+ ('DU5-footnote-d', 'src/resolver/durations.js', "[|,;)*†‡]", "[|,;)]"),
+ ('TM4-no-deg', 'src/resolver/temperature.js', "const UNIT = String.raw`\\s*(?:°|º|˚|degrees?|deg\\.?)?", "const UNIT = String.raw`\\s*(?:°|º|˚|degrees?)?"),
+ ('CO1-rt-needs-degree', 'src/resolver/conditions.js', "(?:°|º|˚|degrees?|deg\\.?)?\\s*[CF]\\b", "(?:°|degrees?|deg\\.?)\\s*[CF]"),
+ ('CO2-no-ambient', 'src/resolver/conditions.js', "|\\bambient\\b|\\bCRT\\b|", "|"),
+ ('FO1-no-mdv', 'src/resolver/forms.js', "[/vials?|MDVs?|SDVs?/, 'vial']", "[/vials?/, 'vial']"),
+ ('FO2-no-auto-space', 'src/resolver/forms.js', "auto[- ]?injectors?", "auto-?injectors?"),
+ ('CL1-deep-crash', 'src/page/claims.js', "    if (!(e instanceof RangeError)) throw e;", "    throw e;"),
+ ('CL2-no-chart-storage-words', 'src/page/claims.js', "|\\bambient\\b|\\bCRT\\b|excursion/i;", "/i;"),
+ ('MS1-situation-as-form', 'src/resolver/resolve.js', "u.code === 'FORM_UNCLEAR' && u.lines.every((l) => l.forms.length === 0)", "false"),
+ ('DM1-error-page-as-label', 'src/dailymed/client.js', "if (!/<document[\\s>]/.test(xml) || !xml.toLowerCase().includes(String(setId).toLowerCase())) {", "if (false) {"),
 ]
 survived = 0
 only = sys.argv[2:]
@@ -166,7 +181,7 @@ for name, f, old, new in M:
     shutil.rmtree(work, ignore_errors=True); shutil.copytree(repo, work, ignore=shutil.ignore_patterns('.git', 'node_modules', 'graphify-out')); os.symlink(os.path.abspath(os.path.join(repo, 'node_modules')), os.path.join(work, 'node_modules'))
     p = os.path.join(work, f); s = open(p).read()
     old = old.replace('\\n', '\n')
-    if old not in s: print(name, 'PATCH NOT FOUND'); survived = 1; continue
+    if s.count(old) != 1: print(name, 'PATCH NOT FOUND EXACTLY ONCE'); survived = 1; continue
     open(p, 'w').write(s.replace(old, new, 1))
     out = subprocess.run(['node', '--test', '--experimental-test-module-mocks', 'test/*.test.js'], cwd=work, capture_output=True, text=True).stdout
     fails = re.search(r'^# fail (\d+)', out, re.M).group(1)

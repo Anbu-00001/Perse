@@ -25,10 +25,10 @@ const GENERIC = [
   [/dose\s+trays?/, 'tray'],
   [/on-?body\s+injectors?|OBI/, 'onbody'],
   [/(?:pre-?filled\s+)?syringes?|PFS/, 'syringe'],
-  [/auto-?injectors?/, 'pen'],
+  [/auto[- ]?injectors?/, 'pen'],
   [/pen[- ]injectors?/, 'pen'],
   [/(?:pre-?filled\s+)?pens?/, 'pen'],
-  [/vials?/, 'vial'],
+  [/vials?|MDVs?|SDVs?/, 'vial'], // charts write MDV / SDV for multiple- / single-dose vials
   [/cartridges?/, 'cartridge'],
   [/bottles?/, 'bottle'],
 ].map(([re, kind]) => [new RegExp(`\\b(?:${re.source})${FN}`, 'gi'), kind]);
@@ -58,7 +58,8 @@ export function findForms(text) {
       const s = m.index, e = s + m[0].length;
       if (!free(s, e)) continue;
       taken.push([s, e]);
-      hits.push({ kind, dose: null, device: null, text: m[0], start: s, end: e });
+      const dose = /^MDVs?$/i.test(m[0]) ? 'multiple' : /^SDVs?$/i.test(m[0]) ? 'single' : null;
+      hits.push({ kind, dose, device: null, text: m[0], start: s, end: e });
     }
   }
   hits.sort((a, b) => a.start - b.start);

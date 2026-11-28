@@ -224,3 +224,13 @@ test('"out of the fridge" is room temperature, as "out of the refrigerator" is',
     assert.equal(r.status, STATUS.CURRENT, `${t}: ${r.message}`);
   }
 });
+
+// Chart spellings of forms: "auto injector" with a space, and the vial
+// abbreviations MDV / SDV.
+test('chart form spellings: auto injector, MDV, SDV', () => {
+  const kinds = (t) => findForms(t).map((f) => `${f.kind}/${f.dose ?? '-'}`);
+  assert.deepEqual(kinds('Enbrel auto injector: 30 days'), ['pen/-']);
+  assert.deepEqual(kinds('Humulin R MDV: 31 days'), ['vial/multiple']);
+  assert.deepEqual(kinds('Xgeva SDV, room temperature'), ['vial/single']);
+  assert.deepEqual(kinds('MDVP training module'), [], 'not inside a longer word');
+});

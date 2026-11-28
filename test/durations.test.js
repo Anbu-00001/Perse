@@ -40,3 +40,12 @@ test('chart shorthand "14 d", "up to a month", and "PFS" are read', async () => 
   assert.deepEqual(days('within one month'), [30], 'read once, not twice');
   assert.ok(findForms('Enbrel PFS: 14 days').some((f) => f.kind === 'syringe'));
 });
+
+// Found by scripts/selfcheck-shorthand.js on real labels: a footnote mark
+// after the short unit ("28d*", "18d**") made the number a silent miss.
+test('short "d" followed by a footnote mark', () => {
+  for (const [t, days] of [['Opened: 28d*', 28], ['Unopened at room temperature 18 d**', 18], ['in use 4d† (up to 37°C)', 4]]) {
+    assert.deepEqual(findDurations(t).map((d) => d.days), [days], t);
+  }
+  assert.deepEqual(findDurations('2nd dose'), [], 'ordinal "2nd" still not a duration');
+});

@@ -117,3 +117,10 @@ app:
     memoryMB: 512
     architecture: arm64
   id: ari:cloud:ecosystem::app/c751eaef-f63f-4eb8-91d5-5c297643e384
+  rovo:
+    tag: perse
+    description: Checks drug storage numbers in pages and AI answers against FDA labels and their history
+    keywords:
+      - fda-label
+      - drug-storage
+      - dailymed

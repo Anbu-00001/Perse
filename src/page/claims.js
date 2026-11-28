@@ -29,7 +29,7 @@ function textOf(node) {
 const clean = (s) => s.replace(/ /g, ' ').replace(/[®™]/g, '').replace(/\s+/g, ' ').trim();
 
 // A storage number: a duration in a sentence that talks about storage.
-const STORAGE = /\bstor(?:e|ed|age|ing)\b|refrigerat|fridge|room temp|\bRT\b|discard|throw away|expir|use within|used within|in[- ]?use|unopened|opened|open\b|first use|stable|temperature|°|\bkeep\b|\bkept\b|beyond[- ]use|BUD\b/i;
+const STORAGE = /\bstor(?:e|ed|age|ing)\b|refrigerat|fridge|room temp|\bRT\b|discard|throw away|expir|use within|used within|in[- ]?use|unopened|opened|open\b|first use|stable|temperature|°|\bkeep\b|\bkept\b|beyond[- ]use|BUD\b|\bambient\b|\bCRT\b|excursion/i;
 
 // The DOM nodes a segment came from, kept out of sight (not enumerable) so
 // that only the fix-a-number path, which needs them, sees them.
@@ -41,6 +41,24 @@ const withNodes = (seg, nodes) => Object.defineProperty(seg, 'nodes', { value: n
  * @returns {{kind:'text'|'row', text:string, heading:string}[]}
  */
 export function pageSegments(storageXhtml) {
+  try {
+    return treeSegments(storageXhtml);
+  } catch (e) {
+    // Markup nested thousands deep overflows the walk: read the page as plain
+    // text instead, one segment per block, so its numbers are still checked.
+    // Those segments carry no nodes, so the fix-a-number path leaves them alone.
+    if (!(e instanceof RangeError)) throw e;
+    return storageXhtml
+      .replace(/<\/(?:p|li|tr|h[1-6]|div|table)>|<br\s*\/?>/gi, '\n')
+      .replace(/<[^>]*>/g, ' ')
+      .split('\n')
+      .map((x) => clean(x.replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&')))
+      .filter(Boolean)
+      .map((text) => ({ kind: 'text', text, heading: '' }));
+  }
+}
+
+function treeSegments(storageXhtml) {
   const doc = new DOMParser({ onError: () => {} }).parseFromString(`<root>${storageXhtml}</root>`, 'text/html');
   const segments = [];
   let heading = '';

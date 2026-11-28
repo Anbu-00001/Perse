@@ -5,13 +5,13 @@
 // Prepared or pump use (reconstituted, diluted, infusion bags, pump reservoirs)
 // has its own limits, kept apart from storage of the product as sold.
 const RECON = /reconstitut|after (?:mixing|dilution)|\bdiluted\b|\bmixed\b|infusion bags?|prepared with|admixture|\bpump\b|reservoir|infusion set|\btubing\b/i;
-const UNOPENED = /not\s+in[- ]?use|\bunopened|\bun-opened|prior[- ](?:to )?(?:first )?use|before (?:first )?use|\bunused|not (?:yet )?opened|before opening|\bsealed/gi;
-const IN_USE = /\bin[- ]?use\b|\bopened\b|\bopen\b|after (?:the )?first (?:use|dose|injection|puncture)|once (?:in use|punctured|opened)|after opening|\bpunctured|first use|\bstarted\b/i;
+const UNOPENED = /not\s+in[- ]?use|\bunopened|\bun-opened|prior[- ](?:to )?(?:first |1st )?use|before (?:first |1st )?use|\bunused|not (?:yet )?opened|before opening|\bsealed/gi;
+const IN_USE = /\bin[- ]?use\b|\bopened\b|\bopen\b|after (?:the )?(?:first|1st) (?:use|dose|injection|puncture)|once (?:in use|punctured|opened)|after opening|\bpunctured|(?:first|1st) use|\bstarted\b/i;
 
 // Phrases that mention the refrigerator but mean room temperature.
 const OUT_OF_FRIDGE = /do not refrigerate|not refrigerated|unrefrigerated|without refrigeration|out of (?:the )?(?:refrigerat\w*|fridge)|remov(?:e|ed|ing|al) from (?:the )?(?:refrigerat\w*|fridge)|outside (?:of )?(?:the )?(?:refrigerat\w*|fridge)|taken out of (?:the )?(?:refrigerat\w*|fridge)/gi;
-const RT = /room temperature|\broom[- ]temp\b|(?<![\d.])(?:25|27|30|77|80|86)\s*(?:°|degrees?)\s*[CF]|\bRT\b|(?:up to|below|not above|not exceeding|under|≤|<)\s*(?:25|27|30|77|80|86)\s*°|(?:15|20|59|68)\s*°?\s*[CF]?\s*(?:to|-|–)\s*(?:25|27|30|77|80|86)\s*°/i;
-const FRIDGE = /refrigerat|\bfridge|\brefrig\b|(?:2|36)\s*°?\s*[CF]?\s*(?:to|-|–)\s*(?:8|46)\s*(?:°|degrees|[CF]\b)/i;
+const RT = /room temperature|\bambient\b|\bCRT\b|\broom[- ]temp\b|(?<![\d.])(?:25|27|30|77|80|86)\s*(?:°|º|˚|degrees?|deg\.?)?\s*[CF]\b|\bRT\b|(?:up to|below|not above|not exceeding|under|≤|<)\s*(?:25|27|30|77|80|86)\s*°|(?:15|20|59|68)\s*°?\s*[CF]?\s*(?:to|-|–)\s*(?:25|27|30|77|80|86)\s*°/i;
+const FRIDGE = /refrigerat|\bfridge|\brefrig\b|(?:2|36)\s*(?:°|º|˚|degrees?|deg\.?)?\s*[CF]?\s*(?:to|-|–)\s*(?:8|46)\s*(?:°|º|˚|degrees?|deg\.?|[CF]\b)/i;
 
 /** @param {string} text */
 const SHIPPING = /during shipment|\bshipping\b|in transit|during transport/i;

@@ -8,8 +8,9 @@ export const QUICK_RETRIES = 3;
 export const DAILY_FOR_MS = 7 * 24 * 3600 * 1000;
 export const RETRY_NOTE = 'Perse will check again in 15 minutes, and then once a day for a week.';
 
-// A label that could not be read, or older versions that could not be read for its dating.
-export const unreadable = (record) => (record?.findings ?? []).filter((f) => f.code === 'LABEL_UNAVAILABLE' || f.versionsFailed > 0);
+// A label that could not be read, older versions that could not be read for its
+// dating, or a check made against Perse's saved copy while DailyMed was down.
+export const unreadable = (record) => (record?.findings ?? []).filter((f) => f.code === 'LABEL_UNAVAILABLE' || f.versionsFailed > 0 || f.labelStale);
 
 /**
  * After a check: queue the next try, or clear the retry note once every label was read.
