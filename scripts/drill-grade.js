@@ -22,8 +22,8 @@ const verdictOf = new Map(last[3].trim().split(/\s+/).filter(Boolean).map((p) =>
 // Same numbering of repeats as checkPage.
 const claims = findClaims({ title: key.title, body }, catalog);
 const seen = new Map();
-// Table rows in page order, header first; the key's rows follow the header.
-const rowSegs = pageSegments(body).map((sg, i) => (sg.kind === 'row' ? i : -1)).filter((i) => i >= 0).slice(1);
+// Data rows in page order (pageSegments folds the header into each row's text).
+const rowSegs = pageSegments(body).map((sg, i) => (sg.kind === 'row' ? i : -1)).filter((i) => i >= 0);
 const byRow = new Map();
 for (const c of claims) {
   const b = findingId(c);

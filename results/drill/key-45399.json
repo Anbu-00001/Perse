@@ -1,0 +1,239 @@
+{
+ "seed": 45399,
+ "title": "Acme Community Clinic: fridge chart (drill seed 45399)",
+ "made": "2026-11-28T03:34:09.941Z",
+ "rows": [
+  {
+   "row": 1,
+   "fact": "apidra-pen",
+   "product": "Apidra",
+   "form": "SoloStar pen",
+   "storage": "in use (opened), room temperature up to 86°F",
+   "days": 28,
+   "text": "up to 28 days",
+   "expect": "wrong",
+   "why": "too warm"
+  },
+  {
+   "row": 2,
+   "fact": "soliqua-pen",
+   "product": "Soliqua",
+   "form": "pen",
+   "storage": "after first use",
+   "days": 28,
+   "text": "28 days",
+   "expect": "right"
+  },
+  {
+   "row": 3,
+   "fact": "lantus-vial",
+   "product": "Lantus",
+   "form": "vial",
+   "storage": "opened, room temperature below 86°F",
+   "days": 28,
+   "text": "28-day",
+   "expect": "right"
+  },
+  {
+   "row": 4,
+   "fact": "enbrel-syringe",
+   "product": "Enbrel",
+   "form": "single-dose prefilled syringe",
+   "storage": "room temperature, 68-77°F",
+   "days": 14,
+   "text": "2 weeks",
+   "expect": "wrong"
+  },
+  {
+   "row": 5,
+   "fact": "enbrel-sureclick",
+   "product": "Enbrel",
+   "form": "SureClick autoinjector",
+   "storage": "room temperature, 68-77°F",
+   "days": 30,
+   "text": "30d",
+   "expect": "right"
+  },
+  {
+   "row": 6,
+   "fact": "humulin-r-vial",
+   "product": "Humulin R",
+   "form": "vial",
+   "storage": "opened, room temperature",
+   "days": 31,
+   "text": "31-day",
+   "expect": "right"
+  },
+  {
+   "row": 7,
+   "fact": "ozempic-pen",
+   "product": "Ozempic",
+   "form": "pen",
+   "storage": "after first use, room temperature or refrigerator",
+   "days": 56,
+   "text": "56d",
+   "expect": "right"
+  },
+  {
+   "row": 8,
+   "fact": "soliqua-pen",
+   "product": "Soliqua",
+   "form": "pen",
+   "storage": "after first use",
+   "days": 14,
+   "text": "14 days",
+   "expect": "wrong"
+  },
+  {
+   "row": 9,
+   "fact": "enbrel-sureclick",
+   "product": "Enbrel",
+   "form": "SureClick autoinjector",
+   "storage": "room temperature, 68-77°F",
+   "days": 14,
+   "text": "14 days",
+   "expect": "wrong"
+  },
+  {
+   "row": 10,
+   "fact": "humulin-7030-vial",
+   "product": "Humulin 70/30",
+   "form": "vial",
+   "storage": "room temperature, opened or not",
+   "days": 10,
+   "text": "10 days",
+   "expect": "wrong"
+  },
+  {
+   "row": 11,
+   "fact": "humulin-7030-pen",
+   "product": "Humulin 70/30",
+   "form": "KwikPen",
+   "storage": "room temperature, opened or not",
+   "days": 31,
+   "text": "31d",
+   "expect": "wrong"
+  },
+  {
+   "row": 12,
+   "fact": "humulin-7030-pen",
+   "product": "Humulin 70/30",
+   "form": "KwikPen",
+   "storage": "room temperature, opened or not",
+   "days": 10,
+   "text": "10d",
+   "expect": "right"
+  },
+  {
+   "row": 13,
+   "fact": "apidra-pen",
+   "product": "Apidra",
+   "form": "SoloStar pen",
+   "storage": "in use (opened), room temperature up to 77°F",
+   "days": 42,
+   "text": "42 days",
+   "expect": "wrong"
+  },
+  {
+   "row": 14,
+   "fact": "toujeo-pen",
+   "product": "Toujeo",
+   "form": "SoloStar pen",
+   "storage": "in use (opened), room temperature",
+   "days": 42,
+   "text": "42d",
+   "expect": "wrong"
+  },
+  {
+   "row": 15,
+   "fact": "ozempic-pen",
+   "product": "Ozempic",
+   "form": "pen",
+   "storage": "after first use, room temperature or refrigerator",
+   "days": 30,
+   "text": "30d",
+   "expect": "wrong"
+  },
+  {
+   "row": 16,
+   "fact": "lantus-vial",
+   "product": "Lantus",
+   "form": "vial",
+   "storage": "opened, room temperature below 86°F",
+   "days": 42,
+   "text": "6 weeks",
+   "expect": "wrong"
+  },
+  {
+   "row": 17,
+   "fact": "toujeo-pen",
+   "product": "Toujeo",
+   "form": "SoloStar pen",
+   "storage": "in use (opened), room temperature",
+   "days": 56,
+   "text": "8 weeks",
+   "expect": "right"
+  },
+  {
+   "row": 18,
+   "fact": "prolia-syringe",
+   "product": "Prolia",
+   "form": "prefilled syringe",
+   "storage": "out of the refrigerator, up to 77°F",
+   "days": 14,
+   "text": "2 weeks",
+   "expect": "wrong"
+  },
+  {
+   "row": 19,
+   "fact": "apidra-pen",
+   "product": "Apidra",
+   "form": "SoloStar pen",
+   "storage": "in use (opened), room temperature up to 77°F",
+   "days": 28,
+   "text": "twenty-eight days",
+   "expect": "right"
+  },
+  {
+   "row": 20,
+   "fact": "humulin-r-vial",
+   "product": "Humulin R",
+   "form": "vial",
+   "storage": "opened, room temperature",
+   "days": 28,
+   "text": "28 days",
+   "expect": "wrong"
+  },
+  {
+   "row": 21,
+   "fact": "humulin-7030-vial",
+   "product": "Humulin 70/30",
+   "form": "vial",
+   "storage": "room temperature, opened or not",
+   "days": 31,
+   "text": "31-day",
+   "expect": "right"
+  },
+  {
+   "row": 22,
+   "fact": "enbrel-syringe",
+   "product": "Enbrel",
+   "form": "single-dose prefilled syringe",
+   "storage": "room temperature, 68-77°F",
+   "days": 30,
+   "text": "thirty days",
+   "expect": "right"
+  },
+  {
+   "row": 23,
+   "fact": "prolia-syringe",
+   "product": "Prolia",
+   "form": "prefilled syringe",
+   "storage": "out of the refrigerator, up to 77°F",
+   "days": 30,
+   "text": "30-day",
+   "expect": "right"
+  }
+ ],
+ "decoys": 2
+}
