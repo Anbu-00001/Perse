@@ -115,6 +115,25 @@ test('a match in a newer gap is narrowed to the exact pair when reads are left',
   assert.deepEqual([f.since.lastRight.version, f.since.firstWrong.version], [213, 214]);
 });
 
+// Right only 194-197, between the gallop's probes at 202 and 186 (seen on real
+// Enbrel history: a 14-day sentence that lived three versions). With no match,
+// the reads left over go into the skipped gaps, so the change is still dated.
+test('a short right stretch the gallop jumped over is still found and dated', async () => {
+  const listed = [218, ...Array.from({ length: 118 }, (_, i) => 217 - i)];
+  const archived = {};
+  for (const v of listed.slice(1)) archived[v] = v >= 194 && v <= 197 ? 'etanercept-v198.xml' : 'etanercept-v199.xml';
+  const dm = fakeDailyMed({ listed, archived });
+  const store = memoryStore();
+  const rec = await checkPage(page(SYRINGE_14), { catalog, labels: labelService({ store, fetch: dm.fetch }), store });
+  const f = rec.findings[0];
+  assert.equal(f.verdict, VERDICT.STALE);
+  // The 12 reads run out after the match, so the window is as wide as the gap
+  // it was found in (up to the gallop's probe at 203), never undated.
+  assert.ok(f.since.lastRight.version >= 194 && f.since.lastRight.version <= 197, `lastRight ${f.since.lastRight.version}`);
+  assert.ok(f.since.firstWrong.version > f.since.lastRight.version && f.since.firstWrong.version <= 203, `firstWrong ${f.since.firstWrong.version}`);
+  assert.ok(dm.calls.filter((u) => u.includes('getFile.cfm')).length <= MAX_VERSIONS_BACK);
+});
+
 test('a version DailyMed does not keep is stepped over; the window widens to the next kept version', async () => {
   const store = memoryStore();
   const dm = longHistory({ missing: [199] });

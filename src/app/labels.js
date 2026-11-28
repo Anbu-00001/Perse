@@ -178,7 +178,7 @@ export function labelService({ store, fetch, now = () => Date.now() }) {
     // than the change (newest first on ties); a match there moves the window.
     const newerGap = () => {
       const read = [...tried.keys()].filter((i) => i > lo).sort((a, b) => a - b);
-      const edges = [...read, listed.length];
+      const edges = [...(lo < 0 ? [-1] : []), ...read, listed.length];
       let best = null;
       for (let k = 1; k < edges.length; k += 1) {
         const [a, b] = [edges[k - 1], edges[k]];
@@ -188,17 +188,17 @@ export function labelService({ store, fetch, now = () => Date.now() }) {
       }
       return best;
     };
-    if (lo >= 0) {
-      await narrow();
-      for (let gap = newerGap(); gap && tries < MAX_VERSIONS_BACK; gap = newerGap()) {
-        const j = gap.open[gap.open.length >> 1];
-        const hit = await probe(j);
-        if (hit === undefined) break;
-        if (hit) {
-          lo = j;
-          hi = [...tried.entries()].filter(([i, h]) => i > j && h === false).map(([i]) => i).sort((a, b) => a - b)[0] ?? listed.length;
-          await narrow();
-        }
+    // No match found: the gallop's steps may have jumped over a short stretch
+    // where the number was right, so the same reads go into the skipped gaps.
+    if (lo >= 0) await narrow();
+    for (let gap = newerGap(); gap && tries < MAX_VERSIONS_BACK; gap = newerGap()) {
+      const j = gap.open[gap.open.length >> 1];
+      const hit = await probe(j);
+      if (hit === undefined) break;
+      if (hit) {
+        lo = j;
+        hi = [...tried.entries()].filter(([i, h]) => i > j && h === false).map(([i]) => i).sort((a, b) => a - b)[0] ?? listed.length;
+        await narrow();
       }
     }
     const missing = [...tried.values()].filter((x) => x === null).length;

@@ -107,7 +107,7 @@ Most errors are stricter than the label, so good medicine is thrown away. Two ar
 
 - `npm test` runs 166 unit tests. The parser and label-history tests read 15 real FDA label files in `test/fixtures/labels/`; the app tests use fakes for Confluence and storage.
 - `test/index.test.js` runs the Forge entry points themselves (page event, queue worker, owner comment, byline, Rovo action, administrator-only controls, a DailyMed outage and its retries) with fake Confluence, storage and queue, and a fake DailyMed serving real label files.
-- `npm run mutants` breaks each of 168 rules in a copy of the code (for example "a vial's number is not a pen's") and confirms that at least one test fails every time.
+- `npm run mutants` breaks each of 169 rules in a copy of the code (for example "a vial's number is not a pen's") and confirms that at least one test fails every time.
 - `npm run eval:retrace -- --rows <file> --labels <dir>` runs the checker over a set of rows.
 - Self-checks on real FDA labels (run 2026-11-27). Labels: the 174 refrigerated injectables openFDA lists for subcutaneous use, 180 more for IV, eye, oral and intramuscular use, and the 327 current and archived versions saved for our evals (back to 2005).
 
@@ -116,6 +116,7 @@ Most errors are stricter than the label, so good medicine is thrown away. Two ar
   | `scripts/selfcheck-labels.js <folder>` | A storage line copied word for word from its own label is never called wrong | 2,748 numbers, no crash; 2 called wrong, both right (a 4-hour line for diluted solution, checked without the word "diluted") | A pump line lost "For insulin pump use" and was compared with the vial's 28 days |
   | `scripts/selfcheck-shorthand.js <folder>` | Each number rewritten as charts write it ("28d", "twenty-eight days", "28-day", "4 wks") is still found and gets the same answer | 12,850 rewrites, all the same but one (the label itself has "up to14 days") | "28d*": a footnote mark after the short unit hid the number |
   | `scripts/selfcheck-temperature.js <folder>` | Each temperature rewritten ("86 F", "86F", "86 deg F", "86ºF") gives the same limit and the same fridge or room condition | 9,678 rewrites, all the same | "86 deg F", "86 F", "86F" and "36 deg F to 46 deg F" were not read |
+  | `scripts/selfcheck-dating.js <folder>` | For every number an older label gave and today's label changed, Perse's "last right / first wrong" versions (from at most 12 reads) match a read of every saved version (run 2026-11-28 on 15 products, 119 versions) | 7 changed numbers, all 7 the same; 54 versions read instead of 68 | A 14-day line that lasted 3 versions sat between two of Perse's reads, so the change was left undated (4 of 7) |
   | `scripts/selfcheck-names.js` | Each of the 117 catalog names in upper case, lower case, with ® or ™ finds the same single product | 585 spellings, all the same | none |
 
 - `node scripts/check-page.js <file>` checks a saved page against live DailyMed, with the same code the app runs.
