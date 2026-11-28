@@ -1,0 +1,20 @@
+{
+  "about": "Drill facts. Each 'right' value is copied from the current DailyMed label sentence quoted here (read 2026-11-28). A 'wrong' value is one that sentence does not allow for that form. These facts, not Perse's code, are the answer key.",
+  "facts": [
+    { "key": "enbrel-syringe", "product": "Enbrel", "form": "single-dose prefilled syringe", "storage": "room temperature, 68-77°F", "right": 30, "wrong": [14], "label": "Enbrel v219", "quote": "storage of individual single-dose prefilled syringes, SureClick autoinjectors, single-dose vials, or Enbrel Mini cartridges at room temperature at 68°F to 77°F (20°C to 25°C) for a maximum single period of 30 days is permissible" },
+    { "key": "enbrel-sureclick", "product": "Enbrel", "form": "SureClick autoinjector", "storage": "room temperature, 68-77°F", "right": 30, "wrong": [14], "label": "Enbrel v219", "quote": "same sentence as enbrel-syringe" },
+    { "key": "prolia-syringe", "product": "Prolia", "form": "prefilled syringe", "storage": "out of the refrigerator, up to 77°F", "right": 30, "wrong": [14], "label": "Prolia v186", "quote": "Once removed from the refrigerator, Prolia must not be exposed to temperatures above 25°C (77°F) and must be used within 30 days." },
+    { "key": "toujeo-pen", "product": "Toujeo", "form": "SoloStar pen", "storage": "in use (opened), room temperature", "right": 56, "wrong": [28, 42], "label": "Toujeo v25", "quote": "1.5 mL SoloStar single-patient-use prefilled pen Until expiration date 56 days" },
+    { "key": "apidra-pen", "product": "Apidra", "form": "SoloStar pen", "storage": "in use (opened), room temperature up to 77°F", "right": 28, "wrong": [42], "warm": "in use (opened), room temperature up to 86°F", "label": "Apidra v28", "quote": "3 mL single-patient-use APIDRA SoloStar prefilled pen Until expiration date 28 days 28 days ... In-use (opened) ... Room Temperature (up to 77°F [25°C])" },
+    { "key": "humulin-r-vial", "product": "Humulin R", "form": "vial", "storage": "opened, room temperature", "right": 31, "wrong": [28], "label": "Humulin R v35", "quote": "Store opened vials in the refrigerator or at room temperature up to 86°F (30°C) for up to 31 days." },
+    { "key": "humulin-7030-pen", "product": "Humulin 70/30", "form": "KwikPen", "storage": "room temperature, opened or not", "right": 10, "wrong": [31], "label": "Humulin 70/30 v50", "quote": "When stored at room temperature, HUMULIN 70/30 KwikPen can only be used for a total of 10 days including both not in-use (unopened) and in-use (opened) storage time." },
+    { "key": "humulin-7030-vial", "product": "Humulin 70/30", "form": "vial", "storage": "room temperature, opened or not", "right": 31, "wrong": [10], "label": "Humulin 70/30 v50", "quote": "When stored at room temperature, HUMULIN 70/30 vial can only be used for a total of 31 days including both not in-use (unopened) and in-use (opened) storage time." },
+    { "key": "soliqua-pen", "product": "Soliqua", "form": "pen", "storage": "after first use", "right": 28, "wrong": [14], "label": "Soliqua v25", "quote": "After first use, use the SOLIQUA 100/33 pen for up to 28 days." },
+    { "key": "lantus-vial", "product": "Lantus", "form": "vial", "storage": "opened, room temperature below 86°F", "right": 28, "wrong": [42], "label": "Lantus v36", "quote": "Store in-use (opened) LANTUS vials in a refrigerator from 36°F to 46°F (2°C to 8°C) or at room temperature below 86°F (30°C) for up to 28 days." },
+    { "key": "ozempic-pen", "product": "Ozempic", "form": "pen", "storage": "after first use, room temperature or refrigerator", "right": 56, "wrong": [30], "label": "Ozempic v20", "quote": "After first use of the OZEMPIC pen, the pen can be stored for 56 days at controlled room temperature 15°C to 30°C (59°F to 86°F) or in a refrigerator" }
+  ],
+  "decoys": [
+    "Live vaccines: wait at least 14 days after the last Enbrel dose before a live vaccine, as your doctor advises.",
+    "Fridge log: the clinic fridge was serviced on day 12; next service in 90 days."
+  ]
+}

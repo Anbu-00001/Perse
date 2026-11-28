@@ -113,6 +113,9 @@ export async function checkWorker(event) {
   if (body.kind === 'check-page') {
     const rec = await checkOne(body.pageId, body.reason);
     console.log(`checked page ${body.pageId} (${body.reason}): ${JSON.stringify(rec.counts)}`);
+    // Finding ids are hashes of the claim, so this line holds no page text;
+    // the drill grader (scripts/drill-grade.js) maps them back to its rows.
+    console.log(`verdicts page ${body.pageId} v${rec.pageVersion}: ${rec.findings.map((f) => `${f.id}=${f.verdict}`).join(' ')}`);
     const retry = await afterCheckRetry({ record: rec, attempt: Number(body.attempt ?? 0), store, enqueue });
     if (retry) console.log(`page ${body.pageId}: label retry ${retry}`);
   } else if (body.kind === 'check-space') {
