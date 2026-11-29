@@ -67,6 +67,7 @@ For each wrong number Perse also says:
 ## What it does not do
 
 - US FDA labels (DailyMed) only.
+- No page text leaves Confluence. The only outside site Perse calls is DailyMed (the one `external.fetch` address in `manifest.yml`), and it sends only a label's id and version number, or, when an administrator adds a product, the drug name they typed (`src/dailymed/client.js`). Because it calls DailyMed at all, Forge does not count it as "Runs on Atlassian".
 - It checks durations ("28 days", "two weeks") and room-temperature limits. It does not check doses, concentrations or other numbers.
 - DailyMed keeps only some old label versions. When the one needed is missing, Perse says so and does not guess.
 - It reads at most 12 old label versions per number and 8 old page versions per page. Past that, the dates it reports are marked as approximate, and the byline says how many later label versions it did not read.
@@ -105,9 +106,9 @@ Most errors are stricter than the label, so good medicine is thrown away. Two ar
 
 ## Checks
 
-- `npm test` runs 170 unit tests. The parser and label-history tests read 16 real FDA label files in `test/fixtures/labels/`; the app tests use fakes for Confluence and storage.
+- `npm test` runs 171 unit tests. The parser and label-history tests read 16 real FDA label files in `test/fixtures/labels/`; the app tests use fakes for Confluence and storage.
 - `test/index.test.js` runs the Forge entry points themselves (page event, queue worker, owner comment, byline, Rovo action, administrator-only controls, a DailyMed outage and its retries) with fake Confluence, storage and queue, and a fake DailyMed serving real label files.
-- `npm run mutants` breaks each of 174 rules in a copy of the code (for example "a vial's number is not a pen's") and confirms that at least one test fails every time.
+- `npm run mutants` breaks each of 176 rules in a copy of the code (for example "a vial's number is not a pen's") and confirms that at least one test fails every time.
 - `npm run eval:retrace -- --rows <file> --labels <dir>` runs the checker over a set of rows.
 - Self-checks on real FDA labels (run 2026-11-27). Labels: the 174 refrigerated injectables openFDA lists for subcutaneous use, 180 more for IV, eye, oral and intramuscular use, and the 327 current and archived versions saved for our evals (back to 2005).
 

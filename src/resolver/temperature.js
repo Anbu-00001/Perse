@@ -5,6 +5,7 @@
 // anywhere, so a label that allows the page's limit on any line never alarms.
 
 import { detectCondition } from './conditions.js';
+import { findForms } from './forms.js';
 
 // Limits for prepared medicine, pumps and shipping are not storage limits.
 const SPECIAL = new Set(['reconstituted', 'shipping']);
@@ -55,8 +56,17 @@ export function checkTemperature(claim, label, matched = []) {
   for (const q of matched) {
     for (const x of findCeilings(q)) if (!labelMax || x.c > labelMax.c) labelMax = { ...x, quote: q.trim().slice(0, 300), own: true };
   }
-  if (!labelMax) for (const q of sources) {
-    for (const x of findCeilings(q)) if (!labelMax || x.c > labelMax.c) labelMax = { ...x, quote: q.trim().slice(0, 300) };
+  // Otherwise the warmest limit anywhere; among lines giving that limit, quote
+  // one about the page's own form (and use), not the first one listed.
+  if (!labelMax) {
+    const kinds = new Set(findForms(claim.text).map((f) => f.kind));
+    const use = detectCondition(claim.text).use;
+    const near = (q) => (findForms(q).some((f) => kinds.has(f.kind)) ? 2 : 0) + (use && detectCondition(q).use === use ? 1 : 0);
+    for (const q of sources) {
+      for (const x of findCeilings(q)) {
+        if (!labelMax || x.c > labelMax.c + 0.01 || (Math.abs(x.c - labelMax.c) <= 0.01 && near(q) > labelMax.near)) labelMax = { ...x, quote: q.trim().slice(0, 300), near: near(q) };
+      }
+    }
   }
   if (!labelMax) return null;
   // 0.6 °C of slack for rounding between scales (86 °F is 30.0 °C, 30 °C is 86 °F).

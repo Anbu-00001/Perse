@@ -78,6 +78,8 @@ M = [
  ('SZ2-slim-comment', 'src/app/comment.js', "changed it${f.slim ? '' :", "changed it${false ? '' :"),
  ('SZ3-slim-owner', 'src/app/notify.js', "(${esc(f.since.firstWrong.date)})${f.slim ? '' :", "(${esc(f.since.firstWrong.date)})${false ? '' :"),
  ('BT1-stale-only-wording', 'src/app/check.js', "if (wrong && wrong === stale)", "if (wrong)"),
+ ('TM6-warm-quote-form', 'src/resolver/temperature.js', "(Math.abs(x.c - labelMax.c) <= 0.01 && near(q) > labelMax.near)", "false"),
+ ('TM7-warm-quote-kind', 'src/resolver/temperature.js', "findForms(q).some((f) => kinds.has(f.kind)) ? 2 : 0", "0"),
  ('F1-newer-gap', 'src/app/labels.js', "for (let gap = newerGap(); gap && tries < MAX_VERSIONS_BACK; gap = newerGap())", "for (let gap = null; gap;)"),
  ('F2-unread-count', 'src/app/labels.js', "if (!tried.has(j)) unread += 1;", "unread += 1;"),
  ('D1-hyphen-day', 'src/resolver/durations.js', "\\)?\\s*-?\\s*([Dd]ay", "\\)?\\s*([Dd]ay"),

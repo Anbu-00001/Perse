@@ -185,6 +185,8 @@ export const uiResolver = resolver.getDefinitions();
 export async function bylineProps(payload) {
   const pageId = contentId(payload?.context ?? payload);
   const record = pageId ? await store.get(`page:${pageId}`) : null;
+  // Key names only (no values), so a title without counts can be traced to a missing page id or record.
+  console.log(`byline-props page ${pageId ?? 'none'} record ${record ? 'yes' : 'no'} keys ${Object.keys(payload ?? {}).join(',')}`);
   return { title: bylineTitle(record) };
 }
 

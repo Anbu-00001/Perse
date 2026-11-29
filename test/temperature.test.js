@@ -106,3 +106,12 @@ test('chart condition words: ambient, CRT, 1st use', () => {
   assert.equal(detectCondition('after 1st use discard after 28 days').use, 'in_use');
   assert.equal(detectCondition('before 1st use keep refrigerated').use, 'unopened');
 });
+
+test('too warm: the quote is a line about the page\'s own form, not the first warm line listed', () => {
+  const t = checkTemperature({ text: 'Apidra SoloStar pen in use (opened), room temperature up to 86°F up to 28 days' }, APIDRA);
+  assert.equal(t.label, '77°F (25°C)');
+  assert.match(t.quote, /SoloStar/);
+  assert.doesNotMatch(t.quote, /vial/);
+  const v = checkTemperature({ text: 'Apidra vial, opened: room temperature up to 86°F, 28 days' }, APIDRA);
+  assert.match(v.quote, /vial/);
+});
