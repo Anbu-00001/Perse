@@ -71,7 +71,7 @@ const ROW = '<table><tbody><tr><th>Product</th><th>Form</th><th>Out of the refri
 test('a page event is queued, and the worker checks the page end to end', async () => {
   page = { version: 3, body: ROW };
   await idx.onPageEvent({ eventType: 'avi:confluence:updated:page', content: { id: 10 } });
-  assert.deepEqual(queued.at(-1), { body: { kind: 'check-page', pageId: '10', reason: 'avi:confluence:updated:page' } });
+  assert.deepEqual(queued.at(-1), { body: { kind: 'check-page', pageId: '10', reason: 'page edited' } });
   await idx.checkWorker(queued.at(-1));
   const rec = kv.get('page:10');
   const f = rec.findings[0];
@@ -154,4 +154,11 @@ test('when DailyMed is down, the page says so, is queued again in 15 minutes, an
   await idx.checkWorker(queued.at(-1));
   assert.equal(kv.get('page:10').findings[0].verdict, 'stale');
   assert.equal(kv.has('retry:10'), false);
+});
+
+test('page events are named in words, because the owner comment shows the reason', async () => {
+  const { eventWords } = await import('../src/index.js');
+  assert.equal(eventWords('avi:confluence:created:page'), 'page created');
+  assert.equal(eventWords('avi:confluence:updated:page'), 'page edited');
+  assert.equal(eventWords(undefined), 'page event');
 });

@@ -233,6 +233,9 @@ test('the watch reopens only pages that use a label with a new version', async (
   assert.equal(log.changed.length, 1);
   assert.deepEqual([log.changed[0].from, log.changed[0].to], [199, 218]);
   assert.deepEqual(queued.map((q) => q.pageId), ['101']);
+  // Shown in the owner comment, so it names the product, not the label's id.
+  assert.match(queued[0].reason, /^the ENBREL label changed \(version 199 to 218\)$/);
+  assert.match(log.changed[0].title, /^ENBREL/);
   assert.equal((await store.get(`label:${ENBREL}`)).label.version, 218);
 
   // the reopened page is checked again against v218; then the watch is quiet

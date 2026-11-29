@@ -24,7 +24,7 @@ export async function runWatch({ store, labels, listKeys, enqueue, fetchHistory,
       // Reopen every page checked against an older version than the newest,
       // whoever refreshed the stored label first.
       const behind = (await listKeys(`use:${setId}:`)).filter((u) => (u.value.labelVersion ?? -1) < label.version);
-      for (const u of behind) await enqueue({ kind: 'check-page', pageId: u.value.pageId, reason: `label ${setId} v${u.value.labelVersion ?? '?'} -> v${label.version}` });
+      for (const u of behind) await enqueue({ kind: 'check-page', pageId: u.value.pageId, reason: `the ${labelName(label.title)} label changed (version ${u.value.labelVersion ?? '?'} to ${label.version})` });
       if (behind.length || newest.version > heldVersion) {
         changed.push({ setId, title: labelName(label.title), from: Math.min(heldVersion, ...behind.map((u) => u.value.labelVersion ?? -1)), to: label.version, pages: behind.length });
       }

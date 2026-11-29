@@ -81,6 +81,8 @@ M = [
  ('FX9-fixed-once', 'src/app/handlers.js', "if (f.fixed) return { ok: true, already: true, from: f.fixed.from, to: f.fixed.to };", ""),
  ('FX10-mark-fixed', 'src/app/handlers.js', "f.fixed = { from: out.from, to: out.to, by: context?.accountId ?? null, at: iso() };", ""),
  ('LW1-label-name', 'src/app/labelname.js', "return (m ? m[1] : title ?? '').trim().slice(0, 90);", "return (title ?? '').trim().slice(0, 90);"),
+ ('EV1-event-words', 'src/index.js', "reason: eventWords(event?.eventType) });", "reason: event?.eventType ?? 'page event' });"),
+ ('WR1-watch-reason-words', 'src/app/watch.js', "reason: `the ${labelName(label.title)} label changed", "reason: `the ${setId} label changed"),
  ('TM6-warm-quote-form', 'src/resolver/temperature.js', "(Math.abs(x.c - labelMax.c) <= 0.01 && near(q) > labelMax.near)", "false"),
  ('TM7-warm-quote-kind', 'src/resolver/temperature.js', "findForms(q).some((f) => kinds.has(f.kind)) ? 2 : 0", "0"),
  ('F1-newer-gap', 'src/app/labels.js', "for (let gap = newerGap(); gap && tries < MAX_VERSIONS_BACK; gap = newerGap())", "for (let gap = null; gap;)"),

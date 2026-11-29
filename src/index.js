@@ -105,7 +105,14 @@ async function checkOne(pageId, reason = '') {
 export async function onPageEvent(event) {
   const pageId = event?.content?.id;
   console.log(`page event ${event?.eventType} for ${pageId}`);
-  if (pageId) await enqueue({ kind: 'check-page', pageId: String(pageId), reason: event?.eventType ?? 'page event' });
+  if (pageId) await enqueue({ kind: 'check-page', pageId: String(pageId), reason: eventWords(event?.eventType) });
+}
+
+// The reason is shown to people (in the owner comment), so it is said in words.
+export function eventWords(type) {
+  if (/created/.test(type ?? '')) return 'page created';
+  if (/updated/.test(type ?? '')) return 'page edited';
+  return 'page event';
 }
 
 export async function checkWorker(event) {

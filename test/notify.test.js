@@ -26,7 +26,7 @@ test('the comment mentions owner and editor once each, quotes the label and says
   assert.match(html, /version 199 \(2022-07-04\): “up to 30 days”/);
   assert.match(html, /waste/);
   assert.match(html, /1 storage number on this page does not match/);
-  assert.match(html, /found by label watch/);
+  assert.match(html, /checked because: label watch/);
 });
 
 test('the comment escapes page text', () => {
