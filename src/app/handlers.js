@@ -11,6 +11,7 @@ import { SAMPLE_TITLE, sampleBody } from './sample.js';
 import { VERDICT } from '../history/timeline.js';
 import { announce } from './notify.js';
 import { fixedBody } from '../page/fix.js';
+import { labelName } from './labelname.js';
 
 const enc = encodeURIComponent;
 // A wrong number Perse can offer to change: the label gives one number for its form.
@@ -102,7 +103,7 @@ export function makeHandlers({ store, enqueue, asUser, asApp, readPage, pageHist
       return {
         ...overviewOf(all, await visible(all.map((p) => p.pageId))),
         watch: (await store.get('watch:last')) ?? null,
-        labels: (await store.list('label:')).map((l) => ({ setId: l.key.slice(6), version: l.value.label?.version, title: l.value.label?.title?.slice(0, 90), publishedDate: l.value.publishedDate, checkedAt: l.value.checkedAt })),
+        labels: (await store.list('label:')).map((l) => ({ setId: l.key.slice(6), version: l.value.label?.version, title: labelName(l.value.label?.title), publishedDate: l.value.publishedDate, checkedAt: l.value.checkedAt })),
       };
     },
 
@@ -114,6 +115,7 @@ export function makeHandlers({ store, enqueue, asUser, asApp, readPage, pageHist
       const record = await store.get(`page:${pageId}`);
       const f = record?.findings?.find((x) => x.id === payload.findingId);
       if (!f || !FIXABLE.includes(f.verdict) || !f.direction) return { error: 'Perse has no label number to put here.' };
+      if (f.fixed) return { ok: true, already: true, from: f.fixed.from, to: f.fixed.to };
       const res = await asUser(`/wiki/api/v2/pages/${enc(pageId)}?body-format=storage`);
       if (!res.ok) return { error: `Confluence returned ${res.status}. You may not be able to edit this page.` };
       const p = await res.json();
@@ -126,6 +128,8 @@ export function makeHandlers({ store, enqueue, asUser, asApp, readPage, pageHist
       log(`fix on page ${pageId}: ${put.status}`);
       if (!put.ok) return { error: `Confluence returned ${put.status}. The page was not changed.` };
       record.fixes = [...(record.fixes ?? []), { by: context?.accountId ?? null, at: iso(), product: f.product?.name ?? null, from: out.from, to: out.to, labelVersion: f.label?.version ?? null, pageVersion: (p.version?.number ?? 0) + 1 }].slice(-50);
+      // Until the re-check replaces this record, the finding shows as changed (a second click must not try again).
+      f.fixed = { from: out.from, to: out.to, by: context?.accountId ?? null, at: iso() };
       await store.set(`page:${pageId}`, record);
       await enqueue({ kind: 'check-page', pageId, reason: 'number fixed by a person' });
       return { ok: true, from: out.from, to: out.to };

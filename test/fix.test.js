@@ -89,6 +89,19 @@ test('fixNumber edits as the person, names the label version, and keeps a record
   assert.equal(queued.at(-1).pageId, '10');
 });
 
+test('a second click on a number already changed does not edit the page again', async () => {
+  const body = '<p>Enbrel prefilled syringe: may be kept at room temperature up to 14 days.</p>';
+  const { h, m, calls } = setup(body);
+  const id = idOf({ title: 'Chart', body }, 'Enbrel', 14);
+  m.set('page:10', { pageId: '10', findings: [{ id, raw: '14 days', verdict: VERDICT.STALE, direction: 'stricter_than_label', labelDays: 30, product: { name: 'ENBREL' }, label: { version: 219 } }] });
+  const ctx = { extension: { content: { id: '10' } }, accountId: 'acct-5' };
+  await h.ui.fixNumber({ payload: { findingId: id }, context: ctx });
+  assert.deepEqual(m.get('page:10').findings[0].fixed.to, '30 days');
+  const again = await h.ui.fixNumber({ payload: { findingId: id }, context: ctx });
+  assert.deepEqual(again, { ok: true, already: true, from: '14 days', to: '30 days' });
+  assert.equal(calls.filter((c) => c.init?.method === 'PUT').length, 1);
+});
+
 test('fixNumber offers nothing for a current number or a too-warm one, and needs a page', async () => {
   const body = '<p>Enbrel prefilled syringe: may be kept at room temperature up to 30 days.</p>';
   const { h, m, calls } = setup(body);
@@ -118,4 +131,11 @@ test('a re-check keeps the record of numbers changed by people', async () => {
   const store = { get: async (k) => m.get(k), set: async (k, v) => { m.set(k, v); }, delete: async () => {} };
   const rec = await checkPage({ pageId: '10', title: '', body: '<p>Nothing to check here.</p>' }, { catalog, labels: {}, store });
   assert.deepEqual(rec.fixes, [{ from: '14 days', to: '30 days', by: 'acct-5' }]);
+});
+
+test('the label watch names the product, not the label\'s opening sentence', async () => {
+  const { labelName } = await import('../src/app/labelname.js');
+  assert.equal(labelName('These highlights do not include all the information needed to use ADMELOG safely and effectively.'), 'ADMELOG');
+  assert.equal(labelName('These highlights do not include all the information needed to use NOVOLOG MIX 70/30 safely and effectively.'), 'NOVOLOG MIX 70/30');
+  assert.equal(labelName('Some other title'), 'Some other title');
 });

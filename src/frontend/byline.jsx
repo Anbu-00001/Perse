@@ -22,7 +22,9 @@ function Finding({ f, send, busy }) {
   const [words, setWords] = useState('');
   const [err, setErr] = useState('');
   const [open, setOpen] = useState(false);
-  const submit = async (name, payload) => { const r = await send(name, payload); if (r?.error) setErr(r.error); else { setMode(null); setWords(''); setErr(''); } };
+  const [changed, setChanged] = useState(null);
+  const submit = async (name, payload) => { const r = await send(name, payload); if (r?.error) setErr(r.error); else { if (name === 'fixNumber') setChanged(r); setMode(null); setWords(''); setErr(''); } };
+  const fixed = changed ?? f.fixed;
   const look = LOOK[(f.verdict === 'right_for_another_line' && f.otherKind === 'condition' ? 'right_for_another_condition' : f.verdict)] ?? { label: f.verdict, appearance: 'default' };
   return (
     <Box padding="space.100" xcss={{ borderColor: 'color.border', borderWidth: 'border.width', borderStyle: 'solid', borderRadius: 'border.radius' }}>
@@ -62,7 +64,8 @@ function Finding({ f, send, busy }) {
             {f.resolved.by ? <User accountId={f.resolved.by} /> : null}
           </Inline>
         ) : null}
-        {mode === 'fix' ? (
+        {fixed ? <Text><Strong>Changed “{fixed.from}” to {fixed.to} on the page.</Strong> Perse is checking the page again; this card updates in a few seconds.</Text> : null}
+        {fixed ? null : mode === 'fix' ? (
           <Inline space="space.100" alignBlock="center">
             <Text>Change “{f.raw}” to {f.labelDays} days on this page, as you? The page history keeps the old version.</Text>
             <Button appearance="primary" isDisabled={busy} onClick={() => submit('fixNumber', { findingId: f.id })}>Change it</Button>

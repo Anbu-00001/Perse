@@ -1,3 +1,4 @@
+import { labelName } from './labelname.js';
 // The daily label watch: for every label a page depends on, ask DailyMed for
 // its newest listed version. When a label has a new version, re-check only
 // the pages that use that label (the narrow reopen).
@@ -25,7 +26,7 @@ export async function runWatch({ store, labels, listKeys, enqueue, fetchHistory,
       const behind = (await listKeys(`use:${setId}:`)).filter((u) => (u.value.labelVersion ?? -1) < label.version);
       for (const u of behind) await enqueue({ kind: 'check-page', pageId: u.value.pageId, reason: `label ${setId} v${u.value.labelVersion ?? '?'} -> v${label.version}` });
       if (behind.length || newest.version > heldVersion) {
-        changed.push({ setId, title: label.title?.slice(0, 80), from: Math.min(heldVersion, ...behind.map((u) => u.value.labelVersion ?? -1)), to: label.version, pages: behind.length });
+        changed.push({ setId, title: labelName(label.title), from: Math.min(heldVersion, ...behind.map((u) => u.value.labelVersion ?? -1)), to: label.version, pages: behind.length });
       }
     } catch (e) {
       errors.push({ setId, error: String(e.message).slice(0, 200) });

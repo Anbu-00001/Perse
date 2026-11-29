@@ -15,7 +15,7 @@ You need a Confluence Cloud site where you can install apps. Perse needs no sett
 1. **Install.** Open the installation link (it is on the submission page) and pick your site.
 2. **Make a sample page.** In Confluence, open **Apps → Perse**. Under "Try it on a sample page", pick a space and click **Create a sample page**. It creates one page, as you, with a nine-row fridge chart.
 3. **Read the verdicts.** Open the new page and click **Perse** under its title. Within a minute it shows 4 out of date, 1 right for another form, 1 too warm and 3 current. Open the Enbrel row: it quotes label version 198 (May 2022), the last that allowed 14 days, and version 199 (July 2022), which changed it to 30. A row of version tags shows each label version Perse read: green where the label gave the page's number, red from the change on.
-4. **Fix one.** On the Enbrel row, click **Use the label's 30 days**, then **Change it**. The page should then say 30 days, with a page-history version whose note names the label version. (So far this step has run only in tests against a fake Confluence, not on a live site.)
+4. **Fix one.** On the Enbrel row, click **Use the label's 30 days**, then **Change it**. The page should then say 30 days, with a page-history version whose note names the label version. (Run live on 2026-11-29 on a test page: a Soliqua row went from 14 to 28 days, with the version note "Perse: Soliqua 14 days -> 28 days, per FDA label version 25 (2026-03-18) on DailyMed".)
 5. **Ask about a past date.** On one of your own older pages with a storage number, open the byline, pick a date under "Was this page right on a past date?" and click **Check that date**. (The sample page is new, so it has no past to check.)
 6. **See the whole site.** Back in **Apps → Perse**: every out-of-date number on the pages you can open, every "not a drug number" mark with who made it and why, and the label watch. Turn on **Tell page owners** (you need to be a Confluence administrator), then edit a number on the sample page (for example Toujeo 28 → 27 days): one comment should appear that mentions the page owner. (Tested against a fake Confluence only; not yet run live.)
 7. **Rovo.** If Rovo is on for your site, open the Perse agent in Rovo chat and ask: "Which label version is 'Enbrel syringe, room temp, 14 days' from?"
@@ -106,9 +106,9 @@ Most errors are stricter than the label, so good medicine is thrown away. Two ar
 
 ## Checks
 
-- `npm test` runs 171 unit tests. The parser and label-history tests read 16 real FDA label files in `test/fixtures/labels/`; the app tests use fakes for Confluence and storage.
+- `npm test` runs 173 unit tests. The parser and label-history tests read 16 real FDA label files in `test/fixtures/labels/`; the app tests use fakes for Confluence and storage.
 - `test/index.test.js` runs the Forge entry points themselves (page event, queue worker, owner comment, byline, Rovo action, administrator-only controls, a DailyMed outage and its retries) with fake Confluence, storage and queue, and a fake DailyMed serving real label files.
-- `npm run mutants` breaks each of 176 rules in a copy of the code (for example "a vial's number is not a pen's") and confirms that at least one test fails every time.
+- `npm run mutants` breaks each of 179 rules in a copy of the code (for example "a vial's number is not a pen's") and confirms that at least one test fails every time.
 - `npm run eval:retrace -- --rows <file> --labels <dir>` runs the checker over a set of rows.
 - Self-checks on real FDA labels (run 2026-11-27). Labels: the 174 refrigerated injectables openFDA lists for subcutaneous use, 180 more for IV, eye, oral and intramuscular use, and the 327 current and archived versions saved for our evals (back to 2005).
 
