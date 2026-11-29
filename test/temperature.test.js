@@ -54,7 +54,8 @@ test('in the app the finding is "too warm", counted as out of date, with patient
   assert.equal(f.verdict, VERDICT.WARMER_THAN_LABEL);
   assert.equal(f.direction, DIRECTION.LOOSER);
   assert.equal(f.temperature.label, '77°F (25°C)');
-  assert.equal(bylineTitle(rec), 'Perse: 1 out of date');
+  // Too warm is wrong, but the label never allowed it: not "out of date".
+  assert.equal(bylineTitle(rec), "Perse: 1 doesn't match the label");
 });
 
 import { detectCondition } from '../src/resolver/conditions.js';

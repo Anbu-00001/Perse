@@ -77,6 +77,7 @@ M = [
  ('SZ1-byte-budget', 'src/app/check.js', "if (used - size(k.slim) + size(k.full) <= FINDINGS_BUDGET)", "if (true)"),
  ('SZ2-slim-comment', 'src/app/comment.js', "changed it${f.slim ? '' :", "changed it${false ? '' :"),
  ('SZ3-slim-owner', 'src/app/notify.js', "(${esc(f.since.firstWrong.date)})${f.slim ? '' :", "(${esc(f.since.firstWrong.date)})${false ? '' :"),
+ ('BT1-stale-only-wording', 'src/app/check.js', "if (wrong && wrong === stale)", "if (wrong)"),
  ('F1-newer-gap', 'src/app/labels.js', "for (let gap = newerGap(); gap && tries < MAX_VERSIONS_BACK; gap = newerGap())", "for (let gap = null; gap;)"),
  ('F2-unread-count', 'src/app/labels.js', "if (!tried.has(j)) unread += 1;", "unread += 1;"),
  ('D1-hyphen-day', 'src/resolver/durations.js', "\\)?\\s*-?\\s*([Dd]ay", "\\)?\\s*([Dd]ay"),

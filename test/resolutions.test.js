@@ -21,7 +21,7 @@ test('a hand check holds while the label is unchanged, and a new label version r
   const same = await checkPage(page, { catalog, labels: manualAt(218), store });
   assert.equal(same.findings[0].resolved.outcome, 'wrong');
   assert.equal(same.counts.checked_wrong, 1);
-  assert.equal(bylineTitle(same), 'Perse: 1 out of date', 'a person found it wrong');
+  assert.equal(bylineTitle(same), "Perse: 1 doesn't match the label", 'a person found it wrong');
   assert.ok((await store.get('page:P')).resolutions[id], 'kept on later checks');
 
   const newer = await checkPage(page, { catalog, labels: manualAt(219), store });

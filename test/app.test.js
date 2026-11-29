@@ -66,6 +66,8 @@ test('a stale number gets its dated window and its direction; history is read on
   // 199 no, 196 yes, then 198 yes: 3 reads, no more
   assert.ok(dm.calls.filter((u) => u.includes('getFile.cfm')).length <= 3);
   assert.equal(bylineTitle(rec), 'Perse: 1 out of date');
+  // Mixed: only the dated ones are "out of date".
+  assert.equal(bylineTitle({ counts: { stale: 5, warmer_than_label: 1, not_in_label: 3, right_for_another_line: 3, needs_manual_verification: 1, current: 11 } }), "Perse: 12 don't match the label (5 out of date), 1 to check by hand");
   assert.ok(store.m.has(`use:${ENBREL}:101`));
 });
 

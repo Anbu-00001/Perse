@@ -195,7 +195,11 @@ export function bylineTitle(record) {
   const total = Object.entries(c).filter(([k]) => k !== 'dismissed').reduce((a, [, n]) => a + n, 0);
   if (!total) return 'Perse: no storage numbers';
   const parts = [];
-  if (wrong) parts.push(`${wrong} out of date`);
+  // "Out of date" only for numbers the label once gave; the rest (too warm,
+  // another form's number, never in the label) are wrong but not dated.
+  const stale = c[VERDICT.STALE] ?? 0;
+  if (wrong && wrong === stale) parts.push(`${wrong} out of date`);
+  else if (wrong) parts.push(`${wrong} ${wrong > 1 ? "don't" : "doesn't"} match the label${stale ? ` (${stale} out of date)` : ''}`);
   if (manual) parts.push(`${manual} to check by hand`);
   if (!parts.length && c.checked_right) parts.push(`${total - c.checked_right} current, ${c.checked_right} checked by hand`);
   if (!parts.length) parts.push(`${total} current`);
