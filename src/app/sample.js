@@ -2,7 +2,7 @@
 // numbers on it were all found in public US storage charts published between
 // 2015 and 2025; the right ones are there so the page is not all red.
 
-export const SAMPLE_TITLE = 'Perse sample: clinic refrigerator chart';
+export const SAMPLE_TITLE = 'Perse sample: patient-support storage answers';
 
 const ROWS = [
   ['Enbrel', 'single-dose prefilled syringe', 'May be kept at room temperature up to 14 days'],
