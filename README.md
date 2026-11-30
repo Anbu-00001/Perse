@@ -62,6 +62,8 @@ For each wrong number Perse also says:
 
 **Checking a number by hand.** A number marked Needs Manual Verification can be marked "right" or "wrong" with a note. Perse records who checked it and against which label version. When that label changes, the number goes back to "check by hand".
 
+**Make a storage chart.** On the overview, pick up to six products and a space. Perse writes a new page, as you, with one row for each storage line in each product's current FDA label: form, how it is kept, the number of days, the label's own sentence and the label version. Before writing, Perse checks every row with the same code that checks any page. A row that does not come out right (for example, a sentence that gives one number for several forms) is not written as a number. It is listed under "See the label" with the sentence instead. Perse then checks the new page like any other, so when a label changes later, the row is flagged with the version that changed it. Against live DailyMed on 2026-11-30, six products (Enbrel, Humira, Lantus, Ozempic, Prolia, Toujeo) gave 16 rows and 2 "see the label" lines in 11 seconds ([results/chart-live-2026-11-30.md](results/chart-live-2026-11-30.md)). (Not yet run from the Confluence button.)
+
 **Storage audit page.** On the overview, anyone can make one page in a space they pick. It lists every storage number on the pages they can open, with the FDA label version it was checked against, the label sentence and the check date. It also lists every number a person changed, hand-checked or marked "not a drug number", with who did it and when. Making it again adds a version to the same page, so the page history keeps each earlier audit. Why: Joint Commission standard MM.03.01.01 EP 2 says "The organization stores medications according to the manufacturers' recommendations". Its 2021 survey alert for clinics found moderate- to high-risk problems with that standard in 35 of 417 surveys, and it asks surveyors "How are these audits documented?" ([PDF](https://digitalassets.jointcommission.org/api/public/content/b9ebb3f1ccbd48a2980a8cc3e57afb1a)). Perse checks the page against the label. It does not check how a medicine was actually stored. (Unit-tested; not yet run on a live site.)
 
 **"Not a drug number".** A person can mark a false catch, and must give a reason. Perse records who marked it and when. The mark stays on that number when other parts of the page are edited. The overview lists every mark with who made it and why, so a silenced patient-risk flag can be reviewed.
@@ -110,9 +112,9 @@ Most errors are stricter than the label, so good medicine is thrown away. Two ar
 
 ## Checks
 
-- `npm test` runs 180 unit tests. The parser and label-history tests read 16 real FDA label files in `test/fixtures/labels/`; the app tests use fakes for Confluence and storage.
+- `npm test` runs 186 unit tests. The parser and label-history tests read 16 real FDA label files in `test/fixtures/labels/`; the app tests use fakes for Confluence and storage.
 - `test/index.test.js` runs the Forge entry points themselves (page event, queue worker, owner comment, byline, Rovo action, administrator-only controls, a DailyMed outage and its retries) with fake Confluence, storage and queue, and a fake DailyMed serving real label files.
-- `npm run mutants` breaks each of 190 rules in a copy of the code (for example "a vial's number is not a pen's") and confirms that at least one test fails every time.
+- `npm run mutants` breaks each of 196 rules in a copy of the code (for example "a vial's number is not a pen's") and confirms that at least one test fails every time.
 - `npm run eval:retrace -- --rows <file> --labels <dir>` runs the checker over a set of rows.
 - Self-checks on real FDA labels (run 2026-11-27). Labels: the 174 refrigerated injectables openFDA lists for subcutaneous use, 180 more for IV, eye, oral and intramuscular use, and the 327 current and archived versions saved for our evals (back to 2005).
 
@@ -137,5 +139,5 @@ A Forge app for Confluence, written in Node.js 24 with UI Kit. It calls DailyMed
 - `src/app/written.js`, `src/app/asof.js`: the page's own history.
 - `src/app/watch.js`: the daily label watch.
 - `src/app/rovo.js`, `src/app/products.js`: the Rovo actions and adding products.
-- `src/app/overview.js`, `src/app/comment.js`, `src/app/notify.js`, `src/app/sample.js`, `src/app/audit.js`: the visibility filter, the watchers' comment, the owner comment, the sample page and the audit page.
+- `src/app/overview.js`, `src/app/comment.js`, `src/app/notify.js`, `src/app/sample.js`, `src/app/audit.js`, `src/app/chart.js`: the visibility filter, the watchers' comment, the owner comment, the sample page, the audit page and the chart writer.
 - `src/app/handlers.js`: every button and Rovo action, with Forge passed in so the tests can use fakes. `src/index.js` only connects them to Forge.

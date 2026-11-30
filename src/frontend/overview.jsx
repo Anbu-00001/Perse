@@ -92,6 +92,31 @@ function TellOwners() {
   );
 }
 
+function Chart() {
+  const [spaces, setSpaces] = useState([]);
+  const [products, setProducts] = useState([]);
+  const [space, setSpace] = useState(null);
+  const [picked, setPicked] = useState([]);
+  const [out, setOut] = useState(null);
+  const [busy, setBusy] = useState(false);
+  const [step, setStep] = useState('');
+  useEffect(() => { invoke('mySpaces').then(setSpaces); invoke('chartProducts').then(setProducts); }, []);
+  return (
+    <Stack space="space.100">
+      <Heading as="h2">Make a storage chart</Heading>
+      <Text>Writes a new page, as you, with the storage numbers from each product's current FDA label (up to 6 products at a time), each with the label sentence and version. Perse checks every row against the label before writing it; a row it cannot confirm is listed as "see the label" instead of a number. Perse then checks the page like any other, so a label change later is flagged with the version that changed it.</Text>
+      <Inline space="space.100" alignBlock="center">
+        <Select isMulti placeholder="Products" options={products.map((p) => ({ label: p.name, value: p.setId }))} onChange={(o) => setPicked((o ?? []).map((x) => x.value))} />
+        <Select placeholder="Space" options={spaces.map((sp) => ({ label: sp.name, value: sp.id }))} onChange={(o) => setSpace(o?.value ?? null)} />
+        <Button isDisabled={!space || !picked.length || busy} onClick={async () => { setBusy(true); setOut(null); for (const [i, setId] of picked.entries()) { setStep(`Reading label ${i + 1} of ${picked.length}`); await invoke('prepareChart', { setId }); } setStep('Writing the page'); setOut(await invoke('makeChart', { spaceId: space, setIds: picked })); setBusy(false); setStep(''); }}>Write the chart</Button>
+      </Inline>
+      {busy ? <Inline space="space.100" alignBlock="center"><Spinner label={step || "Working"} /><Text>{step}</Text></Inline> : null}
+      {out?.error ? <SectionMessage appearance="warning"><Text>{out.error}</Text></SectionMessage> : null}
+      {out?.ok ? <Text>Wrote “{out.title}”: {out.rows} rows{out.left ? `, ${out.left} to read on the label` : ''}{out.failed?.length ? `; DailyMed did not answer for ${out.failed.join(', ')}` : ''}. {out.url ? <Link href={out.url}>Open it</Link> : null}</Text> : null}
+    </Stack>
+  );
+}
+
 function Audit() {
   const [spaces, setSpaces] = useState([]);
   const [space, setSpace] = useState(null);
@@ -165,6 +190,7 @@ function App() {
         rows={(data.dismissed ?? []).map((d, i) => ({ key: `${d.pageId}-${d.id}-${i}`, cells: [{ key: 'p', content: d.pageTitle }, { key: 'pr', content: d.product?.name ?? '—' }, { key: 'n', content: d.raw ?? '—' }, { key: 'b', content: d.by ? <User accountId={d.by} /> : '—' }, { key: 'w', content: d.at?.slice(0, 10) ?? '' }, { key: 'r', content: d.reason ?? '—' }] }))}
         emptyView="Nothing marked."
       />
+      <Chart />
       <Audit />
       <TellOwners />
       <Heading as="h2">Label watch</Heading>

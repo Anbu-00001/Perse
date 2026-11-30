@@ -13,6 +13,7 @@ import { announce } from './notify.js';
 import { fixedBody } from '../page/fix.js';
 import { labelName } from './labelname.js';
 import { auditBody, AUDIT_TITLE } from './audit.js';
+import { writeChart, CHART_TITLE, MAX_CHART_PRODUCTS } from './chart.js';
 
 const enc = encodeURIComponent;
 // A wrong number Perse can offer to change: the label gives one number for its form.
@@ -204,6 +205,42 @@ export function makeHandlers({ store, enqueue, asUser, asApp, readPage, pageHist
       const p = await res.json();
       await store.set(`audit:${spaceId}`, { pageId: String(p.id ?? known?.pageId), at: iso() });
       return { ok: true, counts, title: p.title, url: p._links?.webui ? `${p._links.base ?? ''}${p._links.webui}` : null };
+    },
+
+    // The products Perse knows, for "Make a storage chart".
+    async chartProducts() {
+      return ((await catalog()).entries ?? []).map((e) => ({ setId: e.setId, name: e.names[0] })).sort((a, b) => a.name.localeCompare(b.name));
+    },
+
+    // Reads one product's current label into Perse's store before the chart is
+    // written, so writing six products stays inside one UI call's time limit.
+    async prepareChart({ payload }) {
+      const entry = ((await catalog()).entries ?? []).find((e) => e.setId === String(payload?.setId ?? ''));
+      if (!entry) return { error: 'Perse does not know that product.' };
+      try { await labels().current(entry.setId); } catch (e) { return { error: `DailyMed did not answer for ${entry.names[0]}.`, name: entry.names[0] }; }
+      return { ok: true, name: entry.names[0] };
+    },
+
+    // A storage chart written from the current labels, as the person who
+    // clicked, in the space they picked. Only rows that pass Perse's own check
+    // are written as numbers; Perse then checks the new page like any other.
+    async makeChart({ payload }) {
+      const spaceId = String(payload?.spaceId ?? '').replace(/\D/g, '');
+      if (!spaceId) return { error: 'Pick a space.' };
+      const cat = await catalog();
+      const wanted = new Set((Array.isArray(payload?.setIds) ? payload.setIds : []).map(String));
+      const products = (cat.entries ?? []).filter((e) => wanted.has(e.setId)).map((e) => ({ setId: e.setId, name: e.names[0] }));
+      if (!products.length) return { error: 'Pick at least one product.' };
+      if (products.length > MAX_CHART_PRODUCTS) return { error: `Pick at most ${MAX_CHART_PRODUCTS} products at a time.` };
+      const out = await writeChart(products, { catalog: cat, labels: labels(), at: iso() });
+      if (!out.rows.length && !out.left.length) return { error: `DailyMed did not answer for ${out.failed.join(', ')}. Try again in a minute.` };
+      const title = `${CHART_TITLE} ${iso().slice(0, 16).replace('T', ' ')}`;
+      const res = await asUser('/wiki/api/v2/pages', { method: 'POST', headers: JSON_HEADERS, body: JSON.stringify({ spaceId, status: 'current', title, body: { representation: 'storage', value: out.body } }) });
+      log(`chart page in space ${spaceId}: ${res.status} (${out.rows.length} rows, ${out.left.length} see the label)`);
+      if (!res.ok) return { error: `Confluence returned ${res.status}. You may not be able to add pages in that space.` };
+      const p = await res.json();
+      await enqueue({ kind: 'check-page', pageId: String(p.id), reason: 'chart written by Perse' });
+      return { ok: true, title, rows: out.rows.length, left: out.left.length, failed: out.failed, url: p._links?.webui ? `${p._links.base ?? ''}${p._links.webui}` : null };
     },
 
     // One comment, posted as the person who clicked, so the page's watchers are notified.
