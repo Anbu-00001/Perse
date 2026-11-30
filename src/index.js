@@ -208,3 +208,8 @@ export async function rovoPageFindings(payload) {
   console.log('rovo page-findings');
   return handlers.rovoPageFindings(payload);
 }
+
+export async function rovoWriteChart(payload) {
+  console.log('rovo write-chart');
+  return handlers.rovoWriteChart(payload);
+}

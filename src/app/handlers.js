@@ -14,6 +14,22 @@ import { fixedBody } from '../page/fix.js';
 import { labelName } from './labelname.js';
 import { auditBody, AUDIT_TITLE } from './audit.js';
 import { writeChart, CHART_TITLE, MAX_CHART_PRODUCTS } from './chart.js';
+import { showDays } from '../resolver/durations.js';
+
+// A chart from chat reads its labels inside one Rovo action call.
+const ROVO_CHART_MAX = 3;
+// The catalog entry a typed product name means: a brand or generic name, any case and spacing.
+export function productNamed(cat, typed) {
+  const t = String(typed ?? '').trim().toLowerCase().replace(/[\s-]+/g, '');
+  if (t.length < 3) return null;
+  const norm = (n) => String(n).toLowerCase().replace(/[\s-]+/g, '');
+  const entries = cat.entries ?? [];
+  const byName = entries.find((e) => e.names.some((n) => norm(n) === t));
+  if (byName) return byName;
+  // A generic name counts only when one label carries it ("insulin lispro" is several).
+  const byGeneric = entries.filter((e) => (e.generics ?? []).some((g) => norm(g) === t));
+  return byGeneric.length === 1 ? byGeneric[0] : null;
+}
 
 const enc = encodeURIComponent;
 // A wrong number Perse can offer to change: the label gives one number for its form.
@@ -293,5 +309,39 @@ export function makeHandlers({ store, enqueue, asUser, asApp, readPage, pageHist
     return `Checked ${new Date(record.checkedAt).toISOString().slice(0, 16)} UTC against FDA labels on DailyMed.\n\n${describe(shown)}`;
   }
 
-  return { ui, afterCheck, rovoCheckText, rovoPageFindings, visible, adminOnly, isSiteAdmin };
+  // "Make a storage chart" from Rovo chat. Rovo asks the person to confirm
+  // before a CREATE action runs; the page is written as that person.
+  async function rovoWriteChart(payload) {
+    const cat = await catalog();
+    const asked = String(payload?.products ?? '').split(/[,;\n]| and /i).map((x) => x.trim()).filter(Boolean);
+    const products = [];
+    const unknown = [];
+    for (const a of asked) {
+      const e = productNamed(cat, a);
+      if (!e) unknown.push(a);
+      else if (!products.some((p) => p.setId === e.setId)) products.push({ setId: e.setId, name: e.names[0] });
+    }
+    if (!products.length) return `Perse does not know ${unknown.length ? unknown.map((u) => `"${u}"`).join(', ') : 'those products'}. Name products such as Enbrel, Lantus or Ozempic.`;
+    if (products.length > ROVO_CHART_MAX) return `Name at most ${ROVO_CHART_MAX} products at a time in chat; the overview page can write up to ${MAX_CHART_PRODUCTS}.`;
+    const key = String(payload?.spaceKey ?? payload?.context?.confluence?.spaceKey ?? '').trim();
+    if (!/^[A-Za-z0-9~_-]{1,255}$/.test(key)) return 'Tell me which space: its space key (for example CLINIC).';
+    const sp = await asUser(`/wiki/api/v2/spaces?keys=${enc(key)}&limit=1`);
+    const space = sp.ok ? ((await sp.json()).results ?? [])[0] : null;
+    if (!space) return `I cannot find a space with the key "${key}" that you can open.`;
+    const out = await writeChart(products, { catalog: cat, labels: labels(), at: iso() });
+    if (!out.rows.length && !out.left.length) return `DailyMed did not answer for ${out.failed.join(', ')}. Try again in a minute.`;
+    const title = `${CHART_TITLE} ${iso().slice(0, 16).replace('T', ' ')}`;
+    const res = await asUser('/wiki/api/v2/pages', { method: 'POST', headers: JSON_HEADERS, body: JSON.stringify({ spaceId: String(space.id), status: 'current', title, body: { representation: 'storage', value: out.body } }) });
+    log(`rovo chart page in space ${space.id}: ${res.status} (${out.rows.length} rows, ${out.left.length} see the label)`);
+    if (!res.ok) return `Confluence returned ${res.status}. You may not be able to add pages in that space.`;
+    const p = await res.json();
+    await enqueue({ kind: 'check-page', pageId: String(p.id), reason: 'chart written by Perse' });
+    const link = p._links?.webui ? `${p._links.base ?? ''}${p._links.webui}` : `page ${p.id}`;
+    const lines = out.rows.map((r) => `- ${r.product}${r.form ? `, ${r.form}` : ''}, ${r.condition}: ${showDays(r.days)} (label version ${r.version}): "${r.quote}"`);
+    return [`Wrote "${title}" in ${space.name}: ${link}`, `${out.rows.length} rows from the current FDA labels, each checked by Perse before writing.`, ...lines,
+      out.left.length ? `${out.left.length} label lines could not be written as a number; they are listed on the page under "See the label".` : '',
+      unknown.length ? `Not known to Perse: ${unknown.join(', ')}.` : '', out.failed.length ? `DailyMed did not answer for: ${out.failed.join(', ')}.` : ''].filter(Boolean).join('\n');
+  }
+
+  return { ui, afterCheck, rovoCheckText, rovoPageFindings, rovoWriteChart, visible, adminOnly, isSiteAdmin };
 }

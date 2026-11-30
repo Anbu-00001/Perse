@@ -103,3 +103,33 @@ test('a row whose words Perse would read as another product is not written', asy
     assert.ok(out.left.length > 0);
   } finally { delete xmlOf[twin]; }
 });
+
+test('Rovo writes a chart only for products it knows, in a space the person can open, and repeats each row with its label sentence', async () => {
+  const { productNamed } = await import('../src/app/handlers.js');
+  assert.equal(productNamed(catalog, 'enbrel').names[0], 'ENBREL');
+  assert.equal(productNamed(catalog, 'Humulin-R').names[0], 'Humulin R');
+  assert.equal(productNamed(catalog, 'etanercept').names[0], 'ENBREL', 'a generic name on one label');
+  assert.equal(productNamed(catalog, 'insulin lispro'), null, 'a generic name on several labels needs a brand');
+  assert.equal(productNamed(catalog, 'xy'), null);
+  const calls = [];
+  const queued = [];
+  const asUser = async (path, init) => {
+    calls.push({ path, init });
+    if (path.startsWith('/wiki/api/v2/spaces?keys=')) return { ok: true, status: 200, json: async () => ({ results: path.includes('keys=CLINIC') ? [{ id: 42, name: 'Clinic' }] : [] }) };
+    return { ok: true, status: 200, json: async () => ({ id: 99, _links: { base: 'https://x/wiki', webui: '/p/99' } }) };
+  };
+  const labels = service();
+  const h = makeHandlers({ store: { get: async () => null, set: async () => {}, list: async () => [] }, enqueue: async (b) => { queued.push(b); }, asUser, readPage: async () => ({}), pageHistory: () => ({}), catalog: async () => catalog, labels: () => labels, now: () => Date.parse(AT) });
+  assert.match(await h.rovoWriteChart({ products: 'Aspirin', spaceKey: 'CLINIC' }), /does not know "Aspirin"/);
+  assert.match(await h.rovoWriteChart({ products: 'Enbrel, Humira, Prolia, Levemir', spaceKey: 'CLINIC' }), /at most 3/);
+  assert.match(await h.rovoWriteChart({ products: 'Enbrel', spaceKey: 'x/../y' }), /which space/);
+  assert.match(await h.rovoWriteChart({ products: 'Enbrel', spaceKey: 'NOPE' }), /cannot find a space/);
+  assert.equal(calls.filter((c) => c.init?.method === 'POST').length, 0, 'nothing written yet');
+  const out = await h.rovoWriteChart({ products: 'Enbrel and Aspirin', context: { confluence: { spaceKey: 'CLINIC' } } });
+  assert.match(out, /^Wrote "Medicine storage chart \(Perse\)/);
+  assert.match(out, /https:\/\/x\/wiki\/p\/99/);
+  assert.match(out, /ENBREL, single-dose prefilled syringe.*at room temperature: 30 days \(label version 218\): "[^"]*30 days/);
+  assert.match(out, /Not known to Perse: Aspirin/);
+  assert.equal(JSON.parse(calls.find((c) => c.init?.method === 'POST').init.body).spaceId, '42');
+  assert.deepEqual(queued.at(-1), { kind: 'check-page', pageId: '99', reason: 'chart written by Perse' });
+});
