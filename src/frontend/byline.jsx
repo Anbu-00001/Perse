@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import ForgeReconciler, { Box, Button, DatePicker, Heading, Inline, Lozenge, SectionMessage, Spinner, Stack, Strong, Text, Textfield, User } from '@forge/react';
 import { invoke } from '@forge/bridge';
-import { summaryLine } from './summary.js';
+import { summaryLine, stateOf, STATE } from './summary.js';
 
 const STRIP = { right: 'success', changed: 'removed', before: 'default' };
 const LOOK = {
@@ -30,10 +30,11 @@ function Finding({ f, send, busy }) {
     <Box padding="space.100" xcss={{ borderColor: 'color.border', borderWidth: 'border.width', borderStyle: 'solid', borderRadius: 'border.radius' }}>
       <Stack space="space.050">
         <Inline space="space.100" alignBlock="center">
-          <Lozenge appearance={look.appearance}>{look.label}</Lozenge>
+          <Lozenge appearance={STATE[stateOf(f)].appearance}>{STATE[stateOf(f)].label}</Lozenge>
           <Strong>{f.raw}</Strong>
           <Text>{f.product?.name ?? 'product not identified'}</Text>
         </Inline>
+        {['waste', 'risk', 'wrong'].includes(stateOf(f)) && f.verdict !== 'needs_manual_verification' ? <Text>Why: {look.label}</Text> : null}
         <Text>“{f.excerpt}”</Text>
         <Text>{f.message}</Text>
         {f.dismissedBy ? <Inline space="space.050" alignBlock="center"><Text>Marked by</Text><User accountId={f.dismissedBy} /></Inline> : null}

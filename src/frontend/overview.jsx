@@ -92,6 +92,26 @@ function TellOwners() {
   );
 }
 
+function Audit() {
+  const [spaces, setSpaces] = useState([]);
+  const [space, setSpace] = useState(null);
+  const [out, setOut] = useState(null);
+  const [busy, setBusy] = useState(false);
+  useEffect(() => { invoke('mySpaces').then(setSpaces); }, []);
+  return (
+    <Stack space="space.100">
+      <Heading as="h2">Storage audit</Heading>
+      <Text>Writes one page, as you, listing every storage number on the pages you can open: the FDA label version it was checked against and when, and every change, hand check and "not a drug number" mark, with who and when. Making it again adds a page version, so the page history keeps each earlier audit.</Text>
+      <Inline space="space.100" alignBlock="center">
+        <Select placeholder="Space" options={spaces.map((sp) => ({ label: sp.name, value: sp.id }))} onChange={(o) => setSpace(o?.value ?? null)} />
+        <Button isDisabled={!space || busy} onClick={async () => { setBusy(true); setOut(await invoke('makeAudit', { spaceId: space })); setBusy(false); }}>Make the audit page</Button>
+      </Inline>
+      {out?.error ? <SectionMessage appearance="warning"><Text>{out.error}</Text></SectionMessage> : null}
+      {out?.ok ? <Text>Wrote “{out.title}”: {out.counts.numbers} numbers on {out.counts.pages} pages. {out.url ? <Link href={out.url}>Open it</Link> : null}</Text> : null}
+    </Stack>
+  );
+}
+
 function Sample() {
   const [spaces, setSpaces] = useState([]);
   const [space, setSpace] = useState(null);
@@ -145,6 +165,7 @@ function App() {
         rows={(data.dismissed ?? []).map((d, i) => ({ key: `${d.pageId}-${d.id}-${i}`, cells: [{ key: 'p', content: d.pageTitle }, { key: 'pr', content: d.product?.name ?? '—' }, { key: 'n', content: d.raw ?? '—' }, { key: 'b', content: d.by ? <User accountId={d.by} /> : '—' }, { key: 'w', content: d.at?.slice(0, 10) ?? '' }, { key: 'r', content: d.reason ?? '—' }] }))}
         emptyView="Nothing marked."
       />
+      <Audit />
       <TellOwners />
       <Heading as="h2">Label watch</Heading>
       <Text>{data.watch ? `Last run ${new Date(data.watch.at).toLocaleString()}: ${data.watch.labelsChecked} labels checked, ${data.watch.changed.length} changed.` : 'The daily label watch has not run yet.'}</Text>

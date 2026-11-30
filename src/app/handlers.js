@@ -12,6 +12,7 @@ import { VERDICT } from '../history/timeline.js';
 import { announce } from './notify.js';
 import { fixedBody } from '../page/fix.js';
 import { labelName } from './labelname.js';
+import { auditBody, AUDIT_TITLE } from './audit.js';
 
 const enc = encodeURIComponent;
 // A wrong number Perse can offer to change: the label gives one number for its form.
@@ -176,6 +177,33 @@ export function makeHandlers({ store, enqueue, asUser, asApp, readPage, pageHist
       const p = await res.json();
       await enqueue({ kind: 'check-page', pageId: String(p.id), reason: 'sample page' });
       return { ok: true, title, url: p._links?.webui ? `${p._links.base ?? ''}${p._links.webui}` : null };
+    },
+
+    // The storage audit page in one space, made as the person who clicked, from
+    // the pages that person can open. The same page is updated each time, so its
+    // history keeps every earlier audit.
+    async makeAudit({ payload }) {
+      const spaceId = String(payload?.spaceId ?? '').replace(/\D/g, '');
+      if (!spaceId) return { error: 'Pick a space.' };
+      const all = (await store.list('page:')).map((r) => r.value);
+      const seen = await visible(all.map((p) => p.pageId));
+      const { body, counts } = auditBody(all.filter((p) => seen.has(String(p.pageId))), iso());
+      const message = `Perse audit: ${counts.numbers} storage numbers on ${counts.pages} pages checked against FDA labels`;
+      const known = await store.get(`audit:${spaceId}`);
+      let res = null;
+      if (known?.pageId) {
+        const cur = await asUser(`/wiki/api/v2/pages/${enc(known.pageId)}`);
+        if (cur.ok) {
+          const p = await cur.json();
+          res = await asUser(`/wiki/api/v2/pages/${enc(known.pageId)}`, { method: 'PUT', headers: JSON_HEADERS, body: JSON.stringify({ id: known.pageId, status: 'current', title: p.title, body: { representation: 'storage', value: body }, version: { number: (p.version?.number ?? 0) + 1, message } }) });
+        }
+      }
+      if (!res) res = await asUser('/wiki/api/v2/pages', { method: 'POST', headers: JSON_HEADERS, body: JSON.stringify({ spaceId, status: 'current', title: `${AUDIT_TITLE} ${iso().slice(0, 10)}`, body: { representation: 'storage', value: body } }) });
+      log(`audit page in space ${spaceId}: ${res.status}`);
+      if (!res.ok) return { error: `Confluence returned ${res.status}. You may not be able to add or edit pages in that space.` };
+      const p = await res.json();
+      await store.set(`audit:${spaceId}`, { pageId: String(p.id ?? known?.pageId), at: iso() });
+      return { ok: true, counts, title: p.title, url: p._links?.webui ? `${p._links.base ?? ''}${p._links.webui}` : null };
     },
 
     // One comment, posted as the person who clicked, so the page's watchers are notified.

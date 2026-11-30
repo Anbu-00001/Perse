@@ -33,6 +33,9 @@ export function describe(findings, { limit = 12 } = {}) {
     if (f.verdict === 'warmer_than_label') parts.push(WARM_EFFECT);
     else if (f.direction && EFFECT[f.direction] && !said) parts.push(EFFECT[f.direction]);
     if (f.since) parts.push(`Last right in label version ${f.since.lastRight.version} (${f.since.lastRight.date}); changed in version ${f.since.firstWrong.version} (${f.since.firstWrong.date}).`);
+    // The two label sentences, word for word, so the agent can quote them instead of paraphrasing.
+    if (f.since?.lastRight?.quote) parts.push(`Version ${f.since.lastRight.version} said: "${f.since.lastRight.quote}"`);
+    if (f.since?.firstWrong?.quote) parts.push(`Version ${f.since.firstWrong.version} says: "${f.since.firstWrong.quote}"`);
     if (f.since?.unreadAfter) parts.push(`${f.since.unreadAfter} later label versions were not read; it was wrong in every later version that was.`);
     else if (f.quotes?.[0]) parts.push(`Label: "${f.quotes[0]}"`);
     if (f.written?.message) parts.push(f.written.message);

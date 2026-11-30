@@ -19,3 +19,24 @@ export function summaryLine(record) {
   if (c.current) parts.push(`${c.current} current`);
   return parts.length ? `${parts.join('; ')}.` : 'No storage numbers found.';
 }
+
+// What a reader sees first for each number: one of four states. The exact
+// verdict ("Out of date", "Right for another form", ...) is shown under it.
+export const STATE = {
+  right: { label: 'Right', appearance: 'success' },
+  waste: { label: 'Wrong: waste', appearance: 'removed' },
+  risk: { label: 'Wrong: patient risk', appearance: 'removed' },
+  wrong: { label: 'Wrong', appearance: 'removed' },
+  hand: { label: 'Check by hand', appearance: 'inprogress' },
+  dismissed: { label: 'Not a drug number', appearance: 'default' },
+};
+
+export function stateOf(f) {
+  if (f.verdict === 'dismissed') return 'dismissed';
+  if (f.verdict === 'current') return 'right';
+  if (f.verdict === 'needs_manual_verification') return f.resolved?.outcome === 'right' ? 'right' : f.resolved?.outcome === 'wrong' ? 'wrong' : 'hand';
+  if (!WRONG.includes(f.verdict)) return 'hand';
+  if (f.verdict === 'warmer_than_label' || f.direction === 'looser_than_label') return 'risk';
+  if (f.direction === 'stricter_than_label') return 'waste';
+  return 'wrong';
+}

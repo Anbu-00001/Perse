@@ -91,3 +91,11 @@ test('a row stored without its label sentences gets no made-up sentence in eithe
     assert.doesNotMatch(html, /no number for this form/);
   }
 });
+
+test('an out-of-date number gives the agent both label sentences word for word', async () => {
+  const { describe } = await import('../src/app/rovo.js');
+  const text = describe([{ id: 'q1', verdict: VERDICT.STALE, raw: '14 days', product: { name: 'ENBREL' }, direction: 'stricter_than_label',
+    since: { lastRight: { version: 198, date: 'May 06, 2022', quote: 'up to 14 days' }, firstWrong: { version: 199, date: 'Jul 04, 2022', quote: 'up to 30 days' } } }]);
+  assert.match(text, /Version 198 said: "up to 14 days"/);
+  assert.match(text, /Version 199 says: "up to 30 days"/);
+});

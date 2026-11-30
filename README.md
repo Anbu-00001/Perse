@@ -10,6 +10,8 @@ This repository is being built for Codegeist 2026.
 
 ## Try it in ten minutes
 
+Every step below was run on a live site on 2026-11-29: [results/live-run-2026-11-29.md](results/live-run-2026-11-29.md) (page versions, times, the comment it posted, and the five bugs the run found and fixed).
+
 You need a Confluence Cloud site where you can install apps. Perse needs no settings, keys or other services; it reads DailyMed, the US National Library of Medicine's public label site.
 
 1. **Install.** Open the installation link (it is on the submission page) and pick your site.
@@ -18,13 +20,13 @@ You need a Confluence Cloud site where you can install apps. Perse needs no sett
 4. **Fix one.** On the Enbrel row, click **Use the label's 30 days**, then **Change it**. The page should then say 30 days, with a page-history version whose note names the label version. (Run live on 2026-11-29 on a test page: a Soliqua row went from 14 to 28 days, with the version note "Perse: Soliqua 14 days -> 28 days, per FDA label version 25 (2026-03-18) on DailyMed".)
 5. **Ask about a past date.** On one of your own older pages with a storage number, open the byline, pick a date under "Was this page right on a past date?" and click **Check that date**. (The sample page is new, so it has no past to check.)
 6. **See the whole site.** Back in **Apps → Perse**: every out-of-date number on the pages you can open, every "not a drug number" mark with who made it and why, and the label watch. Turn on **Tell page owners** (you need to be a Confluence administrator), then edit a number on the sample page (for example Toujeo 28 → 27 days): one comment should appear that mentions the page owner. (Run live on 2026-11-29 on a test page: one edit, one comment naming the page owner and listing the 11 wrong numbers.)
-7. **Rovo.** If Rovo is on for your site, open the Perse agent in Rovo chat and ask: "Which label version is 'Enbrel syringe, room temp, 14 days' from?"
+7. **Rovo.** If Rovo is on for your site, open the Perse agent in Rovo chat and ask: "Which label version is 'Enbrel syringe, room temp, 14 days' from?" (Run live on 2026-11-29: it answered out of date, last right in version 198 (May 2022), changed to 30 days in version 199 (July 2022).)
 
 Your own pages work the same way: Perse checks a page when it is created or edited, and **Check every page** on the overview checks the whole site.
 
 ## What it does
 
-**On every page (byline).** Each storage or handling number with a named product gets one verdict, and every verdict quotes the label sentence it relies on:
+**On every page (byline).** Each storage or handling number with a named product first shows one of four states: **Right**, **Wrong: waste**, **Wrong: patient risk** or **Check by hand**. Under it is the exact verdict, and every verdict quotes the label sentence it relies on:
 
 | Verdict | Meaning |
 |---|---|
@@ -48,7 +50,7 @@ For each wrong number Perse also says:
 
 **Rovo agent.** Ask "Which label version is this number from?" and paste a sentence, or an answer an AI assistant gave you. Or ask about a page. The agent repeats Perse's verdict and the label quote, and it is told never to invent a number.
 
-**Atlassian MCP tools.** The same two checks are exposed through the Atlassian MCP server (`rovo:mcp`), so an outside agent can check a storage number before repeating it. `skills/perse-label-check/SKILL.md` tells such an agent how to use the answer: quote the label word for word, and never guess. Outside access is off until a site or organisation admin turns it on: in Atlassian Administration, **Apps > Sites > your site > Connected apps**, select Perse, open its details and turn on its tools. The endpoint is `https://mcp.atlassian.com/forge/c751eaef-f63f-4eb8-91d5-5c297643e384`. (Deployed; not yet called from an outside agent.)
+**Atlassian MCP tools.** The same two checks are exposed through the Atlassian MCP server (`rovo:mcp`), so an outside agent can check a storage number before repeating it. `skills/perse-label-check/SKILL.md` tells such an agent how to use the answer: quote the label word for word, and never guess. Outside access is off until a site or organisation admin turns it on: in Atlassian Administration, expand **Apps > Sites**, pick your site, open **Connected apps**, choose **View app details** for Perse, and under **Tools** click **Enable tools** ("Expose tools to MCP-compatible apps"). The endpoint is `https://mcp.atlassian.com/forge/c751eaef-f63f-4eb8-91d5-5c297643e384`. (Deployed; not yet called from an outside agent.)
 
 **Add a product.** Perse knows 46 products by brand and generic name (mostly insulins, GLP-1s and biologics, plus Xalatan and Lovenox). A Confluence administrator can add another by finding its label on DailyMed. Perse reads the names from the label itself and records who added it. Removing a product stops checks of its numbers everywhere, so the overview also lists who removed which product and when.
 
@@ -59,6 +61,8 @@ For each wrong number Perse also says:
 **Use the label's number.** A wrong day count ("14 days") that the label replaces with one number for that form gets a button: "Use the label's 30 days". After a second click to confirm, Perse changes that one number on the page, as the person who clicked. The version note names the label version ("ENBREL 14 days -> 30 days, per FDA label version 219"). Only that number changes: if the same words appear in another row, they stay. If Perse cannot be sure which occurrence it is (the number is split by formatting, or written in words), it refuses and says to change it by hand. The old text stays in the page history, and the byline lists every change and who made it. (Unit-tested; not yet tried on a live page.)
 
 **Checking a number by hand.** A number marked Needs Manual Verification can be marked "right" or "wrong" with a note. Perse records who checked it and against which label version. When that label changes, the number goes back to "check by hand".
+
+**Storage audit page.** On the overview, anyone can make one page in a space they pick. It lists every storage number on the pages they can open, with the FDA label version it was checked against, the label sentence and the check date. It also lists every number a person changed, hand-checked or marked "not a drug number", with who did it and when. Making it again adds a version to the same page, so the page history keeps each earlier audit. Why: Joint Commission standard MM.03.01.01 EP 2 says "The organization stores medications according to the manufacturers' recommendations". Its 2021 survey alert for clinics found moderate- to high-risk problems with that standard in 35 of 417 surveys, and it asks surveyors "How are these audits documented?" ([PDF](https://digitalassets.jointcommission.org/api/public/content/b9ebb3f1ccbd48a2980a8cc3e57afb1a)). Perse checks the page against the label. It does not check how a medicine was actually stored. (Unit-tested; not yet run on a live site.)
 
 **"Not a drug number".** A person can mark a false catch, and must give a reason. Perse records who marked it and when. The mark stays on that number when other parts of the page are edited. The overview lists every mark with who made it and why, so a silenced patient-risk flag can be reviewed.
 
@@ -106,9 +110,9 @@ Most errors are stricter than the label, so good medicine is thrown away. Two ar
 
 ## Checks
 
-- `npm test` runs 174 unit tests. The parser and label-history tests read 16 real FDA label files in `test/fixtures/labels/`; the app tests use fakes for Confluence and storage.
+- `npm test` runs 180 unit tests. The parser and label-history tests read 16 real FDA label files in `test/fixtures/labels/`; the app tests use fakes for Confluence and storage.
 - `test/index.test.js` runs the Forge entry points themselves (page event, queue worker, owner comment, byline, Rovo action, administrator-only controls, a DailyMed outage and its retries) with fake Confluence, storage and queue, and a fake DailyMed serving real label files.
-- `npm run mutants` breaks each of 181 rules in a copy of the code (for example "a vial's number is not a pen's") and confirms that at least one test fails every time.
+- `npm run mutants` breaks each of 190 rules in a copy of the code (for example "a vial's number is not a pen's") and confirms that at least one test fails every time.
 - `npm run eval:retrace -- --rows <file> --labels <dir>` runs the checker over a set of rows.
 - Self-checks on real FDA labels (run 2026-11-27). Labels: the 174 refrigerated injectables openFDA lists for subcutaneous use, 180 more for IV, eye, oral and intramuscular use, and the 327 current and archived versions saved for our evals (back to 2005).
 
@@ -133,5 +137,5 @@ A Forge app for Confluence, written in Node.js 24 with UI Kit. It calls DailyMed
 - `src/app/written.js`, `src/app/asof.js`: the page's own history.
 - `src/app/watch.js`: the daily label watch.
 - `src/app/rovo.js`, `src/app/products.js`: the Rovo actions and adding products.
-- `src/app/overview.js`, `src/app/comment.js`, `src/app/notify.js`, `src/app/sample.js`: the visibility filter, the watchers' comment, the owner comment and the sample page.
+- `src/app/overview.js`, `src/app/comment.js`, `src/app/notify.js`, `src/app/sample.js`, `src/app/audit.js`: the visibility filter, the watchers' comment, the owner comment, the sample page and the audit page.
 - `src/app/handlers.js`: every button and Rovo action, with Forge passed in so the tests can use fakes. `src/index.js` only connects them to Forge.
