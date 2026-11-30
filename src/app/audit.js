@@ -56,7 +56,7 @@ export function auditBody(records, at) {
   }
   const none = (what) => `<p>No ${what}.</p>`;
   const body = [
-    `<p>Made by Perse on ${esc(at.slice(0, 16).replace('T', ' '))} UTC, from the pages the person who made it can open. Each storage number was checked against the drug's FDA label on DailyMed, which is the manufacturer's label. Making the audit again adds a new version of this page, so its page history keeps every earlier audit.</p>`,
+    `<p>Made by Perse on ${esc(at.slice(0, 16).replace('T', ' '))} UTC, from the pages in this space that the person who made it can open. Perse made this page private to that person; it may list pages other people cannot open. Each storage number was checked against the drug's FDA label on DailyMed, which is the manufacturer's label. Making the audit again adds a new version of this page, so its page history keeps every earlier audit.</p>`,
     `<p><strong>${counts.numbers}</strong> storage numbers on <strong>${counts.pages}</strong> pages: ${counts.right} right, ${counts.waste} wrong (waste), ${counts.risk} wrong (patient risk), ${counts.wrong} wrong (other), ${counts.hand} to check by hand.</p>`,
     '<h2>Every number</h2>',
     numberRows.length ? table(['Page', 'Product', 'Page says', 'Result', 'Label version', 'Label says', 'Checked'], numberRows) : none('storage numbers found'),

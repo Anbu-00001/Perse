@@ -126,13 +126,13 @@ function Audit() {
   return (
     <Stack space="space.100">
       <Heading as="h2">Storage audit</Heading>
-      <Text>Writes one page, as you, listing every storage number on the pages you can open: the FDA label version it was checked against and when, and every change, hand check and "not a drug number" mark, with who and when. Making it again adds a page version, so the page history keeps each earlier audit.</Text>
+      <Text>Writes one private page, as you, in the space you pick (only you can see it until you share it, because it may list pages others cannot open), listing every storage number on that space's pages you can open: the FDA label version it was checked against and when, and every change, hand check and "not a drug number" mark, with who and when. Making it again adds a page version, so the page history keeps each earlier audit.</Text>
       <Inline space="space.100" alignBlock="center">
         <Select placeholder="Space" options={spaces.map((sp) => ({ label: sp.name, value: sp.id }))} onChange={(o) => setSpace(o?.value ?? null)} />
         <Button isDisabled={!space || busy} onClick={async () => { setBusy(true); setOut(await invoke('makeAudit', { spaceId: space })); setBusy(false); }}>Make the audit page</Button>
       </Inline>
       {out?.error ? <SectionMessage appearance="warning"><Text>{out.error}</Text></SectionMessage> : null}
-      {out?.ok ? <Text>Wrote “{out.title}”: {out.counts.numbers} numbers on {out.counts.pages} pages. {out.url ? <Link href={out.url}>Open it</Link> : null}</Text> : null}
+      {out?.ok ? <Text>Wrote “{out.title}”: {out.counts.numbers} numbers on {out.counts.pages} pages{out.counts.left ? ` (${out.counts.left} pages left out)` : ''}. {out.url ? <Link href={out.url}>Open it</Link> : null}</Text> : null}
     </Stack>
   );
 }

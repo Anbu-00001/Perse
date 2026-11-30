@@ -56,7 +56,7 @@ function setup(canSee) {
       const ids = decodeURIComponent(path.match(/id=([^&]*)/)[1]).split(',');
       return { ok: true, status: 200, json: async () => ({ results: ids.filter((i) => canSee.includes(i)).map((id) => ({ id })) }) };
     }
-    if (path === '/wiki/api/v2/pages') return { ok: true, status: 200, json: async () => ({ id: 500, title: JSON.parse(init.body).title }) };
+    if (path === '/wiki/api/v2/pages?private=true') return { ok: true, status: 200, json: async () => ({ id: 500, title: JSON.parse(init.body).title }) };
     if (path === '/wiki/api/v2/pages/500' && !init) return { ok: true, status: 200, json: async () => ({ id: 500, title: 'Medicine storage audit (Perse) 2026-11-30', version: { number: 4 } }) };
     return { ok: true, status: 200, json: async () => ({ id: 500, title: 'Medicine storage audit (Perse) 2026-11-30' }) };
   };
@@ -65,16 +65,18 @@ function setup(canSee) {
 }
 
 test('the audit page holds only pages the person can open, and later audits add a version to the same page', async () => {
-  const { h, m, calls } = setup(['10']);
-  m.set('page:10', enbrel);
-  m.set('page:11', { ...enbrel, pageId: '11', title: 'Secret ward chart' });
+  const { h, m, calls } = setup(['10', '14']);
+  m.set('page:10', { ...enbrel, spaceId: '42' });
+  m.set('page:11', { ...enbrel, pageId: '11', spaceId: '42', title: 'Secret ward chart' });
+  m.set('page:14', { ...enbrel, pageId: '14', spaceId: '7', title: 'Other space chart' });
   assert.match((await h.ui.makeAudit({ payload: {} })).error, /Pick a space/);
   const first = await h.ui.makeAudit({ payload: { spaceId: '42' } });
   assert.equal(first.ok, true);
   assert.equal(first.counts.pages, 1);
-  const post = JSON.parse(calls.find((c) => c.path === '/wiki/api/v2/pages').init.body);
+  const post = JSON.parse(calls.find((c) => c.path === '/wiki/api/v2/pages?private=true').init.body);
   assert.equal(post.spaceId, '42');
-  assert.doesNotMatch(post.body.value, /Secret ward chart/);
+  for (const t of ['Secret ward chart', 'Other space chart']) assert.doesNotMatch(post.body.value, new RegExp(t));
+  assert.equal(first.counts.left, 1);
   assert.deepEqual(m.get('audit:42'), { pageId: '500', at: AT });
   await h.ui.makeAudit({ payload: { spaceId: '42' } });
   const put = calls.filter((c) => c.path === '/wiki/api/v2/pages/500' && c.init?.method === 'PUT');
@@ -82,5 +84,5 @@ test('the audit page holds only pages the person can open, and later audits add 
   const b = JSON.parse(put[0].init.body);
   assert.equal(b.version.number, 5);
   assert.match(b.version.message, /^Perse audit: 3 storage numbers on 1 pages/);
-  assert.equal(calls.filter((c) => c.path === '/wiki/api/v2/pages').length, 1, 'no second page');
+  assert.equal(calls.filter((c) => c.path.startsWith('/wiki/api/v2/pages?private')).length, 1, 'no second page, and the first is private');
 });

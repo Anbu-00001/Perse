@@ -186,9 +186,14 @@ export function makeHandlers({ store, enqueue, asUser, asApp, readPage, pageHist
     async makeAudit({ payload }) {
       const spaceId = String(payload?.spaceId ?? '').replace(/\D/g, '');
       if (!spaceId) return { error: 'Pick a space.' };
-      const all = (await store.list('page:')).map((r) => r.value);
-      const seen = await visible(all.map((p) => p.pageId));
-      const { body, counts } = auditBody(all.filter((p) => seen.has(String(p.pageId))), iso());
+      // The pages in that space the person can open. The audit page is made
+      // private to that person (it may list titles others cannot see); sharing
+      // it is their choice.
+      const inSpace = (await store.list('page:')).map((r) => r.value).filter((p) => String(p.spaceId ?? '') === spaceId);
+      const seen = await visible(inSpace.map((p) => p.pageId));
+      const open = inSpace.filter((x) => seen.has(String(x.pageId)));
+      const { body, counts } = auditBody(open, iso());
+      counts.left = inSpace.length - open.length;
       const message = `Perse audit: ${counts.numbers} storage numbers on ${counts.pages} pages checked against FDA labels`;
       const known = await store.get(`audit:${spaceId}`);
       let res = null;
@@ -199,7 +204,7 @@ export function makeHandlers({ store, enqueue, asUser, asApp, readPage, pageHist
           res = await asUser(`/wiki/api/v2/pages/${enc(known.pageId)}`, { method: 'PUT', headers: JSON_HEADERS, body: JSON.stringify({ id: known.pageId, status: 'current', title: p.title, body: { representation: 'storage', value: body }, version: { number: (p.version?.number ?? 0) + 1, message } }) });
         }
       }
-      if (!res) res = await asUser('/wiki/api/v2/pages', { method: 'POST', headers: JSON_HEADERS, body: JSON.stringify({ spaceId, status: 'current', title: `${AUDIT_TITLE} ${iso().slice(0, 10)}`, body: { representation: 'storage', value: body } }) });
+      if (!res) res = await asUser('/wiki/api/v2/pages?private=true', { method: 'POST', headers: JSON_HEADERS, body: JSON.stringify({ spaceId, status: 'current', title: `${AUDIT_TITLE} ${iso().slice(0, 10)}`, body: { representation: 'storage', value: body } }) });
       log(`audit page in space ${spaceId}: ${res.status}`);
       if (!res.ok) return { error: `Confluence returned ${res.status}. You may not be able to add or edit pages in that space.` };
       const p = await res.json();
