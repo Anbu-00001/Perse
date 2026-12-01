@@ -51,3 +51,9 @@ Live, 11:05Z, page 3407899 (made through the Atlassian MCP server): created with
 - Screenshots (cropped, no names): docs/img/verdicts.png, fix.png, overview.png.
 
 Production 2.1.0 (with the claim fix) installed on the second site with `forge install`, not yet through the install link.
+
+## The judge's path on a fresh site, production install link
+
+11:25Z: distribution set to "Sharing with anyone" (privacy policy: a public gist of PRIVACY.md). The installation link opened Atlassian's install page ("Perse by Independent developer"); Get app → the second site → Install. `forge install list` then showed production on that site. Perse's overview opened empty (0 pages).
+- 11:27:19Z sample page created in the site's Software development space (page 2654209).
+- The first check read 5 label histories from DailyMed (6 to 12 versions each, about 10 s per label) and finished at 11:28:31Z, 72 s after the page was made: {"stale":4,"right_for_another_line":1,"warmer_than_label":1,"current":3}, the counts in the README's step 3.
