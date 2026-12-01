@@ -58,6 +58,8 @@ export function pageSegments(storageXhtml) {
   }
 }
 
+const QUOTE_COLUMN = /^(?:the )?(?:fda )?label says$/i;
+
 function treeSegments(storageXhtml) {
   const doc = new DOMParser({ onError: () => {} }).parseFromString(`<root>${storageXhtml}</root>`, 'text/html');
   const segments = [];
@@ -90,8 +92,12 @@ function treeSegments(storageXhtml) {
         header = texts;
         continue;
       }
-      const parts = texts.map((x, i) => (header?.[i] && i > 0 ? `${header[i]}: ${x}` : x)).filter(Boolean);
-      if (parts.length) segments.push(withNodes({ kind: 'row', text: parts.join(' | '), heading }, cells));
+      // A column headed "The label says" quotes the label (Perse's own chart
+      // writes one); its numbers are the label's, not the page's, so the row is
+      // checked once, from its own cells.
+      const keep = (i) => !QUOTE_COLUMN.test(header?.[i] ?? '');
+      const parts = texts.map((x, i) => (header?.[i] && i > 0 ? `${header[i]}: ${x}` : x)).filter((x, i) => x && keep(i));
+      if (parts.length) segments.push(withNodes({ kind: 'row', text: parts.join(' | '), heading }, cells.filter((_, i) => keep(i))));
     }
   };
   walk(doc.documentElement);

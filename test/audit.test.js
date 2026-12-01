@@ -20,7 +20,7 @@ const enbrel = {
 
 test('the audit lists every number with its label version, quote and check date, and counts each state', () => {
   const { body, counts } = auditBody([enbrel], AT);
-  assert.deepEqual(counts, { pages: 1, numbers: 3, right: 2, waste: 1, risk: 0, wrong: 0, hand: 0, dismissed: 1 });
+  assert.deepEqual(counts, { pages: 1, checked: 1, numbers: 3, right: 2, waste: 1, risk: 0, wrong: 0, hand: 0, dismissed: 1 });
   assert.match(body, /Wrong: waste<\/strong>, since label version 199 \(2022-07-04\)/);
   assert.match(body, /219 \(2026-03-09\)/);
   assert.match(body, /“for a maximum single period of 30 days”/);
@@ -85,4 +85,11 @@ test('the audit page holds only pages the person can open, and later audits add 
   assert.equal(b.version.number, 5);
   assert.match(b.version.message, /^Perse audit: 3 storage numbers on 1 pages/);
   assert.equal(calls.filter((c) => c.path.startsWith('/wiki/api/v2/pages?private')).length, 1, 'no second page, and the first is private');
+});
+
+test('a checked page with no storage numbers is counted as checked, not as a page with numbers', () => {
+  const { body, counts } = auditBody([enbrel, { pageId: '11', title: 'Team lunch', findings: [] }], AT);
+  assert.equal(counts.pages, 1);
+  assert.equal(counts.checked, 2);
+  assert.match(body, /storage numbers on <strong>1<\/strong> pages \(2 pages checked\)/);
 });

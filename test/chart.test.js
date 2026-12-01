@@ -2,7 +2,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { parseSpl } from '../src/resolver/spl.js';
-import { chartRows, writeChart, MAX_CHART_PRODUCTS } from '../src/app/chart.js';
+import { chartRows, chartBody, writeChart, MAX_CHART_PRODUCTS } from '../src/app/chart.js';
+import { findClaims } from '../src/page/claims.js';
 import { makeHandlers } from '../src/app/handlers.js';
 import { checkPage } from '../src/app/check.js';
 import { labelService } from '../src/app/labels.js';
@@ -132,4 +133,13 @@ test('Rovo writes a chart only for products it knows, in a space the person can 
   assert.match(out, /Not known to Perse: Aspirin/);
   assert.equal(JSON.parse(calls.find((c) => c.init?.method === 'POST').init.body).spaceId, '42');
   assert.deepEqual(queued.at(-1), { kind: 'check-page', pageId: '99', reason: 'chart written by Perse' });
+});
+
+test('a chart page is read once per row: the quoted label sentence is not a second number', () => {
+  const rows = [
+    { product: 'Lantus', form: 'SoloStar', condition: 'in use, at room temperature', days: 28, quote: 'In-use (opened) Room temperature up to 86°F (30°C) | 28 days', version: '36' },
+    { product: 'ENBREL', form: 'single-dose prefilled syringe', condition: 'at room temperature', days: 30, quote: 'may be stored at room temperature for a maximum single period of 30 days', version: '219' },
+  ];
+  const claims = findClaims({ title: 'Medicine storage chart (Perse)', body: chartBody(rows, { at: '2026-12-01T08:27:00Z' }) }, catalog);
+  assert.deepEqual(claims.map((c) => c.raw.replace(/\D/g, '')), ['28', '30']);
 });
