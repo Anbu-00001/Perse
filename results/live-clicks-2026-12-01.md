@@ -34,3 +34,20 @@ Claude Code (an outside agent) added Perse's MCP endpoint (https://mcp.atlassian
 - check-storage-text on Rovo's answer ("An Enbrel prefilled syringe can stay at room temperature for up to 14 days under the US labeling, at 68°F–77°F (20°C–25°C).") returned: "OUT OF DATE: it matched an older version of the label. ... the text matched label version 198 (May 06, 2022); the label changed to 30 days by version 199 (Jul 04, 2022). The text is stricter than the label (14 days vs 30 days): good medicine is thrown away", with both label sentences word for word.
 - page-storage-findings on the insulin page (3440709) returned the same four verdicts as the overview.
 - It showed one wording error: for a generic name on several labels, the headline said "no version of the label gives this number" while the detail said one label's older version did. Fixed in 5.40.0: "WRONG FOR EVERY LABEL with this name: no current label gives this number" (test and mutant RV9).
+
+## Owner comment posted twice (bug, fixed in 5.41.0)
+
+On the sample page (3113017) two owner comments with the same five numbers were posted 1.7 s apart (08:38:15Z "number fixed by a person", 08:38:17Z "page edited"): the fix's own re-check and the page-edit check ran at the same time, and each read the page record before the other stored it. Since 5.41.0 each number is claimed in Forge storage before it is posted (`keyPolicy: FAIL_IF_EXISTS`, 5 minutes); the check that loses the claim records the number as told and posts nothing. Test: `test/notify.test.js` "two checks of one page at once"; mutants N7 to N9.
+
+Live, 11:05Z, page 3407899 (made through the Atlassian MCP server): created with Enbrel 14 days (one comment, 6 s later), then edited twice 5 s apart, both edits adding Prolia 14 days. One Prolia comment; the second check posted nothing. In this run the two checks did not overlap (the first finished at 11:05:25.75Z, the second started after 11:05:27Z), so the simultaneous case is shown by the test only.
+
+## As a user who is not a Confluence administrator
+
+11:14Z, first site, development build, a second account invited as an ordinary Confluence user (driven through Claude in Chrome).
+- Overview: "Tell page owners" disabled, with "Only a Confluence administrator can turn this on or off."; products: "Only a Confluence administrator can add or remove products." Clicking the toggle changed nothing.
+- Sample page created in a space the user can write to (page 3375148, author account 557058:1111…, not the admin's 557058:0000…). Byline within 10 s: "6 numbers wrong for the current label (4 waste, 2 patient risk); 3 current."
+- Enbrel: "Use the label's 30 days" → "Change it" → "Changed "14 days" to 30 days on the page." Page version 2, as that user, message "Perse: ENBREL 14 days -> 30 days, per FDA label version 219 (2024-10-31) on DailyMed". Byline then 5 wrong.
+- The owner comment posted at creation still lists 6 numbers after the fix: a comment is posted once and not edited later.
+- Screenshots (cropped, no names): docs/img/verdicts.png, fix.png, overview.png.
+
+Production 2.1.0 (with the claim fix) installed on the second site with `forge install`, not yet through the install link.

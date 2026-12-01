@@ -19,7 +19,7 @@ Teams that keep medicine instructions in Confluence, such as medical-information
 
 ## Try it in ten minutes
 
-You need a Confluence Cloud site where you can install apps. Perse needs no settings or keys: it reads DailyMed, the US National Library of Medicine's public label site. Steps 2 to 6 have run on a live site with the development install ([results/live-run-2026-11-29.md](results/live-run-2026-11-29.md), [results/live-clicks-2026-12-01.md](results/live-clicks-2026-12-01.md)); the production install link has not yet been tried on a fresh site.
+You need a Confluence Cloud site where you can install apps. Perse needs no settings or keys: it reads DailyMed, the US National Library of Medicine's public label site. Steps 2 to 6 have run on a live site with the development install, and steps 2 to 5 again as a user who is not a Confluence administrator ([results/live-run-2026-11-29.md](results/live-run-2026-11-29.md), [results/live-clicks-2026-12-01.md](results/live-clicks-2026-12-01.md)). The production version is installed on a second site; the install link itself has not yet been tried.
 
 1. **Install** from the link on the submission page.
 2. **Make a sample page.** Open **Apps → Perse**. Under "Try it on a sample page", pick a space and click **Create a sample page**. It writes nine storage answers of the kind a patient-support team gives; the wrong ones were all found in public US charts.
@@ -27,6 +27,12 @@ You need a Confluence Cloud site where you can install apps. Perse needs no sett
 4. **Fix one.** Click **Use the label's 30 days**, then **Change it**. The page now says 30 days, and its history keeps the old version with a note naming the label version.
 5. **See the whole site.** Back in **Apps → Perse**: every wrong number on the pages you can open. **Write the chart** writes a storage chart for up to six products from today's labels. **Make the audit page** writes a private audit of one space.
 6. **Ask Rovo.** Open the Perse agent in Rovo chat and ask "Which label version is 'Enbrel syringe, room temp, 14 days' from?", or "Make a storage chart for Enbrel, Lantus and Ozempic in this space" (Rovo asks you to confirm before it writes).
+
+| The verdicts (step 3) | The fix (step 4) |
+|---|---|
+| ![Perse panel on the sample page: 6 numbers wrong, Enbrel 14 days out of date since label version 199](docs/img/verdicts.png) | ![After Change it: "Changed 14 days to 30 days on the page"](docs/img/fix.png) |
+
+![The site overview: every out-of-date number, with the label version that changed it](docs/img/overview.png)
 
 ## What it does
 
