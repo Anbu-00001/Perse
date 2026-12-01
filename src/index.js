@@ -27,6 +27,17 @@ const store = {
   get: (k) => kvs.get(k),
   set: (k, v) => kvs.set(k, v),
   delete: (k) => kvs.delete(k),
+  // True for the one caller that creates the key; false if it already exists.
+  async claim(k, seconds) {
+    try {
+      await kvs.set(k, Date.now(), { keyPolicy: 'FAIL_IF_EXISTS', ttl: { value: seconds, unit: 'SECONDS' } });
+      return true;
+    } catch (e) {
+      if ((await kvs.get(k)) !== undefined) return false;
+      console.log(`claim ${k} failed (${e.message}); posting anyway`);
+      return true;
+    }
+  },
   async list(prefix) {
     const out = [];
     let cursor;

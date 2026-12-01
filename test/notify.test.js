@@ -63,6 +63,8 @@ function setup(status = 201) {
   const calls = [];
   const asApp = async (path, init) => { calls.push({ path, init }); return { ok: status < 300, status, json: async () => ({}) }; };
   const h = makeHandlers({ store, enqueue: async () => {}, asUser: async () => ({ ok: true, json: async () => ({ operations: [{ operation: 'administer', targetType: 'application' }] }) }), asApp, readPage: async () => ({}), pageHistory: () => ({}), catalog: async () => ({}), labels: () => ({}), now: () => Date.UTC(2026, 10, 27) });
+  const deps = { store, enqueue: async () => {}, asUser: async () => ({ ok: true, json: async () => ({ operations: [{ operation: 'administer', targetType: 'application' }] }) }), asApp, readPage: async () => ({}), pageHistory: () => ({}), catalog: async () => ({}), labels: () => ({}), now: () => Date.UTC(2026, 10, 27) };
+  h.deps = deps;
   return { h, m, calls };
 }
 
@@ -92,6 +94,32 @@ test('a failed post leaves the number unannounced, so the next check tries again
   const ids = await h.afterCheck({ previous: null, record: rec([stale('a')]), page: {} });
   assert.deepEqual(ids, []);
   assert.deepEqual(m.get('page:10').notified, []);
+});
+
+test('two checks of one page at once post one owner comment, and both remember the number', async () => {
+  const { h, m, calls } = setup();
+  m.set('settings:notify', { on: true });
+  const store = { claim: async (k) => (m.has(k) ? false : (m.set(k, 1), true)) };
+  const h2 = makeHandlers({ ...h.deps, store: { ...h.deps.store, ...store } });
+  const [a, b] = await Promise.all([
+    h2.afterCheck({ previous: null, record: rec([stale('a')]), page: {}, reason: 'page edited' }),
+    h2.afterCheck({ previous: null, record: rec([stale('a')]), page: {}, reason: 'number fixed by a person' }),
+  ]);
+  assert.equal(calls.length, 1, 'one comment');
+  assert.deepEqual([...a, ...b], ['a']);
+  assert.deepEqual(m.get('page:10').notified, ['a'], 'whichever stored last still counts it as told');
+  m.delete('page:10');
+  assert.deepEqual(await h2.afterCheck({ previous: null, record: rec([stale('a')]), page: {} }), [], 'the claim is held: no second post');
+  assert.equal(calls.length, 1);
+  assert.deepEqual(m.get('page:10').notified, ['a'], 'the check that lost the claim still records the number as told');
+});
+
+test('a failed post gives up its claim, so the next check can post', async () => {
+  const { h, m } = setup(403);
+  m.set('settings:notify', { on: true });
+  const h2 = makeHandlers({ ...h.deps, store: { ...h.deps.store, claim: async (k) => (m.has(k) ? false : (m.set(k, 1), true)), delete: async (k) => { m.delete(k); } } });
+  await h2.afterCheck({ previous: null, record: rec([stale('a')]), page: {} });
+  assert.equal(m.has('told:10:a'), false);
 });
 
 test('the overview lists every "not a drug number" mark with who and why', () => {

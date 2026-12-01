@@ -99,3 +99,9 @@ test('an out-of-date number gives the agent both label sentences word for word',
   assert.match(text, /Version 198 said: "up to 14 days"/);
   assert.match(text, /Version 199 says: "up to 30 days"/);
 });
+
+test('a generic name wrong for every label it is on is not said to be absent from every label version', () => {
+  const out = describe([{ raw: '42 days', product: { name: 'insulin glargine' }, verdict: VERDICT.NOT_IN_LABEL, code: 'WRONG_FOR_EVERY_LABEL', message: '"insulin glargine" is in 3 labels Perse holds, and the number is wrong for every one (TOUJEO: stale).' }]);
+  assert.match(out, /WRONG FOR EVERY LABEL with this name/);
+  assert.doesNotMatch(out, /no version of the label gives/);
+});

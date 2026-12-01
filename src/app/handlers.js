@@ -34,6 +34,8 @@ export function productNamed(cat, typed) {
 const enc = encodeURIComponent;
 // A wrong number Perse can offer to change: the label gives one number for its form.
 const FIXABLE = [VERDICT.STALE, VERDICT.NOT_IN_LABEL, VERDICT.RIGHT_FOR_ANOTHER_LINE];
+// How long a check holds its claim on announcing a number (longer than one check runs).
+const CLAIM_SECONDS = 300;
 export const ADMIN_ONLY = 'Only a Confluence administrator can change this.';
 const JSON_HEADERS = { 'Content-Type': 'application/json', Accept: 'application/json' };
 // Forge sets the context; a caller cannot choose another page through it.
@@ -288,8 +290,11 @@ export function makeHandlers({ store, enqueue, asUser, asApp, readPage, pageHist
       log(`owner comment on page ${record.pageId}: ${res.status}`);
       if (!res.ok) throw new Error(`comment ${res.status}`);
     };
+    const key = (id) => `told:${record.pageId}:${id}`;
+    const claim = async (id) => (store.claim ? store.claim(key(id), CLAIM_SECONDS) : true);
+    const release = async (id) => { await store.delete?.(key(id)); };
     let ids = [];
-    try { ids = await announce({ previous, record, page, settings, post, reason }); } catch (e) { log(`owner comment failed: ${e.message}`); }
+    try { ids = await announce({ previous, record, page, settings, post, reason, claim, release }); } catch (e) { log(`owner comment failed: ${e.message}`); }
     await store.set(`page:${record.pageId}`, record);
     return ids;
   }

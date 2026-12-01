@@ -49,13 +49,24 @@ export function ownerComment(findings, { mentions = [], reason = '' } = {}) {
  * After a check. `post(body)` posts the footer comment and throws on failure.
  * Returns the ids announced now; `record.notified` is updated and must be stored.
  */
-export async function announce({ previous, record, page, settings, post, reason = '' }) {
+export async function announce({ previous, record, page, settings, post, reason = '', claim = async () => true, release = async () => {} }) {
   record.notified = stillAnnounced(previous, record);
   if (!settings?.on) return [];
-  const fresh = toAnnounce(record);
+  // Two checks of one page can run at once (an edit and the fix's own re-check):
+  // only the check that claims a number posts it; the other counts it as told.
+  const fresh = [];
+  for (const f of toAnnounce(record)) {
+    if (await claim(f.id)) fresh.push(f);
+    else record.notified.push(f.id);
+  }
   if (!fresh.length) return [];
   const mentions = [page?.ownerId, page?.lastEditorId].filter(Boolean);
-  await post(ownerComment(fresh, { mentions, reason }));
+  try {
+    await post(ownerComment(fresh, { mentions, reason }));
+  } catch (e) {
+    await Promise.all(fresh.map((f) => release(f.id)));
+    throw e;
+  }
   record.notified = [...record.notified, ...fresh.map((f) => f.id)];
   return fresh.map((f) => f.id);
 }

@@ -28,3 +28,9 @@ Predictions logged first; all four held:
 - "Insulin glargine pen ... after 42 days" -> Not in label: wrong for every one (BASAGLAR KwikPen: not in label; Lantus: not in label; TOUJEO: stale), i.e. 42 days matches only an older Toujeo label.
 - "Insulin glulisine vial ... up to 86°F ... 28 days" -> Too warm for the label, patient risk, quoting "28 days at room temperature up to 77°F (25°C)".
 Note for the video: the verdict text names brands (BASAGLAR, Lantus, TOUJEO); show the verdict column, or crop.
+
+## An outside agent through the Atlassian MCP server (2026-12-01, about 15:00 IST)
+Claude Code (an outside agent) added Perse's MCP endpoint (https://mcp.atlassian.com/forge/c751eaef-f63f-4eb8-91d5-5c297643e384), signed in once, and saw two tools: check-storage-text and page-storage-findings.
+- check-storage-text on Rovo's answer ("An Enbrel prefilled syringe can stay at room temperature for up to 14 days under the US labeling, at 68°F–77°F (20°C–25°C).") returned: "OUT OF DATE: it matched an older version of the label. ... the text matched label version 198 (May 06, 2022); the label changed to 30 days by version 199 (Jul 04, 2022). The text is stricter than the label (14 days vs 30 days): good medicine is thrown away", with both label sentences word for word.
+- page-storage-findings on the insulin page (3440709) returned the same four verdicts as the overview.
+- It showed one wording error: for a generic name on several labels, the headline said "no version of the label gives this number" while the detail said one label's older version did. Fixed in 5.40.0: "WRONG FOR EVERY LABEL with this name: no current label gives this number" (test and mutant RV9).

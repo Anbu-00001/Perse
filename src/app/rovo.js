@@ -26,7 +26,10 @@ export const verdictKey = (f) => (f.verdict === 'right_for_another_line' && f.ot
 export function describe(findings, { limit = 12 } = {}) {
   if (!findings.length) return 'No storage or handling numbers with a known product were found.';
   const out = findings.slice(0, limit).map((f) => {
-    const parts = [`"${f.raw}" for ${f.product?.name ?? 'an unidentified product'}: ${SAY[verdictKey(f)] ?? f.verdict}.`];
+    // A generic name on several labels: older versions may give the number, so
+    // "no version gives it" would be untrue; say what was checked.
+    const head = f.code === 'WRONG_FOR_EVERY_LABEL' ? 'WRONG FOR EVERY LABEL with this name: no current label gives this number' : SAY[verdictKey(f)] ?? f.verdict;
+    const parts = [`"${f.raw}" for ${f.product?.name ?? 'an unidentified product'}: ${head}.`];
     if (f.message) parts.push(f.message);
     // The label message often states the effect already; say it once.
     const said = /thrown away|after it should be/.test(f.message ?? '');
