@@ -280,6 +280,8 @@ M = [
  ('BG3-title-own-words', 'src/app/check.js', "if (wrong) parts.push(`${wrong} ${matchPhrase(wrong, wrongCounts(record))}`);", "if (wrong) parts.push(`${wrong} out of date`);"),
  ('BG3-no-other', 'src/frontend/summary.js', "(risk || waste) && other > 0 ? `${other} other` : ''", "''"),
  ('BG3-dismissed-counted', 'src/frontend/summary.js', "const flagged = (record?.findings ?? []).filter((f) => !(record.dismissed ?? []).includes(f.id));", "const flagged = record?.findings ?? [];"),
+ ('CP1-pushtouch-not-a-pen', 'src/resolver/forms.js', "  [/push\\s?touch/, 'pen', 'PushTouch'],\n", ""),
+ ('CP2-filled-syringe-is-prefilled', 'src/resolver/conditions.js', "|(?<!pre-)\\bfilled\\s+syringe|\\bfilling\\b.{0,40}\\binto\\s+(?:a|the)\\s+syringe", ""),
  ('DM1-error-page-as-label', 'src/dailymed/client.js', "if (!/<document[\\s>]/.test(xml) || !xml.toLowerCase().includes(String(setId).toLowerCase())) {", "if (false) {"),
 ]
 survived = 0

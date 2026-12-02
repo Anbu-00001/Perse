@@ -16,6 +16,8 @@ const DEVICES = [
   [/flex\s?touch/, 'pen', 'FlexTouch'],
   [/sure\s?click/, 'pen', 'SureClick'],
   [/sensoready(?:\s+pen)?/, 'pen', 'Sensoready Pen'],
+  // Hadlima's label: "a single-dose, prefilled autoinjector (HADLIMA PushTouch)".
+  [/push\s?touch/, 'pen', 'PushTouch'],
   [/pen\s?fill/, 'cartridge', 'PenFill'],
   [/pump\s?cart/, 'cartridge', 'PumpCart'],
   [/on-?pro(?:\s+kit)?/, 'onbody', 'Onpro'],

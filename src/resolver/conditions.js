@@ -4,7 +4,9 @@
 
 // Prepared or pump use (reconstituted, diluted, infusion bags, pump reservoirs)
 // has its own limits, kept apart from storage of the product as sold.
-const RECON = /reconstitut|after (?:mixing|dilution)|\bdiluted\b|\bmixed\b|infusion bags?|prepared with|admixture|\bpump\b|reservoir|infusion set|\btubing\b/i;
+// A syringe filled from a vial ("After filling STARJEMZA into the syringe ... the
+// filled syringe ... up to 4 hours") is a prepared dose, not a prefilled syringe.
+const RECON = /reconstitut|after (?:mixing|dilution)|\bdiluted\b|\bmixed\b|infusion bags?|prepared with|admixture|\bpump\b|reservoir|infusion set|\btubing\b|(?<!pre-)\bfilled\s+syringe|\bfilling\b.{0,40}\binto\s+(?:a|the)\s+syringe|\bdrawn\s+(?:up\s+)?into\s+(?:a|the)\s+syringe/i;
 const UNOPENED = /not\s+in[- ]?use|\bunopened|\bun-opened|prior[- ](?:to )?(?:first |1st )?use|before (?:first |1st )?use|\bunused|not (?:yet )?opened|before opening|\bsealed/gi;
 const IN_USE = /\bin[- ]?use\b|\bopened\b|\bopen\b|after (?:the )?(?:first|1st) (?:use|dose|injection|puncture)|once (?:in use|punctured|opened)|after opening|\bpunctured|(?:first|1st) use|\bstarted\b/i;
 
