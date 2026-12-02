@@ -17,7 +17,7 @@ import { net } from '../src/dailymed/client.js';
 net.waitMs = 0;
 const fx = (f) => readFileSync(new URL(`./fixtures/labels/${f}`, import.meta.url), 'utf8');
 const FILES = { 196: 'etanercept-v196.xml', 198: 'etanercept-v198.xml', 199: 'etanercept-v199.xml', 218: 'etanercept-v218.xml' };
-const DATES = { 196: 'Mar 18, 2022', 198: 'May 6, 2022', 199: 'Jul 4, 2022', 218: 'Apr 1, 2025' };
+const DATES = { 196: 'Apr 19, 2021', 198: 'May 6, 2022', 199: 'Jul 4, 2022', 218: 'May 20, 2026' };
 const ENBREL = parseSpl(fx(FILES[218])).setId;
 const catalog = buildCatalog([{ key: 'enbrel', setId: ENBREL, names: ['Enbrel'] }]);
 const LINE = '<p>Enbrel prefilled syringe: may be kept at room temperature for up to 14 days.</p>';
@@ -111,4 +111,19 @@ test('the copy in the repo matches its recorded hash', () => {
   if (!copy.builtAt) return; // not built yet: nothing to hash
   const recorded = readFileSync(new URL('../src/products/label-copy.sha256', import.meta.url), 'utf8').split(/\s+/)[0];
   assert.equal(createHash('sha256').update(text).digest('hex'), recorded);
+});
+
+test('the shipped copy holds every product in the default catalog, each version dated, none lost', async () => {
+  const copy = JSON.parse(readFileSync(new URL('../src/products/label-copy.json', import.meta.url), 'utf8'));
+  if (!copy.builtAt) return; // not built yet
+  const { default: catalogEntries } = await import('../src/products/default-catalog.json', { with: { type: 'json' } });
+  const look = copyLookup(copy);
+  for (const e of catalogEntries) {
+    const listed = look.history(e.setId);
+    assert.ok(listed.length > 0, `${e.key} is in the copy`);
+    assert.ok(listed.every((v) => Number.isFinite(Date.parse(v.publishedDate))), `${e.key}: every version has its DailyMed date`);
+    assert.ok(look.latest(e.setId)?.label?.lines, `${e.key}: the newest version has its storage lines`);
+  }
+  // A date read by hand from DailyMed's history on 2026-12-02.
+  assert.equal(look.history(ENBREL).find((v) => v.version === 196)?.publishedDate, 'Apr 19, 2021');
 });

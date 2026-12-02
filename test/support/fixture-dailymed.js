@@ -19,7 +19,11 @@ for (const x of files) {
   held.get(setId).set(v, x);
 }
 // Publication dates DailyMed gives these versions (history.json, read 2026-11-25 to 2026-12-02).
-const PUBLISHED = { 196: 'Mar 18, 2022', 198: 'May 6, 2022', 199: 'Jul 4, 2022', 218: 'Apr 1, 2025', 177: 'Feb 5, 2024', 180: 'May 12, 2025', 186: 'Jul 7, 2026' };
+// 196 and 197 from history.json on 2026-12-02; 218 from the chart retrace of 2026-11-25 (DailyMed no longer lists it).
+const PUBLISHED = { 196: 'Apr 19, 2021', 197: 'Dec 20, 2021', 198: 'May 6, 2022', 199: 'Jul 4, 2022', 218: 'May 20, 2026', 177: 'Feb 5, 2024', 180: 'May 12, 2025', 186: 'Jul 7, 2026' };
+
+// Versions DailyMed lists whose files are not saved here: they read as "not kept".
+const ALSO_LISTED = { 'a002b40c-097d-47a5-957f-7a7b1807af7f': [197] };
 
 export function fakeDailyMed() {
   const calls = [];
@@ -31,7 +35,7 @@ export function fakeDailyMed() {
     const versions = held.get(setId);
     const top = Math.max(...versions.keys());
     if (url.includes('/history.json')) {
-      const history = [...versions.keys()].sort((a, b) => b - a).map((v) => ({ spl_version: v, published_date: PUBLISHED[v] ?? `pub-${v}` }));
+      const history = [...versions.keys(), ...(ALSO_LISTED[setId] ?? [])].sort((a, b) => b - a).map((v) => ({ spl_version: v, published_date: PUBLISHED[v] ?? `pub-${v}` }));
       return reply(200, JSON.stringify({ data: { history }, metadata: { total_pages: 1 } }));
     }
     if (url.includes('getFile.cfm')) {

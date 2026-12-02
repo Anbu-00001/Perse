@@ -1,6 +1,7 @@
 // Blind judge round 1 (P4): a page that cites a dated label is told whether it
 // was right for the label it cites. Run against the real Enbrel label
-// versions 196 (Mar 18, 2022), 198 (May 6, 2022), 199 (Jul 4, 2022), 218.
+// versions 198 (May 6, 2022), 199 (Jul 4, 2022) and 218; DailyMed also lists
+// 196 (Apr 19, 2021) and 197 (Dec 20, 2021), and 197 is not saved here.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { findCitation } from '../src/page/citations.js';
@@ -50,12 +51,15 @@ test('a citation is used only when it is the page\'s only one naming that produc
 });
 
 test('right for the label it cites: the cited month\'s versions all gave the page\'s number', async () => {
-  const { f } = await check(`${LINE}<p>Enbrel (etanercept) [Prescribing Information]. Thousand Oaks, CA: Immunex Corporation; May 2022.</p>`);
+  const { f } = await check(`${LINE}<p>Enbrel (etanercept) [Prescribing Information]. Thousand Oaks, CA: Immunex Corporation; June 2022.</p>`);
   assert.equal(f.verdict, VERDICT.STALE);
   assert.equal(f.cited.fits, 'all');
-  assert.deepEqual(f.cited.versions.map((v) => v.version), [196, 198], 'in force on May 1, and published in May');
-  assert.match(f.message, /^Right for the May 2022 label the page cites \(versions 196, 198\)\. Out of date:/);
-  assert.equal(headline(f), '14 days was right for the May 2022 label the page cites; the label says 30 days since version 199 (Jul 4, 2022).');
+  assert.deepEqual(f.cited.versions.map((v) => v.version), [198], 'in force all of June');
+  assert.match(f.message, /^Right for the June 2022 label the page cites \(version 198\)\. Out of date:/);
+  assert.equal(headline(f), '14 days was right for the June 2022 label the page cites; the label says 30 days since version 199 (Jul 4, 2022).');
+  // May 2022 began under version 197, which is not saved here: nothing is said.
+  const may = (await check(`${LINE}<p>Enbrel [Prescribing Information]. Immunex; May 2022.</p>`)).f;
+  assert.equal(may.cited, undefined);
 });
 
 test('a cited period that spans the change gives both numbers; a citation the number never fitted says so', async () => {
@@ -69,7 +73,7 @@ test('a cited period that spans the change gives both numbers; a citation the nu
 });
 
 test('nothing is said when Perse cannot see the label in force when the cited period began, or the number is right today', async () => {
-  // DailyMed (as faked here) lists no Enbrel version before March 2022.
+  // DailyMed (as faked here) lists no Enbrel version from before 2021.
   const early = (await check(`${LINE}<p>Enbrel package insert (2021).</p>`)).f;
   assert.equal(early.verdict, VERDICT.STALE);
   assert.equal(early.cited, undefined);
