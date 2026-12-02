@@ -55,3 +55,12 @@ test('the page title, the byline and the overview say the same counts in the sam
   const { wrongCounts } = await import('../src/frontend/summary.js');
   assert.deepEqual(wrongCounts({ counts: {}, findings: [{ id: 'x', verdict: 'stale', direction: 'stricter_than_label' }], dismissed: ['x'] }), { wrong: 0, risk: 0, waste: 0 });
 });
+
+test('while the first check runs, the byline says what it is doing', async () => {
+  const { progressLine } = await import('../src/frontend/summary.js');
+  assert.equal(progressLine(null), 'Waiting for the check to start.');
+  assert.equal(progressLine({ state: 'queued' }), 'Waiting for the check to start.');
+  assert.equal(progressLine({ state: 'reading', done: 0, total: 0 }), 'Reading the page.');
+  assert.equal(progressLine({ state: 'reading', done: 4, total: 7 }), 'Reading the FDA labels on DailyMed: 4 of 7 products done.');
+  assert.equal(progressLine({ state: 'reading', done: 0, total: 1 }), 'Reading the FDA labels on DailyMed: 0 of 1 product done.');
+});

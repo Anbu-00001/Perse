@@ -8,29 +8,33 @@ import { resolveClaim, STATUS } from '../resolver/resolve.js';
 import { traceClaim, VERDICT, DIRECTION } from '../history/timeline.js';
 import { checkTemperature } from '../resolver/temperature.js';
 import { currentLabelXml, versionHistory, archivedVersionXml } from '../dailymed/client.js';
+import { slim, copyLookup } from './labelcopy.js';
 
 const DAY = 24 * 60 * 60 * 1000;
 // The most older versions read for one number. Galloping then bisecting
 // needs about 2 x log2(listed) reads: 12 covers 45 listed versions.
 export const MAX_VERSIONS_BACK = 12;
 
-const slim = (label) => ({
-  setId: label.setId,
-  version: label.version,
-  effectiveDate: label.effectiveDate,
-  title: label.title,
-  nameText: label.nameText,
-  lines: label.lines,
-  inventory: label.inventory,
-});
 
 /**
  * @param {{store: {get:Function, set:Function}, fetch: Function, now?: () => number}} deps
  */
-export function labelService({ store, fetch, now = () => Date.now() }) {
+export function labelService({ store, fetch, now = () => Date.now(), copy = null }) {
   const memo = new Map(); // per invocation
+  const fromCopy = copyLookup(copy);
+  // A check reads several products at once: two asks for the same file while
+  // the first is in flight share one fetch.
+  const flying = new Map();
+  const once = (key, fn) => {
+    if (!flying.has(key)) flying.set(key, fn().finally(() => flying.delete(key)));
+    return flying.get(key);
+  };
 
-  async function history(setId) {
+  const history = (setId) => once(`hist:${setId}`, () => readHistory(setId));
+  const current = (setId, { refresh = false } = {}) => once(`label:${setId}:${refresh}`, () => readCurrent(setId, { refresh }));
+  const version = (setId, v, publishedDate) => once(`ver:${setId}:${v}`, () => readVersion(setId, v, publishedDate));
+
+  async function readHistory(setId) {
     const key = `hist:${setId}`;
     if (memo.has(key)) return memo.get(key);
     let h = await store.get(key);
@@ -39,7 +43,13 @@ export function labelService({ store, fetch, now = () => Date.now() }) {
         h = { checkedAt: now(), versions: await versionHistory(fetch, setId) };
         await store.set(key, h);
       } catch (e) {
-        if (!h) throw e; // DailyMed down: the list read earlier still dates the versions it names
+        // DailyMed down: the list read earlier, else the dated copy's, still
+        // dates the versions it names.
+        if (!h) {
+          const listed = fromCopy.history(setId);
+          if (!listed.length) throw e;
+          h = { checkedAt: 0, versions: listed, fromCopy: fromCopy.builtAt };
+        }
       }
     }
     memo.set(key, h);
@@ -47,7 +57,7 @@ export function labelService({ store, fetch, now = () => Date.now() }) {
   }
 
   /** The current label, refreshed at most daily (the watch refreshes it when DailyMed lists a newer version). */
-  async function current(setId, { refresh = false } = {}) {
+  async function readCurrent(setId, { refresh = false } = {}) {
     const key = `label:${setId}`;
     if (!refresh && memo.has(key)) return memo.get(key);
     let rec = await store.get(key);
@@ -56,8 +66,15 @@ export function labelService({ store, fetch, now = () => Date.now() }) {
       try { xml = await currentLabelXml(fetch, setId); } catch (e) {
         // DailyMed down and Perse holds a copy: check against the copy and say
         // so. Never when the watch knows a newer version exists (refresh).
-        if (refresh || !rec) throw e;
-        rec = { ...rec, stale: { readAt: rec.checkedAt } };
+        if (refresh) throw e;
+        if (rec) {
+          rec = { ...rec, stale: { readAt: rec.checkedAt } };
+        } else {
+          const c = fromCopy.latest(setId);
+          if (!c) throw e;
+          const at = Date.parse(fromCopy.builtAt);
+          rec = { checkedAt: at, publishedDate: c.publishedDate, label: c.label, stale: { readAt: at, fromCopy: true } };
+        }
         memo.set(key, rec);
         return rec;
       }
@@ -72,13 +89,21 @@ export function labelService({ store, fetch, now = () => Date.now() }) {
   }
 
   /** One older version: parsed and cached, or {missing:true} when DailyMed does not keep it. */
-  async function version(setId, v, publishedDate) {
+  async function readVersion(setId, v, publishedDate) {
     const key = `ver:${setId}:${v}`;
     if (memo.has(key)) return memo.get(key);
     let rec = await store.get(key);
     if (!rec) {
       // A version that cannot be fetched (the client already tried twice) is
       // skipped for this check only and never stored, so the next check reads it.
+      // DailyMed never changes an archived version: the dated copy's is the same file.
+      const c = fromCopy.version(setId, v);
+      if (c) {
+        rec = { version: v, label: c.label, publishedDate: publishedDate ?? c.publishedDate };
+        await store.set(key, rec);
+        memo.set(key, rec);
+        return rec;
+      }
       let xml;
       try { xml = await archivedVersionXml(fetch, setId, v); } catch (e) {
         rec = { missing: true, failed: String(e.message).slice(0, 80) };
@@ -103,7 +128,8 @@ export function labelService({ store, fetch, now = () => Date.now() }) {
     const cur = memo.get(`label:${setId}`);
     if (!cur?.stale) return out;
     const day = new Date(cur.stale.readAt).toISOString().slice(0, 10);
-    return { ...out, labelStale: cur.stale, message: `${out.message} DailyMed could not be read just now, so this used Perse's copy of the label read on ${day}. ${RETRY_NOTE}` };
+    const whose = cur.stale.fromCopy ? `Perse's dated copy of DailyMed, built on ${day}` : `Perse's copy of the label read on ${day}`;
+    return { ...out, labelStale: cur.stale, message: `${out.message} DailyMed could not be read just now, so this used ${whose}. ${RETRY_NOTE}` };
   }
 
   async function verdictOn(claim, setId, { currentOnly = false } = {}) {

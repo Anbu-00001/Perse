@@ -81,6 +81,7 @@ test('a page event is queued, and the worker checks the page end to end', async 
   assert.equal(f.labelDays, 30);
   assert.equal(f.written.pageVersion, 1, 'dated from the page history');
   assert.ok(kv.has(`use:${ENBREL}:10`));
+  assert.ok(!kv.has('progress:10'), 'the progress note is gone once the check is saved');
   assert.equal(confluence.filter((c) => c.init?.method === 'POST').length, 0, 'no comment while "Tell page owners" is off');
 });
 
@@ -157,6 +158,18 @@ test('when DailyMed is down, the page says so, is queued again in 15 minutes, an
   await idx.checkWorker(queued.at(-1));
   assert.equal(kv.get('page:10').findings[0].verdict, 'stale');
   assert.equal(kv.has('retry:10'), false);
+});
+
+test('a new page whose check is already queued is not queued again by its created event', async () => {
+  kv.set('progress:55', { state: 'queued', at: new Date().toISOString() });
+  const n = queued.length;
+  await idx.onPageEvent({ eventType: 'avi:confluence:created:page', content: { id: 55 } });
+  assert.equal(queued.length, n);
+  await idx.onPageEvent({ eventType: 'avi:confluence:updated:page', content: { id: 55 } });
+  assert.equal(queued.length, n + 1, 'an edit is always checked');
+  kv.delete('progress:55');
+  await idx.onPageEvent({ eventType: 'avi:confluence:created:page', content: { id: 56 } });
+  assert.equal(queued.length, n + 2);
 });
 
 test('page events are named in words, because the owner comment shows the reason', async () => {

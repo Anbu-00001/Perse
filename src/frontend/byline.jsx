@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import ForgeReconciler, { Box, Button, DatePicker, Heading, Inline, Lozenge, SectionMessage, Spinner, Stack, Strong, Text, Textfield, User } from '@forge/react';
 import { invoke } from '@forge/bridge';
-import { summaryLine, stateOf, STATE, splitUnnamed, unnamedLine } from './summary.js';
+import { summaryLine, stateOf, STATE, splitUnnamed, unnamedLine, progressLine } from './summary.js';
 
 const STRIP = { right: 'success', changed: 'removed', before: 'default' };
 const LOOK = {
@@ -151,7 +151,18 @@ function App() {
   return (
     <Stack space="space.150">
       <Heading as="h3">{data.title}</Heading>
-      {!rec ? (tries >= WAIT_TRIES ? <Text>The check is taking longer than usual. Use “Check again” below.</Text> : <Stack space="space.050"><Spinner label="Checking this page against the FDA labels" /><Text>The first check on a new site reads each label's history from DailyMed and can take up to two minutes. Later checks take seconds.</Text></Stack>) : (
+      {!rec ? (
+        <Stack space="space.050">
+          {tries >= WAIT_TRIES ? null : <Spinner label="Checking this page against the FDA labels" />}
+          <Text>{progressLine(data.progress)}</Text>
+          {tries >= WAIT_TRIES ? (
+            <Inline space="space.100" alignBlock="center">
+              <Text>Still working after three minutes: DailyMed may be slow today. The result appears here when it is done.</Text>
+              <Button onClick={() => { setTries(0); load(); }}>Refresh</Button>
+            </Inline>
+          ) : <Text>The first check on a new site reads each label's history from DailyMed and can take a few minutes. Later checks take seconds.</Text>}
+        </Stack>
+      ) : (
         <>
           <Text><Strong>{summaryLine(rec)}</Strong></Text>
           <Text>Checked {new Date(rec.checkedAt).toLocaleString()} against the FDA labels on DailyMed. Every verdict quotes the label line it relies on.</Text>

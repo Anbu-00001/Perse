@@ -69,3 +69,14 @@ test('past the limit, unchecked products keep it from being called current', asy
   assert.equal(rec.findings[0].verdict, VERDICT.NEEDS_MANUAL);
   assert.match(rec.findings[0].message, /2 more products carry this name and were not checked/);
 });
+
+// Blind judge round 1 (P2): the byline shows how many labels have been read.
+test('a check reports its progress: each product\'s label once, a family name counting each product', async () => {
+  const seen = [];
+  await checkPage(page('<p>Humira pen: room temperature for up to 14 days.</p><p>Adalimumab pen: room temperature for up to 30 days.</p><p>Humira pen: keep in the refrigerator.</p>'), { catalog: real, labels: labels(), store: store(), onProgress: async (p) => { seen.push(p); } });
+  // Humira and the adalimumab family are read at the same time: either may finish first.
+  assert.deepEqual(seen[0], { done: 0, total: 11 });
+  assert.deepEqual(seen.at(-1), { done: 11, total: 11 });
+  for (let i = 1; i < seen.length; i += 1) assert.ok(seen[i].done > seen[i - 1].done);
+  await checkPage(page('<p>Humira pen: 14 days at room temperature.</p>'), { catalog: real, labels: labels(), store: store(), onProgress: async () => { throw new Error('store down'); } });
+});

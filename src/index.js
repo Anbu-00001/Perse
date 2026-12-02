@@ -7,13 +7,15 @@ import { kvs, WhereConditions } from '@forge/kvs';
 import ResolverModule from '@forge/resolver';
 import { Queue } from '@forge/events';
 import defaultCatalog from './products/default-catalog.json' with { type: 'json' };
+// Perse's dated copy of DailyMed (scripts/build-label-copy.js; hash in label-copy.sha256).
+import labelCopy from './products/label-copy.json' with { type: 'json' };
 import { buildCatalog } from './products/catalog.js';
 import { labelService } from './app/labels.js';
 import { checkPage, bylineTitle } from './app/check.js';
 import { afterCheckRetry, dailyRetries } from './app/retry.js';
 import { searchProducts, addProduct, removeProduct, listProducts } from './app/products.js';
 import { runWatch } from './app/watch.js';
-import { makeHandlers, contentId } from './app/handlers.js';
+import { makeHandlers, contentId, PROGRESS_QUIET_MS } from './app/handlers.js';
 import { versionHistory } from './dailymed/client.js';
 
 // In ESM the bundler hands over the CommonJS exports object, not its default.
@@ -104,7 +106,14 @@ function pageHistory(pageId) {
 async function checkOne(pageId, reason = '') {
   const page = await readPage(pageId);
   const previous = await store.get(`page:${pageId}`);
-  const rec = await checkPage(page, { catalog: await catalog(), labels: labelService({ store, fetch }), store, pageHistory: pageHistory(pageId) });
+  const progressKey = `progress:${pageId}`;
+  const onProgress = (p) => store.set(progressKey, { state: 'reading', at: new Date().toISOString(), ...p });
+  let rec;
+  try {
+    rec = await checkPage(page, { catalog: await catalog(), labels: labelService({ store, fetch, copy: labelCopy }), store, pageHistory: pageHistory(pageId), onProgress });
+  } finally {
+    await store.delete(progressKey).catch(() => {});
+  }
   for (const f of rec.findings) if (f.written) console.log(`page ${pageId}: ${f.raw} ${f.verdict} written v${f.written.pageVersion} ${f.written.relation}`);
   const told = await handlers.afterCheck({ previous, record: rec, page, reason });
   if (told.length) console.log(`page ${pageId}: owner told about ${told.length}`);
@@ -116,7 +125,13 @@ async function checkOne(pageId, reason = '') {
 export async function onPageEvent(event) {
   const pageId = event?.content?.id;
   console.log(`page event ${event?.eventType} for ${pageId}`);
-  if (pageId) await enqueue({ kind: 'check-page', pageId: String(pageId), reason: eventWords(event?.eventType) });
+  if (!pageId) return;
+  // A new page whose check is already queued (the sample page) is not queued twice.
+  if (/created/.test(event?.eventType ?? '')) {
+    const p = await store.get(`progress:${pageId}`);
+    if (p && Date.now() - Date.parse(p.at) < PROGRESS_QUIET_MS) return;
+  }
+  await enqueue({ kind: 'check-page', pageId: String(pageId), reason: eventWords(event?.eventType) });
 }
 
 // The reason is shown to people (in the owner comment), so it is said in words.
@@ -154,7 +169,7 @@ export async function checkWorker(event) {
 export async function labelWatch() {
   return runWatch({
     store,
-    labels: labelService({ store, fetch }),
+    labels: labelService({ store, fetch, copy: labelCopy }),
     listKeys: store.list,
     enqueue,
     fetchHistory: (setId) => versionHistory(fetch, setId),
@@ -173,7 +188,7 @@ const handlers = makeHandlers({
   readPage,
   pageHistory,
   catalog,
-  labels: () => labelService({ store, fetch }),
+  labels: () => labelService({ store, fetch, copy: labelCopy }),
   log: (s) => console.log(s),
 });
 for (const [name, fn] of Object.entries(handlers.ui)) resolver.define(name, fn);

@@ -49,6 +49,12 @@ export const contentId = (context) => (context?.extension?.content?.id ? String(
  *          readPage:(id:string)=>Promise<object>, pageHistory:(id:string)=>object, catalog:()=>Promise<object>,
  *          labels:()=>object, asApp?:(path:string, init?:object)=>Promise<Response>, now?:()=>number, log?:(s:string)=>void}} deps
  */
+// A check that has not reported progress for this long is taken as lost and
+// queued again: the worker's own time limit (manifest: 900 s). One label's
+// history walk can take minutes, so a shorter wait would start a second check.
+// "Check again" queues one at once.
+export const PROGRESS_QUIET_MS = 15 * 60 * 1000;
+
 export function makeHandlers({ store, enqueue, asUser, asApp, readPage, pageHistory, catalog, labels, now = Date.now, log = () => {} }) {
   const iso = () => new Date(now()).toISOString();
 
@@ -85,8 +91,16 @@ export function makeHandlers({ store, enqueue, asUser, asApp, readPage, pageHist
       const pageId = contentId(context);
       if (!pageId) return { error: 'No page in context.' };
       const record = await store.get(`page:${pageId}`);
-      if (!record) await enqueue({ kind: 'check-page', pageId, reason: 'first view' });
-      return { pageId, record: record ?? null, title: bylineTitle(record) };
+      if (record) return { pageId, record, title: bylineTitle(record) };
+      // First view. The byline asks every few seconds: queue one check, not one
+      // per ask, unless the last one has gone quiet (a worker that died).
+      let progress = (await store.get(`progress:${pageId}`)) ?? null;
+      if (!progress || now() - Date.parse(progress.at) > PROGRESS_QUIET_MS) {
+        progress = { state: 'queued', at: iso() };
+        await store.set(`progress:${pageId}`, progress);
+        await enqueue({ kind: 'check-page', pageId, reason: 'first view' });
+      }
+      return { pageId, record: null, progress, title: bylineTitle(null) };
     },
 
     async checkNow({ context }) {
@@ -219,6 +233,10 @@ export function makeHandlers({ store, enqueue, asUser, asApp, readPage, pageHist
       log(`sample page in space ${spaceId}: ${res.status}`);
       if (!res.ok) return { error: `Confluence returned ${res.status}. You may not be able to add pages in that space.` };
       const p = await res.json();
+      // The check starts on the click, before anyone opens the page; the
+      // progress note keeps the page-created event and the first view from
+      // queueing it again.
+      await store.set(`progress:${p.id}`, { state: 'queued', at: iso() });
       await enqueue({ kind: 'check-page', pageId: String(p.id), reason: 'sample page' });
       return { ok: true, title, url: p._links?.webui ? `${p._links.base ?? ''}${p._links.webui}` : null };
     },

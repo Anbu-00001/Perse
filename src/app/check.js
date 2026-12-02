@@ -67,39 +67,51 @@ export const FINDINGS_BUDGET = 190 * 1024;
  * @param {{pageId:string, title:string, spaceId?:string, version?:number, body:string}} page
  * @param {{catalog:object, labels:ReturnType<import('./labels.js').labelService>, store:object, now?:()=>number}} deps
  */
-export async function checkPage(page, { catalog, labels, store, now = () => Date.now(), pageHistory = null }) {
+export async function checkPage(page, { catalog, labels, store, now = () => Date.now(), pageHistory = null, onProgress = null }) {
   const claims = findClaims({ title: page.title, body: page.body }, catalog);
+  // Progress for the byline's first view: how many of the page's products have
+  // had their labels read. A family name counts each product it is checked against.
+  const labelsOf = (c) => (c.product?.setId ? [c.product.setId] : (c.product?.candidates ?? []).slice(0, MAX_CANDIDATES).map((k) => k.setId));
+  const wanted = new Set(claims.flatMap(labelsOf));
+  const read = new Set();
+  const tell = async (c) => {
+    if (!onProgress) return;
+    const before = read.size;
+    for (const s of labelsOf(c)) read.add(s);
+    if (read.size !== before) {
+      try { await onProgress({ done: read.size, total: wanted.size }); } catch { /* progress is a hint, never a failure */ }
+    }
+  };
+  if (onProgress && wanted.size) { try { await onProgress({ done: 0, total: wanted.size }); } catch { /* as above */ } }
   const previous = (await store.get(`page:${page.pageId}`)) ?? null;
   const dismissed = new Set(previous?.dismissed ?? []);
-  const findings = [];
   const products = new Set();
+  // Ids first, in page order: the same words twice on one page number their repeats.
   const seen = new Map();
-  for (const c of claims) {
-    // the same words twice on one page: number the repeats
+  const jobs = claims.map((c) => {
     const base0 = findingId(c);
     const n = (seen.get(base0) ?? 0) + 1;
     seen.set(base0, n);
     const id = n > 1 ? `${base0}-${n}` : base0;
-    const base = { id, raw: c.raw, days: c.days, excerpt: excerpt(c.text, c.at), heading: c.heading, product: c.product, productFrom: c.productFrom };
+    return { c, id, base: { id, raw: c.raw, days: c.days, excerpt: excerpt(c.text, c.at), heading: c.heading, product: c.product, productFrom: c.productFrom } };
+  });
+  const findingFor = async ({ c, id, base }) => {
     if (dismissed.has(id)) {
       const who = previous?.dismissals?.[id];
-      findings.push({ ...base, verdict: 'dismissed', dismissedBy: who?.by ?? null, dismissedAt: who?.at ?? null, dismissReason: who?.reason ?? null, message: `Marked "not a drug number" by a person${who?.at ? ` on ${who.at.slice(0, 10)}` : ''}${who?.reason ? `: "${who.reason}"` : ''}.` });
-      continue;
+      return { ...base, verdict: 'dismissed', dismissedBy: who?.by ?? null, dismissedAt: who?.at ?? null, dismissReason: who?.reason ?? null, message: `Marked "not a drug number" by a person${who?.at ? ` on ${who.at.slice(0, 10)}` : ''}${who?.reason ? `: "${who.reason}"` : ''}.` };
     }
     if (!c.product) {
-      findings.push({ ...base, verdict: VERDICT.NEEDS_MANUAL, code: 'PRODUCT_UNKNOWN', message: 'Perse could not tell which product this number is about.' });
-      continue;
+      return { ...base, verdict: VERDICT.NEEDS_MANUAL, code: 'PRODUCT_UNKNOWN', message: 'Perse could not tell which product this number is about.' };
     }
     if (!c.product.setId && c.product.candidates) {
-      findings.push(await anyOf(c, base, labels, products));
-      continue;
+      return anyOf(c, base, labels, products);
     }
     products.add(c.product.setId);
     try {
       const t0 = await labels.verdict(c, c.product.setId);
       const t = beyondLabel(c, t0);
       const fixBlocked = await fixGate(c, t, labels);
-      findings.push({
+      return {
         ...base,
         verdict: t.verdict,
         code: t.current?.code ?? null,
@@ -120,11 +132,19 @@ export async function checkPage(page, { catalog, labels, store, now = () => Date
         temperature: t.temperature ?? null,
         ...(t.labelVerdict ? { labelVerdict: t.labelVerdict, statedBeyond: c.statedBeyond } : {}),
         ...(fixBlocked ? { fixBlocked } : {}),
-      });
+      };
     } catch (e) {
-      findings.push({ ...base, verdict: VERDICT.NEEDS_MANUAL, code: 'LABEL_UNAVAILABLE', message: `The label could not be read just now (${String(e.message).slice(0, 120)}). ${RETRY_NOTE}` });
+      return { ...base, verdict: VERDICT.NEEDS_MANUAL, code: 'LABEL_UNAVAILABLE', message: `The label could not be read just now (${String(e.message).slice(0, 120)}). ${RETRY_NOTE}` };
     }
-  }
+  };
+  // Different products' labels are read at the same time (the first check on a
+  // new site walks each label's history); one product's numbers go in order, so
+  // the second reuses what the first read.
+  const findings = new Array(jobs.length);
+  await inGroups(jobs, (j) => j.c.product?.setId ?? j.c.product?.name ?? '', LABEL_READERS, async (j, i) => {
+    findings[i] = await findingFor(j);
+    await tell(j.c);
+  });
   // When was each flagged number written? Kept from the last check when known;
   // otherwise read from the page's own history (at most a few versions).
   const FLAGGED = [VERDICT.STALE, VERDICT.NOT_IN_LABEL, VERDICT.RIGHT_FOR_ANOTHER_LINE, VERDICT.WARMER_THAN_LABEL];
@@ -209,6 +229,24 @@ export async function checkPage(page, { catalog, labels, store, now = () => Date
 // Most labels one generic name is checked against. Adalimumab has 11
 // products in the catalog, ustekinumab 9.
 export const MAX_CANDIDATES = 12;
+
+// How many products' labels one check reads at once: a polite load on DailyMed.
+export const LABEL_READERS = 4;
+
+/** Run `work(item, index)` for every item; items with the same key in order, up to `limit` keys at once. */
+export async function inGroups(items, keyOf, limit, work) {
+  const groups = new Map();
+  items.forEach((item, i) => {
+    const k = keyOf(item);
+    if (!groups.has(k)) groups.set(k, []);
+    groups.get(k).push([item, i]);
+  });
+  const queue = [...groups.values()];
+  const runner = async () => {
+    for (let g = queue.shift(); g; g = queue.shift()) for (const [item, i] of g) await work(item, i);
+  };
+  await Promise.all(Array.from({ length: Math.min(limit, queue.length) }, runner));
+}
 
 const listNames = (xs) => xs.map((x) => x.name).join(', ');
 

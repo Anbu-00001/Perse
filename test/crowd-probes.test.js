@@ -151,3 +151,50 @@ test('"data on file show 30 days" for Humira is shown beside the label (14), not
 test('"contact medical information for stability data on file" has no number to check', async () => {
   assert.deepEqual(await probe('Contact medical information for stability data on file.'), []);
 });
+
+// Blind judge round 1 (P2): the first check on a new site read each product's
+// label history one after another. Different products are now read at once,
+// at most LABEL_READERS at a time; two asks for one file share one fetch.
+test('a page with five products reads their labels at the same time, at most four at once', async () => {
+  const { LABEL_READERS } = await import('../src/app/check.js');
+  const dm = fakeDailyMed();
+  let open = 0;
+  let most = 0;
+  const slow = async (url) => { open += 1; most = Math.max(most, open); await new Promise((r) => { setTimeout(r, 20); }); try { return await dm.fetch(url); } finally { open -= 1; } };
+  const store = memoryStore();
+  const labels = labelService({ store, fetch: slow });
+  const body = ['Humira Pen', 'Simlandi pen', 'Abrilada pen', 'Yuflyma pen', 'Idacio pen'].map((p) => `<p>${p}: may be kept at room temperature for up to 14 days.</p>`).join('');
+  const rec = await checkPage({ pageId: 'five', title: 'Answers', spaceId: 's', version: 1, body }, { catalog, labels, store, now: () => Date.parse('2026-12-02T00:00:00Z') });
+  assert.equal(rec.findings.length, 5);
+  assert.deepEqual(rec.findings.map((f) => f.product.name).sort(), ['ABRILADA', 'Humira', 'Idacio', 'Simlandi', 'Yuflyma']);
+  assert.equal(rec.findings.find((f) => f.product.name === 'Humira').verdict, VERDICT.CURRENT, 'each finding is its own product\'s verdict');
+  assert.equal(rec.findings.find((f) => f.product.name === 'Idacio').labelDays, 28);
+  assert.ok(most > 1, `labels read one at a time (most at once: ${most})`);
+  assert.ok(most <= LABEL_READERS, `more than ${LABEL_READERS} at once: ${most}`);
+});
+
+test('two checks asking for the same label at once share one fetch', async () => {
+  const dm = fakeDailyMed();
+  const labels = labelService({ store: memoryStore(), fetch: dm.fetch });
+  const HUMIRA = defaultCatalog.find((e) => e.key === 'humira').setId;
+  await Promise.all([labels.current(HUMIRA), labels.current(HUMIRA), labels.history(HUMIRA)]);
+  assert.equal(dm.calls.filter((u) => u.endsWith(`${HUMIRA}.xml`)).length, 1);
+  assert.equal(dm.calls.filter((u) => u.includes('/history.json')).length, 1);
+});
+
+test('items with the same key run in order; different keys run together', async () => {
+  const { inGroups } = await import('../src/app/check.js');
+  const log = [];
+  const items = ['a1', 'b1', 'a2', 'c1', 'b2', 'a3'];
+  await inGroups(items, (x) => x[0], 2, async (x, i) => { log.push(`start ${x}`); await new Promise((r) => { setTimeout(r, 5); }); log.push(`end ${x}@${i}`); });
+  const ends = log.filter((l) => l.startsWith('end'));
+  assert.equal(ends.length, 6);
+  for (const k of ['a', 'b', 'c']) {
+    const mine = ends.filter((l) => l.startsWith(`end ${k}`)).map((l) => l.slice(4, 6));
+    assert.deepEqual(mine, [...mine].sort(), `${k} items in order`);
+  }
+  assert.ok(ends.includes('end c1@3') && ends.includes('end a3@5'), 'each item keeps its index');
+  const at = (prefix) => log.findIndex((l) => l.startsWith(prefix));
+  assert.ok(at('start b1') < at('end a1'), 'two keys at once');
+  assert.ok(at('start c1') > at('end a1'), 'not more than two at once');
+});

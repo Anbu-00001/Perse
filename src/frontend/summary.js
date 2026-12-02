@@ -65,3 +65,10 @@ export function stateOf(f) {
   if (f.direction === 'stricter_than_label') return 'waste';
   return 'wrong';
 }
+
+// The byline's first view, while the check runs: never a silent spinner.
+export function progressLine(p) {
+  if (!p || p.state === 'queued') return 'Waiting for the check to start.';
+  if (!p.total) return 'Reading the page.';
+  return `Reading the FDA labels on DailyMed: ${p.done} of ${plural(p.total, 'product')} done.`;
+}

@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { makeHandlers } from '../src/app/handlers.js';
+import { makeHandlers, PROGRESS_QUIET_MS } from '../src/app/handlers.js';
 import { VERDICT } from '../src/history/timeline.js';
 
 function setup({ canSee = ['10'], status = 200, canEdit = ['10'] } = {}) {
@@ -76,6 +76,11 @@ test('the sample page goes to the chosen space only, and is checked straight awa
   assert.equal(out.ok, true);
   assert.equal(JSON.parse(calls.at(-1).init.body).spaceId, '42');
   assert.deepEqual(queued.at(-1), { kind: 'check-page', pageId: '77', reason: 'sample page' });
+  // Opening the new page does not queue the check a second time.
+  const n = queued.length;
+  const first = await h.ui.getPage({ context: ctx('77') });
+  assert.equal(first.progress.state, 'queued');
+  assert.equal(queued.length, n);
   const failed = setup({ status: 403 });
   assert.match((await failed.h.ui.createSample({ payload: { spaceId: '42' } })).error, /403/);
 });
@@ -106,4 +111,27 @@ test('dismiss never takes its page from the payload', async () => {
   m.set('page:99', record([{ id: 'f1', verdict: VERDICT.STALE }]));
   assert.equal((await h.ui.dismiss({ payload: { findingId: 'f1', reason: 'not mine', pageId: '99' }, context: {} })).ok, false);
   assert.equal(m.get('page:99').dismissals, undefined);
+});
+
+// Blind judge round 1 (P2): the byline asked every 4 s and each ask queued
+// another full check of the page. Now one check, with its progress shown.
+test('the first view queues one check, shows its progress, and queues again only if it went quiet', async () => {
+  const { h, m, queued } = setup();
+  const NOW = Date.UTC(2026, 10, 26);
+  const a = await h.ui.getPage({ context: ctx('10') });
+  assert.equal(a.record, null);
+  assert.equal(a.progress.state, 'queued');
+  assert.equal(queued.length, 1);
+  await h.ui.getPage({ context: ctx('10') });
+  assert.equal(queued.length, 1, 'asking again does not queue a second check');
+  m.set('progress:10', { state: 'reading', at: new Date(NOW - 60 * 1000).toISOString(), done: 2, total: 5 });
+  const b = await h.ui.getPage({ context: ctx('10') });
+  assert.deepEqual([b.progress.done, b.progress.total], [2, 5]);
+  assert.equal(queued.length, 1);
+  m.set('progress:10', { state: 'reading', at: new Date(NOW - PROGRESS_QUIET_MS - 1000).toISOString(), done: 2, total: 5 });
+  await h.ui.getPage({ context: ctx('10') });
+  assert.equal(queued.length, 2, 'a check quiet for longer than the worker may run is queued again');
+  m.set('page:10', record([]));
+  const c = await h.ui.getPage({ context: ctx('10') });
+  assert.ok(c.record && !c.progress);
 });
