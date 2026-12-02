@@ -80,3 +80,25 @@ test('a check reports its progress: each product\'s label once, a family name co
   for (let i = 1; i < seen.length; i += 1) assert.ok(seen[i].done > seen[i - 1].done);
   await checkPage(page('<p>Humira pen: 14 days at room temperature.</p>'), { catalog: real, labels: labels(), store: store(), onProgress: async () => { throw new Error('store down'); } });
 });
+
+// The choice holds while the chosen product's label is unchanged, and reopens when it changes.
+test('a chosen product holds across checks until that product\'s label changes', async () => {
+  const st = store();
+  const body = '<p>Adalimumab pen: room temperature for up to 30 days.</p>';
+  const versions = new Map();
+  const lab = { verdict: async (c, setId, o) => ({ ...(await labels().verdict(c, setId, o)), current: { label: { version: versions.get(setId) ?? 1 } } }) };
+  const first = await checkPage(page(body), { catalog: real, labels: lab, store: st });
+  const f = first.findings[0];
+  const idOf = f.family.ids.Simlandi;
+  assert.ok(idOf, 'each product\'s label id is kept with the family');
+  first.resolutions = { [f.id]: { outcome: 'right', means: 'Simlandi', meansSetId: idOf, labelVersion: 1 } };
+  await st.set('page:P', first);
+  const again = await checkPage(page(body), { catalog: real, labels: lab, store: st });
+  assert.equal(again.findings[0].resolved?.means, 'Simlandi');
+  versions.set(f.family.ids.Humira, 9);
+  const other = await checkPage(page(body), { catalog: real, labels: lab, store: st });
+  assert.equal(other.findings[0].resolved?.means, 'Simlandi', 'another product\'s label change does not reopen it');
+  versions.set(idOf, 2);
+  const reopened = await checkPage(page(body), { catalog: real, labels: lab, store: st });
+  assert.equal(reopened.findings[0].resolved, undefined, 'Simlandi\'s new label version reopens it');
+});

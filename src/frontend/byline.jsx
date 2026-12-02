@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import ForgeReconciler, { Box, Button, DatePicker, Heading, Inline, Lozenge, SectionMessage, Spinner, Stack, Strong, Text, Textfield, User } from '@forge/react';
 import { invoke } from '@forge/bridge';
-import { summaryLine, stateOf, STATE, splitUnnamed, unnamedLine, progressLine } from './summary.js';
+import { summaryLine, stateOf, STATE, splitUnnamed, unnamedLine, progressLine, headline, reasonOf, productChoices } from './summary.js';
 
 const STRIP = { right: 'success', changed: 'removed', before: 'default' };
 const LOOK = {
@@ -27,47 +27,32 @@ function Finding({ f, send, busy }) {
   const submit = async (name, payload) => { const r = await send(name, payload); if (r?.error) setErr(r.error); else { if (name === 'fixNumber') setChanged(r); setMode(null); setWords(''); setErr(''); } };
   const fixed = changed ?? f.fixed;
   const look = LOOK[(f.verdict === 'right_for_another_line' && f.otherKind === 'condition' ? 'right_for_another_condition' : f.verdict)] ?? { label: f.verdict, appearance: 'default' };
+  const choices = fixed || f.resolved ? [] : productChoices(f);
+  // One line first (blind judge round 1, F4a): the state, the number and what the
+  // label says. The evidence is one click away, under "Why".
   return (
     <Box padding="space.100" xcss={{ borderColor: 'color.border', borderWidth: 'border.width', borderStyle: 'solid', borderRadius: 'border.radius' }}>
       <Stack space="space.050">
-        <Inline space="space.100" alignBlock="center">
+        <Inline space="space.100" alignBlock="center" shouldWrap>
           <Lozenge appearance={STATE[stateOf(f)].appearance}>{STATE[stateOf(f)].label}</Lozenge>
-          <Strong>{f.raw}</Strong>
+          <Strong>{headline(f)}</Strong>
           <Text>{f.product?.name ?? 'product not identified'}</Text>
         </Inline>
-        {['waste', 'risk', 'wrong'].includes(stateOf(f)) && f.verdict !== 'needs_manual_verification' ? <Text>Why: {look.label}</Text> : null}
-        <Text>“{f.excerpt}”</Text>
-        <Text>{f.message}</Text>
-        {f.dismissedBy ? <Inline space="space.050" alignBlock="center"><Text>Marked by</Text><User accountId={f.dismissedBy} /></Inline> : null}
-        {f.direction ? <Text><Strong>{f.verdict === 'warmer_than_label' ? 'Warmer than the label: medicine may be kept too warm.' : EFFECT[f.direction]}</Strong></Text> : null}
-        {f.fixBlocked ? <Text>{f.fixBlocked}</Text> : null}
-        {f.strip ? (
-          <Inline space="space.050" alignBlock="center" shouldWrap>
-            <Text>Label versions read:</Text>
-            {f.strip.map((v, i) => (
-              <Lozenge key={v.version} appearance={STRIP[v.mark]}>{`v${v.version}${i === f.strip.length - 1 ? ' today' : ''}`}</Lozenge>
-            ))}
-            <Text>(green: gave {f.raw}; red: changed)</Text>
-          </Inline>
-        ) : null}
-        {f.written ? <Text><Strong>When written:</Strong> {f.written.message}</Text> : null}
-        {(f.since || (f.quotes ?? []).length) ? <Button appearance="subtle" onClick={() => setOpen(!open)}>{open ? 'Hide the label lines' : 'Show the label lines'}</Button> : null}
-        {!open ? null : f.slim ? (
-          <Text>This page has too many findings to keep every label sentence; this row keeps its versions{f.since ? ` (${f.since.lastRight.version} right, ${f.since.firstWrong.version} changed)` : ''} and verdict only.</Text>
-        ) : f.since ? (
-          <Stack space="space.050">
-            <Text><Strong>Label version {f.since.lastRight.version} ({f.since.lastRight.date}), when the page was right:</Strong> “{f.since.lastRight.quote ?? 'the same number'}”</Text>
-            <Text><Strong>Label version {f.since.firstWrong.version} ({f.since.firstWrong.date}), changed:</Strong> “{f.since.firstWrong.quote ?? 'no longer gives a number for this form'}”</Text>
-            {f.since.unreadAfter ? <Text>{f.since.unreadAfter} later label versions were not read; the number was wrong in every later version that was.</Text> : null}
-          </Stack>
-        ) : (f.quotes ?? []).slice(0, 2).map((q, i) => <Text key={i}>Label: “{q}”</Text>)}
         {f.resolved ? (
           <Inline space="space.050" alignBlock="center">
-            <Text><Strong>Checked by hand: {f.resolved.outcome}</Strong>{f.resolved.note ? ` (“${f.resolved.note}”)` : ''}, {f.resolved.at?.slice(0, 10)}, by</Text>
+            <Text><Strong>Checked by a person: {f.resolved.outcome}</Strong>{f.resolved.note ? ` (“${f.resolved.note}”)` : ''}, {f.resolved.at?.slice(0, 10)}, by</Text>
             {f.resolved.by ? <User accountId={f.resolved.by} /> : null}
           </Inline>
         ) : null}
         {fixed ? <Text><Strong>Changed “{fixed.from}” to {fixed.to} on the page.</Strong> Perse is checking the page again; this card updates in a few seconds.</Text> : null}
+        {choices.length && !mode ? (
+          <Stack space="space.050">
+            <Text>Which product does this page mean? Perse already knows what each label says.</Text>
+            <Inline space="space.100" shouldWrap>
+              {choices.map((c) => <Button key={c.name} appearance="subtle" isDisabled={busy} onClick={() => submit('resolveManual', { findingId: f.id, product: c.name })}>{c.text}</Button>)}
+            </Inline>
+          </Stack>
+        ) : null}
         {fixed ? null : mode === 'fix' ? (
           <Inline space="space.100" alignBlock="center">
             <Text>Change “{f.raw}” to {f.labelDays} days on this page, as you? The page history keeps the old version.</Text>
@@ -81,8 +66,9 @@ function Finding({ f, send, busy }) {
             <Button appearance="subtle" onClick={() => { setMode(null); setErr(''); }}>Cancel</Button>
           </Inline>
         ) : (
-          <Inline space="space.100">
+          <Inline space="space.100" shouldWrap>
             {['stale', 'not_in_label', 'right_for_another_line'].includes(f.verdict) && f.direction && f.labelDays && !f.fixBlocked ? <Button isDisabled={busy} onClick={() => setMode('fix')}>Use the label's {f.labelDays} days</Button> : null}
+            <Button appearance="subtle" onClick={() => setOpen(!open)}>{open ? 'Hide why' : 'Why'}</Button>
             {f.verdict === 'needs_manual_verification' && !f.resolved ? <Button appearance="subtle" isDisabled={busy} onClick={() => setMode('right')}>Checked: right</Button> : null}
             {f.verdict === 'needs_manual_verification' && !f.resolved ? <Button appearance="subtle" isDisabled={busy} onClick={() => setMode('wrong')}>Checked: wrong</Button> : null}
             {f.resolved ? <Button appearance="subtle" isDisabled={busy} onClick={() => submit('resolveManual', { findingId: f.id, undo: true })}>Undo check</Button> : null}
@@ -92,12 +78,41 @@ function Finding({ f, send, busy }) {
           </Inline>
         )}
         {err ? <Text>{err}</Text> : null}
+        {open ? (
+          <Stack space="space.050">
+            <Text><Strong>Why:</Strong> {reasonOf(f)} ({look.label}).</Text>
+            <Text>On the page: “{f.excerpt}”</Text>
+            <Text>{f.message}</Text>
+            {f.dismissedBy ? <Inline space="space.050" alignBlock="center"><Text>Marked by</Text><User accountId={f.dismissedBy} /></Inline> : null}
+            {f.direction ? <Text><Strong>{f.verdict === 'warmer_than_label' ? 'Warmer than the label: medicine may be kept too warm.' : EFFECT[f.direction]}</Strong></Text> : null}
+            {f.fixBlocked ? <Text>{f.fixBlocked}</Text> : null}
+            {f.strip ? (
+              <Inline space="space.050" alignBlock="center" shouldWrap>
+                <Text>Label versions read:</Text>
+                {f.strip.map((v, i) => (
+                  <Lozenge key={v.version} appearance={STRIP[v.mark]}>{`v${v.version}${i === f.strip.length - 1 ? ' today' : ''}`}</Lozenge>
+                ))}
+                <Text>(green: gave {f.raw}; red: changed)</Text>
+              </Inline>
+            ) : null}
+            {f.written ? <Text><Strong>When written:</Strong> {f.written.message}</Text> : null}
+            {f.slim ? (
+              <Text>This page has too many findings to keep every label sentence; this row keeps its versions{f.since ? ` (${f.since.lastRight.version} right, ${f.since.firstWrong.version} changed)` : ''} and verdict only.</Text>
+            ) : f.since ? (
+              <Stack space="space.050">
+                <Text><Strong>Label version {f.since.lastRight.version} ({f.since.lastRight.date}), when the page was right:</Strong> “{f.since.lastRight.quote ?? 'the same number'}”</Text>
+                <Text><Strong>Label version {f.since.firstWrong.version} ({f.since.firstWrong.date}), changed:</Strong> “{f.since.firstWrong.quote ?? 'no longer gives a number for this form'}”</Text>
+                {f.since.unreadAfter ? <Text>{f.since.unreadAfter} later label versions were not read; the number was wrong in every later version that was.</Text> : null}
+              </Stack>
+            ) : (f.quotes ?? []).slice(0, 2).map((q, k) => <Text key={k}>Label: “{q}”</Text>)}
+          </Stack>
+        ) : null}
       </Stack>
     </Box>
   );
 }
 
-const THEN = { right: { label: 'Right then', appearance: 'success' }, wrong: { label: 'Wrong then', appearance: 'removed' }, manual: { label: 'Check by hand', appearance: 'inprogress' } };
+const THEN = { right: { label: 'Right then', appearance: 'success' }, wrong: { label: 'Wrong then', appearance: 'removed' }, manual: { label: 'Needs Manual Verification', appearance: 'inprogress' } };
 
 function AsOf() {
   const [date, setDate] = useState('');

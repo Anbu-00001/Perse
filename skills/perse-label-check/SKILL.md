@@ -15,8 +15,8 @@ Perse is a Confluence app. Through the Atlassian MCP server it exposes three too
 
 1. When someone asks how long a medicine keeps or how to store it, call `answer-storage-question` instead of answering from memory. Before you give anyone a storage number you already have, call `check-storage-text` with the sentence you plan to give.
 2. Repeat Perse's verdict and its label quote **word for word**. Do not round, convert or "improve" the number.
-3. If the verdict is "needs manual verification", say so and do not guess. Point the person to the label or a pharmacist.
-4. If the verdict is "out of date", give the current label's number and the version and date it changed. Do not give the old one.
+3. Perse gives each number one of these states, and the reason after it: "Right", "Wrong: waste", "Wrong: patient risk", "Wrong", "Needs Manual Verification", "Beyond the label (stated)" or "Not a drug number". Use the same words. If the state is "Needs Manual Verification", say so and do not guess. Point the person to the label or a pharmacist.
+4. If the reason is "out of date", give the current label's number and the version and date it changed. Do not give the old one.
 5. Perse covers US FDA labels only. For other countries, say that it does not apply.
 
 Perse never invents a number. Every verdict quotes the label text it relies on.

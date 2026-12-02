@@ -13,7 +13,7 @@ test('a hand check holds while the label is unchanged, and a new label version r
   const store = memory();
   const first = await checkPage(page, { catalog, labels: manualAt(218), store });
   const id = first.findings[0].id;
-  assert.equal(bylineTitle(first), 'Perse: 1 to check by hand');
+  assert.equal(bylineTitle(first), 'Perse: 1 needs manual verification');
   const rec = await store.get('page:P');
   rec.resolutions = { [id]: { by: 'acct-3', at: '2026-11-26T12:00:00Z', outcome: 'wrong', note: 'vial only', labelVersion: 218 } };
   await store.set('page:P', rec);
@@ -26,7 +26,7 @@ test('a hand check holds while the label is unchanged, and a new label version r
 
   const newer = await checkPage(page, { catalog, labels: manualAt(219), store });
   assert.equal(newer.findings[0].resolved, undefined);
-  assert.equal(bylineTitle(newer), 'Perse: 1 to check by hand');
+  assert.equal(bylineTitle(newer), 'Perse: 1 needs manual verification');
   assert.deepEqual((await store.get('page:P')).resolutions, {});
 });
 

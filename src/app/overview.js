@@ -1,7 +1,7 @@
 // The site overview, limited to the pages the viewing person can open.
 
 import { VERDICT } from '../history/timeline.js';
-import { stateOf } from '../frontend/summary.js';
+import { stateOf, labelChanges } from '../frontend/summary.js';
 
 const OPEN = [VERDICT.STALE, VERDICT.NOT_IN_LABEL, VERDICT.RIGHT_FOR_ANOTHER_LINE, VERDICT.WARMER_THAN_LABEL];
 const BATCH = 200;
@@ -50,5 +50,7 @@ export function overviewOf(records, canSee) {
     waste: open.filter((r) => stateOf(r) === 'waste').length,
     risk: open.filter((r) => stateOf(r) === 'risk').length,
     other: open.filter((r) => !['waste', 'risk'].includes(stateOf(r))).length,
+    // The label changes behind the out-of-date numbers, for the Label changes tab.
+    changes: labelChanges(open),
   };
 }

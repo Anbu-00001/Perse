@@ -135,3 +135,24 @@ test('the first view queues one check, shows its progress, and queues again only
   const c = await h.ui.getPage({ context: ctx('10') });
   assert.ok(c.record && !c.progress);
 });
+
+// Blind judge round 1, F4: "which is it?" The person names the product; the
+// outcome comes from what Perse read on that product's label, not from the click.
+test('choosing which product a page means settles the number from that product\'s label', async () => {
+  const { h, m, queued } = setup();
+  const fam = { id: 'g', raw: '28 days', verdict: VERDICT.NEEDS_MANUAL, code: 'PRODUCT_AMBIGUOUS', family: { right: ['Lantus'], wrong: [{ name: 'Toujeo', labelDays: 56 }], unsure: ['Semglee'], ids: { Lantus: 'L', Toujeo: 'T', Semglee: 'S' } }, labelsUsed: [{ setId: 'L', version: 35 }, { setId: 'T', version: 25 }] };
+  m.set('page:10', record([fam]));
+  const r = await h.ui.resolveManual({ payload: { findingId: 'g', product: 'Toujeo', outcome: 'right' }, context: ctx('10') });
+  assert.equal(r.ok, true);
+  const res = m.get('page:10').resolutions.g;
+  assert.deepEqual([res.outcome, res.means, res.meansSetId, res.labelVersion, res.labelDays], ['wrong', 'Toujeo', 'T', 25, 56], 'the outcome sent by the browser is ignored');
+  assert.match(res.note, /The page means Toujeo; its label says 56 days/);
+  assert.equal(queued.at(-1).kind, 'check-page');
+  await h.ui.resolveManual({ payload: { findingId: 'g', product: 'Lantus' }, context: ctx('10') });
+  assert.equal(m.get('page:10').resolutions.g.outcome, 'right');
+  assert.match((await h.ui.resolveManual({ payload: { findingId: 'g', product: 'Semglee' }, context: ctx('10') })).error, /did not settle/);
+  assert.match((await h.ui.resolveManual({ payload: { findingId: 'g', product: 'Basaglar' }, context: ctx('10') })).error, /did not settle/);
+  const ro = setup({ canEdit: [] });
+  ro.m.set('page:10', record([fam]));
+  assert.ok((await ro.h.ui.resolveManual({ payload: { findingId: 'g', product: 'Lantus' }, context: ctx('10') })).error, 'readers who cannot edit cannot choose');
+});

@@ -43,3 +43,21 @@ test('the overview counts waste, risk and other the way the byline does, and the
   ] }], new Set(['1']));
   assert.deepEqual([o.open.length, o.waste, o.risk, o.other], [3, 1, 1, 1]);
 });
+
+// Blind judge round 1, P3: the Label changes tab, one line per change.
+test('the label changes behind out-of-date numbers are listed once each, with how many pages still say the old number', () => {
+  const since = (v, date) => ({ firstWrong: { version: v, date } });
+  const o = overviewOf([
+    { pageId: '1', title: 'A', findings: [{ id: 'a', raw: '14 days', product: { name: 'Enbrel' }, verdict: VERDICT.STALE, direction: 'stricter_than_label', labelDays: 30, since: since(199, 'Jul 4, 2022') }] },
+    { pageId: '2', title: 'B', findings: [
+      { id: 'b', raw: '14 days', product: { name: 'Enbrel' }, verdict: VERDICT.STALE, direction: 'stricter_than_label', labelDays: 30, since: since(199, 'Jul 4, 2022') },
+      { id: 'c', raw: '14 days', product: { name: 'Prolia' }, verdict: VERDICT.STALE, direction: 'stricter_than_label', labelDays: 30, since: since(180, 'May 12, 2025') },
+      { id: 'd', raw: '31 days', product: { name: 'Humira' }, verdict: VERDICT.NOT_IN_LABEL, direction: 'looser_than_label', labelDays: 14 },
+    ] },
+    { pageId: '3', title: 'Hidden', findings: [{ id: 'e', raw: '14 days', product: { name: 'Enbrel' }, verdict: VERDICT.STALE, labelDays: 30, since: since(199, 'Jul 4, 2022') }] },
+  ], new Set(['1', '2']));
+  assert.deepEqual(o.changes.map((c) => c.text), [
+    'Enbrel: label version 199 (Jul 4, 2022) changed 14 days to 30 days; 2 pages still say 14 days.',
+    'Prolia: label version 180 (May 12, 2025) changed 14 days to 30 days; 1 page still says 14 days.',
+  ]);
+});

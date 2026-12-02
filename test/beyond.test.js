@@ -65,5 +65,5 @@ test('a number that matches the label stays "current" even in a data-on-file sec
 test('the audit page and Rovo say it in the same words', async () => {
   const rec = await check(EXCURSION);
   assert.match(auditBody([{ ...rec, pageId: '9', title: 'x' }], '2026-12-02T00:00:00Z').body, /1 beyond the label \(stated by the page\)/);
-  assert.match(describe(rec.findings), /BEYOND THE LABEL, AS THE PAGE ITSELF SAYS/);
+  assert.match(describe(rec.findings), /Beyond the label \(stated\) \(beyond the label, as the page says\)/);
 });

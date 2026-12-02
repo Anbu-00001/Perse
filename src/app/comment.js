@@ -2,10 +2,10 @@
 // so that Confluence notifies the page's watchers. Storage-format HTML.
 
 import { VERDICT } from '../history/timeline.js';
+import { stateWords } from '../frontend/summary.js';
 
 const FLAGGED = [VERDICT.STALE, VERDICT.NOT_IN_LABEL, VERDICT.RIGHT_FOR_ANOTHER_LINE, VERDICT.WARMER_THAN_LABEL];
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
-const EFFECT = { stricter_than_label: 'waste', looser_than_label: 'patient risk' };
 
 /** The comment for a page record, or null when nothing on the page is flagged. */
 export function commentBody(record) {
@@ -13,10 +13,10 @@ export function commentBody(record) {
   const flagged = (record?.findings ?? []).filter((f) => FLAGGED.includes(f.verdict) && !dismissed.has(f.id));
   if (!flagged.length) return null;
   const items = flagged.map((f) => {
-    const parts = [`<strong>${esc(f.raw)}</strong> (${esc(f.product?.name ?? 'product not identified')})`];
+    // The same words as the byline and the overview: the state, then why.
+    const parts = [`<strong>${esc(f.raw)}</strong> (${esc(f.product?.name ?? 'product not identified')}): ${esc(stateWords(f))}`];
     if (f.since) parts.push(`label version ${esc(f.since.firstWrong.version)} (${esc(f.since.firstWrong.date)}) changed it${f.slim ? '' : `: “${esc(f.since.firstWrong.quote ?? 'no number for this form')}”`}`);
     else parts.push(esc(f.message));
-    if (EFFECT[f.direction]) parts.push(`effect: ${EFFECT[f.direction]}`);
     return `<li>${parts.join('; ')}</li>`;
   });
   const n = flagged.length;

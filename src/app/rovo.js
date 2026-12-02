@@ -3,21 +3,11 @@
 
 import { checkPage } from './check.js';
 import { VERDICT } from '../history/timeline.js';
+import { stateWords } from '../frontend/summary.js';
 
-const SAY = {
-  [VERDICT.CURRENT]: 'matches the current FDA label',
-  [VERDICT.STALE]: 'OUT OF DATE: it matched an older version of the label',
-  [VERDICT.NOT_IN_LABEL]: 'NOT IN THE LABEL: no version of the label gives this number for this form',
-  [VERDICT.RIGHT_FOR_ANOTHER_LINE]: 'right for another form, not the one named',
-  right_for_another_condition: 'right for another condition (for example opened instead of unopened), not the one named',
-  [VERDICT.WARMER_THAN_LABEL]: 'TOO WARM: the days match but the temperature is above the label limit',
-  [VERDICT.BEYOND_LABEL]: 'BEYOND THE LABEL, AS THE PAGE ITSELF SAYS: not called wrong; the label\'s number is given beside it',
-  [VERDICT.NEEDS_MANUAL]: 'needs manual verification (Perse will not guess)',
-  dismissed: 'marked by a person as not a drug number',
-};
 // A too-warm number has the right days; its risk is heat, not time.
-const WARM_EFFECT = 'Effect: patient risk (medicine kept warmer than the label allows).';
-const EFFECT = { stricter_than_label: 'Effect: waste (good medicine thrown away).', looser_than_label: 'Effect: patient risk (medicine kept past its limit).' };
+const WARM_EFFECT = 'The medicine may be kept warmer than the label allows.';
+const EFFECT = { stricter_than_label: 'Good medicine is thrown away early.', looser_than_label: 'The medicine may be kept past its limit.' };
 const esc = (s) => String(s).replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]);
 
 /** One paragraph per finding. */
@@ -29,7 +19,8 @@ export function describe(findings, { limit = 12 } = {}) {
   const out = findings.slice(0, limit).map((f) => {
     // A generic name on several labels: older versions may give the number, so
     // "no version gives it" would be untrue; say what was checked.
-    const head = f.code === 'WRONG_FOR_EVERY_LABEL' ? 'WRONG FOR EVERY LABEL with this name: no current label gives this number' : SAY[verdictKey(f)] ?? f.verdict;
+    // The state names every screen uses (Right, Wrong: waste, Needs Manual Verification ...), then why.
+    const head = stateWords(f);
     const parts = [`"${f.raw}" for ${f.product?.name ?? 'an unidentified product'}: ${head}.`];
     if (f.message) parts.push(f.message);
     // The label message often states the effect already; say it once.

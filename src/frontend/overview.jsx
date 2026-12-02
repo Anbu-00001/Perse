@@ -1,33 +1,22 @@
 import React, { useEffect, useState } from 'react';
-import ForgeReconciler, { Button, DynamicTable, Heading, Inline, Lozenge, SectionMessage, Spinner, Stack, Strong, Text, Textfield, User, Select, Link, Toggle, Label } from '@forge/react';
+import ForgeReconciler, { Button, DynamicTable, Heading, Inline, Lozenge, SectionMessage, Spinner, Stack, Strong, Text, Textfield, User, Select, Link, Toggle, Label, Tabs, TabList, Tab, TabPanel } from '@forge/react';
 import { invoke } from '@forge/bridge';
-import { matchPhrase } from './summary.js';
+import { matchPhrase, STATE, stateOf, headline, reasonOf } from './summary.js';
 
-const VERDICT_LABEL = {
-  stale: 'Out of date',
-  not_in_label: 'Not in label',
-  right_for_another_line: 'Right for another form',
-  right_for_another_condition: 'Right for another condition',
-  warmer_than_label: 'Too warm for the label',
-  beyond_label: 'Beyond the label (stated)',
-  needs_manual_verification: 'Needs Manual Verification',
-};
-const EFFECT = { stricter_than_label: 'Waste', looser_than_label: 'Patient risk' };
-
+// The same state names as the byline, the audit page and Rovo (summary.js).
 const rowsOf = (list) => list.map((f, i) => ({
   key: `${f.pageId}-${f.id}-${i}`,
   cells: [
     { key: 'page', content: f.pageTitle },
     { key: 'product', content: f.product?.name ?? '—' },
     { key: 'number', content: f.raw },
-    { key: 'verdict', content: <Lozenge appearance={f.verdict === 'needs_manual_verification' ? 'inprogress' : 'removed'}>{VERDICT_LABEL[(f.verdict === 'right_for_another_line' && f.otherKind === 'condition' ? 'right_for_another_condition' : f.verdict)] ?? f.verdict}</Lozenge> },
-    { key: 'effect', content: EFFECT[f.direction] ?? '—' },
-    { key: 'why', content: f.written ? `${f.message} ${f.written.message}` : f.message },
+    { key: 'state', content: <Lozenge appearance={STATE[stateOf(f)].appearance}>{STATE[stateOf(f)].label}</Lozenge> },
+    { key: 'what', content: `${headline(f)} Why: ${reasonOf(f)}.${f.written ? ` ${f.written.message}` : ''}` },
   ],
 }));
-const head = { cells: ['Page', 'Product', 'Number', 'Verdict', 'Effect', 'Why'].map((c) => ({ key: c.toLowerCase(), content: c })) };
+const head = { cells: ['Page', 'Product', 'Number', 'State', 'What the label says'].map((c) => ({ key: c.toLowerCase(), content: c })) };
 
-function Products() {
+function Products({ count }) {
   const [name, setName] = useState('');
   const [found, setFound] = useState(null);
   const [mine, setMine] = useState([]);
@@ -42,7 +31,7 @@ function Products() {
   return (
     <Stack space="space.100">
       <Heading as="h2">Products</Heading>
-      <Text>Perse knows 46 products. Add another by finding its label on DailyMed; Perse reads the brand and generic names from the label itself.</Text>
+      <Text>Perse knows {count} products. Add another by finding its label on DailyMed; Perse reads the brand and generic names from the label itself.</Text>
       {admin ? null : <Text>Only a Confluence administrator can add or remove products.</Text>}
       <Inline space="space.100" alignBlock="center">
         <Textfield name="product" placeholder="Product name, e.g. Humira" value={name} onChange={(e) => setName(e.target.value)} />
@@ -184,29 +173,50 @@ function App() {
       {note ? <SectionMessage appearance="information"><Text>{note}</Text></SectionMessage> : null}
       {/* A new site has nothing checked yet: the sample page is the first thing to try. */}
       {data.numbers === 0 ? <Sample /> : null}
-      <Heading as="h2">Don't match the label</Heading>
-      <DynamicTable head={head} rows={rowsOf(data.open)} emptyView="Nothing out of date." />
-      <Heading as="h2">Needs Manual Verification</Heading>
-      <DynamicTable head={head} rows={rowsOf(data.manual)} emptyView="Nothing waiting." rowsPerPage={20} />
-      <Heading as="h2">Marked "not a drug number"</Heading>
-      <DynamicTable
-        head={{ cells: ['Page', 'Product', 'Number', 'Marked by', 'When', 'Reason'].map((c, i) => ({ key: `d${i}`, content: c })) }}
-        rows={(data.dismissed ?? []).map((d, i) => ({ key: `${d.pageId}-${d.id}-${i}`, cells: [{ key: 'p', content: d.pageTitle }, { key: 'pr', content: d.product?.name ?? '—' }, { key: 'n', content: d.raw ?? '—' }, { key: 'b', content: d.by ? <User accountId={d.by} /> : '—' }, { key: 'w', content: d.at?.slice(0, 10) ?? '' }, { key: 'r', content: d.reason ?? '—' }] }))}
-        emptyView="Nothing marked."
-      />
-      <Chart />
-      <Audit />
-      <TellOwners />
-      <Heading as="h2">Label watch</Heading>
-      <Text>{data.watch ? `Last run ${new Date(data.watch.at).toLocaleString()}: ${data.watch.labelsChecked} labels checked, ${data.watch.changed.length} changed.` : 'The daily label watch has not run yet.'}</Text>
-      {(data.watch?.changed ?? []).map((c) => <Text key={c.setId}>{c.title}: version {c.from} → {c.to}, {c.pages} pages re-checked.</Text>)}
-      <DynamicTable
-        head={{ cells: ['Label', 'Version', 'Published'].map((c) => ({ key: c, content: c })) }}
-        rows={data.labels.map((l) => ({ key: l.setId, cells: [{ key: 't', content: l.title }, { key: 'v', content: String(l.version ?? '') }, { key: 'p', content: l.publishedDate ?? '—' }] }))}
-        emptyView="No labels read yet."
-      />
-      {data.numbers === 0 ? null : <Sample />}
-      <Products />
+      <Tabs id="perse-overview">
+        <TabList>
+          <Tab>{`Needs a person (${data.open.length + data.manual.length})`}</Tab>
+          <Tab>{`Label changes (${(data.changes ?? []).length})`}</Tab>
+          <Tab>Tools</Tab>
+        </TabList>
+        <TabPanel>
+          <Stack space="space.150">
+            <Heading as="h2">Don't match the label</Heading>
+            <DynamicTable head={head} rows={rowsOf(data.open)} emptyView="Nothing on the pages you can open disagrees with its label." />
+            <Heading as="h2">Needs Manual Verification</Heading>
+            <DynamicTable head={head} rows={rowsOf(data.manual)} emptyView="Nothing waiting." rowsPerPage={20} />
+            <Heading as="h2">Marked "not a drug number"</Heading>
+            <DynamicTable
+              head={{ cells: ['Page', 'Product', 'Number', 'Marked by', 'When', 'Reason'].map((c, i) => ({ key: `d${i}`, content: c })) }}
+              rows={(data.dismissed ?? []).map((d, i) => ({ key: `${d.pageId}-${d.id}-${i}`, cells: [{ key: 'p', content: d.pageTitle }, { key: 'pr', content: d.product?.name ?? '—' }, { key: 'n', content: d.raw ?? '—' }, { key: 'b', content: d.by ? <User accountId={d.by} /> : '—' }, { key: 'w', content: d.at?.slice(0, 10) ?? '' }, { key: 'r', content: d.reason ?? '—' }] }))}
+              emptyView="Nothing marked."
+            />
+          </Stack>
+        </TabPanel>
+        <TabPanel>
+          <Stack space="space.150">
+            <Heading as="h2">Label changes behind out-of-date numbers</Heading>
+            {(data.changes ?? []).length ? data.changes.map((c) => <Text key={`${c.product}-${c.version}-${c.from}`}>{c.text}</Text>) : <Text>No page you can open still gives a number an older label version gave.</Text>}
+            <Heading as="h2">Label watch</Heading>
+            <Text>{data.watch ? `Last run ${new Date(data.watch.at).toLocaleString()}: ${data.watch.labelsChecked} labels checked, ${data.watch.changed.length} changed.` : 'The daily label watch has not run yet.'}</Text>
+            {(data.watch?.changed ?? []).map((c) => <Text key={c.setId}>{c.title}: version {c.from} → {c.to}, {c.pages} pages re-checked.</Text>)}
+            <DynamicTable
+              head={{ cells: ['Label', 'Version', 'Published'].map((c) => ({ key: c, content: c })) }}
+              rows={data.labels.map((l) => ({ key: l.setId, cells: [{ key: 't', content: l.title }, { key: 'v', content: String(l.version ?? '') }, { key: 'p', content: l.publishedDate ?? '—' }] }))}
+              emptyView="No labels read yet."
+            />
+          </Stack>
+        </TabPanel>
+        <TabPanel>
+          <Stack space="space.200">
+            {data.numbers === 0 ? null : <Sample />}
+            <Chart />
+            <Audit />
+            <Products count={data.productCount} />
+            <TellOwners />
+          </Stack>
+        </TabPanel>
+      </Tabs>
     </Stack>
   );
 }

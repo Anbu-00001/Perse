@@ -136,7 +136,17 @@ export function makeHandlers({ store, enqueue, asUser, asApp, readPage, pageHist
       if (!(await canEdit(pageId))) return { ok: false, error: EDITORS_ONLY };
       const res = { ...(record.resolutions ?? {}) };
       if (payload.undo) delete res[f.id];
-      else {
+      else if (payload.product != null && f.code === 'PRODUCT_AMBIGUOUS' && f.family) {
+        // "Which is it?": the person names the product; Perse already knows
+        // what that product's label says, so the outcome is not theirs to type.
+        const name = String(payload.product);
+        const wrong = f.family.wrong.find((w) => w.name === name);
+        const outcome = f.family.right.includes(name) ? 'right' : wrong ? 'wrong' : null;
+        const meansSetId = f.family.ids?.[name] ?? null;
+        if (!outcome || !meansSetId) return { ok: false, error: 'Perse did not settle that product; check it by hand.' };
+        const labelVersion = (f.labelsUsed ?? []).find((u) => u.setId === meansSetId)?.version ?? null;
+        res[f.id] = { by: context?.accountId ?? null, at: iso(), outcome, means: name, meansSetId, labelDays: wrong?.labelDays ?? null, note: `The page means ${name}${wrong?.labelDays != null ? `; its label says ${wrong.labelDays} days` : ''}.`, labelVersion };
+      } else {
         if (!['right', 'wrong'].includes(payload.outcome)) return { ok: false, error: 'Say whether it is right or wrong.' };
         res[f.id] = { by: context?.accountId ?? null, at: iso(), outcome: payload.outcome, note: String(payload.note ?? '').trim().slice(0, 300), labelVersion: f.label?.version ?? null };
       }
@@ -151,6 +161,7 @@ export function makeHandlers({ store, enqueue, asUser, asApp, readPage, pageHist
       return {
         ...overviewOf(all, await visible(all.map((p) => p.pageId))),
         watch: (await store.get('watch:last')) ?? null,
+        productCount: new Set(((await catalog())?.entries ?? []).map((e) => e.setId)).size,
         labels: (await store.list('label:')).map((l) => ({ setId: l.key.slice(6), version: l.value.label?.version, title: labelName(l.value.label?.title), publishedDate: l.value.publishedDate, checkedAt: l.value.checkedAt })),
       };
     },

@@ -38,7 +38,7 @@ You need a Confluence Cloud site where you can install apps. Perse needs no sett
 
 ## What it does
 
-- **Every page.** Each storage number with a named product shows one of four states, **Right**, **Wrong: waste**, **Wrong: patient risk** or **Check by hand**, with the label sentence it relies on.
+- **Every page.** Each storage number with a named product shows one of four states, **Right**, **Wrong: waste**, **Wrong: patient risk** or **Needs Manual Verification**, with the label sentence it relies on.
 - **When it went wrong.** For an out-of-date number: the last label version that agreed and the first that changed, with dates. From the page's own history: "right when written, wrong since the label changed" or "out of date the day it was written".
 - **Fix it.** One wrong day count, changed as the person who clicked, after a confirm. If Perse cannot be sure which occurrence on the page it is, it refuses and says to change it by hand.
 - **Watch the labels.** Every day Perse checks DailyMed for new label versions and re-checks only the pages that relied on an older one.
@@ -72,8 +72,8 @@ The pre-registered run failed its own bar. Its real miss was the Apidra chart ab
 
 ## Checks
 
-- `npm test`: 272 tests. Parser and label-history tests read 41 real FDA label files, including 15 probe lines from an outside review run end to end (`test/crowd-probes.test.js`); the Forge entry points run against fake Confluence, storage, queue and DailyMed.
-- `npm run mutants`: breaks each of 298 rules in a copy of the code ("a vial's number is not a pen's") and confirms a test fails every time.
+- `npm test`: 278 tests. Parser and label-history tests read 41 real FDA label files, including 15 probe lines from an outside review run end to end (`test/crowd-probes.test.js`); the Forge entry points run against fake Confluence, storage, queue and DailyMed.
+- `npm run mutants`: breaks each of 307 rules in a copy of the code ("a vial's number is not a pen's") and confirms a test fails every time.
 - Self-checks over 681 real FDA labels: 2,748 label numbers, 12,850 shorthand rewrites ("28d", "4 wks") and 9,678 temperature rewrites, with the bugs they found (now fixed and tested).
 
 Every table and script: [docs/DETAILS.md](docs/DETAILS.md#checks).

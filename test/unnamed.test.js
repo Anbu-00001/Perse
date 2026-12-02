@@ -21,8 +21,8 @@ test('unnamed numbers are split from the cards; ambiguous and hand-checked ones 
   assert.equal(unnamedLine(1), '1 number names no product Perse knows. To check one, name the medicine next to it.');
 });
 
-test('the summary line counts them apart from "to check by hand"', () => {
-  assert.equal(summaryLine({ counts: { needs_manual_verification: 3, current: 1 }, unknownProducts: 2, findings: [] }), '1 to check by hand; 2 numbers with no product named; 1 current.');
+test('the summary line counts them apart from the ones that need manual verification', () => {
+  assert.equal(summaryLine({ counts: { needs_manual_verification: 3, current: 1 }, unknownProducts: 2, findings: [] }), '1 needs manual verification; 2 numbers with no product named; 1 current.');
 });
 
 test('the overview lists only named numbers for manual checking and counts the rest', () => {

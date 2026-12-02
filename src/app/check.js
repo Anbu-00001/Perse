@@ -168,7 +168,9 @@ export async function checkPage(page, { catalog, labels, store, now = () => Date
   for (const f of findings) {
     const r = previous?.resolutions?.[f.id];
     if (f.verdict !== VERDICT.NEEDS_MANUAL || !r) continue;
-    if (r.labelVersion === (f.label?.version ?? null)) { f.resolved = r; resolutions[f.id] = r; }
+    // A choice of product ("the page means Toujeo") holds while that product's label is unchanged.
+    const version = r.meansSetId ? (f.labelsUsed ?? []).find((u) => u.setId === r.meansSetId)?.version ?? null : f.label?.version ?? null;
+    if (r.labelVersion === version) { f.resolved = r; resolutions[f.id] = r; }
   }
 
   const counts = {};
@@ -261,16 +263,17 @@ const listNames = (xs) => xs.map((x) => x.name).join(', ');
 async function anyOf(c, base, labels, products) {
   const cands = c.product.candidates.slice(0, MAX_CANDIDATES);
   const left = c.product.candidates.length - cands.length;
-  const answers = [];
-  for (const k of cands) {
+  // Each product's current label, read at the same time (a family can be 11 products).
+  const answers = new Array(cands.length);
+  await inGroups(cands, (k) => k.setId, LABEL_READERS, async (k, i) => {
     try {
       const t = await labels.verdict({ ...c, text: `${k.name} | ${c.text}`, at: c.at + k.name.length + 3 }, k.setId, { currentOnly: true });
       products.add(k.setId);
-      answers.push({ ...k, verdict: t.verdict, labelDays: Number.isFinite(t.labelDays) ? t.labelDays : null, version: t.current?.label?.version ?? null });
+      answers[i] = { ...k, verdict: t.verdict, labelDays: Number.isFinite(t.labelDays) ? t.labelDays : null, version: t.current?.label?.version ?? null };
     } catch {
-      answers.push({ ...k, verdict: 'unavailable', labelDays: null, version: null });
+      answers[i] = { ...k, verdict: 'unavailable', labelDays: null, version: null };
     }
-  }
+  });
   const labelsUsed = answers.filter((a) => a.version != null).map((a) => ({ setId: a.setId, version: a.version }));
   const wrongVerdicts = [VERDICT.STALE, VERDICT.NOT_IN_LABEL, VERDICT.RIGHT_FOR_ANOTHER_LINE, VERDICT.WARMER_THAN_LABEL];
   const right = answers.filter((a) => a.verdict === VERDICT.CURRENT);
@@ -289,7 +292,7 @@ async function anyOf(c, base, labels, products) {
   if (unsure.length) parts.push(`not settled for ${listNames(unsure)} (the label splits by strength or use, or could not be read)`);
   const tail = left > 0 ? ` ${left} more ${left === 1 ? 'product carries' : 'products carry'} this name and ${left === 1 ? 'was' : 'were'} not checked.` : '';
   const head = `"${c.product.name}" is the name of ${c.product.candidates.length} products Perse holds, and their labels give different storage numbers.`;
-  const family = { right: right.map((a) => a.name), wrong: wrong.map((a) => ({ name: a.name, labelDays: a.labelDays })), unsure: unsure.map((a) => a.name) };
+  const family = { right: right.map((a) => a.name), wrong: wrong.map((a) => ({ name: a.name, labelDays: a.labelDays })), unsure: unsure.map((a) => a.name), ids: Object.fromEntries(answers.map((a) => [a.name, a.setId])) };
   if (!left && answers.length && right.length === answers.length) {
     return { ...base, verdict: VERDICT.CURRENT, code: 'MATCHES_EVERY_LABEL', message: `"${c.product.name}" is in ${answers.length} labels; the number matches every one (${listNames(answers)}).`, labelsUsed, family };
   }
@@ -313,7 +316,7 @@ export function bylineTitle(record) {
   const parts = [];
   // The same words as the byline and the overview (summary.js).
   if (wrong) parts.push(`${wrong} ${matchPhrase(wrong, wrongCounts(record))}`);
-  if (manual) parts.push(`${manual} to check by hand`);
+  if (manual) parts.push(`${manual} ${manual === 1 ? 'needs' : 'need'} manual verification`);
   if (c[VERDICT.BEYOND_LABEL]) parts.push(`${c[VERDICT.BEYOND_LABEL]} beyond the label (stated)`);
   if (!parts.length && c.checked_right) parts.push(`${total - c.checked_right} current, ${c.checked_right} checked by hand`);
   if (!parts.length) parts.push(`${total} current`);

@@ -36,7 +36,7 @@ export function summaryLine(record) {
   if (wrong) parts.push(`${plural(wrong, 'number')} ${matchPhrase(wrong, { risk, waste })}`);
   const unnamed = record.unknownProducts ?? 0;
   const hand = (c.needs_manual_verification ?? 0) - unnamed;
-  if (hand) parts.push(`${hand} to check by hand`);
+  if (hand) parts.push(`${hand} ${hand === 1 ? 'needs' : 'need'} manual verification`);
   if (unnamed) parts.push(`${plural(unnamed, 'number')} with no product named`);
   if (c.beyond_label) parts.push(`${c.beyond_label} beyond the label (stated by the page)`);
   if (c.current) parts.push(`${c.current} current`);
@@ -50,7 +50,8 @@ export const STATE = {
   waste: { label: 'Wrong: waste', appearance: 'removed' },
   risk: { label: 'Wrong: patient risk', appearance: 'removed' },
   wrong: { label: 'Wrong', appearance: 'removed' },
-  hand: { label: 'Check by hand', appearance: 'inprogress' },
+  // Anbu's wording (from his father's work, 2026-11-26), used on every screen.
+  hand: { label: 'Needs Manual Verification', appearance: 'inprogress' },
   beyond: { label: 'Beyond the label (stated)', appearance: 'new' },
   dismissed: { label: 'Not a drug number', appearance: 'default' },
 };
@@ -71,4 +72,84 @@ export function progressLine(p) {
   if (!p || p.state === 'queued') return 'Waiting for the check to start.';
   if (!p.total) return 'Reading the page.';
   return `Reading the FDA labels on DailyMed: ${p.done} of ${plural(p.total, 'product')} done.`;
+}
+
+// One vocabulary for the byline, the overview, the audit page, owner comments
+// and Rovo (blind judge round 1, F4b): the state first (STATE), then why (REASON).
+export const REASON = {
+  current: 'matches the label',
+  stale: 'out of date: an older label version gave it',
+  not_in_label: 'not in the label for this form',
+  right_for_another_line: 'right for another form',
+  right_for_another_condition: 'right for another condition',
+  warmer_than_label: 'too warm for the label',
+  beyond_label: 'beyond the label, as the page says',
+  needs_manual_verification: 'Perse will not guess',
+  dismissed: 'marked "not a drug number" by a person',
+};
+export const reasonKey = (f) => (f.verdict === 'right_for_another_line' && f.otherKind === 'condition' ? 'right_for_another_condition' : f.verdict);
+export const reasonOf = (f) => (f.code === 'WRONG_FOR_EVERY_LABEL' ? 'wrong for every label with this name' : REASON[reasonKey(f)] ?? String(f.verdict ?? '').replace(/_/g, ' '));
+/** "Wrong: waste (out of date: an older label version gave it)". */
+export const stateWords = (f) => `${STATE[stateOf(f)].label} (${reasonOf(f)})`;
+
+const days = (n) => `${n} ${n === 1 ? 'day' : 'days'}`;
+const firstSentence = (s) => { const t = String(s ?? '').trim(); const m = t.match(/^.*?[.!?](?=\s|$)/); return (m ? m[0] : t).slice(0, 220); };
+
+/** One line a reader takes in at a glance (F4a); the rest goes under "Why". */
+export function headline(f) {
+  const raw = f.raw ?? 'This number';
+  if (f.resolved) return `${raw}: checked by a person, ${f.resolved.outcome}.`;
+  const v = f.label?.version != null ? ` (label version ${f.label.version})` : '';
+  switch (reasonKey(f)) {
+    case 'current': return `${raw} matches the label${v}.`;
+    case 'stale': return f.labelDays != null
+      ? `${raw} → the label says ${days(f.labelDays)}${f.since?.firstWrong ? ` since version ${f.since.firstWrong.version} (${f.since.firstWrong.date})` : ''}.`
+      : `${raw}: the label no longer gives it${f.since?.firstWrong ? ` since version ${f.since.firstWrong.version} (${f.since.firstWrong.date})` : ''}.`;
+    case 'right_for_another_line': return f.labelDays != null ? `${raw} → the label says ${days(f.labelDays)}; ${raw} is for another form.` : `${raw} is the label's number for another form.`;
+    case 'right_for_another_condition': return f.labelDays != null ? `${raw} → the label says ${days(f.labelDays)}; ${raw} is for another condition.` : `${raw} is the label's number for another condition.`;
+    case 'not_in_label': return f.labelDays != null ? `${raw} → the label says ${days(f.labelDays)}.` : `${raw}: the label gives no such number for this form.`;
+    case 'warmer_than_label': return `${raw}: the days match, but the page allows warmer than the label.`;
+    case 'beyond_label': return `${raw} is beyond the label${f.labelDays != null ? ` (it says ${days(f.labelDays)})` : ''}, as the page itself says.`;
+    case 'dismissed': return `${raw}: marked "not a drug number".`;
+    default:
+      if (f.code === 'PRODUCT_AMBIGUOUS' && f.family) {
+        const n = f.family.right.length + f.family.wrong.length + f.family.unsure.length;
+        return `${raw} is right for ${f.family.right.length} of ${n} products named "${f.product?.name ?? 'this'}": which does the page mean?`;
+      }
+      if (f.code === 'WRONG_FOR_EVERY_LABEL') return `${raw} is wrong for every product named "${f.product?.name ?? 'this'}".`;
+      return firstSentence(f.message) || `${raw}: Perse will not guess.`;
+  }
+}
+
+/**
+ * "Which is it?" for a name several products share: one choice per product,
+ * with what choosing it means for the number (F4, optional choice).
+ */
+export function productChoices(f) {
+  if (f.code !== 'PRODUCT_AMBIGUOUS' || !f.family || f.resolved) return [];
+  return [
+    ...f.family.right.map((name) => ({ name, outcome: 'right', text: `${name}: ${f.raw} is right` })),
+    ...f.family.wrong.map((w) => ({ name: w.name, outcome: 'wrong', text: `${w.name}: label says ${days(w.labelDays)}` })),
+  ];
+}
+
+/**
+ * The label changes behind a site's out-of-date numbers, one line each (P3):
+ * "Enbrel: label version 199 (Jul 4, 2022) changed 14 days to 30 days; 2 pages still say 14 days".
+ */
+export function labelChanges(open) {
+  const by = new Map();
+  for (const f of open) {
+    if (f.verdict !== 'stale' || !f.since?.firstWrong) continue;
+    const k = `${f.product?.name ?? ''}|${f.since.firstWrong.version}|${f.raw}`;
+    const x = by.get(k) ?? { product: f.product?.name ?? 'a product', version: f.since.firstWrong.version, date: f.since.firstWrong.date, from: f.raw, to: f.labelDays, pages: new Set() };
+    x.pages.add(String(f.pageId));
+    by.set(k, x);
+  }
+  return [...by.values()]
+    .sort((a, b) => b.pages.size - a.pages.size || a.product.localeCompare(b.product))
+    .map((x) => {
+      const n = x.pages.size;
+      return { ...x, pages: n, text: `${x.product}: label version ${x.version} (${x.date}) changed ${x.from}${x.to != null ? ` to ${days(x.to)}` : ''}; ${n} ${n === 1 ? 'page still says' : 'pages still say'} ${x.from}.` };
+    });
 }

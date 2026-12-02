@@ -62,6 +62,10 @@ mock.module('@forge/api', {
   namedExports: { route: (s, ...v) => s.reduce((a, x, i) => a + x + (i < v.length ? encodeURIComponent(v[i]) : ''), ''), assumeTrustedRoute: (s) => s },
 });
 mock.module('@forge/resolver', { defaultExport: class { constructor() { this.d = {}; } define(n, f) { this.d[n] = f; } getDefinitions() { return this.d; } } });
+// The app's dated copy of DailyMed is replaced by a known one: these tests
+// must not change as the real copy is rebuilt.
+const copyState = { copy: { format: 1, builtAt: null, products: {} } };
+mock.module(new URL('../src/products/label-copy.json', import.meta.url).href, { defaultExport: new Proxy({}, { get: (_, k) => copyState.copy[k], has: (_, k) => k in copyState.copy, ownKeys: () => Reflect.ownKeys(copyState.copy), getOwnPropertyDescriptor: (_, k) => ({ ...Reflect.getOwnPropertyDescriptor(copyState.copy, k), configurable: true }) }) });
 mock.module('@forge/events', { namedExports: { Queue: class { async push(x) { queued.push(x); } } } });
 
 const idx = await import('../src/index.js');
@@ -106,7 +110,7 @@ test('the byline title, the UI resolver and the Rovo action are wired to the sam
   const said = await idx.rovoCheckText({ text: 'Enbrel prefilled syringe: room temperature up to 14 days.' });
   assert.match(await idx.rovoAnswerQuestion({ question: 'How long can an Enbrel prefilled syringe stay at room temperature?' }), /The label says/);
   assert.match(await idx.rovoAnswerQuestion({ question: 'How long does an opened pen last?' }), /could not tell which medicine/);
-  assert.match(said, /OUT OF DATE/);
+  assert.match(said, /Wrong: waste \(out of date: an older label version gave it\)/);
   assert.match(said, /version 198/);
 });
 

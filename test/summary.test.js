@@ -13,7 +13,7 @@ test('the byline opens with one line: how many are wrong, waste or risk, then th
     ],
   };
   assert.equal(summaryLine(rec), "6 numbers don't match the label (2 patient risk, 4 waste); 3 current.");
-  assert.equal(summaryLine({ counts: { current: 1, needs_manual_verification: 2 }, findings: [] }), '2 to check by hand; 1 current.');
+  assert.equal(summaryLine({ counts: { current: 1, needs_manual_verification: 2 }, findings: [] }), '2 need manual verification; 1 current.');
   assert.equal(summaryLine({ counts: { stale: 1 }, findings: [{ id: 'x', verdict: 'stale', direction: 'stricter_than_label' }] }), "1 number doesn't match the label (1 waste).");
   assert.equal(summaryLine({ counts: {}, findings: [] }), 'No storage numbers found.');
   assert.equal(summaryLine(null), '');
@@ -63,4 +63,34 @@ test('while the first check runs, the byline says what it is doing', async () =>
   assert.equal(progressLine({ state: 'reading', done: 0, total: 0 }), 'Reading the page.');
   assert.equal(progressLine({ state: 'reading', done: 4, total: 7 }), 'Reading the FDA labels on DailyMed: 4 of 7 products done.');
   assert.equal(progressLine({ state: 'reading', done: 0, total: 1 }), 'Reading the FDA labels on DailyMed: 0 of 1 product done.');
+});
+
+// Blind judge round 1, F4a: each card opens with one line.
+test('every verdict has a one-line headline that says what the label says', async () => {
+  const { headline, reasonOf, stateWords } = await import('../src/frontend/summary.js');
+  const since = { firstWrong: { version: 199, date: 'Jul 4, 2022' } };
+  assert.equal(headline({ raw: '14 days', verdict: 'stale', labelDays: 30, since }), '14 days → the label says 30 days since version 199 (Jul 4, 2022).');
+  assert.equal(headline({ raw: '14 days', verdict: 'stale', labelDays: null, since }), '14 days: the label no longer gives it since version 199 (Jul 4, 2022).');
+  assert.equal(headline({ raw: '28 days', verdict: 'current', label: { version: 60 } }), '28 days matches the label (label version 60).');
+  assert.equal(headline({ raw: '21 days', verdict: 'right_for_another_line', labelDays: 14 }), '21 days → the label says 14 days; 21 days is for another form.');
+  assert.equal(headline({ raw: '28 days', verdict: 'right_for_another_line', otherKind: 'condition', labelDays: 14 }), '28 days → the label says 14 days; 28 days is for another condition.');
+  assert.equal(headline({ raw: '1 day', verdict: 'not_in_label', labelDays: 1 }), '1 day → the label says 1 day.');
+  assert.equal(headline({ raw: '6 weeks', verdict: 'not_in_label' }), '6 weeks: the label gives no such number for this form.');
+  assert.match(headline({ raw: '28 days', verdict: 'warmer_than_label' }), /warmer than the label/);
+  assert.equal(headline({ raw: '30 days', verdict: 'beyond_label', labelDays: 14 }), '30 days is beyond the label (it says 14 days), as the page itself says.');
+  assert.equal(headline({ raw: '3 days', verdict: 'dismissed' }), '3 days: marked "not a drug number".');
+  assert.equal(headline({ raw: '30 days', verdict: 'needs_manual_verification', code: 'PRODUCT_AMBIGUOUS', product: { name: 'adalimumab' }, family: { right: ['A', 'B'], wrong: [{ name: 'C', labelDays: 14 }], unsure: ['D'] } }), '30 days is right for 2 of 4 products named "adalimumab": which does the page mean?');
+  assert.equal(headline({ raw: '7 days', verdict: 'needs_manual_verification', message: 'The page does not say which form. The label gives two numbers.' }), 'The page does not say which form.');
+  assert.equal(headline({ raw: '7 days', verdict: 'needs_manual_verification', resolved: { outcome: 'right' } }), '7 days: checked by a person, right.');
+  assert.equal(reasonOf({ verdict: 'not_in_label', code: 'WRONG_FOR_EVERY_LABEL' }), 'wrong for every label with this name');
+  assert.equal(stateWords({ verdict: 'needs_manual_verification' }), 'Needs Manual Verification (Perse will not guess)');
+  assert.equal(stateWords({ verdict: 'stale', direction: 'stricter_than_label' }), 'Wrong: waste (out of date: an older label version gave it)');
+});
+
+test('a name several products share offers each product Perse settled, never an unsettled one', async () => {
+  const { productChoices } = await import('../src/frontend/summary.js');
+  const f = { raw: '28 days', verdict: 'needs_manual_verification', code: 'PRODUCT_AMBIGUOUS', family: { right: ['Lantus'], wrong: [{ name: 'Toujeo', labelDays: 56 }], unsure: ['Semglee'] } };
+  assert.deepEqual(productChoices(f).map((c) => [c.name, c.outcome, c.text]), [['Lantus', 'right', 'Lantus: 28 days is right'], ['Toujeo', 'wrong', 'Toujeo: label says 56 days']]);
+  assert.deepEqual(productChoices({ ...f, resolved: { outcome: 'right' } }), []);
+  assert.deepEqual(productChoices({ ...f, code: 'CONDITION_UNCLEAR' }), []);
 });

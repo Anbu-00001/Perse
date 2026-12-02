@@ -9,7 +9,7 @@ const catalog = buildCatalog([{ key: 'enbrel', setId: 'ENB', names: ['Enbrel'], 
 test('a pasted sentence is checked and the answer names the verdict and the label versions', async () => {
   const labels = { verdict: async () => ({ verdict: VERDICT.STALE, direction: 'stricter_than_label', since: { lastRight: { version: 198, date: 'Jan 1, 2021' }, firstWrong: { version: 199, date: 'Jul 4, 2022' } }, current: { label: { version: 218 } } }) };
   const out = await checkText('Enbrel prefilled syringe: room temperature up to 14 days.', { catalog, labels });
-  assert.match(out, /"14 days" for Enbrel: OUT OF DATE/);
+  assert.match(out, /"14 days" for Enbrel: Wrong: waste \(out of date: an older label version gave it\)/);
   assert.match(out, /version 198 .*version 199/);
   assert.match(out, /waste/);
 });
@@ -35,7 +35,8 @@ test('the page comment lists only flagged, undismissed numbers, escaped, with th
   ] };
   const html = commentBody(rec);
   assert.match(html, /^<p>1 storage number on this page no longer matches/);
-  assert.match(html, /version 199 \(Jul 4, 2022\) changed it: “up to 30 days”; effect: waste/);
+  assert.match(html, /version 199 \(Jul 4, 2022\) changed it: “up to 30 days”/);
+  assert.match(html, /<strong>14 days<\/strong> \(Enbrel[^)]*\): Wrong: waste \(out of date/);
   assert.match(html, /Enbrel &lt;b&gt;/);
   assert.doesNotMatch(html, /Dismissed|Current/);
   assert.equal(commentBody({ findings: [rec.findings[2]] }), null);
@@ -47,7 +48,7 @@ test('pasted text is called "the text", and the effect is said once', async () =
   const f = { raw: '14 days', product: { name: 'Enbrel' }, verdict: 'stale', direction: 'stricter_than_label', message: 'Out of date: the page matched label version 198. The page is stricter than the label (14 days vs 30 days): good medicine is thrown away.' };
   const once = describe([f]);
   assert.equal(once.match(/thrown away/g).length, 1);
-  assert.match(describe([{ ...f, message: 'm' }]), /Effect: waste/, 'still said when the message does not say it');
+  assert.match(describe([{ ...f, message: 'm' }]), /Good medicine is thrown away early/, 'still said when the message does not say it');
   const labels = { verdict: async () => ({ verdict: VERDICT.STALE, direction: 'stricter_than_label', message: f.message, current: { label: { version: 218 } } }) };
   const out = await checkText('Enbrel prefilled syringe: room temperature up to 14 days.', { catalog, labels });
   assert.match(out, /the text matched label version 198/);
@@ -102,6 +103,6 @@ test('an out-of-date number gives the agent both label sentences word for word',
 
 test('a generic name wrong for every label it is on is not said to be absent from every label version', () => {
   const out = describe([{ raw: '42 days', product: { name: 'insulin glargine' }, verdict: VERDICT.NOT_IN_LABEL, code: 'WRONG_FOR_EVERY_LABEL', message: '"insulin glargine" is in 3 labels Perse holds, and the number is wrong for every one (TOUJEO: stale).' }]);
-  assert.match(out, /WRONG FOR EVERY LABEL with this name/);
+  assert.match(out, /Wrong \(wrong for every label with this name\)/);
   assert.doesNotMatch(out, /no version of the label gives/);
 });
