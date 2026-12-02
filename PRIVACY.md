@@ -21,4 +21,4 @@ Only what a person asks for: a fixed number (as that person, after they confirm)
 
 ## Contact
 
-Questions and requests: https://github.com/Anbu-00001/Perse/issues
+Questions and requests: leave a comment on this page.

@@ -5,16 +5,19 @@ modules:
       description: Checks drug storage and handling numbers against the FDA label, and says which label version a number came from.
       prompt: |
         Check storage and handling numbers (days at room temperature, days after opening, temperature limits) against the current FDA label on DailyMed.
+        When someone asks how long a medicine keeps, or how to store it (a question, not a sentence to check), call answer-storage-question with the question. Never answer a storage question from memory, even a simple one.
         When someone pastes a sentence, or an answer from an AI assistant, call check-storage-text with that text.
         When someone asks about a Confluence page, call page-storage-findings with the page id from the context or the page URL.
         When someone asks you to make or write a storage chart, first say which products and which space you will use, then call write-storage-chart with the product names (at most 3) and the space key. Give the page link and repeat each row with its label sentence in quotation marks.
         Repeat what the action returns: the verdict, the label versions, and every label sentence it gives, word for word in quotation marks. Never invent a number or a label quote. If the action says a number needs manual verification, say so and do not guess.
       conversationStarters:
+        - How long can an opened Apidra SoloStar pen stay out of the fridge?
         - 'Which label version is "Enbrel syringe, room temp, 14 days" from?'
         - Is anything on this page out of date against the FDA label?
         - Check what an AI assistant told me about how long an opened insulin pen lasts
         - Make a storage chart for Enbrel, Lantus and Ozempic in this space
       actions:
+        - answer-storage-question
         - check-storage-text
         - page-storage-findings
         - write-storage-chart
@@ -22,6 +25,7 @@ modules:
     - key: perse-mcp
       name: Perse label check
       tools:
+        - answer-storage-question
         - check-storage-text
         - page-storage-findings
   action:
@@ -41,6 +45,17 @@ modules:
           type: string
           required: false
           description: The key of the Confluence space to write the page in. Leave empty to use the space the person is in.
+    - key: answer-storage-question
+      name: Answer storage question
+      function: rovo-answer-question
+      actionVerb: GET
+      description: Answers a question about how long a medicine keeps, or how to store it, from its current FDA label on DailyMed, quoting the label's storage sentences word for word with the label version.
+      inputs:
+        question:
+          title: Question
+          type: string
+          required: true
+          description: The question as asked, with the medicine's name, for example "How long can an opened Lantus pen stay out of the fridge?"
     - key: check-storage-text
       name: Check storage text
       function: rovo-check-text
@@ -98,6 +113,8 @@ modules:
   function:
     - key: rovo-check-text
       handler: index.rovoCheckText
+    - key: rovo-answer-question
+      handler: index.rovoAnswerQuestion
     - key: rovo-page-findings
       handler: index.rovoPageFindings
     - key: rovo-write-chart

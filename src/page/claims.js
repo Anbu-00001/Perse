@@ -13,7 +13,8 @@ import { findForms } from '../resolver/forms.js';
 // product in the heading or title.
 const rowNamesOtherThing = (text) => {
   const first = text.split(' | ')[0].replace(/^[^:|]*:\s*/, '');
-  return /[A-Za-z]{3,}/.test(first) && findForms(first).length === 0 && findDurations(first).length === 0;
+  // "Room temperature limit" names a storage condition, not another product.
+  return /[A-Za-z]{3,}/.test(first) && findForms(first).length === 0 && findDurations(first).length === 0 && !STORAGE.test(first);
 };
 
 const BLOCKS = new Set(['p', 'li', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'td', 'th', 'tr', 'br', 'div', 'table', 'ul', 'ol', 'blockquote', 'pre']);
@@ -30,6 +31,39 @@ const clean = (s) => s.replace(/ /g, ' ').replace(/[®™]/g, '').replace(/\s+/
 
 // A storage number: a duration in a sentence that talks about storage.
 const STORAGE = /\bstor(?:e|ed|age|ing)\b|refrigerat|fridge|room temp|\bRT\b|discard|throw away|expir|use within|used within|in[- ]?use|unopened|opened|open\b|first use|stable|temperature|°|\bkeep\b|\bkept\b|beyond[- ]use|BUD\b|\bambient\b|\bCRT\b|excursion/i;
+
+// Words that say a text is about medicines. A number whose product Perse
+// cannot tell is kept only when its row, sentence, heading or page title says
+// this, or the page names a product Perse knows; "logs are stored for 30 days"
+// on an IT page is not a drug number.
+const MEDICINE = /\b(?:medicines?|medications?|meds|drugs?|insulins?|biologics?|biosimilars?|vaccines?|injections?|injectables?|pens?|vials?|syringes?|cartridges?|auto-?injectors?|doses?|dosing|pharmac\w*|prescri\w*|patients?|tablets?|capsules?|infusions?|DailyMed|FDA)\b/i;
+const saysMedicine = (text) => MEDICINE.test(text ?? '') || findForms(text ?? '').length > 0;
+
+// Sentences and clauses: "Humalog: 28 days. Levemir: 42 days." is two.
+const BOUNDARY = /[.;!?](?=\s)/g;
+const clauseAround = (text, start, end) => {
+  let from = 0, to = text.length;
+  for (const m of text.matchAll(BOUNDARY)) {
+    if (m.index < start) from = m.index + 1;
+    else if (m.index >= end) { to = m.index; break; }
+  }
+  return { from, text: text.slice(from, to) };
+};
+// A number whose own clause is about shipping, enrolment or reminders, with
+// no storage word in that clause, is not a storage number ("ships within
+// 3 days; keep the box closed").
+const LOGISTICS = /\b(?:ship(?:s|ped|ping)?|deliver(?:y|ed|s)?|arriv\w*|enrol\w*|calls?|valid|refills?|reminders?|orders?|dispatch\w*|mailed|appointments?|follow-?up)\b/i;
+
+// Text that says, in its own words, that what follows is not from the label.
+// Medical-information answers mix label sentences with "data on file"; such a
+// number is reported beside the label's, never as wrong.
+export const BEYOND = /not (?:in|included in|part of|described in|found in|covered by|stated in) the (?:approved |current )?(?:U\.?S\.? |US )?(?:Prescribing Information|PI|label(?:ing)?|package insert)|\bdata on file\b|\boff-label\b|\b(?:outside|beyond) (?:of )?the (?:approved )?label(?:ing)?\b|\bnot (?:FDA[- ])?approved\b|\bunpublished (?:stability )?data\b/i;
+const beyondQuote = (text) => {
+  const m = BEYOND.exec(text ?? '');
+  if (!m) return null;
+  const { text: clause } = clauseAround(text, m.index, m.index + m[0].length);
+  return clause.trim().slice(0, 200);
+};
 
 // The DOM nodes a segment came from, kept out of sight (not enumerable) so
 // that only the fix-a-number path, which needs them, sees them.
@@ -112,15 +146,32 @@ function treeSegments(storageXhtml) {
 export function findClaims(page, catalog) {
   const titleProducts = findProducts(catalog, page.title ?? '');
   const claims = [];
-  pageSegments(page.body).forEach((seg, index) => {
-    if (!STORAGE.test(seg.text) && seg.kind !== 'row') return;
+  // A table row counts when the row (with its column headers), the heading
+  // above the table, or the page title says it is about storage; a dosing
+  // table's "16 weeks" is not a storage limit.
+  const titleSaysStorage = STORAGE.test(page.title ?? '');
+  const segments = pageSegments(page.body);
+  const pageSaysMedicine = titleProducts.length > 0 || saysMedicine(page.title) || segments.some((seg) => findProducts(catalog, seg.text).length > 0);
+  // A section ("<h2>Summary</h2><p>The information below is not in the PI.</p>...")
+  // stays beyond the label for the rest of that heading.
+  const beyondUnder = new Map();
+  segments.forEach((seg, index) => {
+    const said = beyondQuote(seg.text) ?? beyondQuote(seg.heading);
+    if (said && !beyondUnder.has(seg.heading ?? '')) beyondUnder.set(seg.heading ?? '', said);
+    const beyond = said ?? beyondUnder.get(seg.heading ?? '') ?? null;
+    if (seg.kind === 'row' ? !(STORAGE.test(seg.text) || STORAGE.test(seg.heading ?? '') || titleSaysStorage) : !STORAGE.test(seg.text)) return;
     const products = findProducts(catalog, seg.text);
     const headingProducts = findProducts(catalog, seg.heading);
     for (const d of findDurations(seg.text)) {
+      const clause = clauseAround(seg.text, d.start, d.start + d.raw.length);
+      if (seg.kind === 'text' && LOGISTICS.test(clause.text) && !STORAGE.test(clause.text)) continue;
       // The product named nearest before the number in its segment, then the
       // heading above it, then the page title. Two different products named
       // before the number in a plain sentence: leave it to a person.
-      const before = products.filter((p) => p.start < d.start);
+      // The product named in the number's own sentence wins over one named earlier in the paragraph.
+      const before0 = products.filter((p) => p.start < d.start);
+      const inSentence = before0.filter((p) => p.start >= clause.from);
+      const before = new Set(inSentence.map((p) => p.setId ?? `generic:${p.name}`)).size === 1 ? inSentence : before0;
       let product = null, from = null;
       if (products.length) {
         // A table row is about one product; a sentence is about the product named before the number.
@@ -136,6 +187,7 @@ export function findClaims(page, catalog) {
         if (h.size === 1) { product = headingProducts[0]; from = 'heading'; }
         else if (h.size === 0 && t.size === 1) { product = titleProducts[0]; from = 'title'; }
       }
+      if (!product && !(pageSaysMedicine || saysMedicine(seg.text) || saysMedicine(seg.heading))) continue;
       // The resolver reads the product name too (mixes, strengths), so give it the context.
       const prefix = product && from !== 'row' && from !== 'sentence' ? `${product.text} | ` : '';
       claims.push({
@@ -147,6 +199,7 @@ export function findClaims(page, catalog) {
         product: product ? { setId: product.setId, name: product.name, ...(product.candidates ? { candidates: product.candidates } : {}) } : null,
         productFrom: from,
         heading: seg.heading,
+        ...(beyond ? { statedBeyond: beyond } : {}),
       });
     }
   });

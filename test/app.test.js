@@ -90,6 +90,8 @@ test('a change 19 versions back is found by bisection in a few reads, with the e
   assert.deepEqual([f.since.lastRight.version, f.since.firstWrong.version], [198, 199]);
   // Versions older than the right stretch did not give 14 days yet: "before", never "changed".
   for (const v of f.strip) assert.equal(v.mark, v.version >= 199 ? 'changed' : v.version >= 180 ? 'right' : 'before', `v${v.version}`);
+  assert.equal(f.labelDate, f.strip.at(-1).date ?? f.labelDate, 'the current version carries the date the byline shows');
+  assert.ok(f.labelDate, 'the current version has a date');
   const reads = dm.calls.filter((u) => u.includes('getFile.cfm')).length;
   assert.ok(reads <= 12, `read ${reads} versions`);
 });
@@ -275,4 +277,19 @@ test('as of a date: the page and the label as they stood then', async () => {
   const before = await checkAsOf('2019-01-01', { pageHistory, title: 'x', catalog, labels });
   assert.match(before.note, /did not exist/);
   assert.match((await checkAsOf('not a date', { pageHistory, title: 'x', catalog, labels })).error, /like 2024-03-01/);
+});
+
+// P1a: a product a generic name could mean is judged on today's label only;
+// the history walk is kept for a product the page names.
+test('currentOnly judges a wrong number on today\'s label and reads no history', async () => {
+  const store = memoryStore();
+  const dm = fakeDailyMed();
+  const labels = labelService({ store, fetch: dm.fetch });
+  const [c] = (await import('../src/page/claims.js')).findClaims(page(SYRINGE_14), catalog);
+  const t = await labels.verdict(c, ENBREL, { currentOnly: true });
+  assert.notEqual(t.verdict, VERDICT.CURRENT);
+  assert.equal(t.labelDays, 30);
+  assert.equal(dm.calls.filter((u) => u.includes('getFile.cfm')).length, 0, 'no old version is read');
+  const full = await labels.verdict(c, ENBREL);
+  assert.equal(full.verdict, VERDICT.STALE, 'without the option the change is still dated');
 });

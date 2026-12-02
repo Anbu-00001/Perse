@@ -58,7 +58,9 @@ test('refuses words, a missing number and a nonsense target', () => {
   assert.match(fixedBody({ page, catalog, id: idOf(page, 'Enbrel', 14), days: 14 }).error, /already says/);
 });
 
-function setup(pageBody) {
+const ENBREL = findClaims({ title: '', body: '<p>Enbrel prefilled syringe: room temperature up to 14 days.</p>' }, catalog)[0].product.setId;
+
+function setup(pageBody, after = VERDICT.CURRENT) {
   const m = new Map();
   const store = { get: async (k) => structuredClone(m.get(k)), set: async (k, v) => { m.set(k, structuredClone(v)); }, list: async () => [] };
   const calls = [];
@@ -68,22 +70,25 @@ function setup(pageBody) {
     if (!init) return { ok: true, status: 200, json: async () => ({ id: '10', title: 'Chart', version: { number: 7 }, body: { storage: { value: pageBody } } }) };
     return { ok: true, status: 200, json: async () => ({}) };
   };
-  const h = makeHandlers({ store, enqueue: async (b) => { queued.push(b); }, asUser, readPage: async () => ({}), pageHistory: () => ({}), catalog: async () => catalog, labels: () => ({}), now: () => Date.UTC(2026, 10, 27) });
-  return { h, m, calls, queued };
+  // The fix gate re-checks the changed sentence: this fake label answers `after`.
+  const gate = [];
+  const labels = () => ({ verdict: async (c) => { gate.push(c.text); return { verdict: after }; } });
+  const h = makeHandlers({ store, enqueue: async (b) => { queued.push(b); }, asUser, readPage: async () => ({}), pageHistory: () => ({}), catalog: async () => catalog, labels, now: () => Date.UTC(2026, 10, 27) });
+  return { h, m, calls, queued, gate };
 }
 
 test('fixNumber edits as the person, names the label version, and keeps a record', async () => {
   const body = '<p>Enbrel prefilled syringe: may be kept at room temperature up to 14 days.</p>';
   const { h, m, calls, queued } = setup(body);
   const id = idOf({ title: 'Chart', body }, 'Enbrel', 14);
-  m.set('page:10', { pageId: '10', findings: [{ id, raw: '14 days', verdict: VERDICT.STALE, direction: 'stricter_than_label', labelDays: 30, product: { name: 'ENBREL' }, label: { version: 219, effectiveDate: '2026-05-11' } }] });
+  m.set('page:10', { pageId: '10', findings: [{ id, raw: '14 days', verdict: VERDICT.STALE, direction: 'stricter_than_label', labelDays: 30, product: { name: 'ENBREL', setId: ENBREL }, label: { version: 219, effectiveDate: '2024-10-31' }, labelDate: '2026-05-11' }] });
   const r = await h.ui.fixNumber({ payload: { findingId: id }, context: { extension: { content: { id: '10' } }, accountId: 'acct-5' } });
   assert.deepEqual(r, { ok: true, from: '14 days', to: '30 days' });
   const put = calls.find((c) => c.init?.method === 'PUT');
   assert.equal(put.path, '/wiki/api/v2/pages/10');
   const sent = JSON.parse(put.init.body);
   assert.equal(sent.version.number, 8);
-  assert.match(sent.version.message, /14 days -> 30 days, per FDA label version 219 \(2026-05-11\)/);
+  assert.match(sent.version.message, /14 days -> 30 days, per FDA label version 219 \(2026-05-11\)/, 'the DailyMed publication date the byline shows, not the label file\'s own date');
   assert.match(sent.body.value, /up to 30 days/);
   assert.equal(m.get('page:10').fixes[0].by, 'acct-5');
   assert.equal(queued.at(-1).pageId, '10');
@@ -93,7 +98,7 @@ test('a second click on a number already changed does not edit the page again', 
   const body = '<p>Enbrel prefilled syringe: may be kept at room temperature up to 14 days.</p>';
   const { h, m, calls } = setup(body);
   const id = idOf({ title: 'Chart', body }, 'Enbrel', 14);
-  m.set('page:10', { pageId: '10', findings: [{ id, raw: '14 days', verdict: VERDICT.STALE, direction: 'stricter_than_label', labelDays: 30, product: { name: 'ENBREL' }, label: { version: 219 } }] });
+  m.set('page:10', { pageId: '10', findings: [{ id, raw: '14 days', verdict: VERDICT.STALE, direction: 'stricter_than_label', labelDays: 30, product: { name: 'ENBREL', setId: ENBREL }, label: { version: 219 } }] });
   const ctx = { extension: { content: { id: '10' } }, accountId: 'acct-5' };
   await h.ui.fixNumber({ payload: { findingId: id }, context: ctx });
   assert.deepEqual(m.get('page:10').findings[0].fixed.to, '30 days');
@@ -138,4 +143,22 @@ test('the label watch names the product, not the label\'s opening sentence', asy
   assert.equal(labelName('These highlights do not include all the information needed to use ADMELOG safely and effectively.'), 'ADMELOG');
   assert.equal(labelName('These highlights do not include all the information needed to use NOVOLOG MIX 70/30 safely and effectively.'), 'NOVOLOG MIX 70/30');
   assert.equal(labelName('Some other title'), 'Some other title');
+});
+
+test('fixNumber re-checks the changed sentence and refuses when it would still be wrong', async () => {
+  const body = '<p>Enbrel prefilled syringe: may be kept at room temperature up to 14 days.</p>';
+  const { h, m, calls, gate } = setup(body, VERDICT.WARMER_THAN_LABEL);
+  const id = idOf({ title: 'Chart', body }, 'Enbrel', 14);
+  m.set('page:10', { pageId: '10', findings: [{ id, raw: '14 days', verdict: VERDICT.STALE, direction: 'stricter_than_label', labelDays: 30, product: { name: 'ENBREL', setId: ENBREL } }] });
+  const r = await h.ui.fixNumber({ payload: { findingId: id }, context: { extension: { content: { id: '10' } } } });
+  assert.match(r.error, /would still not match the label \(warmer than label\)/);
+  assert.match(gate[0], /up to 30 days/, 'the gate read the changed sentence');
+  assert.equal(calls.filter((c) => c.init?.method === 'PUT').length, 0, 'the page is not changed');
+});
+
+test('fixNumber refuses a finding the check already blocked, without reading the page', async () => {
+  const { h, m, calls } = setup('<p>x</p>');
+  m.set('page:10', { pageId: '10', findings: [{ id: 'z', raw: '7 days', verdict: VERDICT.NOT_IN_LABEL, direction: 'stricter_than_label', labelDays: 30, fixBlocked: 'With 30 days in its place, no.', product: { name: 'ENBREL', setId: ENBREL } }] });
+  assert.deepEqual(await h.ui.fixNumber({ payload: { findingId: 'z' }, context: { extension: { content: { id: '10' } } } }), { error: 'With 30 days in its place, no.' });
+  assert.equal(calls.length, 0);
 });

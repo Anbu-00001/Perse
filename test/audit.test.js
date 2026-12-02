@@ -20,7 +20,7 @@ const enbrel = {
 
 test('the audit lists every number with its label version, quote and check date, and counts each state', () => {
   const { body, counts } = auditBody([enbrel], AT);
-  assert.deepEqual(counts, { pages: 1, checked: 1, numbers: 3, right: 2, waste: 1, risk: 0, wrong: 0, hand: 0, dismissed: 1 });
+  assert.deepEqual(counts, { pages: 1, checked: 1, numbers: 3, right: 2, waste: 1, risk: 0, wrong: 0, hand: 0, beyond: 0, dismissed: 1 });
   assert.match(body, /Wrong: waste<\/strong>, since label version 199 \(2022-07-04\)/);
   assert.match(body, /219 \(2026-03-09\)/);
   assert.match(body, /“for a maximum single period of 30 days”/);
@@ -70,15 +70,15 @@ test('the audit page holds only pages the person can open, and later audits add 
   m.set('page:11', { ...enbrel, pageId: '11', spaceId: '42', title: 'Secret ward chart' });
   m.set('page:14', { ...enbrel, pageId: '14', spaceId: '7', title: 'Other space chart' });
   assert.match((await h.ui.makeAudit({ payload: {} })).error, /Pick a space/);
-  const first = await h.ui.makeAudit({ payload: { spaceId: '42' } });
+  const first = await h.ui.makeAudit({ payload: { spaceId: '42' }, context: { accountId: 'acct-1' } });
   assert.equal(first.ok, true);
   assert.equal(first.counts.pages, 1);
   const post = JSON.parse(calls.find((c) => c.path === '/wiki/api/v2/pages?private=true').init.body);
   assert.equal(post.spaceId, '42');
   for (const t of ['Secret ward chart', 'Other space chart']) assert.doesNotMatch(post.body.value, new RegExp(t));
   assert.equal(first.counts.left, 1);
-  assert.deepEqual(m.get('audit:42'), { pageId: '500', at: AT });
-  await h.ui.makeAudit({ payload: { spaceId: '42' } });
+  assert.deepEqual(m.get('audit:42:acct-1'), { pageId: '500', at: AT });
+  await h.ui.makeAudit({ payload: { spaceId: '42' }, context: { accountId: 'acct-1' } });
   const put = calls.filter((c) => c.path === '/wiki/api/v2/pages/500' && c.init?.method === 'PUT');
   assert.equal(put.length, 1);
   const b = JSON.parse(put[0].init.body);
@@ -87,9 +87,29 @@ test('the audit page holds only pages the person can open, and later audits add 
   assert.equal(calls.filter((c) => c.path.startsWith('/wiki/api/v2/pages?private')).length, 1, 'no second page, and the first is private');
 });
 
+// Blind judge 5: one key per space let a second person's private audit page replace the first's.
+test('each person keeps their own audit page in a space', async () => {
+  const { h, m, calls } = setup(['10']);
+  m.set('page:10', { ...enbrel, spaceId: '42' });
+  await h.ui.makeAudit({ payload: { spaceId: '42' }, context: { accountId: 'acct-1' } });
+  await h.ui.makeAudit({ payload: { spaceId: '42' }, context: { accountId: 'acct-2' } });
+  assert.equal(calls.filter((c) => c.path.startsWith('/wiki/api/v2/pages?private')).length, 2, 'the second person gets their own private page');
+  assert.ok(m.get('audit:42:acct-1') && m.get('audit:42:acct-2'));
+  assert.equal(m.get('audit:42'), undefined);
+});
+
 test('a checked page with no storage numbers is counted as checked, not as a page with numbers', () => {
   const { body, counts } = auditBody([enbrel, { pageId: '11', title: 'Team lunch', findings: [] }], AT);
   assert.equal(counts.pages, 1);
   assert.equal(counts.checked, 2);
   assert.match(body, /storage numbers on <strong>1<\/strong> pages \(2 pages checked\)/);
+});
+
+// Mutant HD2: a space id with stray characters must still name the same space, and nothing else reaches the API.
+test('the space id is reduced to its digits', async () => {
+  const { h, m, calls } = setup(['10']);
+  m.set('page:10', { ...enbrel, spaceId: '42' });
+  const res = await h.ui.makeAudit({ payload: { spaceId: ' 42"' }, context: { accountId: 'acct-1' } });
+  assert.equal(res.counts.pages, 1);
+  assert.equal(JSON.parse(calls.find((c) => c.path === '/wiki/api/v2/pages?private=true').init.body).spaceId, '42');
 });

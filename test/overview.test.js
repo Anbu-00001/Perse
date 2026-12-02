@@ -33,3 +33,13 @@ test('counts come only from visible pages', () => {
   assert.equal(o.open[0].pageTitle, 'Seen');
   assert.deepEqual([o.waste, o.risk, o.current], [1, 0, 1]);
 });
+
+// Blind judge 5: the header said "28 out of date (15 waste, 10 patient risk)"; too-warm numbers were missing from risk.
+test('the overview counts waste, risk and other the way the byline does, and they add up', () => {
+  const o = overviewOf([{ pageId: '1', title: 'P', findings: [
+    { verdict: VERDICT.STALE, direction: 'stricter_than_label' },
+    { verdict: VERDICT.WARMER_THAN_LABEL },
+    { verdict: VERDICT.NOT_IN_LABEL },
+  ] }], new Set(['1']));
+  assert.deepEqual([o.open.length, o.waste, o.risk, o.other], [3, 1, 1, 1]);
+});

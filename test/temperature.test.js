@@ -115,3 +115,34 @@ test('too warm: the quote is a line about the page\'s own form, not the first wa
   const v = checkTemperature({ text: 'Apidra vial, opened: room temperature up to 86°F, 28 days' }, APIDRA);
   assert.match(v.quote, /vial/);
 });
+
+// Found by the critical-thinking judge (2026-12-02): Apidra's own storage table,
+// checked against Apidra's label, came out "too warm" because the vial cell also
+// gives the pump's 98.6 °F (for 48 hours), and the warmest limit in the row won.
+const APIDRA_TABLE = '<table><tbody><tr><th></th><th>Not in-use (unopened) Refrigerated (36°F-46°F [2°C-8°C])</th><th>Not in-use (unopened) Room Temperature (up to 77°F [25°C])</th><th>In-use (opened) (See temperature below)</th></tr>'
+  + '<tr><td>10 mL multiple-dose vial</td><td>Until expiration date</td><td>28 days</td><td>28 days. The in-use time for multiple-dose vial is either 28 days at room temperature up to 77°F (25°C) or 48 hours in insulin pump up to 98.6°F (37°C). Refrigerated or room temperature</td></tr>'
+  + '<tr><td>3 mL single-patient-use APIDRA SoloStar prefilled pen</td><td>Until expiration date</td><td>28 days</td><td>28 days, Room temperature (Do not refrigerate)</td></tr></tbody></table>';
+
+test("a limit belongs to its own day count: the pump's 98.6 °F does not make the vial's 28 days too warm", async () => {
+  const m = new Map();
+  const store = { get: async (k) => structuredClone(m.get(k)), set: async (k, v) => { m.set(k, structuredClone(v)); }, delete: async (k) => { m.delete(k); }, list: async (p) => [...m].filter(([k]) => k.startsWith(p)).map(([key, value]) => ({ key, value })) };
+  const fetch = async (url) => (url.includes('history.json')
+    ? { ok: true, status: 200, json: async () => ({ data: { history: [{ spl_version: APIDRA.version, published_date: 'pub' }] }, metadata: { total_pages: 1 } }) }
+    : { ok: true, status: 200, text: async () => fx('apidra-v28.xml') });
+  const catalog = buildCatalog([{ key: 'apidra', setId: APIDRA.setId, names: ['Apidra'] }]);
+  const rec = await checkPage({ pageId: '8', title: 'Apidra storage', spaceId: 's', version: 1, body: APIDRA_TABLE }, { catalog, labels: labelService({ store, fetch }), store });
+  assert.deepEqual(rec.findings.filter((f) => f.verdict === VERDICT.WARMER_THAN_LABEL).map((f) => f.excerpt), []);
+  assert.ok(rec.findings.length >= 4, 'the table is still read');
+});
+
+test('a limit in its own cell still applies to every number in the row', () => {
+  const text = 'Apidra SoloStar pen | Room temp: up to 86 F | Unopened at room temperature: 28 days | Opened: 28 days';
+  for (const at of [text.indexOf('28 days'), text.lastIndexOf('28 days')]) {
+    assert.equal(checkTemperature({ text, at }, APIDRA)?.page, '86°F (30°C)', `the 28 days at ${at}`);
+  }
+});
+
+test("in one sentence, a limit goes with the nearest day count: the pump's 98.6 °F is the 48 hours'", () => {
+  const text = 'Apidra vial: either 28 days at room temperature up to 77°F (25°C) or 48 hours in insulin pump up to 98.6°F (37°C).';
+  assert.equal(checkTemperature({ text, at: text.indexOf('28 days') }, APIDRA), null);
+});

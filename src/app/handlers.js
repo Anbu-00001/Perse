@@ -4,6 +4,7 @@
 
 import { bylineTitle } from './check.js';
 import { checkText, describe } from './rovo.js';
+import { answerStorage } from './answer.js';
 import { checkAsOf } from './asof.js';
 import { commentBody } from './comment.js';
 import { visibleTo, overviewOf } from './overview.js';
@@ -11,6 +12,7 @@ import { SAMPLE_TITLE, sampleBody } from './sample.js';
 import { VERDICT } from '../history/timeline.js';
 import { announce } from './notify.js';
 import { fixedBody } from '../page/fix.js';
+import { findClaims } from '../page/claims.js';
 import { labelName } from './labelname.js';
 import { auditBody, AUDIT_TITLE } from './audit.js';
 import { writeChart, CHART_TITLE, MAX_CHART_PRODUCTS } from './chart.js';
@@ -37,6 +39,7 @@ const FIXABLE = [VERDICT.STALE, VERDICT.NOT_IN_LABEL, VERDICT.RIGHT_FOR_ANOTHER_
 // How long a check holds its claim on announcing a number (longer than one check runs).
 const CLAIM_SECONDS = 300;
 export const ADMIN_ONLY = 'Only a Confluence administrator can change this.';
+export const EDITORS_ONLY = 'Only people who can edit this page can mark its numbers.';
 const JSON_HEADERS = { 'Content-Type': 'application/json', Accept: 'application/json' };
 // Forge sets the context; a caller cannot choose another page through it.
 export const contentId = (context) => (context?.extension?.content?.id ? String(context.extension.content.id) : null);
@@ -66,6 +69,15 @@ export function makeHandlers({ store, enqueue, asUser, asApp, readPage, pageHist
       return ((await res.json()).operations ?? []).some((o) => o.operation === 'administer' && o.targetType === 'application');
     } catch (e) { log(`admin check failed: ${e.message}`); return false; }
   };
+  // Marking a number "not a drug number" or "checked by hand" changes what every
+  // reader sees, so it needs the right to edit the page. Any failure counts as no.
+  const canEdit = async (pageId) => {
+    try {
+      const res = await asUser(`/wiki/api/v2/pages/${enc(pageId)}/operations`);
+      if (!res.ok) { log(`edit check on page ${pageId}: ${res.status}`); return false; }
+      return ((await res.json()).operations ?? []).some((o) => o.operation === 'update');
+    } catch (e) { log(`edit check failed: ${e.message}`); return false; }
+  };
   const adminOnly = (fn) => async (req = {}) => ((await isSiteAdmin()) ? fn(req) : { error: ADMIN_ONLY });
 
   const ui = {
@@ -92,6 +104,7 @@ export function makeHandlers({ store, enqueue, asUser, asApp, readPage, pageHist
       const who = { ...(record.dismissals ?? {}) };
       const reason = String(payload.reason ?? '').trim().slice(0, 200);
       if (!payload.undo && reason.length < 3) return { ok: false, error: 'Say why this is not a drug number.' };
+      if (!(await canEdit(pageId))) return { ok: false, error: EDITORS_ONLY };
       if (payload.undo) { ids.delete(payload.findingId); delete who[payload.findingId]; } else { ids.add(payload.findingId); who[payload.findingId] = { by: context?.accountId ?? null, at: iso(), reason }; }
       record.dismissed = [...ids];
       record.dismissals = who;
@@ -106,6 +119,7 @@ export function makeHandlers({ store, enqueue, asUser, asApp, readPage, pageHist
       const record = await store.get(`page:${pageId}`);
       const f = record?.findings?.find((x) => x.id === payload.findingId);
       if (!f || f.verdict !== VERDICT.NEEDS_MANUAL) return { ok: false, error: 'That number does not need a hand check.' };
+      if (!(await canEdit(pageId))) return { ok: false, error: EDITORS_ONLY };
       const res = { ...(record.resolutions ?? {}) };
       if (payload.undo) delete res[f.id];
       else {
@@ -136,13 +150,24 @@ export function makeHandlers({ store, enqueue, asUser, asApp, readPage, pageHist
       const f = record?.findings?.find((x) => x.id === payload.findingId);
       if (!f || !FIXABLE.includes(f.verdict) || !f.direction) return { error: 'Perse has no label number to put here.' };
       if (f.fixed) return { ok: true, already: true, from: f.fixed.from, to: f.fixed.to };
+      if (f.fixBlocked) return { error: f.fixBlocked };
       const res = await asUser(`/wiki/api/v2/pages/${enc(pageId)}?body-format=storage`);
       if (!res.ok) return { error: `Confluence returned ${res.status}. You may not be able to edit this page.` };
       const p = await res.json();
       const page = { title: p.title ?? '', body: p.body?.storage?.value ?? '' };
-      const out = fixedBody({ page, catalog: await catalog(), id: f.id, days: f.labelDays });
+      const cat = await catalog();
+      const out = fixedBody({ page, catalog: cat, id: f.id, days: f.labelDays });
       if (out.error) return { error: out.error };
-      const v = f.label?.version != null ? `FDA label version ${f.label.version}${f.label.effectiveDate ? ` (${f.label.effectiveDate})` : ''}` : 'the current FDA label';
+      // The gate again on the page as it is now: the changed sentence must check as right.
+      const changed = findClaims({ title: page.title, body: out.body }, cat).find((x) => x.index === out.index && x.days === f.labelDays);
+      if (!changed?.product?.setId || changed.product.setId !== f.product?.setId) return { error: 'Perse cannot place this number safely. Change it by hand.' };
+      try {
+        const t2 = await labels().verdict(changed, changed.product.setId);
+        if (t2.verdict !== VERDICT.CURRENT) return { error: `With ${f.labelDays} days in its place, this sentence would still not match the label (${t2.verdict.replace(/_/g, ' ')}). Change it by hand.` };
+      } catch (e) {
+        return { error: `The label could not be read just now (${String(e.message).slice(0, 80)}). The page was not changed.` };
+      }
+      const v = f.label?.version != null ? `FDA label version ${f.label.version}${(f.labelDate ?? f.label.effectiveDate) ? ` (${f.labelDate ?? f.label.effectiveDate})` : ''}` : 'the current FDA label';
       const message = `Perse: ${f.product?.name ?? 'storage number'} ${out.from} -> ${out.to}, per ${v} on DailyMed`.slice(0, 250);
       const put = await asUser(`/wiki/api/v2/pages/${enc(pageId)}`, { method: 'PUT', headers: JSON_HEADERS, body: JSON.stringify({ id: pageId, status: 'current', title: p.title, body: { representation: 'storage', value: out.body }, version: { number: (p.version?.number ?? 0) + 1, message } }) });
       log(`fix on page ${pageId}: ${put.status}`);
@@ -201,7 +226,7 @@ export function makeHandlers({ store, enqueue, asUser, asApp, readPage, pageHist
     // The storage audit page in one space, made as the person who clicked, from
     // the pages that person can open. The same page is updated each time, so its
     // history keeps every earlier audit.
-    async makeAudit({ payload }) {
+    async makeAudit({ payload, context }) {
       const spaceId = String(payload?.spaceId ?? '').replace(/\D/g, '');
       if (!spaceId) return { error: 'Pick a space.' };
       // The pages in that space the person can open. The audit page is made
@@ -213,7 +238,9 @@ export function makeHandlers({ store, enqueue, asUser, asApp, readPage, pageHist
       const { body, counts } = auditBody(open, iso());
       counts.left = inSpace.length - open.length;
       const message = `Perse audit: ${counts.numbers} storage numbers on ${counts.pages} pages checked against FDA labels`;
-      const known = await store.get(`audit:${spaceId}`);
+      // Each person's audit page is private to them, so each person has their own.
+      const key = `audit:${spaceId}:${String(context?.accountId ?? 'unknown').replace(/[^A-Za-z0-9:_-]/g, '')}`;
+      const known = await store.get(key);
       let res = null;
       if (known?.pageId) {
         const cur = await asUser(`/wiki/api/v2/pages/${enc(known.pageId)}`);
@@ -226,7 +253,7 @@ export function makeHandlers({ store, enqueue, asUser, asApp, readPage, pageHist
       log(`audit page in space ${spaceId}: ${res.status}`);
       if (!res.ok) return { error: `Confluence returned ${res.status}. You may not be able to add or edit pages in that space.` };
       const p = await res.json();
-      await store.set(`audit:${spaceId}`, { pageId: String(p.id ?? known?.pageId), at: iso() });
+      await store.set(key, { pageId: String(p.id ?? known?.pageId), at: iso() });
       return { ok: true, counts, title: p.title, url: p._links?.webui ? `${p._links.base ?? ''}${p._links.webui}` : null };
     },
 
@@ -303,6 +330,10 @@ export function makeHandlers({ store, enqueue, asUser, asApp, readPage, pageHist
     return checkText(payload?.text, { catalog: await catalog(), labels: labels() });
   }
 
+  async function rovoAnswerQuestion(payload) {
+    return answerStorage(payload?.question, { catalog: await catalog(), labels: labels(), at: iso() });
+  }
+
   async function rovoPageFindings(payload) {
     const pageId = String(payload?.pageId ?? payload?.context?.confluence?.contentId ?? '').replace(/\D/g, '');
     if (!pageId) return 'Tell me which page: its numeric page id.';
@@ -348,5 +379,5 @@ export function makeHandlers({ store, enqueue, asUser, asApp, readPage, pageHist
       unknown.length ? `Not known to Perse: ${unknown.join(', ')}.` : '', out.failed.length ? `DailyMed did not answer for: ${out.failed.join(', ')}.` : ''].filter(Boolean).join('\n');
   }
 
-  return { ui, afterCheck, rovoCheckText, rovoPageFindings, rovoWriteChart, visible, adminOnly, isSiteAdmin };
+  return { ui, afterCheck, rovoCheckText, rovoAnswerQuestion, rovoPageFindings, rovoWriteChart, visible, adminOnly, isSiteAdmin };
 }

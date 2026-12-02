@@ -1,0 +1,71 @@
+// P1a (crowd check, 2026-12-02): a page that names only "adalimumab" or
+// "ustekinumab" is told which products its number is right for and which it
+// is wrong for, and is never called a patient risk.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { buildCatalog, findProducts } from '../src/products/catalog.js';
+import { checkPage, MAX_CANDIDATES } from '../src/app/check.js';
+import { VERDICT, DIRECTION } from '../src/history/timeline.js';
+import { stateOf } from '../src/frontend/summary.js';
+import defaultCatalog from '../src/products/default-catalog.json' with { type: 'json' };
+
+const real = buildCatalog(defaultCatalog);
+const store = () => { const m = new Map(); return { get: async (k) => m.get(k), set: async (k, v) => { m.set(k, v); }, delete: async (k) => { m.delete(k); } }; };
+// Room-temperature days on each product's current label (openFDA and DailyMed, read 2026-12-02).
+const DAYS = { Humira: 14, AMJEVITA: 14, Cyltezo: 14, Hadlima: 14, YUSIMRY: 14, 'adalimumab-fkjp': 14, Idacio: 28, ABRILADA: 30, Simlandi: 30, Yuflyma: 31 };
+const bySet = new Map(defaultCatalog.map((e) => [e.setId, e.names[0]]));
+const labels = (calls = []) => ({
+  verdict: async (c, setId, opts) => {
+    calls.push({ setId, opts });
+    const name = bySet.get(setId);
+    if (name === 'HYRIMOZ') return { verdict: VERDICT.NEEDS_MANUAL, current: { label: { version: 14 } } };
+    const d = DAYS[name];
+    return d === c.days
+      ? { verdict: VERDICT.CURRENT, current: { label: { version: 1 } } }
+      : { verdict: VERDICT.NOT_IN_LABEL, labelDays: d, direction: c.days > d ? DIRECTION.LOOSER : DIRECTION.STRICTER, current: { label: { version: 1 } } };
+  },
+});
+const page = (body) => ({ pageId: 'P', title: 'Patient support answers', body });
+
+test('the catalog holds both families, and a suffix name is its own product', () => {
+  const ada = findProducts(real, 'adalimumab pen');
+  assert.equal(ada[0].setId, null);
+  assert.equal(ada[0].candidates.length, 11);
+  assert.equal(findProducts(real, 'ustekinumab syringe')[0].candidates.length, 9);
+  assert.equal(findProducts(real, 'adalimumab-ryvk pen')[0].setId, defaultCatalog.find((e) => e.key === 'simlandi').setId);
+  assert.equal(findProducts(real, 'adalimumab-fkjp pen')[0].setId, defaultCatalog.find((e) => e.key === 'adalimumab-fkjp').setId);
+  assert.ok(11 <= MAX_CANDIDATES && 9 <= MAX_CANDIDATES);
+});
+
+test('"adalimumab pen: 30 days" says which products 30 is right and wrong for, and is not a risk', async () => {
+  const calls = [];
+  const rec = await checkPage(page('<p>Adalimumab pen: may be kept at room temperature for up to 30 days.</p>'), { catalog: real, labels: labels(calls), store: store() });
+  const [f] = rec.findings;
+  assert.equal(f.verdict, VERDICT.NEEDS_MANUAL);
+  assert.equal(f.code, 'PRODUCT_AMBIGUOUS');
+  assert.equal(f.direction, null);
+  assert.notEqual(stateOf(f), 'risk');
+  assert.match(f.message, /right for ABRILADA, Simlandi/);
+  assert.match(f.message, /wrong for adalimumab-fkjp, AMJEVITA, Cyltezo, Hadlima, Humira, YUSIMRY \(label: 14 days\); Idacio \(label: 28 days\); Yuflyma \(label: 31 days\)/);
+  assert.match(f.message, /not settled for HYRIMOZ/);
+  assert.deepEqual(f.family.right, ['ABRILADA', 'Simlandi']);
+  assert.equal(calls.length, 11, 'every product is checked');
+  assert.ok(calls.every((x) => x.opts?.currentOnly === true), 'no history walk for a product the page did not name');
+});
+
+test('a number wrong for every product is flagged, with each label\'s number', async () => {
+  const rec = await checkPage(page('<p>Adalimumab pen: room temperature for up to 60 days.</p>'), { catalog: real, labels: { verdict: async (c, setId) => ({ verdict: VERDICT.NOT_IN_LABEL, labelDays: DAYS[bySet.get(setId)] ?? 21, current: { label: { version: 1 } } }) }, store: store() });
+  const [f] = rec.findings;
+  assert.equal(f.code, 'WRONG_FOR_EVERY_LABEL');
+  assert.match(f.message, /\(label: 28 days\)/);
+});
+
+test('past the limit, unchecked products keep it from being called current', async () => {
+  const many = Array.from({ length: MAX_CANDIDATES + 2 }, (_, i) => ({ key: `p${i}`, setId: `S${i}`, names: [`Brand${i}x`], generics: ['testumab'] }));
+  const cat = buildCatalog(many);
+  const calls = [];
+  const rec = await checkPage(page('<p>Testumab pen: room temperature for up to 30 days.</p>'), { catalog: cat, labels: { verdict: async (c, s) => { calls.push(s); return { verdict: VERDICT.CURRENT, current: { label: { version: 1 } } }; } }, store: store() });
+  assert.equal(calls.length, MAX_CANDIDATES);
+  assert.equal(rec.findings[0].verdict, VERDICT.NEEDS_MANUAL);
+  assert.match(rec.findings[0].message, /2 more products carry this name and were not checked/);
+});

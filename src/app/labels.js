@@ -98,15 +98,15 @@ export function labelService({ store, fetch, now = () => Date.now() }) {
    * that matched is older than every version read that did not, so the last
    * match and the next version read form a true window.
    */
-  async function verdict(claim, setId) {
-    const out = await verdictOn(claim, setId);
+  async function verdict(claim, setId, opts = {}) {
+    const out = await verdictOn(claim, setId, opts);
     const cur = memo.get(`label:${setId}`);
     if (!cur?.stale) return out;
     const day = new Date(cur.stale.readAt).toISOString().slice(0, 10);
     return { ...out, labelStale: cur.stale, message: `${out.message} DailyMed could not be read just now, so this used Perse's copy of the label read on ${day}. ${RETRY_NOTE}` };
   }
 
-  async function verdictOn(claim, setId) {
+  async function verdictOn(claim, setId, { currentOnly = false } = {}) {
     const cur = await current(setId);
     const toVersion = (r) => ({ version: r.version ?? r.label.version, effectiveDate: r.label.effectiveDate, publishedDate: r.publishedDate ?? undefined, label: r.label });
     const today = resolveClaim(claim, cur.label);
@@ -117,7 +117,9 @@ export function labelService({ store, fetch, now = () => Date.now() }) {
       if (temperature) return { ...t, verdict: VERDICT.WARMER_THAN_LABEL, direction: DIRECTION.LOOSER, temperature, message: temperature.message, versionsRead: 1 };
       return { ...t, versionsRead: 1 };
     }
-    if (today.status === STATUS.NEEDS_MANUAL && !formGone) {
+    // One of several products a generic name could mean: today's label is
+    // enough to say right or wrong; dating the change is for a named product.
+    if ((today.status === STATUS.NEEDS_MANUAL && !formGone) || currentOnly) {
       return { ...traceClaim(claim, [toVersion(cur)]), versionsRead: 1 };
     }
     const held = [toVersion(cur)];

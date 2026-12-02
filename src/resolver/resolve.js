@@ -6,6 +6,7 @@
 import { findDurations, sameDays, showDays } from './durations.js';
 import { findForms, compatible, describeForm, formKey } from './forms.js';
 import { detectCondition, fillCondition, conditionFits, describeCondition } from './conditions.js';
+import { findStrengths } from './strengths.js';
 
 export const STATUS = {
   CURRENT: 'current',
@@ -60,6 +61,32 @@ function pageCondition(text, at) {
   return lend(text);
 }
 
+/** Strengths named nearest the number: its clause, then its cell, then the cell before, then the whole text. */
+function pageStrengths(text, at) {
+  const segs = segmentsOf(text);
+  const i = Math.max(0, segs.findIndex(([a, b]) => at >= a && at <= b));
+  const seg = text.slice(...segs[i]);
+  const own = findStrengths(seg);
+  if (own.length) return own;
+  const prev = i > 0 ? findStrengths(text.slice(...segs[i - 1])) : [];
+  return prev.length ? prev : findStrengths(text);
+}
+
+/**
+ * Of the lines for a form, the ones for the strength the page names. Lines
+ * naming that strength beat lines naming none; a strength no line names
+ * leaves the lines as they were (a person then decides).
+ */
+function forStrength(lines, strengths) {
+  if (!strengths.length) return lines;
+  const named = lines.filter((l) => (l.strengths ?? []).some((x) => strengths.includes(x)));
+  if (named.length) return named;
+  const plain = lines.filter((l) => !(l.strengths ?? []).length);
+  return plain.length ? plain : lines;
+}
+
+const strengthNote = (l) => ((l.strengths ?? []).length ? ` ${l.strengths.join(', ')}` : '');
+
 /** Forms named nearest the number: its clause, then its cell, then the whole text. */
 function pageForms(text, at) {
   const segs = segmentsOf(text);
@@ -103,7 +130,7 @@ function linesFor(form, cond, label) {
   return fit.filter((l) => l.forms.length === 0);
 }
 
-const lineView = (l) => ({ id: l.id, section: l.section, quote: l.quote, values: l.values, condition: l.condition, forms: l.forms.map(describeForm) });
+const lineView = (l) => ({ id: l.id, section: l.section, quote: l.quote, values: l.values, condition: l.condition, forms: l.forms.map(describeForm), strengths: l.strengths ?? [] });
 
 /**
  * @param {{text:string, days:number, at?:number}} claim  the page text, the number (in days) and where it sits
@@ -148,15 +175,16 @@ export function resolveClaim(claim, label) {
   }
 
   const cond = pageCondition(text, at);
+  const strengths = pageStrengths(text, at);
   // One target per distinct form the page names; none named means "whichever form", resolved together.
   const targets = forms.length
     ? [...new Map(forms.map((f) => [formKey(f), f])).values()]
     : [null];
 
   const perForm = targets.map((form) => {
-    const lines = linesFor(form, cond, label);
+    const lines = forStrength(linesFor(form, cond, label), strengths);
     const values = [...new Set(lines.flatMap((l) => l.values))];
-    const name = form ? describeForm(form) : 'any form';
+    const name = `${form ? describeForm(form) : 'any form'}${strengths.length ? ` ${strengths.join(', ')}` : ''}`;
     if (lines.length === 0) {
       return { form: name, status: STATUS.NEEDS_MANUAL, code: 'NO_LINE', lines: [] };
     }
@@ -181,7 +209,7 @@ export function resolveClaim(claim, label) {
     // only elsewhere: the number belongs to another condition (opened, unopened ...).
     const otherKind = other ? (sameCondition ? 'form' : 'condition') : null;
     mismatches.forEach((r) => reasons.push(`${r.form}: the label says ${showDays(r.value)}, the page says ${showDays(days)}.`));
-    if (other) reasons.push(`${showDays(days)} is what the label gives for another line: "${other.quote}"`);
+    if (other) reasons.push(`${showDays(days)} is what the label gives for another line${strengthNote(other) ? ` (${strengthNote(other).trim()})` : ''}: "${other.quote}"`);
     return {
       ...base,
       status: STATUS.MISMATCH,
@@ -197,7 +225,7 @@ export function resolveClaim(claim, label) {
   if (unclear.length) {
     const u = unclear[0];
     const options = u.lines
-      .map((l) => `${l.forms.join(', ') || 'all forms'} (${describeCondition(l.condition)}): ${l.values.map(showDays).join(' / ')}`)
+      .map((l) => `${l.forms.join(', ') || 'all forms'}${strengthNote(l)} (${describeCondition(l.condition)}): ${l.values.map(showDays).join(' / ')}`)
       .filter((v, i, a) => a.indexOf(v) === i);
     const message =
       u.code === 'NO_LINE'
@@ -206,7 +234,9 @@ export function resolveClaim(claim, label) {
           ? `The label gives more than one number here (${describeCondition(cond)}), and the page does not say which one it means: ${options.join('; ')}.`
           : u.code === 'FORM_UNCLEAR'
           ? `The page does not say which form it means, and the label gives different numbers: ${options.join('; ')}.`
-          : `The page does not say enough about the condition for ${u.form}, and the label gives different numbers: ${options.join('; ')}.`;
+          : !strengths.length && new Set(u.lines.map((l) => l.strengths.join(','))).size > 1
+            ? `The page does not say which strength it means for ${u.form}, and the label gives different numbers: ${options.join('; ')}.`
+            : `The page does not say enough about the condition for ${u.form}, and the label gives different numbers: ${options.join('; ')}.`;
     return { ...base, status: STATUS.NEEDS_MANUAL, code: u.code, message, condition: describeCondition(cond), forms: perForm, candidates: u.lines };
   }
 

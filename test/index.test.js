@@ -103,6 +103,8 @@ test('the byline title, the UI resolver and the Rovo action are wired to the sam
   const got = await idx.uiResolver.getPage({ context: { extension: { content: { id: 10 } } } });
   assert.equal(got.record.findings[0].verdict, 'stale');
   const said = await idx.rovoCheckText({ text: 'Enbrel prefilled syringe: room temperature up to 14 days.' });
+  assert.match(await idx.rovoAnswerQuestion({ question: 'How long can an Enbrel prefilled syringe stay at room temperature?' }), /The label says/);
+  assert.match(await idx.rovoAnswerQuestion({ question: 'How long does an opened pen last?' }), /could not tell which medicine/);
   assert.match(said, /OUT OF DATE/);
   assert.match(said, /version 198/);
 });
@@ -117,6 +119,7 @@ test('site-wide controls refuse anyone Confluence does not call an administrator
     assert.match((await idx.uiResolver.setNotify({ payload: { on: false }, ...ctx })).error, /administrator/);
     assert.match((await idx.uiResolver.checkSite(ctx)).error, /administrator/);
     assert.match((await idx.uiResolver.addProduct({ payload: { setId: ENBREL }, ...ctx })).error, /administrator/);
+    assert.match((await idx.uiResolver.searchProducts({ payload: { name: 'Humira' }, ...ctx })).error, /administrator/);
     assert.match((await idx.uiResolver.removeProduct({ payload: { setId: ENBREL }, ...ctx })).error, /administrator/);
   }
   assert.deepEqual(kv.get('settings:notify'), before, 'the setting did not change');

@@ -1,6 +1,6 @@
 # A chart publisher confirms a catch, 2026-12-01
 
-**Who:** Beverly Thomassian, RN, MPH, CDCES, BC-ADM, President and Founder of Diabetes Ed Services, which publishes an insulin storage chart (2025 edition). She is named here with her permission: "Yes, you can use my name in your competition."
+**Who:** Beverly Thomassian, RN, MPH, CDCES, BC-ADM, President and Founder of Diabetes Ed Services, which publishes an insulin storage chart (the 2025 edition, and the current 4/2026 edition, which on 2026-12-01 still printed "room temp up to 86 F" over Apidra; to re-check on 2026-12-04). She is named here with her permission: "Yes, you can use my name in your competition."
 
 **What Perse flagged:** the chart's column for opened insulin is headed "stored at room temp up to 86 F", and it covers Apidra. Apidra's FDA label (DailyMed, version 28, set id e7af6a7a-8046-4fb4-9979-4ec4230b23aa) says up to 77°F (25°C) for vials and pens, 28 days. Perse's verdict is "too warm for the label": patient risk, not waste.
 

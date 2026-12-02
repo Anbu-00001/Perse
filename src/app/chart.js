@@ -52,6 +52,12 @@ const NO_STORE = { get: async () => null, set: async () => {}, delete: async () 
 // One click runs inside a UI call (about 25 s): a few labels at a time.
 export const MAX_CHART_PRODUCTS = 6;
 
+/** Does Perse's own check of this one row say it matches the label of `setId`? */
+export async function rowMatchesLabel(r, setId, { catalog, labels, at }) {
+  const rec = await checkPage({ pageId: 'perse-chart-self-check', title: '', body: checkRow(r) }, { catalog, labels, store: NO_STORE, now: () => Date.parse(at) });
+  return rec.findings.length > 0 && rec.findings.every((f) => f.verdict === 'current' && f.product?.setId === setId);
+}
+
 /**
  * Rows for the chosen products from their current labels, each one kept only
  * if Perse's own check of that row says it matches the label.
@@ -65,9 +71,7 @@ export async function writeChart(products, { catalog, labels, at, max = MAX_CHAR
     let label;
     try { label = (await labels.current(p.setId)).label; } catch { failed.push(p.name); continue; }
     for (const r of chartRows(label, p.name)) {
-      const rec = await checkPage({ pageId: 'perse-chart-self-check', title: '', body: checkRow(r) }, { catalog, labels, store: NO_STORE, now: () => Date.parse(at) });
-      const ok = rec.findings.length > 0 && rec.findings.every((f) => f.verdict === 'current' && f.product?.setId === p.setId);
-      (ok ? rows : left).push(r);
+      (await rowMatchesLabel(r, p.setId, { catalog, labels, at }) ? rows : left).push(r);
     }
   }
   return { rows, left, failed, body: chartBody(rows, { at, left }) };

@@ -1,6 +1,7 @@
 // The site overview, limited to the pages the viewing person can open.
 
 import { VERDICT } from '../history/timeline.js';
+import { stateOf } from '../frontend/summary.js';
 
 const OPEN = [VERDICT.STALE, VERDICT.NOT_IN_LABEL, VERDICT.RIGHT_FOR_ANOTHER_LINE, VERDICT.WARMER_THAN_LABEL];
 const BATCH = 200;
@@ -32,7 +33,10 @@ export function overviewOf(records, canSee) {
     pages: pages.length,
     numbers: rows.filter((r) => r.verdict !== 'dismissed').length,
     open,
-    manual: rows.filter((r) => r.verdict === VERDICT.NEEDS_MANUAL && !r.resolved),
+    // Numbers that name no product Perse knows are counted, not listed: each
+    // page's byline lists its own under one line.
+    manual: rows.filter((r) => r.verdict === VERDICT.NEEDS_MANUAL && !r.resolved && r.code !== 'PRODUCT_UNKNOWN'),
+    unnamed: rows.filter((r) => r.verdict === VERDICT.NEEDS_MANUAL && !r.resolved && r.code === 'PRODUCT_UNKNOWN').length,
     checkedByHand: rows.filter((r) => r.resolved).length,
     // Every "not a drug number" mark, with who and why, so a silenced flag can be reviewed.
     dismissed: pages.flatMap((p) => (p.dismissed ?? []).map((id) => {
@@ -41,7 +45,10 @@ export function overviewOf(records, canSee) {
       return { pageId: p.pageId, pageTitle: p.title, id, raw: f?.raw ?? null, product: f?.product ?? null, by: d.by ?? null, at: d.at ?? null, reason: d.reason ?? null };
     })),
     current: rows.filter((r) => r.verdict === VERDICT.CURRENT).length,
-    waste: open.filter((r) => r.direction === 'stricter_than_label').length,
-    risk: open.filter((r) => r.direction === 'looser_than_label').length,
+    beyond: rows.filter((r) => r.verdict === VERDICT.BEYOND_LABEL).length,
+    // The same four states the byline shows, so the two screens agree.
+    waste: open.filter((r) => stateOf(r) === 'waste').length,
+    risk: open.filter((r) => stateOf(r) === 'risk').length,
+    other: open.filter((r) => !['waste', 'risk'].includes(stateOf(r))).length,
   };
 }

@@ -11,6 +11,7 @@ const SAY = {
   [VERDICT.RIGHT_FOR_ANOTHER_LINE]: 'right for another form, not the one named',
   right_for_another_condition: 'right for another condition (for example opened instead of unopened), not the one named',
   [VERDICT.WARMER_THAN_LABEL]: 'TOO WARM: the days match but the temperature is above the label limit',
+  [VERDICT.BEYOND_LABEL]: 'BEYOND THE LABEL, AS THE PAGE ITSELF SAYS: not called wrong; the label\'s number is given beside it',
   [VERDICT.NEEDS_MANUAL]: 'needs manual verification (Perse will not guess)',
   dismissed: 'marked by a person as not a drug number',
 };

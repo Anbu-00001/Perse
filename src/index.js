@@ -192,7 +192,8 @@ resolver.define('checkSite', handlers.adminOnly(async () => {
   return { spaces: n };
 }));
 
-resolver.define('searchProducts', async ({ payload }) => searchProducts(payload?.name, { fetch }));
+// A typed name goes to DailyMed, so only those who can add a product may search.
+resolver.define('searchProducts', handlers.adminOnly(async ({ payload }) => searchProducts(payload?.name, { fetch })));
 resolver.define('addProduct', handlers.adminOnly(async ({ payload, context }) => addProduct(payload?.setId, { store, fetch, by: context?.accountId, known: defaultCatalog })));
 resolver.define('removeProduct', handlers.adminOnly(async ({ payload, context }) => removeProduct(payload?.setId, { store, by: context?.accountId })));
 resolver.define('listProducts', async () => listProducts({ store }));
@@ -213,6 +214,11 @@ export async function bylineProps(payload) {
 export async function rovoCheckText(payload) {
   console.log('rovo check-text');
   return handlers.rovoCheckText(payload);
+}
+
+export async function rovoAnswerQuestion(payload) {
+  console.log('rovo answer-question');
+  return handlers.rovoAnswerQuestion(payload);
 }
 
 export async function rovoPageFindings(payload) {

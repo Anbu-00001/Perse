@@ -1,5 +1,26 @@
 [
  {
+  "key": "abrilada",
+  "setId": "5ef1c7cf-466f-495e-8d13-82e2ddfa7a4f",
+  "names": [
+   "ABRILADA",
+   "adalimumab-afzb"
+  ],
+  "generics": [
+   "adalimumab"
+  ]
+ },
+ {
+  "key": "adalimumab-fkjp",
+  "setId": "5cde907d-6747-0e62-db25-1718ee717fe7",
+  "names": [
+   "adalimumab-fkjp"
+  ],
+  "generics": [
+   "adalimumab"
+  ]
+ },
+ {
   "key": "admelog",
   "setId": "0691def8-4a7b-4de3-866f-a280989f47f1",
   "names": [
@@ -7,6 +28,17 @@
   ],
   "generics": [
    "insulin lispro"
+  ]
+ },
+ {
+  "key": "amjevita",
+  "setId": "9c44bd5b-4464-40a4-8933-8680950f00f2",
+  "names": [
+   "AMJEVITA",
+   "adalimumab-atto"
+  ],
+  "generics": [
+   "adalimumab"
   ]
  },
  {
@@ -40,6 +72,17 @@
   ],
   "generics": [
    "exenatide"
+  ]
+ },
+ {
+  "key": "cyltezo",
+  "setId": "115ea79b-7209-7f19-b35d-36ec0828fbf5",
+  "names": [
+   "Cyltezo",
+   "adalimumab-adbm"
+  ],
+  "generics": [
+   "adalimumab"
   ]
  },
  {
@@ -91,6 +134,17 @@
   ],
   "generics": [
    "teriparatide"
+  ]
+ },
+ {
+  "key": "hadlima",
+  "setId": "4774a951-3ce8-43b6-80b1-e6b23752aae6",
+  "names": [
+   "Hadlima",
+   "adalimumab-bwwd"
+  ],
+  "generics": [
+   "adalimumab"
   ]
  },
  {
@@ -178,6 +232,39 @@
   ],
   "generics": [
    "insulin human"
+  ]
+ },
+ {
+  "key": "hyrimoz",
+  "setId": "1ac7d061-3380-468c-b077-c05f8dfbc829",
+  "names": [
+   "HYRIMOZ",
+   "adalimumab-adaz"
+  ],
+  "generics": [
+   "adalimumab"
+  ]
+ },
+ {
+  "key": "idacio",
+  "setId": "43de75ac-1a37-4609-9edd-68bda2448a47",
+  "names": [
+   "Idacio",
+   "adalimumab-aacf"
+  ],
+  "generics": [
+   "adalimumab"
+  ]
+ },
+ {
+  "key": "imuldosa",
+  "setId": "2539a6cf-0fe5-1565-e063-6294a90a3618",
+  "names": [
+   "IMULDOSA",
+   "ustekinumab-srlf"
+  ],
+  "generics": [
+   "ustekinumab"
   ]
  },
  {
@@ -307,6 +394,17 @@
   ]
  },
  {
+  "key": "otulfi",
+  "setId": "853130e5-7406-4fd6-8138-ff2179195927",
+  "names": [
+   "Otulfi",
+   "ustekinumab-aauz"
+  ],
+  "generics": [
+   "ustekinumab"
+  ]
+ },
+ {
   "key": "ozempic",
   "setId": "adec4fd2-6858-4c99-91d4-531f5f2a2d79",
   "names": [
@@ -337,6 +435,17 @@
   ]
  },
  {
+  "key": "pyzchiva",
+  "setId": "e8a14922-7902-4d9f-8ba5-d91dccffed29",
+  "names": [
+   "PYZCHIVA",
+   "ustekinumab-ttwe"
+  ],
+  "generics": [
+   "ustekinumab"
+  ]
+ },
+ {
   "key": "rezvoglar",
   "setId": "f6af8706-2058-4fe1-99c8-43684c20bfa2",
   "names": [
@@ -358,6 +467,17 @@
   ]
  },
  {
+  "key": "selarsdi",
+  "setId": "87f75b59-e48b-47c7-a4c0-5fe5965660e7",
+  "names": [
+   "Selarsdi",
+   "ustekinumab-aekn"
+  ],
+  "generics": [
+   "ustekinumab"
+  ]
+ },
+ {
   "key": "semglee",
   "setId": "8cf5544f-87d6-468b-f6ae-898b1fdb5d80",
   "names": [
@@ -365,6 +485,17 @@
   ],
   "generics": [
    "insulin glargine-yfgn"
+  ]
+ },
+ {
+  "key": "simlandi",
+  "setId": "12f609c9-2088-bb05-e063-6394a90a9ecc",
+  "names": [
+   "Simlandi",
+   "adalimumab-ryvk"
+  ],
+  "generics": [
+   "adalimumab"
   ]
  },
  {
@@ -376,6 +507,38 @@
   ],
   "generics": [
    "insulin glargine and lixisenatide"
+  ]
+ },
+ {
+  "key": "starjemza",
+  "setId": "8b72aa27-82cc-4c1b-be43-8b50e5e3d737",
+  "names": [
+   "Starjemza",
+   "ustekinumab-hmny"
+  ],
+  "generics": [
+   "ustekinumab"
+  ]
+ },
+ {
+  "key": "stelara",
+  "setId": "c77a9664-e3bb-4023-b400-127aa53bca2b",
+  "names": [
+   "STELARA"
+  ],
+  "generics": [
+   "ustekinumab"
+  ]
+ },
+ {
+  "key": "steqeyma",
+  "setId": "66085e17-e3f2-4196-8c81-87448e804b0c",
+  "names": [
+   "STEQEYMA",
+   "ustekinumab-stba"
+  ],
+  "generics": [
+   "ustekinumab"
   ]
  },
  {
@@ -442,6 +605,17 @@
   ]
  },
  {
+  "key": "wezlana",
+  "setId": "a6c23978-09f0-4796-88f7-d0ce7e3ed04e",
+  "names": [
+   "WEZLANA",
+   "ustekinumab-auub"
+  ],
+  "generics": [
+   "ustekinumab"
+  ]
+ },
+ {
   "key": "xalatan",
   "setId": "a98595b3-9f47-48e0-b18d-550a2095f264",
   "names": [
@@ -470,6 +644,39 @@
   ],
   "generics": [
    "insulin degludec and liraglutide"
+  ]
+ },
+ {
+  "key": "yesintek",
+  "setId": "12a75613-ee33-d30a-215b-2a51cfa19b00",
+  "names": [
+   "YESINTEK",
+   "ustekinumab-kfce"
+  ],
+  "generics": [
+   "ustekinumab"
+  ]
+ },
+ {
+  "key": "yuflyma",
+  "setId": "526d626f-8c9f-496c-b838-00a73bb36383",
+  "names": [
+   "Yuflyma",
+   "adalimumab-aaty"
+  ],
+  "generics": [
+   "adalimumab"
+  ]
+ },
+ {
+  "key": "yusimry",
+  "setId": "4cab600d-6950-409f-a6d8-d447da22cd95",
+  "names": [
+   "YUSIMRY",
+   "adalimumab-aqvh"
+  ],
+  "generics": [
+   "adalimumab"
   ]
  },
  {

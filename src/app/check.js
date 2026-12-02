@@ -13,6 +13,50 @@ export { findingId } from './ids.js';
 import { findingId } from './ids.js';
 import { whenWritten, writtenStory } from './written.js';
 import { RETRY_NOTE } from './retry.js';
+import { showDays } from '../resolver/durations.js';
+
+const FIX_VERDICTS = [VERDICT.STALE, VERDICT.NOT_IN_LABEL, VERDICT.RIGHT_FOR_ANOTHER_LINE];
+const PLAIN_DAYS = /^\d{1,3}(\s|-)?days?$/i;
+
+/**
+ * The page says this number is not from the label ("data on file", "not in
+ * the US Prescribing Information"). A number the label disagrees with is then
+ * reported beside the label's own, not called wrong, and no fix is offered.
+ */
+export function beyondLabel(c, t) {
+  const disagrees = [VERDICT.STALE, VERDICT.NOT_IN_LABEL, VERDICT.RIGHT_FOR_ANOTHER_LINE, VERDICT.WARMER_THAN_LABEL].includes(t.verdict);
+  if (!c.statedBeyond || !disagrees) return t;
+  const label = t.current?.label?.version != null ? ` (label version ${t.current.label.version})` : '';
+  const says = Number.isInteger(t.labelDays) ? `The label says ${showDays(t.labelDays)}${label}` : `The label gives a different number${label}`;
+  return {
+    ...t,
+    verdict: VERDICT.BEYOND_LABEL,
+    direction: null,
+    labelVerdict: t.verdict,
+    message: `The page says this is not from the label ("${c.statedBeyond}"), so Perse shows the label beside it and does not call it wrong. ${says}.`,
+  };
+}
+
+/**
+ * The fix gate: Perse offers "Use the label's N days" only when the sentence,
+ * with N in its place, checks as right. "Up to 30°C (86°F) for up to 7 days"
+ * with the label's 30 days put in would allow 30 days at 86°F, warmer than
+ * the label. Returns null when the fix holds, else why it is not offered.
+ */
+export async function fixGate(c, t, labels) {
+  if (!FIX_VERDICTS.includes(t.verdict) || !t.direction || !Number.isInteger(t.labelDays) || !PLAIN_DAYS.test(c.raw)) return null;
+  const raw = c.raw.replace(/^\d+/, String(t.labelDays));
+  // The resolver reads the day count at the number's place, so the claim with the
+  // label's days is the changed sentence as the label check sees it.
+  const after = { ...c, raw, days: t.labelDays };
+  try {
+    const t2 = await labels.verdict(after, c.product.setId);
+    if (t2.verdict === VERDICT.CURRENT) return null;
+    return `With ${t.labelDays} days in its place, this sentence would still not match the label (${t2.verdict.replace(/_/g, ' ')}), so Perse does not offer to change it. Change it by hand.`;
+  } catch {
+    return 'Perse could not check the changed sentence, so it does not offer to change it. Change it by hand.';
+  }
+}
 
 export const MAX_STORED = 120;
 // Bytes of findings per stored page record; Forge allows 240 KiB per value, and the rest of the record needs room.
@@ -51,7 +95,9 @@ export async function checkPage(page, { catalog, labels, store, now = () => Date
     }
     products.add(c.product.setId);
     try {
-      const t = await labels.verdict(c, c.product.setId);
+      const t0 = await labels.verdict(c, c.product.setId);
+      const t = beyondLabel(c, t0);
+      const fixBlocked = await fixGate(c, t, labels);
       findings.push({
         ...base,
         verdict: t.verdict,
@@ -62,6 +108,8 @@ export async function checkPage(page, { catalog, labels, store, now = () => Date
         since: t.since ?? null,
         ...(versionStrip(t) ? { strip: versionStrip(t) } : {}),
         label: t.current?.label ?? null,
+        // The date DailyMed published the current version, as the byline shows it.
+        labelDate: t.history?.at(-1)?.date ?? null,
         quotes: (t.current?.forms ?? []).flatMap((f) => f.lines.map((l) => l.quote)).slice(0, 4),
         otherLine: t.otherLine?.quote ?? t.current?.otherLine?.quote ?? null,
         ...((t.otherLine ?? t.current?.otherLine)?.kind ? { otherKind: (t.otherLine ?? t.current?.otherLine).kind } : {}),
@@ -69,6 +117,8 @@ export async function checkPage(page, { catalog, labels, store, now = () => Date
         ...(t.versionsFailed ? { versionsFailed: t.versionsFailed } : {}),
         ...(t.labelStale ? { labelStale: t.labelStale } : {}),
         temperature: t.temperature ?? null,
+        ...(t.labelVerdict ? { labelVerdict: t.labelVerdict, statedBeyond: c.statedBeyond } : {}),
+        ...(fixBlocked ? { fixBlocked } : {}),
       });
     } catch (e) {
       findings.push({ ...base, verdict: VERDICT.NEEDS_MANUAL, code: 'LABEL_UNAVAILABLE', message: `The label could not be read just now (${String(e.message).slice(0, 120)}). ${RETRY_NOTE}` });
@@ -133,6 +183,7 @@ export async function checkPage(page, { catalog, labels, store, now = () => Date
     findings: kept,
     notShown: findings.length - kept.length,
     counts,
+    unknownProducts: findings.filter((f) => f.code === 'PRODUCT_UNKNOWN' && !f.resolved).length,
     dismissed: [...dismissed],
     dismissals: Object.fromEntries(Object.entries(previous?.dismissals ?? {}).filter(([k]) => dismissed.has(k))),
     resolutions,
@@ -154,46 +205,72 @@ export async function checkPage(page, { catalog, labels, store, now = () => Date
   return record;
 }
 
-// Most labels one generic name is checked against.
-export const MAX_CANDIDATES = 6;
+// Most labels one generic name is checked against. Adalimumab has 11
+// products in the catalog, ustekinumab 9.
+export const MAX_CANDIDATES = 12;
+
+const listNames = (xs) => xs.map((x) => x.name).join(', ');
 
 /**
- * A generic name several labels carry ("insulin lispro"): check the number
- * against each. Current only if it is current for every one of them;
- * otherwise a person decides, with each label's answer listed.
+ * A generic name several labels carry ("adalimumab", "insulin lispro"):
+ * check the number against each product's label as it stands today. Current
+ * only if it is current for every one; wrong if wrong for every one;
+ * otherwise a person decides, told which products the number is right for
+ * and which it is wrong for. A number right for some products is never
+ * called a patient risk, because the page has not said which one it means.
  */
 async function anyOf(c, base, labels, products) {
   const cands = c.product.candidates.slice(0, MAX_CANDIDATES);
+  const left = c.product.candidates.length - cands.length;
   const answers = [];
   for (const k of cands) {
     try {
-      const t = await labels.verdict({ ...c, text: `${k.name} | ${c.text}`, at: c.at + k.name.length + 3 }, k.setId);
+      const t = await labels.verdict({ ...c, text: `${k.name} | ${c.text}`, at: c.at + k.name.length + 3 }, k.setId, { currentOnly: true });
       products.add(k.setId);
-      answers.push({ ...k, verdict: t.verdict, version: t.current?.label?.version ?? null });
+      answers.push({ ...k, verdict: t.verdict, labelDays: Number.isFinite(t.labelDays) ? t.labelDays : null, version: t.current?.label?.version ?? null });
     } catch {
-      answers.push({ ...k, verdict: 'unavailable', version: null });
+      answers.push({ ...k, verdict: 'unavailable', labelDays: null, version: null });
     }
   }
   const labelsUsed = answers.filter((a) => a.version != null).map((a) => ({ setId: a.setId, version: a.version }));
-  const list = answers.map((a) => `${a.name}: ${a.verdict.replace(/_/g, ' ')}`).join('; ');
-  if (c.product.candidates.length <= MAX_CANDIDATES && answers.every((a) => a.verdict === VERDICT.CURRENT)) {
-    return { ...base, verdict: VERDICT.CURRENT, code: 'MATCHES_EVERY_LABEL', message: `"${c.product.name}" is in ${answers.length} labels; the number matches every one (${answers.map((a) => a.name).join(', ')}).`, labelsUsed };
+  const wrongVerdicts = [VERDICT.STALE, VERDICT.NOT_IN_LABEL, VERDICT.RIGHT_FOR_ANOTHER_LINE, VERDICT.WARMER_THAN_LABEL];
+  const right = answers.filter((a) => a.verdict === VERDICT.CURRENT);
+  const wrong = answers.filter((a) => wrongVerdicts.includes(a.verdict));
+  const unsure = answers.filter((a) => !right.includes(a) && !wrong.includes(a));
+  // Wrong ones grouped by what their label says: "Humira, Cyltezo (14 days); Idacio (28 days)".
+  const byDays = new Map();
+  for (const a of wrong) {
+    const k = a.labelDays == null ? 'a different number' : showDays(a.labelDays);
+    byDays.set(k, [...(byDays.get(k) ?? []), a]);
   }
-  const wrong = [VERDICT.STALE, VERDICT.NOT_IN_LABEL, VERDICT.RIGHT_FOR_ANOTHER_LINE, VERDICT.WARMER_THAN_LABEL];
-  if (c.product.candidates.length <= MAX_CANDIDATES && answers.every((a) => wrong.includes(a.verdict))) {
-    return { ...base, verdict: VERDICT.NOT_IN_LABEL, code: 'WRONG_FOR_EVERY_LABEL', message: `"${c.product.name}" is in ${answers.length} labels Perse holds, and the number is wrong for every one (${list}). If the page means another product, name it.`, labelsUsed };
+  const wrongText = [...byDays].map(([days, xs]) => `${listNames(xs)} (label: ${days})`).join('; ');
+  const parts = [];
+  if (right.length) parts.push(`right for ${listNames(right)}`);
+  if (wrong.length) parts.push(`wrong for ${wrongText}`);
+  if (unsure.length) parts.push(`not settled for ${listNames(unsure)} (the label splits by strength or use, or could not be read)`);
+  const tail = left > 0 ? ` ${left} more ${left === 1 ? 'product carries' : 'products carry'} this name and ${left === 1 ? 'was' : 'were'} not checked.` : '';
+  const head = `"${c.product.name}" is the name of ${c.product.candidates.length} products Perse holds, and their labels give different storage numbers.`;
+  const family = { right: right.map((a) => a.name), wrong: wrong.map((a) => ({ name: a.name, labelDays: a.labelDays })), unsure: unsure.map((a) => a.name) };
+  if (!left && answers.length && right.length === answers.length) {
+    return { ...base, verdict: VERDICT.CURRENT, code: 'MATCHES_EVERY_LABEL', message: `"${c.product.name}" is in ${answers.length} labels; the number matches every one (${listNames(answers)}).`, labelsUsed, family };
   }
-  return { ...base, verdict: VERDICT.NEEDS_MANUAL, code: 'PRODUCT_AMBIGUOUS', message: `"${c.product.name}" is in ${c.product.candidates.length} labels, and they do not all agree with this number (${list}). Name the brand to check it.`, labelsUsed };
+  if (!left && answers.length && wrong.length === answers.length) {
+    return { ...base, verdict: VERDICT.NOT_IN_LABEL, code: 'WRONG_FOR_EVERY_LABEL', message: `"${c.product.name}" is in ${answers.length} labels Perse holds, and the number is wrong for every one: ${wrongText}. If the page means another product, name it.`, labelsUsed, family };
+  }
+  return { ...base, verdict: VERDICT.NEEDS_MANUAL, code: 'PRODUCT_AMBIGUOUS', direction: null, message: `${head} ${c.raw ?? 'This number'} is ${parts.join('; ')}.${tail} The page does not say which product it means: name it, or check by hand.`, labelsUsed, family };
 }
 
 /** One-line summary for the byline under the page title. */
 export function bylineTitle(record) {
-  if (!record) return 'Perse: not checked yet';
+  // On a page with nothing to say, the byline is just the app's name.
+  if (!record) return 'Perse';
   const c = record.counts ?? {};
   const wrong = (c[VERDICT.STALE] ?? 0) + (c[VERDICT.NOT_IN_LABEL] ?? 0) + (c[VERDICT.RIGHT_FOR_ANOTHER_LINE] ?? 0) + (c[VERDICT.WARMER_THAN_LABEL] ?? 0) + (c.checked_wrong ?? 0);
-  const manual = c[VERDICT.NEEDS_MANUAL] ?? 0;
-  const total = Object.entries(c).filter(([k]) => k !== 'dismissed').reduce((a, [, n]) => a + n, 0);
-  if (!total) return 'Perse: no storage numbers';
+  // Numbers whose product Perse could not tell stay in the panel, not in the title.
+  const unknown = record.unknownProducts ?? 0;
+  const manual = (c[VERDICT.NEEDS_MANUAL] ?? 0) - unknown;
+  const total = Object.entries(c).filter(([k]) => k !== 'dismissed').reduce((a, [, n]) => a + n, 0) - unknown;
+  if (!total) return 'Perse';
   const parts = [];
   // "Out of date" only for numbers the label once gave; the rest (too warm,
   // another form's number, never in the label) are wrong but not dated.
@@ -201,6 +278,7 @@ export function bylineTitle(record) {
   if (wrong && wrong === stale) parts.push(`${wrong} out of date`);
   else if (wrong) parts.push(`${wrong} ${wrong > 1 ? "don't" : "doesn't"} match the label${stale ? ` (${stale} out of date)` : ''}`);
   if (manual) parts.push(`${manual} to check by hand`);
+  if (c[VERDICT.BEYOND_LABEL]) parts.push(`${c[VERDICT.BEYOND_LABEL]} beyond the label (stated)`);
   if (!parts.length && c.checked_right) parts.push(`${total - c.checked_right} current, ${c.checked_right} checked by hand`);
   if (!parts.length) parts.push(`${total} current`);
   return `Perse: ${parts.join(', ')}`;

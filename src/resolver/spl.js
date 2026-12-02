@@ -2,6 +2,7 @@
 // each line is one number the label gives, with the forms and the condition
 // it applies to and the exact label text it came from.
 
+import { findStrengths } from './strengths.js';
 import { DOMParser } from '@xmldom/xmldom';
 import { findDurations } from './durations.js';
 import { findForms, formKey } from './forms.js';
@@ -120,7 +121,9 @@ export function parseSpl(xml) {
   const addForms = (forms) => forms.forEach((f) => inventory.set(formKey(f), { kind: f.kind, dose: f.dose, device: f.device }));
   const addLine = (line) => lines.push({ id: `L${lines.length + 1}`, ...line });
 
-  const sentenceLines = (section, text) => {
+  // `lead` is a heading paragraph ending in a colon ("HYRIMOZ ... Sensoready
+  // Pen (40 mg/0.8 mL):") whose forms and strengths the lines under it inherit.
+  const sentenceLines = (section, text, lead = null) => {
     // "Discard if not used within the 14-day period" names no temperature; it
     // refers back to the sentence before it that gave the same days.
     let before = null;
@@ -133,12 +136,15 @@ export function parseSpl(xml) {
         const values = [...new Set(findDurations(p).map((d) => d.days))];
         if (values.length === 0 || !STORAGE.test(s)) continue;
         const pForms = findForms(p);
+        const pStrengths = findStrengths(p);
+        const sStrengths = findStrengths(s);
         let condition = fillCondition(detectCondition(p), sCond);
         if (!condition.temp && before?.condition.temp && values.every((v) => before.values.includes(v))) condition = { ...condition, temp: before.condition.temp };
         addLine({
           section,
           source: 'sentence',
-          forms: (pForms.length ? pForms : sForms).map(({ kind, dose, device }) => ({ kind, dose, device })),
+          forms: (pForms.length ? pForms : sForms.length ? sForms : lead?.forms ?? []).map(({ kind, dose, device }) => ({ kind, dose, device })),
+          strengths: pStrengths.length ? pStrengths : sStrengths.length ? sStrengths : lead?.strengths ?? [],
           formText: null,
           condition,
           values,
@@ -187,6 +193,7 @@ export function parseSpl(xml) {
             section,
             source: 'table',
             forms: (pForms.length ? pForms : rowForms).map(({ kind, dose, device }) => ({ kind, dose, device })),
+            strengths: findStrengths(p).length ? findStrengths(p) : findStrengths(row[0]),
             formText: row[0],
             condition: fillCondition(detectCondition(p), columnCond),
             values,
@@ -198,10 +205,23 @@ export function parseSpl(xml) {
   } };
 
   const prescriber = (b) => b.section !== 'PPI';
-  sentenceBlocks.filter(prescriber).forEach((b) => sentenceLines(b.section, b.text));
+  // A lead-in holds until the next lead-in or the end of its section.
+  const readBlocks = (blocks) => {
+    let lead = null;
+    let section;
+    for (const b of blocks) {
+      if (b.section !== section) { lead = null; section = b.section; }
+      if (/:\s*$/.test(b.text) && findDurations(b.text).length === 0) {
+        const forms = findForms(b.text), strengths = findStrengths(b.text);
+        lead = forms.length || strengths.length ? { forms, strengths } : null;
+      }
+      sentenceLines(b.section, b.text, lead);
+    }
+  };
+  readBlocks(sentenceBlocks.filter(prescriber));
   readTables(tables.filter(prescriber));
   if (lines.length === 0) {
-    sentenceBlocks.filter((b) => !prescriber(b)).forEach((b) => sentenceLines(b.section, b.text));
+    readBlocks(sentenceBlocks.filter((b) => !prescriber(b)));
     readTables(tables.filter((t) => !prescriber(t)));
   }
 

@@ -30,7 +30,7 @@ For each wrong number Perse also says:
 
 **Atlassian MCP tools.** The same two checks (not the chart writer: outside agents can read, not write) are exposed through the Atlassian MCP server (`rovo:mcp`), so an outside agent can check a storage number before repeating it. `skills/perse-label-check/SKILL.md` tells such an agent how to use the answer: quote the label word for word, and never guess. Outside access is off until a site or organisation admin turns it on: in Atlassian Administration, expand **Apps > Sites**, pick your site, open **Connected apps**, choose **View app details** for Perse, and under **Tools** click **Enable tools** ("Expose tools to MCP-compatible apps"). The endpoint is `https://mcp.atlassian.com/forge/c751eaef-f63f-4eb8-91d5-5c297643e384`. (Run on 2026-12-01 from Claude Code as the outside agent: it checked Rovo's "up to 14 days" Enbrel answer and got "out of date", with the version 198 and 199 sentences; [results/live-clicks-2026-12-01.md](../results/live-clicks-2026-12-01.md).)
 
-**Add a product.** Perse knows 46 products by brand and generic name (mostly insulins, GLP-1s and biologics, plus Xalatan and Lovenox). A Confluence administrator can add another by finding its label on DailyMed. Perse reads the names from the label itself and records who added it. Removing a product stops checks of its numbers everywhere, so the overview also lists who removed which product and when.
+**Add a product.** Perse knows 65 products by brand and generic name (mostly insulins, GLP-1s and biologics, plus Xalatan and Lovenox). A Confluence administrator can add another by finding its label on DailyMed. Perse reads the names from the label itself and records who added it. Removing a product stops checks of its numbers everywhere, so the overview also lists who removed which product and when.
 
 **Tell the page's watchers.** One click posts a single comment, as the person who clicked, listing the out-of-date numbers and the label change behind each, so Confluence notifies everyone watching the page. Perse never comments on its own unless the site turns on the next setting.
 
@@ -79,9 +79,9 @@ Most errors are stricter than the label, so good medicine is thrown away. Two ar
 
 ## Checks
 
-- `npm test` runs 190 unit tests. The parser and label-history tests read 16 real FDA label files in `test/fixtures/labels/`; the app tests use fakes for Confluence and storage.
+- `npm test` runs 241 unit tests. The parser and label-history tests read 17 real FDA label files in `test/fixtures/labels/`; the app tests use fakes for Confluence and storage.
 - `test/index.test.js` runs the Forge entry points themselves (page event, queue worker, owner comment, byline, Rovo action, administrator-only controls, a DailyMed outage and its retries) with fake Confluence, storage and queue, and a fake DailyMed serving real label files.
-- `npm run mutants` breaks each of 206 rules in a copy of the code (for example "a vial's number is not a pen's") and confirms that at least one test fails every time. (The last full run was on 2026-11-27, with 167 rules; each rule added since was run on its own when it was added.)
+- `npm run mutants` breaks each of 270 rules in a copy of the code (for example "a vial's number is not a pen's") and confirms that at least one test fails every time. (The last full run was on 2026-12-02, with 243 rules: two survivors and four rules whose text had gone stale were fixed and re-run; each rule added since was run on its own when it was added.)
 - `npm run eval:retrace -- --rows <file> --labels <dir>` runs the checker over a set of rows.
 - Self-checks on real FDA labels (run 2026-11-27). Labels: the 174 refrigerated injectables openFDA lists for subcutaneous use, 180 more for IV, eye, oral and intramuscular use, and the 327 current and archived versions saved for our evals (back to 2005).
 

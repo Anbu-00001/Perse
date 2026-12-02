@@ -1,0 +1,83 @@
+// "How long can an opened Lantus pen stay out of the fridge?": answered from
+// the current FDA label, never from memory. Perse picks the label's storage
+// lines for the product, form and condition the question names, quotes each
+// one word for word with the label version, and states a number only where
+// its own check of that row agrees with the label (as the chart writer does).
+
+import { findProducts } from '../products/catalog.js';
+import { findForms, describeForm } from '../resolver/forms.js';
+import { detectCondition, describeCondition } from '../resolver/conditions.js';
+import { showDays } from '../resolver/durations.js';
+import { rowMatchesLabel } from './chart.js';
+
+const MAX_PRODUCTS = 3;
+const MAX_LINES = 6;
+const SPECIAL = new Set(['reconstituted', 'shipping']);
+const fits = (asked, line) => !asked || !line || line === asked || line === 'any' || asked === 'any';
+
+/** The label lines a question asks about; `narrowed` is false when Perse fell back to every storage line. */
+export function linesFor(question, label) {
+  const lines = (label?.lines ?? []).filter((l) => l.quote);
+  const kinds = new Set(findForms(question).map((f) => f.kind));
+  const asked = detectCondition(question);
+  const formOk = (l) => !kinds.size || !(l.forms ?? []).length || l.forms.some((f) => kinds.has(f.kind));
+  const useOk = (l) => (SPECIAL.has(l.condition?.use) ? l.condition.use === asked.use : fits(asked.use, l.condition?.use));
+  const exact = lines.filter((l) => formOk(l) && useOk(l) && fits(asked.temp, l.condition?.temp));
+  if (exact.length) return { lines: exact, narrowed: Boolean(kinds.size || asked.use || asked.temp) };
+  const plain = lines.filter((l) => !SPECIAL.has(l.condition?.use));
+  const byForm = plain.filter(formOk);
+  return { lines: byForm.length ? byForm : plain.length ? plain : lines, narrowed: false };
+}
+
+const PRODUCT_HELP = (catalog) => `Perse could not tell which medicine the question is about. Name it (brand or generic), for example "How long can an opened ${catalog.names?.[0]?.name ?? 'Lantus'} pen stay at room temperature?"`;
+
+/**
+ * @returns {Promise<string>} plain text an agent can repeat
+ */
+export async function answerStorage(question, { catalog, labels, at = new Date().toISOString() }) {
+  const q = String(question ?? '').trim().slice(0, 1000);
+  if (!q) return 'Ask about one medicine, for example "How long can an opened Lantus pen stay at room temperature?"';
+  const seen = new Set();
+  const products = findProducts(catalog, q).filter((p) => { const k = p.setId ?? `generic:${p.name}`; if (seen.has(k)) return false; seen.add(k); return true; });
+  if (!products.length) return PRODUCT_HELP(catalog);
+  const out = [];
+  for (const p of products.slice(0, MAX_PRODUCTS)) {
+    if (!p.setId) {
+      out.push(`"${p.name}" is the generic name on ${p.candidates?.length ?? 'several'} labels Perse holds (${(p.candidates ?? []).map((c) => c.name).join(', ')}), and their storage numbers can differ. Ask again with the brand name.`);
+      continue;
+    }
+    let cur;
+    try { cur = await labels.current(p.setId); } catch (e) {
+      out.push(`${p.name}: the FDA label could not be read from DailyMed just now (${String(e.message).slice(0, 80)}). Try again in a few minutes; Perse does not answer storage questions from memory.`);
+      continue;
+    }
+    const label = cur.label;
+    const when = cur.publishedDate ?? label.effectiveDate;
+    const head = `${p.name}, from the current FDA label on DailyMed (label version ${label.version}${when ? `, ${when}` : ''}${cur.stale ? `; DailyMed could not be read just now, so this is Perse's copy read on ${new Date(cur.stale.readAt).toISOString().slice(0, 10)}` : ''}):`;
+    const { lines, narrowed } = linesFor(q, label);
+    if (!lines.length) { out.push(`${head}\nThe label gives no storage line with a number of days that Perse can read. Read the label's section 16 (How Supplied/Storage and Handling).`); continue; }
+    // Two sentences giving the same form, condition and days are one item that quotes both.
+    const groups = new Map();
+    for (const l of lines) {
+      const form = [...new Set((l.forms ?? []).map(describeForm))].join(', ') || 'form not named in the sentence';
+      const how = describeCondition(l.condition ?? {});
+      const key = `${form}|${how}|${(l.values ?? []).join(',')}`;
+      if (!groups.has(key)) groups.set(key, { form, how, values: l.values ?? [], quotes: [] });
+      groups.get(key).quotes.push(l.quote);
+    }
+    const items = [];
+    for (const g of [...groups.values()].slice(0, MAX_LINES)) {
+      let says = '';
+      if (g.values.length === 1) {
+        const r = { product: p.name, form: g.form === 'form not named in the sentence' ? '' : g.form, condition: g.how, days: g.values[0] };
+        if (await rowMatchesLabel(r, p.setId, { catalog, labels, at })) says = `up to ${showDays(g.values[0])}. `;
+      }
+      items.push(`- ${g.form}, ${g.how}: ${says}The label says: ${g.quotes.slice(0, 2).map((x) => `"${x}"`).join(' and ')}`);
+    }
+    if (groups.size > MAX_LINES) items.push(`- ${groups.size - MAX_LINES} more storage lines in the label.`);
+    out.push([head, narrowed ? null : 'The label has no line for exactly what was asked, so these are all its storage lines for this product:', ...items].filter(Boolean).join('\n'));
+  }
+  if (products.length > MAX_PRODUCTS) out.push(`Ask about the other ${products.length - MAX_PRODUCTS} medicines separately.`);
+  out.push('These are the label\'s own words for the US label. A number is given only where Perse\'s check of that line agrees; otherwise read the quoted sentence. This is not medical advice.');
+  return out.join('\n\n');
+}

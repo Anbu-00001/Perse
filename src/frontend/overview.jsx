@@ -8,6 +8,7 @@ const VERDICT_LABEL = {
   right_for_another_line: 'Right for another form',
   right_for_another_condition: 'Right for another condition',
   warmer_than_label: 'Too warm for the label',
+  beyond_label: 'Beyond the label (stated)',
   needs_manual_verification: 'Needs Manual Verification',
 };
 const EFFECT = { stricter_than_label: 'Waste', looser_than_label: 'Patient risk' };
@@ -170,8 +171,8 @@ function App() {
         <Text><Strong>{data.pages}</Strong> pages</Text>
         <Text><Strong>{data.numbers}</Strong> numbers</Text>
         <Text><Strong>{data.current}</Strong> current</Text>
-        <Text><Strong>{data.open.length}</Strong> out of date ({data.waste} waste, {data.risk} patient risk)</Text>
-        <Text><Strong>{data.manual.length}</Strong> need manual verification</Text>
+        <Text><Strong>{data.open.length}</Strong> don't match the label ({[`${data.waste} waste`, `${data.risk} patient risk`, data.other ? `${data.other} other` : ''].filter(Boolean).join(', ')}){data.beyond ? `; ${data.beyond} beyond the label, as their pages say` : ''}</Text>
+        <Text><Strong>{data.manual.length}</Strong> need manual verification{data.unnamed ? ` (and ${data.unnamed} name no product; see each page)` : ''}</Text>
         <Text><Strong>{data.checkedByHand ?? 0}</Strong> checked by hand</Text>
       </Inline>
       <Inline space="space.100">
@@ -180,7 +181,9 @@ function App() {
         <Button appearance="subtle" onClick={load}>Refresh</Button>
       </Inline>
       {note ? <SectionMessage appearance="information"><Text>{note}</Text></SectionMessage> : null}
-      <Heading as="h2">Out of date</Heading>
+      {/* A new site has nothing checked yet: the sample page is the first thing to try. */}
+      {data.numbers === 0 ? <Sample /> : null}
+      <Heading as="h2">Don't match the label</Heading>
       <DynamicTable head={head} rows={rowsOf(data.open)} emptyView="Nothing out of date." />
       <Heading as="h2">Needs Manual Verification</Heading>
       <DynamicTable head={head} rows={rowsOf(data.manual)} emptyView="Nothing waiting." rowsPerPage={20} />
@@ -201,7 +204,7 @@ function App() {
         rows={data.labels.map((l) => ({ key: l.setId, cells: [{ key: 't', content: l.title }, { key: 'v', content: String(l.version ?? '') }, { key: 'p', content: l.publishedDate ?? '—' }] }))}
         emptyView="No labels read yet."
       />
-      <Sample />
+      {data.numbers === 0 ? null : <Sample />}
       <Products />
     </Stack>
   );

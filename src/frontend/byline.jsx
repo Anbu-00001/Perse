@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import ForgeReconciler, { Box, Button, DatePicker, Heading, Inline, Lozenge, SectionMessage, Spinner, Stack, Strong, Text, Textfield, User } from '@forge/react';
 import { invoke } from '@forge/bridge';
-import { summaryLine, stateOf, STATE } from './summary.js';
+import { summaryLine, stateOf, STATE, splitUnnamed, unnamedLine } from './summary.js';
 
 const STRIP = { right: 'success', changed: 'removed', before: 'default' };
 const LOOK = {
@@ -12,6 +12,7 @@ const LOOK = {
   right_for_another_condition: { label: 'Right for another condition', appearance: 'moved' },
   needs_manual_verification: { label: 'Needs Manual Verification', appearance: 'inprogress' },
   warmer_than_label: { label: 'Too warm for the label', appearance: 'removed' },
+  beyond_label: { label: 'Beyond the label (stated)', appearance: 'new' },
   dismissed: { label: 'Not a drug number', appearance: 'default' },
 };
 const FLAGGED = ['stale', 'not_in_label', 'right_for_another_line', 'warmer_than_label'];
@@ -39,6 +40,7 @@ function Finding({ f, send, busy }) {
         <Text>{f.message}</Text>
         {f.dismissedBy ? <Inline space="space.050" alignBlock="center"><Text>Marked by</Text><User accountId={f.dismissedBy} /></Inline> : null}
         {f.direction ? <Text><Strong>{f.verdict === 'warmer_than_label' ? 'Warmer than the label: medicine may be kept too warm.' : EFFECT[f.direction]}</Strong></Text> : null}
+        {f.fixBlocked ? <Text>{f.fixBlocked}</Text> : null}
         {f.strip ? (
           <Inline space="space.050" alignBlock="center" shouldWrap>
             <Text>Label versions read:</Text>
@@ -80,7 +82,7 @@ function Finding({ f, send, busy }) {
           </Inline>
         ) : (
           <Inline space="space.100">
-            {['stale', 'not_in_label', 'right_for_another_line'].includes(f.verdict) && f.direction && f.labelDays ? <Button isDisabled={busy} onClick={() => setMode('fix')}>Use the label's {f.labelDays} days</Button> : null}
+            {['stale', 'not_in_label', 'right_for_another_line'].includes(f.verdict) && f.direction && f.labelDays && !f.fixBlocked ? <Button isDisabled={busy} onClick={() => setMode('fix')}>Use the label's {f.labelDays} days</Button> : null}
             {f.verdict === 'needs_manual_verification' && !f.resolved ? <Button appearance="subtle" isDisabled={busy} onClick={() => setMode('right')}>Checked: right</Button> : null}
             {f.verdict === 'needs_manual_verification' && !f.resolved ? <Button appearance="subtle" isDisabled={busy} onClick={() => setMode('wrong')}>Checked: wrong</Button> : null}
             {f.resolved ? <Button appearance="subtle" isDisabled={busy} onClick={() => submit('resolveManual', { findingId: f.id, undo: true })}>Undo check</Button> : null}
@@ -125,16 +127,20 @@ function AsOf() {
   );
 }
 
+const WAIT_TRIES = 45;
+
 function App() {
   const [data, setData] = useState(null);
   const [busy, setBusy] = useState(false);
   const [posted, setPosted] = useState('');
+  const [showUnnamed, setShowUnnamed] = useState(false);
   const load = () => invoke('getPage').then(setData);
   useEffect(() => { load(); }, []);
-  // First view: the check runs in the background; look again every 4 s, for up to a minute.
+  // First view: the check runs in the background; look again every 4 s, for up to three
+  // minutes (the first check on a new site reads each label's history: 72 s on 2026-12-01).
   const [tries, setTries] = useState(0);
   useEffect(() => {
-    if (!data || data.record || data.error || tries >= 15) return undefined;
+    if (!data || data.record || data.error || tries >= WAIT_TRIES) return undefined;
     const t = setTimeout(() => { setTries((n) => n + 1); load(); }, 4000);
     return () => clearTimeout(t);
   }, [data, tries]);
@@ -145,12 +151,29 @@ function App() {
   return (
     <Stack space="space.150">
       <Heading as="h3">{data.title}</Heading>
-      {!rec ? (tries >= 15 ? <Text>The check is taking longer than usual. Use “Check again” below.</Text> : <Spinner label="Checking this page against the FDA labels" />) : (
+      {!rec ? (tries >= WAIT_TRIES ? <Text>The check is taking longer than usual. Use “Check again” below.</Text> : <Stack space="space.050"><Spinner label="Checking this page against the FDA labels" /><Text>The first check on a new site reads each label's history from DailyMed and can take up to two minutes. Later checks take seconds.</Text></Stack>) : (
         <>
           <Text><Strong>{summaryLine(rec)}</Strong></Text>
           <Text>Checked {new Date(rec.checkedAt).toLocaleString()} against the FDA labels on DailyMed. Every verdict quotes the label line it relies on.</Text>
           {rec.findings.length === 0 ? <Text>No storage numbers were found on this page.</Text> : null}
-          {rec.findings.map((f) => <Finding key={f.id} f={f} busy={busy} send={async (name, payload) => { let r; await act(async () => { r = await invoke(name, payload); }); return r; }} />)}
+          {(() => {
+            const send = async (name, payload) => { let r; await act(async () => { r = await invoke(name, payload); }); return r; };
+            const { cards, unnamed } = splitUnnamed(rec.findings);
+            return (
+              <>
+                {cards.map((f) => <Finding key={f.id} f={f} busy={busy} send={send} />)}
+                {unnamed.length ? (
+                  <Stack space="space.050">
+                    <Inline space="space.100" alignBlock="center">
+                      <Text>{unnamedLine(unnamed.length)}</Text>
+                      <Button appearance="subtle" onClick={() => setShowUnnamed(!showUnnamed)}>{showUnnamed ? 'Hide them' : 'Show them'}</Button>
+                    </Inline>
+                    {showUnnamed ? unnamed.map((f) => <Finding key={f.id} f={f} busy={busy} send={send} />) : null}
+                  </Stack>
+                ) : null}
+              </>
+            );
+          })()}
           {rec.notShown ? <Text>{rec.notShown} more numbers on this page are current and not listed.</Text> : null}
           {(rec.fixes ?? []).length ? (
             <Stack space="space.050">

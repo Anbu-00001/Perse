@@ -1,14 +1,15 @@
 # Perse
 
-Perse checks the medicine storage numbers in Confluence pages ("insulin pen, once opened: 28 days at room temperature") against the drug's FDA label, and dates every change from the label's own version history on DailyMed. For each number it says whether it is still right. For a wrong one it says which label version changed it and when, and whether the error throws good medicine away or puts patients at risk. Once a person confirms, it fixes the number on the page.
+Perse checks the medicine storage numbers in Confluence pages ("Enbrel prefilled syringe: up to 14 days at room temperature") against the drug's FDA label, and dates every change from the label's own version history on DailyMed. For each number it says whether it is still right. For a wrong one it says which label version changed it and when, and whether the error throws good medicine away or puts patients at risk. Once a person confirms, it fixes the number on the page.
 
 This repository is being built for Codegeist 2026.
 
 ## It has already found real ones
 
-- **Insulin kept too warm.** A diabetes educator's public insulin storage chart let opened Apidra (insulin glulisine) vials and pens be kept at up to 86 °F. The label says 77 °F (25 °C). Its author, Beverly Thomassian, RN, CDCES, founder of Diabetes Ed Services, checked the label and wrote back: "You are absolutely correct. I will update the storage sheet" (2026-12-01, named with her permission; [results/publisher-confirmation-2026-12-01.md](results/publisher-confirmation-2026-12-01.md)).
-- **Insulin, where a guess is dangerous.** Once opened, a Lantus pen keeps 28 days and a Toujeo pen 56, and both are insulin glargine. When a page names only the generic and the labels disagree, Perse sends the number to a person instead of picking a label (run live on 2026-12-01).
+- **Apidra kept too warm.** A diabetes educator's public insulin storage chart let opened Apidra (insulin glulisine) vials and pens be kept at up to 86 °F. The label says 77 °F (25 °C). Its author, Beverly Thomassian, RN, CDCES, founder of Diabetes Ed Services, checked the label and wrote back: "You are absolutely correct. I will update the storage sheet" (2026-12-01, named with her permission; [results/publisher-confirmation-2026-12-01.md](results/publisher-confirmation-2026-12-01.md)).
+- **Lantus or Toujeo: where a guess is dangerous.** Once opened, a Lantus pen keeps 28 days and a Toujeo pen 56, and both are insulin glargine. When a page names only the generic and the labels disagree, Perse sends the number to a person instead of picking a label (run live on 2026-12-01).
 - **Medicine thrown away.** A health plan's public fridge chart, still online in November 2026, says Enbrel prefilled syringes keep 14 days at room temperature. The label has said 30 days since version 199 (July 2022). Each syringe thrown away between day 14 and day 30 costs about $2,081, what US pharmacies pay for it (NADAC, 2026-11-18).
+- **A drug page two and a half years behind.** Mayo Clinic's adalimumab-ryvk (Simlandi) page, with drug information from Merative Micromedex and last updated Dec 1, 2026, says it keeps "up to 14 days" at room temperature. The Simlandi label said 14 days until version 9 and has said 30 days since version 10 (July 3, 2024), so medicine is thrown away 16 days early. Perse dated the change on its own; we then read both label versions on DailyMed by hand ([results/mayo-adalimumab-ryvk-2026-12-02.md](results/mayo-adalimumab-ryvk-2026-12-02.md)).
 - **AI answers too.** Asked in Confluence on 2026-12-01, Rovo answered from memory that an Enbrel syringe keeps "up to 14 days under the US labeling". The Perse agent in Rovo (2026-11-29) and an outside agent calling Perse through the Atlassian MCP server (2026-12-01) both answer "out of date", with the label's version 198 and 199 sentences ([results/live-clicks-2026-12-01.md](results/live-clicks-2026-12-01.md)).
 
 In all, 17 numbers in public US charts disagree with the current label, and 4 of them were right when written. Of 7 charts downloaded again on 2026-11-26, 5 still print the wrong number. Their publishers were sent a note on 2026-11-27, and the list is sealed by hash until 2026-12-12 ([results/charts-sealed.md](results/charts-sealed.md)). Most of these errors are stricter than the label, so good medicine is thrown away; two are looser, which puts patients at risk.
@@ -45,7 +46,7 @@ You need a Confluence Cloud site where you can install apps. Perse needs no sett
 - **Tell people.** One click comments for the page's watchers. An administrator can turn on a comment that mentions the page owner (off by default).
 - **Write the chart and keep the audit.** A storage chart written from today's labels, each row checked before it is written; a private audit page listing every number, its label version and every change, with who and when.
 - **Rovo and MCP.** A Rovo agent with three actions (check a sentence, check a page, write a chart), and the two checks exposed to outside agents through the Atlassian MCP server, with `skills/perse-label-check/SKILL.md`.
-- **Products.** 46 products by brand and generic name (mostly insulins, GLP-1s and biologics). An administrator can add another from DailyMed.
+- **Products.** 65 products by brand and generic name (insulins, GLP-1s and biologics). An administrator can add another from DailyMed.
 
 Each feature in full, with the live run or test behind it: [docs/DETAILS.md](docs/DETAILS.md).
 
@@ -69,8 +70,8 @@ The pre-registered run failed its own bar. Its real miss was the Apidra chart ab
 
 ## Checks
 
-- `npm test`: 190 tests. Parser and label-history tests read 16 real FDA label files; the Forge entry points run against fake Confluence, storage, queue and DailyMed.
-- `npm run mutants`: breaks each of 206 rules in a copy of the code ("a vial's number is not a pen's") and confirms a test fails every time.
+- `npm test`: 241 tests. Parser and label-history tests read 17 real FDA label files; the Forge entry points run against fake Confluence, storage, queue and DailyMed.
+- `npm run mutants`: breaks each of 270 rules in a copy of the code ("a vial's number is not a pen's") and confirms a test fails every time.
 - Self-checks over 681 real FDA labels: 2,748 label numbers, 12,850 shorthand rewrites ("28d", "4 wks") and 9,678 temperature rewrites, with the bugs they found (now fixed and tested).
 
 Every table and script: [docs/DETAILS.md](docs/DETAILS.md#checks).

@@ -37,7 +37,7 @@ test('when the labels disagree, a person decides, with each answer listed', asyn
   const f = rec.findings[0];
   assert.equal(f.verdict, VERDICT.NEEDS_MANUAL);
   assert.equal(f.code, 'PRODUCT_AMBIGUOUS');
-  assert.match(f.message, /Humalog: current; Admelog: stale/);
+  assert.match(f.message, /right for Humalog; wrong for Admelog/);
 });
 
 import { DOMParser } from '@xmldom/xmldom';

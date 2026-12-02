@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { makeHandlers } from '../src/app/handlers.js';
 import { VERDICT } from '../src/history/timeline.js';
 
-function setup({ canSee = ['10'], status = 200 } = {}) {
+function setup({ canSee = ['10'], status = 200, canEdit = ['10'] } = {}) {
   const m = new Map();
   const store = { get: async (k) => structuredClone(m.get(k)), set: async (k, v) => { m.set(k, structuredClone(v)); }, list: async (p) => [...m].filter(([k]) => k.startsWith(p)).map(([key, value]) => ({ key, value })) };
   const queued = [];
@@ -14,6 +14,8 @@ function setup({ canSee = ['10'], status = 200 } = {}) {
       const ids = decodeURIComponent(path.match(/id=([^&]*)/)[1]).split(',');
       return { ok: true, status: 200, json: async () => ({ results: ids.filter((i) => canSee.includes(i)).map((id) => ({ id })) }) };
     }
+    const ops = path.match(/^\/wiki\/api\/v2\/pages\/(\d+)\/operations$/);
+    if (ops) return { ok: true, status: 200, json: async () => ({ operations: [{ operation: 'read', targetType: 'page' }, ...(canEdit.includes(ops[1]) ? [{ operation: 'update', targetType: 'page' }] : [])] }) };
     if (path === '/wiki/api/v2/pages') return { ok: status < 300, status, json: async () => ({ id: 77, _links: { base: 'https://x/wiki', webui: '/p/77' } }) };
     return { ok: status < 300, status, json: async () => ({}) };
   };
@@ -22,6 +24,16 @@ function setup({ canSee = ['10'], status = 200 } = {}) {
 }
 const ctx = (id, accountId = 'acct-1') => ({ extension: { content: { id } }, accountId });
 const record = (findings) => ({ pageId: '10', checkedAt: '2026-11-26T00:00:00Z', findings, dismissed: [] });
+
+test('a reader who cannot edit the page cannot mark its numbers for everyone', async () => {
+  const { h, m, queued } = setup({ canEdit: [] });
+  m.set('page:10', record([{ id: 'f1', raw: '31 days', verdict: 'stale' }, { id: 'f2', raw: '7 days', verdict: 'needs_manual_verification' }]));
+  assert.match((await h.ui.dismiss({ payload: { findingId: 'f1', reason: 'a lot number' }, context: ctx('10') })).error, /edit this page/);
+  assert.match((await h.ui.resolveManual({ payload: { findingId: 'f2', outcome: 'right' }, context: ctx('10') })).error, /edit this page/);
+  assert.deepEqual(m.get('page:10').dismissed, []);
+  assert.equal(m.get('page:10').resolutions, undefined);
+  assert.equal(queued.length, 0);
+});
 
 test('dismiss acts only on the page in context, and needs a reason', async () => {
   const { h, m, queued } = setup();
@@ -86,4 +98,12 @@ test('the overview asks Confluence as the person, with the page ids encoded', as
   const o = await h.ui.overview();
   assert.equal(o.pages, 1);
   assert.match(calls[0].path, /^\/wiki\/api\/v2\/pages\?id=1[01],1[01]&limit=250$/);
+});
+
+// Mutant HD4: even a person who can edit another page cannot dismiss on it by naming it in the payload.
+test('dismiss never takes its page from the payload', async () => {
+  const { h, m } = setup({ canEdit: ['10', '99'] });
+  m.set('page:99', record([{ id: 'f1', verdict: VERDICT.STALE }]));
+  assert.equal((await h.ui.dismiss({ payload: { findingId: 'f1', reason: 'not mine', pageId: '99' }, context: {} })).ok, false);
+  assert.equal(m.get('page:99').dismissals, undefined);
 });

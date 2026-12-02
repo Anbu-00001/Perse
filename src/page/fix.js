@@ -81,7 +81,7 @@ export function fixedBody({ page, catalog, id, days }) {
   const to = claim.raw.replace(/^\d+/, String(days));
   const body = page.body.slice(0, at[ordinal]) + to + page.body.slice(at[ordinal] + claim.raw.length);
   if (!onlyThisChanged({ page, body, claim, days, catalog })) return { error: 'Perse cannot place this number safely. Change it by hand.' };
-  return { body, from: claim.raw, to };
+  return { body, from: claim.raw, to, index: claim.index };
 }
 
 /** The last check before an edit is sent: the same claims, and only `claim`'s number differs, now `days`. */

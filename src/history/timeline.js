@@ -16,6 +16,9 @@ export const VERDICT = {
   NEEDS_MANUAL: 'needs_manual_verification',
   // The days match, but the page allows a warmer room than the label ever does.
   WARMER_THAN_LABEL: 'warmer_than_label',
+  // The page itself says the number is not from the label ("data on file",
+  // "not in the Prescribing Information"): shown beside the label, never wrong.
+  BEYOND_LABEL: 'beyond_label',
 };
 
 // The page allows longer than the label: medicine may be used after it should
