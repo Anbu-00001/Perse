@@ -274,6 +274,9 @@ M = [
  ('SG4-unknown-strength-guess', 'src/resolver/resolve.js', "  return plain.length ? plain : lines;", "  return plain.length ? plain : lines.slice(-1);"),
  ('SG5-per-not-read', 'src/resolver/strengths.js', "(?:\\/|per|in)", "(?:\\/)"),
  ('SG6-strength-message', 'src/resolver/resolve.js', "            ? `The page does not say which strength it means", "            ? `The page does not say enough about the condition"),
+ ('BG8-audit-uses-file-date', 'src/app/audit.js', "version(f.label, f.labelDate), quote", "version(f.label), quote"),
+ ('BG8-chart-uses-file-date', 'src/app/chart.js', "date: publishedDate ?? label.effectiveDate ?? null", "date: label.effectiveDate ?? null"),
+ ('BG8-chart-drops-published', 'src/app/chart.js', "chartRows(label, p.name, published)", "chartRows(label, p.name)"),
  ('DM1-error-page-as-label', 'src/dailymed/client.js', "if (!/<document[\\s>]/.test(xml) || !xml.toLowerCase().includes(String(setId).toLowerCase())) {", "if (false) {"),
 ]
 survived = 0

@@ -22,7 +22,7 @@ function service() {
   const fetch = async (url) => {
     const setId = Object.keys(xmlOf).find((id) => url.includes(id));
     if (!setId) return reply(404, 'nf');
-    if (url.includes('/history.json')) return reply(200, JSON.stringify({ data: { history: [{ spl_version: parseSpl(xmlOf[setId]).version, published_date: 'p' }] }, metadata: { total_pages: 1 } }));
+    if (url.includes('/history.json')) return reply(200, JSON.stringify({ data: { history: [{ spl_version: parseSpl(xmlOf[setId]).version, published_date: 'Nov 25, 2026' }] }, metadata: { total_pages: 1 } }));
     return url.endsWith('.xml') ? reply(200, xmlOf[setId]) : reply(404, 'nf');
   };
   const m = new Map();
@@ -142,4 +142,16 @@ test('a chart page is read once per row: the quoted label sentence is not a seco
   ];
   const claims = findClaims({ title: 'Medicine storage chart (Perse)', body: chartBody(rows, { at: '2026-12-01T08:27:00Z' }) }, catalog);
   assert.deepEqual(claims.map((c) => c.raw.replace(/\D/g, '')), ['28', '30']);
+});
+
+// Blind judge 5, bug 8: one label version showed two dates. The chart now
+// dates each version as the byline does: the day DailyMed published it.
+test('a chart row dates its label version by the DailyMed publication date, as the byline does', async () => {
+  const humulin = products.find((p) => p.name === 'Humulin R') ?? products[0];
+  const out = await writeChart([humulin], { catalog, labels: service(), at: AT });
+  assert.ok(out.rows.length > 0);
+  for (const r of out.rows) assert.equal(r.date, 'Nov 25, 2026');
+  assert.match(out.body, /\(Nov 25, 2026\)/);
+  const label = parseSpl(xmlOf[humulin.setId]);
+  assert.equal(chartRows(label, 'X')[0].date, label.effectiveDate, 'with no publication date known, the label file date stays');
 });

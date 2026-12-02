@@ -13,7 +13,8 @@ const user = (id) => (id ? `<ac:link><ri:user ri:account-id="${esc(id)}" /></ac:
 const pageLink = (p) => `<a href="/wiki/pages/viewpage.action?pageId=${encodeURIComponent(String(p.pageId))}">${esc(p.title ?? p.pageId)}</a>`;
 const row = (cells, th = false) => `<tr>${cells.map((c) => (th ? `<th><p>${c}</p></th>` : `<td><p>${c}</p></td>`)).join('')}</tr>`;
 const table = (head, rows) => `<table><tbody>${row(head, true)}${rows.join('')}</tbody></table>`;
-const version = (l) => (l?.version != null ? `${esc(l.version)}${l.effectiveDate ? ` (${esc(l.effectiveDate)})` : ''}` : '');
+// The date DailyMed published the version (as the byline shows it), else the label file's own date.
+const version = (l, date) => (l?.version != null ? `${esc(l.version)}${(date ?? l.effectiveDate) ? ` (${esc(date ?? l.effectiveDate)})` : ''}` : '');
 
 /**
  * @param {object[]} records page records, already limited to what the person can open
@@ -41,7 +42,7 @@ export function auditBody(records, at) {
       numberRows.push(row([
         pageLink(p), esc(f.product?.name ?? 'not identified'), esc(f.raw),
         `<strong>${esc(STATE[s].label)}</strong>${since ? `, ${since}` : ''}`,
-        version(f.label), quote ? `“${esc(String(quote).slice(0, 240))}”` : '', esc(day(p.checkedAt)),
+        version(f.label, f.labelDate), quote ? `“${esc(String(quote).slice(0, 240))}”` : '', esc(day(p.checkedAt)),
       ]));
     }
     for (const x of p.fixes ?? []) fixRows.push(row([esc(day(x.at)), pageLink(p), esc(x.product ?? ''), `${esc(x.from)} to ${esc(x.to)}`, esc(x.labelVersion ?? ''), esc(x.pageVersion ?? ''), user(x.by)]));

@@ -113,3 +113,12 @@ test('the space id is reduced to its digits', async () => {
   assert.equal(res.counts.pages, 1);
   assert.equal(JSON.parse(calls.find((c) => c.path === '/wiki/api/v2/pages?private=true').init.body).spaceId, '42');
 });
+
+// Blind judge 5, bug 8: the audit page dates a label version by the day
+// DailyMed published it (the byline's date), not the label file's own date.
+test('the audit dates each label version as the byline does', () => {
+  const f = { ...enbrel.findings[0], labelDate: '2026-11-25' };
+  const { body } = auditBody([{ ...enbrel, findings: [f, ...enbrel.findings.slice(1)] }], AT);
+  assert.match(body, /219 \(2026-11-25\)/);
+  assert.doesNotMatch(body, /219 \(2026-03-09\)/);
+});

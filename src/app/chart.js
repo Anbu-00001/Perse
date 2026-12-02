@@ -14,7 +14,7 @@ const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<
 const cell = (s) => `<td><p>${s}</p></td>`;
 
 /** The storage rows one label gives: one per form, condition and number, first quote kept. */
-export function chartRows(label, product) {
+export function chartRows(label, product, publishedDate = null) {
   const rows = [];
   const seen = new Set();
   for (const l of label?.lines ?? []) {
@@ -25,7 +25,7 @@ export function chartRows(label, product) {
     const key = `${form}|${condition}|${days}`;
     if (seen.has(key)) continue;
     seen.add(key);
-    rows.push({ id: `r${rows.length + 1}`, product, form, condition, days, quote: String(l.quote ?? '').slice(0, 300), version: label.version, date: label.effectiveDate ?? null });
+    rows.push({ id: `r${rows.length + 1}`, product, form, condition, days, quote: String(l.quote ?? '').slice(0, 300), version: label.version, date: publishedDate ?? label.effectiveDate ?? null });
   }
   return rows;
 }
@@ -69,8 +69,10 @@ export async function writeChart(products, { catalog, labels, at, max = MAX_CHAR
   const failed = [];
   for (const p of products.slice(0, max)) {
     let label;
-    try { label = (await labels.current(p.setId)).label; } catch { failed.push(p.name); continue; }
-    for (const r of chartRows(label, p.name)) {
+    let published;
+    try { ({ label, publishedDate: published } = await labels.current(p.setId)); } catch { failed.push(p.name); continue; }
+    // The date DailyMed published this version, the same date the byline shows.
+    for (const r of chartRows(label, p.name, published)) {
       (await rowMatchesLabel(r, p.setId, { catalog, labels, at }) ? rows : left).push(r);
     }
   }
