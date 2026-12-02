@@ -3,6 +3,7 @@
 // for a table row, every cell is prefixed with its column header, so
 // "Opened | 28 days" reads as "Opened: 28 days".
 
+import { findCitation } from './citations.js';
 import { DOMParser } from '@xmldom/xmldom';
 import { findDurations } from '../resolver/durations.js';
 import { findProducts } from '../products/catalog.js';
@@ -155,6 +156,17 @@ export function findClaims(page, catalog) {
   // A section ("<h2>Summary</h2><p>The information below is not in the PI.</p>...")
   // stays beyond the label for the rest of that heading.
   const beyondUnder = new Map();
+  // The page's own label citations ("[Prescribing Information] ...; 2021"),
+  // each with the products it names. One is used for a product only when it
+  // is the page's only citation naming that product.
+  const cites = segments.map((seg) => {
+    const c = findCitation(seg.text);
+    return c ? { ...c, setIds: [...new Set(findProducts(catalog, seg.text).map((p) => p.setId).filter(Boolean))] } : null;
+  }).filter(Boolean);
+  const citedFor = (setId) => {
+    const xs = setId ? cites.filter((c) => c.setIds.includes(setId)) : [];
+    return xs.length === 1 ? { raw: xs[0].raw, from: xs[0].from, to: xs[0].to, said: xs[0].said } : null;
+  };
   segments.forEach((seg, index) => {
     const said = beyondQuote(seg.text) ?? beyondQuote(seg.heading);
     if (said && !beyondUnder.has(seg.heading ?? '')) beyondUnder.set(seg.heading ?? '', said);
@@ -203,6 +215,7 @@ export function findClaims(page, catalog) {
         product: product ? { setId: product.setId, name: product.name, ...(product.candidates ? { candidates: product.candidates } : {}) } : null,
         productFrom: from,
         ...(named?.length > 1 ? { named } : {}),
+        ...(citedFor(product?.setId) ? { cited: citedFor(product.setId) } : {}),
         heading: seg.heading,
         ...(beyond ? { statedBeyond: beyond } : {}),
       });

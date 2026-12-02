@@ -323,6 +323,15 @@ M = [
  ('SX2-stop-at-first-failure', 'src/app/handlers.js', "if (!r.ok) { log(`sample page ${p.slug} failed: ${r.status}`); continue; }", "if (!r.ok) { log(`sample page ${p.slug} failed: ${r.status}`); break; }"),
  ('SX3-no-fiction-note', 'src/app/sample.js', "Fictional sample for Perse; not medical advice.", "Sample for Perse."),
  ('SX4-one-stamp-title', 'src/app/handlers.js', "const r = await make(`${p.title} (${stamp})`, p.body, String(parent.id));", "const r = await make(p.title, p.body, String(parent.id));"),
+ ('CT1-two-citations-used', 'src/page/claims.js', "return xs.length === 1 ? {", "return xs.length >= 1 ? {"),
+ ('CT2-any-product-citation', 'src/page/claims.js', "const xs = setId ? cites.filter((c) => c.setIds.includes(setId)) : [];", "const xs = cites;"),
+ ('CT3-hidden-start-used', 'src/app/cited.js', "if (!got?.known || !got.versions.length) return null;", "if (!got.versions.length) return null;"),
+ ('CT4-start-version-dropped', 'src/app/labels.js', "const wanted = [...(start ? [start] : []), ...during];", "const wanted = [...during];"),
+ ('CT5-some-called-all', 'src/app/cited.js', "versions.every((v) => v.right) ? 'all'", "versions.some((v) => v.right) ? 'all'"),
+ ('CT6-cite-read-when-right', 'src/app/check.js', "t1.verdict === VERDICT.STALE ? await citedLabel", "true ? await citedLabel"),
+ ('CT7-month-ignored', 'src/page/citations.js', "if (month >= 0 && month < 12) {", "if (false) {"),
+ ('CT8-headline-ignores-cite', 'src/frontend/summary.js', "if (f.cited?.fits === 'all' && f.labelDays != null)", "if (false && f.labelDays != null)"),
+ ('CT9-period-has-no-end', 'src/app/labels.js', "const during = dated.filter((v) => v.t > from && v.t <= to);", "const during = dated.filter((v) => v.t > from);"),
  ('DM1-error-page-as-label', 'src/dailymed/client.js', "if (!/<document[\\s>]/.test(xml) || !xml.toLowerCase().includes(String(setId).toLowerCase())) {", "if (false) {"),
 ]
 survived = 0

@@ -102,7 +102,8 @@ export function headline(f) {
   const v = f.label?.version != null ? ` (label version ${f.label.version})` : '';
   switch (reasonKey(f)) {
     case 'current': return `${raw} matches the label${v}.`;
-    case 'stale': return f.labelDays != null
+    case 'stale': if (f.cited?.fits === 'all' && f.labelDays != null) return `${raw} was right for the ${f.cited.said} label the page cites; the label says ${days(f.labelDays)}${f.since?.firstWrong ? ` since version ${f.since.firstWrong.version} (${f.since.firstWrong.date})` : ''}.`;
+      return f.labelDays != null
       ? `${raw} → the label says ${days(f.labelDays)}${f.since?.firstWrong ? ` since version ${f.since.firstWrong.version} (${f.since.firstWrong.date})` : ''}.`
       : `${raw}: the label no longer gives it${f.since?.firstWrong ? ` since version ${f.since.firstWrong.version} (${f.since.firstWrong.date})` : ''}.`;
     case 'right_for_another_line': return f.labelDays != null ? `${raw} → the label says ${days(f.labelDays)}; ${raw} is for another form.` : `${raw} is the label's number for another form.`;

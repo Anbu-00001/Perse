@@ -1,6 +1,7 @@
 // Checking one page: read it, find its storage numbers, give each a verdict,
 // and store the result for the byline and the overview.
 
+import { citedLabel, citedSentence } from './cited.js';
 import { findClaims } from '../page/claims.js';
 import { VERDICT, versionStrip } from '../history/timeline.js';
 
@@ -109,7 +110,10 @@ export async function checkPage(page, { catalog, labels, store, now = () => Date
     }
     products.add(c.product.setId);
     try {
-      const t0 = await labels.verdict(c, c.product.setId);
+      const t1 = await labels.verdict(c, c.product.setId);
+      // Out of date, and the page cites a dated label: say whether the page was right for it.
+      const cited = t1.verdict === VERDICT.STALE ? await citedLabel(c, c.product.setId, labels) : null;
+      const t0 = cited ? { ...t1, message: `${citedSentence(c.raw, cited)} ${t1.message}` } : t1;
       const t = beyondLabel(c, t0);
       const fixBlocked = await fixGate(c, t, labels);
       return {
@@ -133,6 +137,7 @@ export async function checkPage(page, { catalog, labels, store, now = () => Date
         temperature: t.temperature ?? null,
         ...(t.labelVerdict ? { labelVerdict: t.labelVerdict, statedBeyond: c.statedBeyond } : {}),
         ...(fixBlocked ? { fixBlocked } : {}),
+        ...(cited ? { cited } : {}),
       };
     } catch (e) {
       return { ...base, verdict: VERDICT.NEEDS_MANUAL, code: 'LABEL_UNAVAILABLE', message: `The label could not be read just now (${String(e.message).slice(0, 120)}). ${RETRY_NOTE}` };

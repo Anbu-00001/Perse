@@ -19,6 +19,7 @@ For each wrong number Perse also says:
 
 - **The effect.** A stricter limit means waste; a looser one means patient risk.
 - **When it was written.** Perse searches the page's own history for the first version that held the number. It then reports either "right when written, wrong since the label changed on 2022-07-04: 1606 days" or "out of date the day it was written".
+- **The label the page cites.** When the page cites a dated label for that product ("Enbrel [Prescribing Information] ... 2021", "Prescribing Information, revised 07/2022", "package insert (March 2023)"), and it is the page's only citation naming that product, Perse reads the label versions in force during that year or month. It then says "Right for the May 2022 label the page cites (versions 196, 198)", or "The July 2022 labels the page cites gave 14 days until version 199 (Jul 4, 2022), then 30 days", or that the cited label did not give the number either. When DailyMed lists no version from before the cited period, it says nothing. (Unit-tested against real Enbrel label versions; not yet run on a live site.)
 
 **Was this page right on a past date?** Pick a date. Perse reads the page as it stood then and each label as it stood then. Where DailyMed's version list skips numbers, the answer says it may not be exact.
 
@@ -79,9 +80,9 @@ Most errors are stricter than the label, so good medicine is thrown away. Two ar
 
 ## Checks
 
-- `npm test` runs 283 unit tests. The parser and label-history tests read 44 real FDA label files in `test/fixtures/labels/` and `test/fixtures/labels-gz/`; the app tests use fakes for Confluence and storage.
+- `npm test` runs 289 unit tests. The parser and label-history tests read 44 real FDA label files in `test/fixtures/labels/` and `test/fixtures/labels-gz/`; the app tests use fakes for Confluence and storage.
 - `test/index.test.js` runs the Forge entry points themselves (page event, queue worker, owner comment, byline, Rovo action, administrator-only controls, a DailyMed outage and its retries) with fake Confluence, storage and queue, and a fake DailyMed serving real label files.
-- `npm run mutants` breaks each of 319 rules in a copy of the code (for example "a vial's number is not a pen's") and confirms that at least one test fails every time. (The last full run was on 2026-12-02, with 243 rules: two survivors and four rules whose text had gone stale were fixed and re-run; each rule added since was run on its own when it was added.)
+- `npm run mutants` breaks each of 328 rules in a copy of the code (for example "a vial's number is not a pen's") and confirms that at least one test fails every time. (The last full run was on 2026-12-02, with 243 rules: two survivors and four rules whose text had gone stale were fixed and re-run; each rule added since was run on its own when it was added.)
 - `npm run eval:retrace -- --rows <file> --labels <dir>` runs the checker over a set of rows.
 - Self-checks on real FDA labels (run 2026-11-27). Labels: the 174 refrigerated injectables openFDA lists for subcutaneous use, 180 more for IV, eye, oral and intramuscular use, and the 327 current and archived versions saved for our evals (back to 2005).
 

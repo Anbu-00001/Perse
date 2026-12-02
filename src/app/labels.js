@@ -14,6 +14,8 @@ const DAY = 24 * 60 * 60 * 1000;
 // The most older versions read for one number. Galloping then bisecting
 // needs about 2 x log2(listed) reads: 12 covers 45 listed versions.
 export const MAX_VERSIONS_BACK = 12;
+// A cited year can span several label versions; more than this and Perse says nothing about the citation.
+export const MAX_IN_FORCE = 6;
 
 
 /**
@@ -272,5 +274,33 @@ export function labelService({ store, fetch, now = () => Date.now(), copy = null
     return { version: v.version, publishedDate: v.publishedDate, label: rec.label, exact: nextNumber === v.version + 1 };
   }
 
-  return { current, history, version, verdict, asOf };
+  /**
+   * The label versions in force at some time between two dates (a page's
+   * cited "2021" or "July 2022"): the one in force when the period began and
+   * every one published during it, at most MAX_IN_FORCE. `known` is false when
+   * DailyMed lists no version from before the period, so the first stretch of
+   * it is not covered.
+   */
+  async function inForce(setId, from, to) {
+    const cur = await current(setId);
+    const curDate = cur.publishedDate ?? cur.label.effectiveDate ?? null;
+    const dated = (await history(setId)).versions
+      .filter((v) => v.version < cur.label.version)
+      .map((v) => ({ version: v.version, publishedDate: v.publishedDate, t: Date.parse(v.publishedDate) }))
+      .concat([{ version: cur.label.version, publishedDate: curDate, t: Date.parse(curDate), label: cur.label }])
+      .filter((v) => Number.isFinite(v.t))
+      .sort((a, b) => a.version - b.version);
+    const start = dated.filter((v) => v.t <= from).at(-1);
+    const during = dated.filter((v) => v.t > from && v.t <= to);
+    const wanted = [...(start ? [start] : []), ...during];
+    if (!wanted.length || wanted.length > MAX_IN_FORCE) return { known: false, versions: [] };
+    const versions = [];
+    for (const v of wanted) {
+      const rec = v.label ? { label: v.label } : await version(setId, v.version, v.publishedDate);
+      versions.push({ version: v.version, date: v.publishedDate, ...(rec.missing ? { missing: true } : { label: rec.label }) });
+    }
+    return { known: Boolean(start) && versions.every((v) => !v.missing), versions };
+  }
+
+  return { current, history, version, verdict, asOf, inForce };
 }
