@@ -72,8 +72,9 @@ The pre-registered run failed its own bar. Its real miss was the Apidra chart ab
 
 ## Checks
 
-- `npm test`: 290 tests. Parser and label-history tests read 44 real FDA label files, including 15 probe lines from an outside review run end to end (`test/crowd-probes.test.js`); the Forge entry points run against fake Confluence, storage, queue and DailyMed.
-- `npm run mutants`: breaks each of 328 rules in a copy of the code ("a vial's number is not a pen's") and confirms a test fails every time.
+- `npm test`: 294 tests. Parser and label-history tests read 44 real FDA label files, including 15 probe lines from an outside review run end to end (`test/crowd-probes.test.js`); the Forge entry points run against fake Confluence, storage, queue and DailyMed.
+- `npm run mutants`: breaks each of 337 rules in a copy of the code ("a vial's number is not a pen's") and confirms a test fails every time.
+- `npm run open-tests`: each of the 37 FDA labels saved in the repo becomes a page and is checked against itself, so any "wrong" is a miss. 9 wrong of 562 numbers on 2026-12-02, all listed in [results/open-tests/T1.json](results/open-tests/T1.json).
 - Self-checks over 681 real FDA labels: 2,748 label numbers, 12,850 shorthand rewrites ("28d", "4 wks") and 9,678 temperature rewrites, with the bugs they found (now fixed and tested).
 
 Every table and script: [docs/DETAILS.md](docs/DETAILS.md#checks).

@@ -31,7 +31,7 @@ function textOf(node) {
 const clean = (s) => s.replace(/ /g, ' ').replace(/[®™]/g, '').replace(/\s+/g, ' ').trim();
 
 // A storage number: a duration in a sentence that talks about storage.
-const STORAGE = /\bstor(?:e|ed|age|ing)\b|refrigerat|fridge|room temp|\bRT\b|discard|throw away|expir|use within|used within|in[- ]?use|unopened|opened|open\b|first use|stable|temperature|°|\bkeep\b|\bkept\b|beyond[- ]use|BUD\b|\bambient\b|\bCRT\b|excursion/i;
+const STORAGE = /\bstor(?:e|ed|age|ing)\b|refrigerat|fridge|room temp|\bRT\b|discard|throw away|expir|use within|used within|in[- ]?use|unopened|opened|open\b(?![- ]label)|first use|stable(?! (?:doses?|dosing|disease|regimen))|temperature|°|\bkeep\b(?! (?:all|your|track|taking|using|appointments))|\bkept\b|beyond[- ]use|BUD\b|\bambient\b|\bCRT\b|excursion/i;
 
 // Words that say a text is about medicines. A number whose product Perse
 // cannot tell is kept only when its row, sentence, heading or page title says
@@ -54,6 +54,13 @@ const clauseAround = (text, start, end) => {
 // no storage word in that clause, is not a storage number ("ships within
 // 3 days; keep the box closed").
 const LOGISTICS = /\b(?:ship(?:s|ped|ping)?|deliver(?:y|ed|s)?|arriv\w*|enrol\w*|calls?|valid|refills?|reminders?|orders?|dispatch\w*|mailed|appointments?|follow-?up)\b/i;
+// A clause about dosing or a trial ("8 weeks after the first dose", "a 26-week
+// study", "it takes at least 1 hour to receive the full dose") gives no storage
+// time unless it says so in its own words (open tests, T1).
+const DOSING = /\b(?:doses?|dosing|dosed|trials?|stud(?:y|ies)|treated|randomi[sz]ed|placebo|subjects|receive[sd]?|every \d+ (?:days|weeks|months))\b/i;
+const PROSE_CELL = 300;
+// Warming a pen before an injection ("at least 1 hour before you inject") is not a storage limit.
+const WARMUP = /\bbefore (?:you )?(?:inject(?:ing|ion)?|use|using)\b|\b(?:reach|come to|warm(?:s|ed)? (?:up )?to) room temperature\b/i;
 
 // Text that says, in its own words, that what follows is not from the label.
 // Medical-information answers mix label sentences with "data on file"; such a
@@ -176,7 +183,11 @@ export function findClaims(page, catalog) {
     const headingProducts = findProducts(catalog, seg.heading);
     for (const d of findDurations(seg.text)) {
       const clause = clauseAround(seg.text, d.start, d.start + d.raw.length);
-      if (seg.kind === 'text' && LOGISTICS.test(clause.text) && !STORAGE.test(clause.text)) continue;
+      // A long table cell is prose (a Medication Guide laid out as a table), not a chart row.
+      const prose = seg.kind === 'text' || seg.text.length > PROSE_CELL;
+      if (prose && LOGISTICS.test(clause.text) && !STORAGE.test(clause.text)) continue;
+      if (prose && DOSING.test(clause.text) && !STORAGE.test(clause.text)) continue;
+      if (d.days < 1 && WARMUP.test(clause.text) && !/\bstor(?:e|ed|age|ing)\b|\bkept\b/i.test(clause.text)) continue;
       // The product named nearest before the number in its segment, then the
       // heading above it, then the page title. Two different products named
       // before the number in a plain sentence: leave it to a person.

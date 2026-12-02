@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "test": "node --test --experimental-test-module-mocks \"test/*.test.js\"",
+    "open-tests": "node scripts/open-tests.js",
     "eval:retrace": "node scripts/eval-retrace.js",
     "mutants": "python3 scripts/mutants.py ."
   },

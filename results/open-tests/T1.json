@@ -1,0 +1,245 @@
+{
+ "test": "T1: each saved FDA label checked against itself",
+ "ran": "2026-12-02",
+ "inputs": [
+  {
+   "file": "labels-gz/abrilada-v8.xml.gz",
+   "sha256": "d1ae66cf0b7aecbbb26bcf9496348a28eee23bbd332138bee3624ce9d70fbd3f"
+  },
+  {
+   "file": "labels-gz/adalimumab-fkjp-v5.xml.gz",
+   "sha256": "2804f4b10f754530c8f72b472ff1d2fd57e303e677742deed5e93c6025925e4a"
+  },
+  {
+   "file": "labels-gz/amjevita-v38.xml.gz",
+   "sha256": "04095fa4f8e7213c257f2cf94053f240458e61c8c9cb9fa829059b6d16be5a58"
+  },
+  {
+   "file": "labels-gz/basaglar-v35.xml.gz",
+   "sha256": "d77efe35e5df0029524d29fda9eff1eeb7e947391bf12c27e25aaa00260f5bd3"
+  },
+  {
+   "file": "labels-gz/cyltezo-v18.xml.gz",
+   "sha256": "a44a593e2356dac53d508d21f87c27d0f69899a0f9807233ea21bdbec693526c"
+  },
+  {
+   "file": "labels-gz/hadlima-v13.xml.gz",
+   "sha256": "2db7c4133b682657c1910834ba937a6e71945433e1a25a92e7e412838dfa346c"
+  },
+  {
+   "file": "labels-gz/humalog-v87.xml.gz",
+   "sha256": "ee41acc8513bbf94ebda27191e4b7ec8ba4af7cc1bc85a30f07b1516a8a33aac"
+  },
+  {
+   "file": "labels-gz/humira-v2154.xml.gz",
+   "sha256": "06b13f288416565f3c781b85462751338a7df379d9036f10570bb1c0582e729a"
+  },
+  {
+   "file": "labels-gz/humulin-7030-v50.xml.gz",
+   "sha256": "99a6896ce0d3ab19cd5174d30e20fb2ec89603aab038c77d85125d7da9e0b8e8"
+  },
+  {
+   "file": "labels-gz/idacio-v7.xml.gz",
+   "sha256": "75f55682fcb74020adac062a1d8afd6c9d7bcba72430528168c8b086a62cb303"
+  },
+  {
+   "file": "labels-gz/imuldosa-v10.xml.gz",
+   "sha256": "d421bd25b6dc853c79356e3975376aef0857457d020901bcd4c5251ca46433a3"
+  },
+  {
+   "file": "labels-gz/lantus-v35.xml.gz",
+   "sha256": "535d6c9aef778526d5e09e37fa49e921b165241559c33d77a6a169c7ab3b8830"
+  },
+  {
+   "file": "labels-gz/otulfi-v5.xml.gz",
+   "sha256": "a3d01eb34bc3354ec36c49fa36133fb8f3296fe800e8c13841f32430f793996e"
+  },
+  {
+   "file": "labels-gz/ozempic-v20.xml.gz",
+   "sha256": "cc9ecba8cce6eec215db9a0db28ef3c1c63dce3ba746aaf3caa5c3e9cd956626"
+  },
+  {
+   "file": "labels-gz/pyzchiva-v17.xml.gz",
+   "sha256": "08382d449953e4c5e128105590a472268ea1c9202a66d5c17492a89b02876225"
+  },
+  {
+   "file": "labels-gz/selarsdi-v18.xml.gz",
+   "sha256": "5c06053b87d67174b8a219ec0625d48d282cd96c8d9c31a640ec1c14fd7ccb74"
+  },
+  {
+   "file": "labels-gz/simlandi-v28.xml.gz",
+   "sha256": "5c675db06a18dad44395a3586e153d011271ebf6bc34a1eafb2147913785d9d2"
+  },
+  {
+   "file": "labels-gz/starjemza-v5.xml.gz",
+   "sha256": "50e50187b1771b4d94fab17c3eed96de2b5574ca30475702e69bb9726a1b7eec"
+  },
+  {
+   "file": "labels-gz/stelara-v49.xml.gz",
+   "sha256": "056b81b3f8acddf36b1bc468d41af1852a91e8206c164d0dde244cb99f0017d5"
+  },
+  {
+   "file": "labels-gz/steqeyma-v12.xml.gz",
+   "sha256": "0c6808000a8210af617dd5a333ef15c4076111f163b8e88e0351c29288fe2a30"
+  },
+  {
+   "file": "labels-gz/toujeo-v25.xml.gz",
+   "sha256": "7a637ac3fca02fb8a863c21015f210d13bbcfb4df08d55c7b5f545b13898a9d7"
+  },
+  {
+   "file": "labels-gz/wezlana-v9.xml.gz",
+   "sha256": "81d46e1687efe7d2986869a3d78e819af6c4518e9b240eeba010d90cfe3802e4"
+  },
+  {
+   "file": "labels-gz/yesintek-v10.xml.gz",
+   "sha256": "b28e07e03b857a22601c634873f42690e557dbb6531554c24e3ee18fee939b28"
+  },
+  {
+   "file": "labels-gz/yuflyma-v16.xml.gz",
+   "sha256": "c1f7e289cc5645eaf121d5d669efa12aa09be8f33841552f763f72b73e15bc0c"
+  },
+  {
+   "file": "labels-gz/yusimry-v16.xml.gz",
+   "sha256": "56d21fa1a2e0fb7dd42f4757472500df26c8ea71180bffcaf1cb47a8ecc3d0fb"
+  },
+  {
+   "file": "labels/admelog-v11.xml",
+   "sha256": "9f6c461d3dfd03a6df48f27f242a62208fb03c4f48d6b9f091c321541d4d1a46"
+  },
+  {
+   "file": "labels/apidra-v28.xml",
+   "sha256": "2356b08f4257f0320593f6a17a623b68742c5e9b429eca2788f7b7fc0779fa36"
+  },
+  {
+   "file": "labels/byetta-current.xml",
+   "sha256": "0b6dbe967ec3c0010cd3d100a2d2ab05e5ae0fac0970001f1929f484bc1726f1"
+  },
+  {
+   "file": "labels/etanercept-v218.xml",
+   "sha256": "c0943e04709568b53c9ad7bf90ae85def2d18997f8030fae4018d5c50ddbece1"
+  },
+  {
+   "file": "labels/humalog-mix-v54.xml",
+   "sha256": "a48b9dbae22bf7a912aaaa30207093b468403b3903db080591d1de8ce9a2c7a1"
+  },
+  {
+   "file": "labels/humalog-mix5050-v55.xml",
+   "sha256": "bdb12ce10df1870975fa9ac7bcaf631dc39d005eb5695ed07750afdcd5885d04"
+  },
+  {
+   "file": "labels/humulin-r-v35.xml",
+   "sha256": "725b535bcb3b23344295414cbad7c3eef306a46c9a6366b31b172ce3bd0eb397"
+  },
+  {
+   "file": "labels/hyrimoz-v14.xml",
+   "sha256": "78682e7691e7b299e424cedbe9e9142878225752442a818a1622be0deb1b8347"
+  },
+  {
+   "file": "labels/insulin-aspart-pump.xml",
+   "sha256": "c1a91018118609f31b0252c707a3e7f1e998bfa447b71c9e16906a56ba67f714"
+  },
+  {
+   "file": "labels/levemir-asm-v24.xml",
+   "sha256": "c3a84e9ee895f87b7a9e084e43757ae382249d553fe7aa9a114b8c3c6f2fb42d"
+  },
+  {
+   "file": "labels/novolin-r-current.xml",
+   "sha256": "23d283831c8d853bf0c8c279676c71b9866461c315ec327270099f5070cfd508"
+  },
+  {
+   "file": "labels/prolia-v186.xml",
+   "sha256": "b2670c600832179827820b9b627b897924b1fedec4a450e07e9f8c6233701864"
+  }
+ ],
+ "counts": {
+  "labels": 37,
+  "numbers": 562,
+  "right": 323,
+  "manual": 230,
+  "beyond": 0,
+  "wrong": 9
+ },
+ "misses": [
+  {
+   "file": "labels-gz/pyzchiva-v17.xml.gz",
+   "version": 17,
+   "raw": "35-day",
+   "product": "PYZCHIVA",
+   "verdict": "right_for_another_line",
+   "heading": "17 PATIENT COUNSELING INFORMATION",
+   "excerpt": "…refrigerator 1 time only for a maximum of 60 days, either during the 35-day period or at the end of the 35-day period. Record the date when…"
+  },
+  {
+   "file": "labels-gz/pyzchiva-v17.xml.gz",
+   "version": 17,
+   "raw": "35-day",
+   "product": "PYZCHIVA",
+   "verdict": "right_for_another_line",
+   "heading": "17 PATIENT COUNSELING INFORMATION",
+   "excerpt": "…imum of 60 days, either during the 35-day period or at the end of the 35-day period. Record the date when the prefilled syringe and prefille…"
+  },
+  {
+   "file": "labels-gz/pyzchiva-v17.xml.gz",
+   "version": 17,
+   "raw": "35-day",
+   "product": "PYZCHIVA",
+   "verdict": "right_for_another_line",
+   "heading": "17 PATIENT COUNSELING INFORMATION",
+   "excerpt": "…refrigerator 1 time only for a maximum of 60 days, either during the 35-day period or at the end of the 35-day period."
+  },
+  {
+   "file": "labels-gz/pyzchiva-v17.xml.gz",
+   "version": 17,
+   "raw": "35-day",
+   "product": "PYZCHIVA",
+   "verdict": "right_for_another_line",
+   "heading": "17 PATIENT COUNSELING INFORMATION",
+   "excerpt": "…imum of 60 days, either during the 35-day period or at the end of the 35-day period."
+  },
+  {
+   "file": "labels-gz/pyzchiva-v17.xml.gz",
+   "version": 17,
+   "raw": "35-day",
+   "product": "PYZCHIVA",
+   "verdict": "right_for_another_line",
+   "heading": "17 PATIENT COUNSELING INFORMATION",
+   "excerpt": "…PYZCHIVA AUTOINJECTOR can be returned to the refrigerator during the 35-day period or at the end of the 35-day period."
+  },
+  {
+   "file": "labels-gz/pyzchiva-v17.xml.gz",
+   "version": 17,
+   "raw": "35-day",
+   "product": "PYZCHIVA",
+   "verdict": "right_for_another_line",
+   "heading": "17 PATIENT COUNSELING INFORMATION",
+   "excerpt": "…ned to the refrigerator during the 35-day period or at the end of the 35-day period."
+  },
+  {
+   "file": "labels-gz/pyzchiva-v17.xml.gz",
+   "version": 17,
+   "raw": "35-day",
+   "product": "PYZCHIVA",
+   "verdict": "right_for_another_line",
+   "heading": "17 PATIENT COUNSELING INFORMATION",
+   "excerpt": "…PYZCHIVA AUTOINJECTOR can be returned to the refrigerator during the 35-day period or at the end of the 35-day period."
+  },
+  {
+   "file": "labels-gz/pyzchiva-v17.xml.gz",
+   "version": 17,
+   "raw": "35-day",
+   "product": "PYZCHIVA",
+   "verdict": "right_for_another_line",
+   "heading": "17 PATIENT COUNSELING INFORMATION",
+   "excerpt": "…ned to the refrigerator during the 35-day period or at the end of the 35-day period."
+  },
+  {
+   "file": "labels/etanercept-v218.xml",
+   "version": 218,
+   "raw": "30 days",
+   "product": "ENBREL",
+   "verdict": "right_for_another_line",
+   "heading": "17 PATIENT COUNSELING INFORMATION",
+   "excerpt": "…or. -Throw away Enbrel that has been stored at room temperature after 30 days. Do not store Enbrel in extreme heat or cold such as in your v…"
+  }
+ ]
+}

@@ -28,6 +28,8 @@ export function findDurations(text) {
   for (const m of text.matchAll(DURATION)) {
     const n = Number(m[2] ?? m[1]); // a range counts as its upper end ("up to")
     const unit = m[3].toLowerCase();
+    // "3d. Throw away the used vials": a step in instructions for use, not 3 days.
+    if (m[3] === 'd' && /(?:^|[.!?]\s*)$/.test(text.slice(0, m.index)) && /^\.?\s*[A-Z]/.test(text.slice(m.index + m[0].length))) continue;
     found.push({ days: n * UNIT_DAYS[unit], raw: m[0], start: m.index, end: m.index + m[0].length });
   }
   // "up to a month": only after a limit word, so "once a week" (dosing) is not read.
