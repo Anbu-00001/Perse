@@ -113,7 +113,7 @@ export async function checkPage(page, { catalog, labels, store, now = () => Date
       const t1 = await labels.verdict(c, c.product.setId);
       // Out of date, and the page cites a dated label: say whether the page was right for it.
       const cited = t1.verdict === VERDICT.STALE ? await citedLabel(c, c.product.setId, labels) : null;
-      const t0 = cited ? { ...t1, message: `${citedSentence(c.raw, cited)} ${t1.message}` } : t1;
+      const t0 = cited ? { ...t1, message: `${citedSentence(c.raw, cited, t1.since)} ${t1.message}` } : t1;
       const t = beyondLabel(c, t0);
       const fixBlocked = await fixGate(c, t, labels);
       return {

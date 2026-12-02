@@ -341,6 +341,7 @@ M = [
  ('OT7-step-label-as-days', 'src/resolver/durations.js', "if (m[3] === 'd' && /(?:^|[.!?]\\s*)$/", "if (false && /(?:^|[.!?]\\s*)$/"),
  ('OT8-long-cell-is-row', 'src/page/claims.js', "const prose = seg.kind === 'text' || seg.text.length > PROSE_CELL;", "const prose = seg.kind === 'text';"),
  ('OT9-short-row-is-prose', 'src/page/claims.js', "const PROSE_CELL = 300;", "const PROSE_CELL = 0;"),
+ ('CT10-no-step-back', 'src/app/cited.js', "since.lastRight.version > last.version ?", "false ?"),
  ('DM1-error-page-as-label', 'src/dailymed/client.js', "if (!/<document[\\s>]/.test(xml) || !xml.toLowerCase().includes(String(setId).toLowerCase())) {", "if (false) {"),
 ]
 survived = 0

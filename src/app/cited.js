@@ -33,8 +33,13 @@ export async function citedLabel(claim, setId, labels) {
 
 const vlist = (vs) => (vs.length === 1 ? `version ${vs[0].version}` : `versions ${vs.map((v) => v.version).join(', ')}`);
 
-/** One sentence for the finding's message. */
-export function citedSentence(raw, cited) {
+/**
+ * One sentence for the finding's message. `since` is the finding's own dating:
+ * when a version after the cited period gave the page's number again (Enbrel
+ * went 14 -> 30 in Dec 2021, back to 14 in May 2022, then 30), say so, or the
+ * two sentences read as a contradiction.
+ */
+export function citedSentence(raw, cited, since = null) {
   if (!cited) return '';
   const vs = cited.versions;
   if (cited.fits === 'all') return `Right for the ${cited.said} label the page cites (${vlist(vs)}).`;
@@ -49,5 +54,7 @@ export function citedSentence(raw, cited) {
     runs.push(v);
   }
   const story = showDays(runs[0].days) + runs.slice(1).map((r) => ` until version ${r.version} (${r.date}), then ${showDays(r.days)}`).join('');
-  return `The ${cited.said} labels the page cites gave ${story}.`;
+  const last = vs.at(-1);
+  const back = !last.right && since?.lastRight && since.lastRight.version > last.version ? ` Version ${since.lastRight.version} (${since.lastRight.date}) went back to ${raw}.` : '';
+  return `The ${cited.said} labels the page cites gave ${story}.${back}`;
 }

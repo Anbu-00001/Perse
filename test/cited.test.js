@@ -89,6 +89,10 @@ test('nothing is said when Perse cannot see the label in force when the cited pe
 test('the story names each change in order; an unsettled version or a hidden start says nothing', async () => {
   const cited = { said: '2023', versions: [{ version: 5, date: 'Jan 1, 2023', right: true, days: 14 }, { version: 6, date: 'Mar 1, 2023', right: true, days: 14 }, { version: 7, date: 'Jun 1, 2023', right: false, days: 21 }, { version: 8, date: 'Sep 1, 2023', right: false, days: 30 }], fits: 'some' };
   assert.equal(citedSentence('14 days', cited), 'The 2023 labels the page cites gave 14 days until version 7 (Jun 1, 2023), then 21 days until version 8 (Sep 1, 2023), then 30 days.');
+  // Enbrel, live on 2026-12-02: 196 gave 14, 197 (Dec 20, 2021) 30, 198 (May 6, 2022) 14 again, 199 30.
+  const flip = { said: '2021', fits: 'some', versions: [{ version: 196, date: 'Apr 19, 2021', right: true, days: 14 }, { version: 197, date: 'Dec 20, 2021', right: false, days: 30 }] };
+  assert.equal(citedSentence('14 days', flip, { lastRight: { version: 198, date: 'May 06, 2022' }, firstWrong: { version: 199, date: 'Jul 04, 2022' } }), 'The 2021 labels the page cites gave 14 days until version 197 (Dec 20, 2021), then 30 days. Version 198 (May 06, 2022) went back to 14 days.');
+  assert.doesNotMatch(citedSentence('14 days', flip, { lastRight: { version: 196, date: 'Apr 19, 2021' } }), /went back/);
   const claim = { text: 'Enbrel syringe: 14 days at room temperature', days: 14, at: 15, cited: { from: 0, to: 1, said: '2021' } };
   assert.equal(await citedLabel(claim, 'x', { inForce: async () => ({ known: false, versions: [] }) }), null);
   assert.equal(await citedLabel(claim, 'x', { inForce: async () => { throw new Error('down'); } }), null);
