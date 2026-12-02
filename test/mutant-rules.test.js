@@ -19,7 +19,8 @@ test('every mutant rule names text that is in the code exactly once', () => {
     assert.ok(!names.has(name), `rule name used twice: ${name}`);
     names.add(name);
     const body = quoted.slice(1, -1);
-    const text = raw ? body : unescape(body);
+    // As scripts/mutants.py reads it: after Python's escapes, every backslash-n left is a line break.
+    const text = (raw ? body : unescape(body)).split('\\n').join('\n');
     const n = read(file).split(text).length - 1;
     if (n !== 1) stale.push(`${name} (${n})`);
   }

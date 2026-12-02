@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import { makeHandlers, PROGRESS_QUIET_MS } from '../src/app/handlers.js';
 import { VERDICT } from '../src/history/timeline.js';
 
-function setup({ canSee = ['10'], status = 200, canEdit = ['10'] } = {}) {
+function setup({ canSee = ['10'], status = 200, canEdit = ['10'], pageStatuses = [] } = {}) {
+  let made = 0;
   const m = new Map();
   const store = { get: async (k) => structuredClone(m.get(k)), set: async (k, v) => { m.set(k, structuredClone(v)); }, list: async (p) => [...m].filter(([k]) => k.startsWith(p)).map(([key, value]) => ({ key, value })) };
   const queued = [];
@@ -16,7 +17,12 @@ function setup({ canSee = ['10'], status = 200, canEdit = ['10'] } = {}) {
     }
     const ops = path.match(/^\/wiki\/api\/v2\/pages\/(\d+)\/operations$/);
     if (ops) return { ok: true, status: 200, json: async () => ({ operations: [{ operation: 'read', targetType: 'page' }, ...(canEdit.includes(ops[1]) ? [{ operation: 'update', targetType: 'page' }] : [])] }) };
-    if (path === '/wiki/api/v2/pages') return { ok: status < 300, status, json: async () => ({ id: 77, _links: { base: 'https://x/wiki', webui: '/p/77' } }) };
+    if (path === '/wiki/api/v2/pages') {
+      const id = 77 + made;
+      const st = pageStatuses[made] ?? status;
+      made += 1;
+      return { ok: st < 300, status: st, json: async () => ({ id, _links: { base: 'https://x/wiki', webui: `/p/${id}` } }) };
+    }
     return { ok: status < 300, status, json: async () => ({}) };
   };
   const h = makeHandlers({ store, enqueue: async (b) => { queued.push(b); }, asUser, readPage: async () => ({}), pageHistory: () => ({}), catalog: async () => ({}), labels: () => ({}), now: () => Date.UTC(2026, 10, 26) });
@@ -69,20 +75,36 @@ test('the watchers comment is posted as the person, as storage HTML, and only wh
   assert.match(body.body.value, /14 days/);
 });
 
-test('the sample page goes to the chosen space only, and is checked straight away', async () => {
+test('the sample goes to the chosen space only: a parent page and five pages under it, each checked straight away', async () => {
   const { h, calls, queued } = setup();
   assert.match((await h.ui.createSample({ payload: { spaceId: 'abc' } })).error, /Pick a space/);
   const out = await h.ui.createSample({ payload: { spaceId: '42"; drop' } });
   assert.equal(out.ok, true);
-  assert.equal(JSON.parse(calls.at(-1).init.body).spaceId, '42');
-  assert.deepEqual(queued.at(-1), { kind: 'check-page', pageId: '77', reason: 'sample page' });
-  // Opening the new page does not queue the check a second time.
+  assert.equal(out.pages, 5);
+  assert.equal(out.url, 'https://x/wiki/p/77', 'the link opens the parent page');
+  const posts = calls.filter((c) => c.path === '/wiki/api/v2/pages').map((c) => JSON.parse(c.init.body));
+  assert.equal(posts.length, 6);
+  assert.ok(posts.every((p) => p.spaceId === '42'));
+  assert.equal(posts[0].parentId, undefined);
+  assert.ok(posts.slice(1).every((p) => p.parentId === '77'), 'the five pages sit under the parent');
+  assert.equal(new Set(posts.map((p) => p.title)).size, 6, 'titles are unique in the space');
+  assert.deepEqual(queued.map((q) => q.pageId), ['78', '79', '80', '81', '82']);
+  assert.ok(queued.every((q) => q.kind === 'check-page' && q.reason === 'sample page'));
+  // Opening a new page does not queue its check a second time.
   const n = queued.length;
-  const first = await h.ui.getPage({ context: ctx('77') });
+  const first = await h.ui.getPage({ context: ctx('78') });
   assert.equal(first.progress.state, 'queued');
   assert.equal(queued.length, n);
   const failed = setup({ status: 403 });
   assert.match((await failed.h.ui.createSample({ payload: { spaceId: '42' } })).error, /403/);
+  assert.equal(failed.queued.length, 0);
+  // One page refused: the rest are still made and checked, and the person is told.
+  const partial = setup({ pageStatuses: [200, 200, 500] });
+  const p = await partial.h.ui.createSample({ payload: { spaceId: '42' } });
+  assert.equal(p.ok, true);
+  assert.equal(p.pages, 4);
+  assert.match(p.error, /1 of 5 sample pages could not be added/);
+  assert.equal(partial.queued.length, 4);
 });
 
 test('Rovo page findings: only for a page the person can open; dismissed numbers are left out', async () => {

@@ -135,14 +135,14 @@ function Sample() {
   useEffect(() => { invoke('mySpaces').then(setSpaces); }, []);
   return (
     <Stack space="space.100">
-      <Heading as="h2">Try it on a sample page</Heading>
-      <Text>Creates one page, as you, with nine storage numbers. The out-of-date ones were all found in public US storage charts.</Text>
+      <Heading as="h2">Try it on a sample</Heading>
+      <Text>Creates six pages, as you: five made-up medical-information and patient-support pages (a standard response, a call guide, training, an app spec, an excursion answer) under one parent page. The company is fictional; the medicines and their labels are real.</Text>
       <Inline space="space.100" alignBlock="center">
         <Select placeholder="Space" options={spaces.map((sp) => ({ label: sp.name, value: sp.id }))} onChange={(o) => setSpace(o?.value ?? null)} />
-        <Button isDisabled={!space} onClick={async () => setOut(await invoke('createSample', { spaceId: space }))}>Create a sample page</Button>
+        <Button isDisabled={!space} onClick={async () => setOut(await invoke('createSample', { spaceId: space }))}>Create the sample</Button>
       </Inline>
       {out?.error ? <SectionMessage appearance="warning"><Text>{out.error}</Text></SectionMessage> : null}
-      {out?.ok ? <Text>Created “{out.title}”. {out.url ? <Link href={out.url}>Open it</Link> : null} The byline shows the result within a minute.</Text> : null}
+      {out?.ok ? <Text>Created “{out.title}” and {out.pages} pages under it. {out.url ? <Link href={out.url}>Open it</Link> : null} Each page's byline shows its result within a few minutes.</Text> : null}
     </Stack>
   );
 }
@@ -171,7 +171,7 @@ function App() {
         <Button appearance="subtle" onClick={load}>Refresh</Button>
       </Inline>
       {note ? <SectionMessage appearance="information"><Text>{note}</Text></SectionMessage> : null}
-      {/* A new site has nothing checked yet: the sample page is the first thing to try. */}
+      {/* A new site has nothing checked yet: the sample is the first thing to try. */}
       {data.numbers === 0 ? <Sample /> : null}
       <Tabs id="perse-overview">
         <TabList>

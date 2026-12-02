@@ -172,13 +172,17 @@ export function findClaims(page, catalog) {
       const before0 = products.filter((p) => p.start < d.start);
       const inSentence = before0.filter((p) => p.start >= clause.from);
       const before = new Set(inSentence.map((p) => p.setId ?? `generic:${p.name}`)).size === 1 ? inSentence : before0;
-      let product = null, from = null;
+      let product = null, from = null, named = null;
       if (products.length) {
         // A table row is about one product; a sentence is about the product named before the number.
         const pool = seg.kind === 'row' ? products : before;
-        if (new Set(pool.map((p) => p.setId ?? `generic:${p.name}`)).size === 1) {
+        const distinct = [...new Map(pool.map((p) => [p.setId ?? `generic:${p.name}`, p])).values()];
+        if (distinct.length === 1) {
           product = seg.kind === 'row' ? products[0] : before.at(-1);
           from = seg.kind === 'row' ? 'row' : 'sentence';
+        } else if (distinct.length > 1) {
+          // "Lantus and Toujeo pens: 28 days": one number for several products.
+          named = distinct.filter((p) => p.setId).map((p) => ({ setId: p.setId, name: p.name }));
         }
       } else if (!(seg.kind === 'row' && rowNamesOtherThing(seg.text))) {
         const key = (p) => p.setId ?? `generic:${p.name}`;
@@ -198,6 +202,7 @@ export function findClaims(page, catalog) {
         raw: d.raw,
         product: product ? { setId: product.setId, name: product.name, ...(product.candidates ? { candidates: product.candidates } : {}) } : null,
         productFrom: from,
+        ...(named?.length > 1 ? { named } : {}),
         heading: seg.heading,
         ...(beyond ? { statedBeyond: beyond } : {}),
       });

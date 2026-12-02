@@ -4,7 +4,7 @@ import { fixedBody, textOccurrences } from '../src/page/fix.js';
 import { findClaims } from '../src/page/claims.js';
 import { findingId } from '../src/app/ids.js';
 import { buildCatalog } from '../src/products/catalog.js';
-import { sampleBody } from '../src/app/sample.js';
+import { chartBody as sampleBody } from './support/chart-page.js';
 import { makeHandlers } from '../src/app/handlers.js';
 import { VERDICT } from '../src/history/timeline.js';
 import defaultCatalog from '../src/products/default-catalog.json' with { type: 'json' };

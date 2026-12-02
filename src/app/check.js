@@ -93,13 +93,14 @@ export async function checkPage(page, { catalog, labels, store, now = () => Date
     const n = (seen.get(base0) ?? 0) + 1;
     seen.set(base0, n);
     const id = n > 1 ? `${base0}-${n}` : base0;
-    return { c, id, base: { id, raw: c.raw, days: c.days, excerpt: excerpt(c.text, c.at), heading: c.heading, product: c.product, productFrom: c.productFrom } };
+    return { c, id, base: { id, raw: c.raw, days: c.days, excerpt: excerpt(c.text, c.at), heading: c.heading, product: c.product, productFrom: c.productFrom, ...(c.named ? { named: c.named } : {}) } };
   });
   const findingFor = async ({ c, id, base }) => {
     if (dismissed.has(id)) {
       const who = previous?.dismissals?.[id];
       return { ...base, verdict: 'dismissed', dismissedBy: who?.by ?? null, dismissedAt: who?.at ?? null, dismissReason: who?.reason ?? null, message: `Marked "not a drug number" by a person${who?.at ? ` on ${who.at.slice(0, 10)}` : ''}${who?.reason ? `: "${who.reason}"` : ''}.` };
     }
+    if (!c.product && c.named) return anyOf(c, base, labels, products);
     if (!c.product) {
       return { ...base, verdict: VERDICT.NEEDS_MANUAL, code: 'PRODUCT_UNKNOWN', message: 'Perse could not tell which product this number is about.' };
     }
@@ -260,9 +261,13 @@ const listNames = (xs) => xs.map((x) => x.name).join(', ');
  * and which it is wrong for. A number right for some products is never
  * called a patient risk, because the page has not said which one it means.
  */
+// The same check serves one number for several named products ("Lantus and
+// Toujeo pens: 28 days"): there the person splits the line, so no choice is offered.
 async function anyOf(c, base, labels, products) {
-  const cands = c.product.candidates.slice(0, MAX_CANDIDATES);
-  const left = c.product.candidates.length - cands.length;
+  const several = !c.product && c.named;
+  const all = several ? c.named : c.product.candidates;
+  const cands = all.slice(0, MAX_CANDIDATES);
+  const left = all.length - cands.length;
   // Each product's current label, read at the same time (a family can be 11 products).
   const answers = new Array(cands.length);
   await inGroups(cands, (k) => k.setId, LABEL_READERS, async (k, i) => {
@@ -291,14 +296,19 @@ async function anyOf(c, base, labels, products) {
   if (wrong.length) parts.push(`wrong for ${wrongText}`);
   if (unsure.length) parts.push(`not settled for ${listNames(unsure)} (the label splits by strength or use, or could not be read)`);
   const tail = left > 0 ? ` ${left} more ${left === 1 ? 'product carries' : 'products carry'} this name and ${left === 1 ? 'was' : 'were'} not checked.` : '';
-  const head = `"${c.product.name}" is the name of ${c.product.candidates.length} products Perse holds, and their labels give different storage numbers.`;
+  const head = several
+    ? `This line gives one number for ${all.length} products (${listNames(all)}), and their labels give different storage numbers.`
+    : `"${c.product.name}" is the name of ${all.length} products Perse holds, and their labels give different storage numbers.`;
   const family = { right: right.map((a) => a.name), wrong: wrong.map((a) => ({ name: a.name, labelDays: a.labelDays })), unsure: unsure.map((a) => a.name), ids: Object.fromEntries(answers.map((a) => [a.name, a.setId])) };
   if (!left && answers.length && right.length === answers.length) {
+    if (several) return { ...base, verdict: VERDICT.CURRENT, code: 'MATCHES_EVERY_PRODUCT', message: `The number matches the label of each product named (${listNames(answers)}).`, labelsUsed, family };
     return { ...base, verdict: VERDICT.CURRENT, code: 'MATCHES_EVERY_LABEL', message: `"${c.product.name}" is in ${answers.length} labels; the number matches every one (${listNames(answers)}).`, labelsUsed, family };
   }
   if (!left && answers.length && wrong.length === answers.length) {
+    if (several) return { ...base, verdict: VERDICT.NOT_IN_LABEL, code: 'WRONG_FOR_EVERY_PRODUCT', message: `The number is wrong for each product named: ${wrongText}.`, labelsUsed, family };
     return { ...base, verdict: VERDICT.NOT_IN_LABEL, code: 'WRONG_FOR_EVERY_LABEL', message: `"${c.product.name}" is in ${answers.length} labels Perse holds, and the number is wrong for every one: ${wrongText}. If the page means another product, name it.`, labelsUsed, family };
   }
+  if (several) return { ...base, verdict: VERDICT.NEEDS_MANUAL, code: 'SEVERAL_PRODUCTS', direction: null, message: `${head} ${c.raw ?? 'This number'} is ${parts.join('; ')}.${tail} Give each product its own number.`, labelsUsed, family };
   return { ...base, verdict: VERDICT.NEEDS_MANUAL, code: 'PRODUCT_AMBIGUOUS', direction: null, message: `${head} ${c.raw ?? 'This number'} is ${parts.join('; ')}.${tail} The page does not say which product it means: name it, or check by hand.`, labelsUsed, family };
 }
 

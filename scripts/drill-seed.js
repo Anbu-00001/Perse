@@ -1,4 +1,4 @@
-// A drill page for a made-up clinic, built from drill/facts.json and a seed.
+// A drill page for a made-up medical-information team, built from drill/facts.json and a seed.
 // Each row is right or wrong by construction (the facts quote the label), so
 // the answer key does not come from Perse's own code. The key's SHA-256 is
 // printed so it can be committed before the page is created.
@@ -32,13 +32,13 @@ for (let i = rows.length - 1; i > 0; i -= 1) { const j = Math.floor(rand() * (i 
 rows.forEach((r, i) => { r.row = i + 1; r.text = say(r.days); });
 
 const body = [
-  '<p>Acme Community Clinic (a made-up clinic for a Perse drill). Medicines out of the fridge: how long each may stay at room temperature.</p>',
+  '<p>Acme medical information (a made-up company, for a Perse drill; not medical advice). Medicines out of the refrigerator: how long each may stay at room temperature.</p>',
   '<table><tbody><tr><th>Product</th><th>Form</th><th>Storage</th><th>Time</th></tr>',
   ...rows.map((r) => `<tr><td>${esc(r.product)}</td><td>${esc(r.form)}</td><td>${esc(r.storage)}</td><td>${esc(r.text)}</td></tr>`),
   '</tbody></table>',
   ...facts.decoys.map((d) => `<p>${esc(d)}</p>`),
 ].join('');
-const title = `Acme Community Clinic: fridge chart (drill seed ${seed})`;
+const title = `Acme medical information: room-temperature times (drill seed ${seed})`;
 const key = { seed, title, made: new Date().toISOString(), rows: rows.map(({ row, fact, product, form, storage, days, text, expect, why }) => ({ row, fact, product, form, storage, days, text, expect, ...(why ? { why } : {}) })), decoys: facts.decoys.length };
 mkdirSync(out, { recursive: true });
 const keyText = `${JSON.stringify(key, null, 1)}\n`;

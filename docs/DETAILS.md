@@ -46,7 +46,7 @@ For each wrong number Perse also says:
 
 **"Not a drug number".** A person can mark a false catch, and must give a reason. Perse records who marked it and when. The mark stays on that number when other parts of the page are edited. The overview lists every mark with who made it and why, so a silenced patient-risk flag can be reviewed.
 
-**Try it in one click.** The overview can create a sample page in a space you pick. Its out-of-date numbers were all found in public US storage charts. On a live site, Perse checked it in 14 seconds: 4 out of date, 1 right for another form, 1 too warm, 3 current.
+**Try it in one click.** The overview can create a sample in a space you pick: five fictional medical-information and patient-support pages under one parent page, graded against a sealed answer key written from the labels ([drill/acme-key.json](../drill/acme-key.json); `node scripts/sample-grade.js --log <forge log>` grades a live run by row id). Against saved label files it scores 15 of 15; it has not yet run on a live site. (The earlier one-page sample, checked live in 14 seconds on 2026-11-29, gave 4 out of date, 1 right for another form, 1 too warm and 3 current.)
 
 ## What it does not do
 
@@ -79,9 +79,9 @@ Most errors are stricter than the label, so good medicine is thrown away. Two ar
 
 ## Checks
 
-- `npm test` runs 278 unit tests. The parser and label-history tests read 41 real FDA label files in `test/fixtures/labels/` and `test/fixtures/labels-gz/`; the app tests use fakes for Confluence and storage.
+- `npm test` runs 283 unit tests. The parser and label-history tests read 44 real FDA label files in `test/fixtures/labels/` and `test/fixtures/labels-gz/`; the app tests use fakes for Confluence and storage.
 - `test/index.test.js` runs the Forge entry points themselves (page event, queue worker, owner comment, byline, Rovo action, administrator-only controls, a DailyMed outage and its retries) with fake Confluence, storage and queue, and a fake DailyMed serving real label files.
-- `npm run mutants` breaks each of 307 rules in a copy of the code (for example "a vial's number is not a pen's") and confirms that at least one test fails every time. (The last full run was on 2026-12-02, with 243 rules: two survivors and four rules whose text had gone stale were fixed and re-run; each rule added since was run on its own when it was added.)
+- `npm run mutants` breaks each of 319 rules in a copy of the code (for example "a vial's number is not a pen's") and confirms that at least one test fails every time. (The last full run was on 2026-12-02, with 243 rules: two survivors and four rules whose text had gone stale were fixed and re-run; each rule added since was run on its own when it was added.)
 - `npm run eval:retrace -- --rows <file> --labels <dir>` runs the checker over a set of rows.
 - Self-checks on real FDA labels (run 2026-11-27). Labels: the 174 refrigerated injectables openFDA lists for subcutaneous use, 180 more for IV, eye, oral and intramuscular use, and the 327 current and archived versions saved for our evals (back to 2005).
 

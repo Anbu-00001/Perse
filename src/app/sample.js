@@ -1,25 +1,72 @@
-// A sample page a judge or a new site can create in one click. The wrong
-// numbers on it were all found in public US storage charts published between
-// 2015 and 2025; the right ones are there so the page is not all red.
+// The sample a judge or a new site can create in one click: five short pages
+// of the kinds a medical-information or patient-support team writes, under one
+// parent page. The company, its programmes and its data are made up; the
+// medicines and their labels are real. drill/acme-key.json says, for every
+// number on these pages, what the FDA label says about it; it was written from
+// the labels, not from Perse.
 
-export const SAMPLE_TITLE = 'Perse sample: patient-support storage answers';
+export const SAMPLE_TITLE = 'Perse sample: Acme medical information (fictional)';
 
-const ROWS = [
-  ['Enbrel', 'single-dose prefilled syringe', 'May be kept at room temperature up to 14 days'],
-  ['Prolia', 'prefilled syringe', 'Once out of the refrigerator, use within 14 days'],
-  ['Toujeo', 'SoloStar pen, in use', 'Keep at room temperature; discard after 28 days'],
-  ['Soliqua', 'pen, in use', 'Keep at room temperature; discard after 14 days'],
-  ['Humulin 70/30', 'KwikPen, in use', 'Keep at room temperature; discard after 31 days'],
-  ['Apidra', 'SoloStar pen, in use', 'Room temperature up to 86°F; discard after 28 days'],
-  ['Lantus', 'SoloStar pen, in use', 'Keep at room temperature; discard after 28 days'],
-  ['Humalog', 'vial, in use', 'Keep at room temperature; discard after 28 days'],
-  ['Ozempic', 'pen, after first use', 'Room temperature or refrigerator; discard after 56 days'],
+const NOTE = '<p><em>Fictional sample for Perse; not medical advice. Acme Patient Services and its programmes are made up. Always use the current FDA label.</em></p>';
+
+/** The five pages, in the order they are created. `slug` is the page's id in the answer key. */
+export const SAMPLE_PAGES = [
+  {
+    slug: 'standard-response-enbrel',
+    title: 'Acme standard response SR-014: Enbrel at room temperature',
+    body: [
+      NOTE,
+      '<h2>Question</h2><p>Can Enbrel be kept out of the refrigerator?</p>',
+      '<h2>Response</h2><p>According to the Prescribing Information, Enbrel single-dose prefilled syringes may be stored at room temperature, 68°F to 77°F (20°C to 25°C), for a maximum single period of 14 days. Once Enbrel has reached room temperature, it should not be put back in the refrigerator.</p>',
+      '<h2>References</h2><p>1. Enbrel (etanercept) [Prescribing Information]. Thousand Oaks, CA: Immunex Corporation; 2021.</p>',
+    ].join(''),
+  },
+  {
+    slug: 'call-guide-prolia',
+    title: 'Acme patient support: call guide for new Prolia patients',
+    body: [
+      NOTE,
+      '<h2>Before the call</h2><p>Enrolment in the StartWell programme takes up to 5 business days. The specialty pharmacy ships within 2 business days of approval. The refill reminder call is made 7 days before the next dose is due.</p>',
+      '<h2>If the caller asks about storage</h2><p>Prolia prefilled syringe: once out of the refrigerator, use within 14 days. Do not freeze.</p>',
+    ].join(''),
+  },
+  {
+    slug: 'training-insulin-pens',
+    title: 'Acme nurse educator training: insulin once opened',
+    body: [
+      NOTE,
+      '<h2>Pens</h2><p>Lantus and Toujeo pens: 28 days once opened.</p>',
+      '<p>Apidra SoloStar pen, once opened: keep at room temperature up to 86°F and throw it away after 28 days.</p>',
+      '<h2>Vials</h2><p>Humalog vial, once opened: use within 28 days.</p>',
+    ].join(''),
+  },
+  {
+    slug: 'app-reminder-spec',
+    title: 'Acme dosing companion app: pen-replacement reminder spec',
+    body: [
+      NOTE,
+      '<p>The app reminds the user to replace an opened pen after the number of days below, counted from first use.</p>',
+      '<table><tbody><tr><th>Product</th><th>Pen</th><th>Replace after first use</th></tr>',
+      '<tr><td>Lantus</td><td>SoloStar pen, in use</td><td>28 days</td></tr>',
+      '<tr><td>Basaglar</td><td>KwikPen, in use</td><td>28 days</td></tr>',
+      '<tr><td>Humalog</td><td>KwikPen, in use</td><td>28 days</td></tr>',
+      '<tr><td>Humulin 70/30</td><td>KwikPen, in use</td><td>31 days</td></tr>',
+      '<tr><td>Ozempic</td><td>pen, after first use</td><td>56 days</td></tr>',
+      '</tbody></table>',
+    ].join(''),
+  },
+  {
+    slug: 'excursion-humira',
+    title: 'Acme standard response SR-022: Humira left out of the refrigerator',
+    body: [
+      NOTE,
+      '<h2>Response</h2><p>According to the Prescribing Information, if needed, a Humira pen or prefilled syringe may be stored at room temperature up to 77°F (25°C) for up to 14 days, protected from light.</p>',
+      '<h2>Data on file</h2><p>Data on file (fictional, made up for this sample): Acme stability data suggest Humira stays within specification at room temperature for 30 days. This is not in the Prescribing Information.</p>',
+    ].join(''),
+  },
 ];
 
-const esc = (s) => s.replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]);
-
-export function sampleBody() {
-  const rows = ROWS.map((r) => `<tr>${r.map((c) => `<td>${esc(c)}</td>`).join('')}</tr>`).join('');
-  return `<p>A sample page created by Perse. Each out-of-date number below was found in a public US storage chart published between 2015 and 2025. Open the Perse byline above to see what each label says, and since when.</p>`
-    + `<table><tbody><tr><th>Product</th><th>Form</th><th>Out of the refrigerator</th></tr>${rows}</tbody></table>`;
+/** The parent page: what the sample is, and no numbers of its own. */
+export function sampleParentBody() {
+  return `${NOTE}<p>Five pages of the kinds a medical-information or patient-support team writes: a standard response, a call guide, training material, a software spec and an excursion answer. Perse checks every storage number on them against the FDA label on DailyMed. Open a page and look at the Perse byline, or open Perse in the Apps menu for the whole space.</p>`;
 }

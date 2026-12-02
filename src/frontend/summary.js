@@ -88,7 +88,7 @@ export const REASON = {
   dismissed: 'marked "not a drug number" by a person',
 };
 export const reasonKey = (f) => (f.verdict === 'right_for_another_line' && f.otherKind === 'condition' ? 'right_for_another_condition' : f.verdict);
-export const reasonOf = (f) => (f.code === 'WRONG_FOR_EVERY_LABEL' ? 'wrong for every label with this name' : REASON[reasonKey(f)] ?? String(f.verdict ?? '').replace(/_/g, ' '));
+export const reasonOf = (f) => (f.code === 'WRONG_FOR_EVERY_LABEL' ? 'wrong for every label with this name' : f.code === 'WRONG_FOR_EVERY_PRODUCT' ? 'wrong for each product named' : f.code === 'SEVERAL_PRODUCTS' ? 'one number for several products' : REASON[reasonKey(f)] ?? String(f.verdict ?? '').replace(/_/g, ' '));
 /** "Wrong: waste (out of date: an older label version gave it)". */
 export const stateWords = (f) => `${STATE[stateOf(f)].label} (${reasonOf(f)})`;
 
@@ -115,6 +115,10 @@ export function headline(f) {
       if (f.code === 'PRODUCT_AMBIGUOUS' && f.family) {
         const n = f.family.right.length + f.family.wrong.length + f.family.unsure.length;
         return `${raw} is right for ${f.family.right.length} of ${n} products named "${f.product?.name ?? 'this'}": which does the page mean?`;
+      }
+      if (f.code === 'SEVERAL_PRODUCTS' && f.family) {
+        const parts = [f.family.right.length ? `right for ${f.family.right.join(', ')}` : null, f.family.wrong.length ? `wrong for ${f.family.wrong.map((w) => w.name).join(', ')}` : null, f.family.unsure.length ? `not settled for ${f.family.unsure.join(', ')}` : null].filter(Boolean);
+        return `${raw} is ${parts.join(', ')}: give each product on this line its own number.`;
       }
       if (f.code === 'WRONG_FOR_EVERY_LABEL') return `${raw} is wrong for every product named "${f.product?.name ?? 'this'}".`;
       return firstSentence(f.message) || `${raw}: Perse will not guess.`;

@@ -1,4 +1,4 @@
-# Label files used by test/crowd-probes.test.js
+# Label files used by test/crowd-probes.test.js and test/acme-sample.test.js
 
 Each file is an FDA label (SPL XML) from DailyMed, gzipped to keep the repo small.
 Source: National Library of Medicine, DailyMed (https://dailymed.nlm.nih.gov). The labels
@@ -16,11 +16,14 @@ Current versions were read from `services/v2/spls/{set id}.xml` between 2026-11-
 | basaglar-v35.xml.gz | 0ad21db3-2b1c-4ed9-a687-bdd6a74d0aae | 35 | d77efe35e5df0029524d29fda9eff1eeb7e947391bf12c27e25aaa00260f5bd3 |
 | cyltezo-v18.xml.gz | 115ea79b-7209-7f19-b35d-36ec0828fbf5 | 18 | a44a593e2356dac53d508d21f87c27d0f69899a0f9807233ea21bdbec693526c |
 | hadlima-v13.xml.gz | 4774a951-3ce8-43b6-80b1-e6b23752aae6 | 13 | 2db7c4133b682657c1910834ba937a6e71945433e1a25a92e7e412838dfa346c |
+| humalog-v87.xml.gz | c8ecbd7a-0e22-4fc7-a503-faa58c1b6f3f | 87 | ee41acc8513bbf94ebda27191e4b7ec8ba4af7cc1bc85a30f07b1516a8a33aac |
 | humira-v2154.xml.gz | 608d4f0d-b19f-46d3-749a-7159aa5f933d | 2154 | 06b13f288416565f3c781b85462751338a7df379d9036f10570bb1c0582e729a |
+| humulin-7030-v50.xml.gz | e245e0c5-b2d6-418b-baa4-1c3324292885 | 50 | 99a6896ce0d3ab19cd5174d30e20fb2ec89603aab038c77d85125d7da9e0b8e8 |
 | idacio-v7.xml.gz | 43de75ac-1a37-4609-9edd-68bda2448a47 | 7 | 75f55682fcb74020adac062a1d8afd6c9d7bcba72430528168c8b086a62cb303 |
 | imuldosa-v10.xml.gz | 2539a6cf-0fe5-1565-e063-6294a90a3618 | 10 | d421bd25b6dc853c79356e3975376aef0857457d020901bcd4c5251ca46433a3 |
 | lantus-v35.xml.gz | d5e07a0c-7e14-4756-9152-9fea485d654a | 35 | 535d6c9aef778526d5e09e37fa49e921b165241559c33d77a6a169c7ab3b8830 |
 | otulfi-v5.xml.gz | 853130e5-7406-4fd6-8138-ff2179195927 | 5 | a3d01eb34bc3354ec36c49fa36133fb8f3296fe800e8c13841f32430f793996e |
+| ozempic-v20.xml.gz | adec4fd2-6858-4c99-91d4-531f5f2a2d79 | 20 | cc9ecba8cce6eec215db9a0db28ef3c1c63dce3ba746aaf3caa5c3e9cd956626 |
 | prolia-v177.xml.gz | 49e5afe9-a0c7-40c4-af9f-f287a80c5c88 | 177 | cd100a6d52ff36c7829d02b8458c6c4094c1c4d37ecc854c920eac40f12ffec9 |
 | prolia-v180.xml.gz | 49e5afe9-a0c7-40c4-af9f-f287a80c5c88 | 180 | 3da82c1b840e0f5f490d818c44f12d2ac3115aee017a7dd70e37b1bde0bda61c |
 | pyzchiva-v17.xml.gz | e8a14922-7902-4d9f-8ba5-d91dccffed29 | 17 | 08382d449953e4c5e128105590a472268ea1c9202a66d5c17492a89b02876225 |

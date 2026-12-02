@@ -4,62 +4,16 @@
 // label versions saved in test/fixtures (see labels-gz/SOURCES.md).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, readdirSync } from 'node:fs';
-import { gunzipSync } from 'node:zlib';
-import { zipSync, strToU8 } from 'fflate';
 import { labelService } from '../src/app/labels.js';
 import { checkPage } from '../src/app/check.js';
 import { buildCatalog } from '../src/products/catalog.js';
 import { VERDICT } from '../src/history/timeline.js';
 import { stateOf } from '../src/frontend/summary.js';
 import { net } from '../src/dailymed/client.js';
+import { fakeDailyMed, memoryStore } from './support/fixture-dailymed.js';
 import defaultCatalog from '../src/products/default-catalog.json' with { type: 'json' };
 
 net.waitMs = 0;
-
-const dir = (d) => new URL(`./fixtures/${d}/`, import.meta.url);
-const files = [
-  ...readdirSync(dir('labels-gz')).filter((f) => f.endsWith('.xml.gz')).map((f) => gunzipSync(readFileSync(new URL(f, dir('labels-gz')))).toString('utf8')),
-  ...['etanercept-v196.xml', 'etanercept-v198.xml', 'etanercept-v199.xml', 'etanercept-v218.xml', 'hyrimoz-v14.xml', 'prolia-v186.xml'].map((f) => readFileSync(new URL(f, dir('labels')), 'utf8')),
-];
-// setId -> { version -> xml }
-const held = new Map();
-for (const x of files) {
-  const setId = x.match(/<setId root="([^"]+)"/)[1];
-  const v = Number(x.match(/<versionNumber value="(\d+)"/)[1]);
-  if (!held.has(setId)) held.set(setId, new Map());
-  held.get(setId).set(v, x);
-}
-// Publication dates DailyMed gives these versions (history.json, read 2026-11-25 to 2026-12-02).
-const PUBLISHED = { 196: 'Mar 18, 2022', 198: 'May 6, 2022', 199: 'Jul 4, 2022', 218: 'Apr 1, 2025', 177: 'Feb 5, 2024', 180: 'May 12, 2025', 186: 'Jul 7, 2026' };
-
-function fakeDailyMed() {
-  const calls = [];
-  const reply = (status, body) => ({ ok: status < 300, status, text: async () => body, json: async () => JSON.parse(body), arrayBuffer: async () => (typeof body === 'string' ? strToU8(body) : body).buffer });
-  const fetch = async (url) => {
-    calls.push(url);
-    const setId = [...held.keys()].find((id) => url.includes(id));
-    if (!setId) return reply(404, 'nf');
-    const versions = held.get(setId);
-    const top = Math.max(...versions.keys());
-    if (url.includes('/history.json')) {
-      const history = [...versions.keys()].sort((a, b) => b - a).map((v) => ({ spl_version: v, published_date: PUBLISHED[v] ?? `pub-${v}` }));
-      return reply(200, JSON.stringify({ data: { history }, metadata: { total_pages: 1 } }));
-    }
-    if (url.includes('getFile.cfm')) {
-      const v = Number(new URL(url).searchParams.get('version'));
-      return versions.has(v) ? reply(200, zipSync({ 'label.xml': strToU8(versions.get(v)) })) : reply(404, 'nf');
-    }
-    if (url.endsWith('.xml')) return reply(200, versions.get(top));
-    return reply(404, '');
-  };
-  return { fetch, calls };
-}
-
-function memoryStore() {
-  const m = new Map();
-  return { get: async (k) => structuredClone(m.get(k)), set: async (k, v) => { m.set(k, structuredClone(v)); }, delete: async (k) => { m.delete(k); }, list: async () => [] };
-}
 
 const catalog = buildCatalog(defaultCatalog);
 async function probe(line) {

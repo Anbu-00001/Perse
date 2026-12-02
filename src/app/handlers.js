@@ -8,7 +8,7 @@ import { answerStorage } from './answer.js';
 import { checkAsOf } from './asof.js';
 import { commentBody } from './comment.js';
 import { visibleTo, overviewOf } from './overview.js';
-import { SAMPLE_TITLE, sampleBody } from './sample.js';
+import { SAMPLE_TITLE, SAMPLE_PAGES, sampleParentBody } from './sample.js';
 import { VERDICT } from '../history/timeline.js';
 import { announce } from './notify.js';
 import { fixedBody } from '../page/fix.js';
@@ -239,17 +239,31 @@ export function makeHandlers({ store, enqueue, asUser, asApp, readPage, pageHist
     async createSample({ payload }) {
       const spaceId = String(payload?.spaceId ?? '').replace(/\D/g, '');
       if (!spaceId) return { error: 'Pick a space.' };
-      const title = `${SAMPLE_TITLE} (${iso().slice(0, 16).replace('T', ' ')})`;
-      const res = await asUser('/wiki/api/v2/pages', { method: 'POST', headers: JSON_HEADERS, body: JSON.stringify({ spaceId, status: 'current', title, body: { representation: 'storage', value: sampleBody() } }) });
-      log(`sample page in space ${spaceId}: ${res.status}`);
+      const stamp = iso().slice(0, 16).replace('T', ' ');
+      const make = (title, body, parentId) => asUser('/wiki/api/v2/pages', { method: 'POST', headers: JSON_HEADERS, body: JSON.stringify({ spaceId, status: 'current', title, ...(parentId ? { parentId } : {}), body: { representation: 'storage', value: body } }) });
+      const title = `${SAMPLE_TITLE} (${stamp})`;
+      const res = await make(title, sampleParentBody());
+      log(`sample parent in space ${spaceId}: ${res.status}`);
       if (!res.ok) return { error: `Confluence returned ${res.status}. You may not be able to add pages in that space.` };
-      const p = await res.json();
-      // The check starts on the click, before anyone opens the page; the
-      // progress note keeps the page-created event and the first view from
-      // queueing it again.
-      await store.set(`progress:${p.id}`, { state: 'queued', at: iso() });
-      await enqueue({ kind: 'check-page', pageId: String(p.id), reason: 'sample page' });
-      return { ok: true, title, url: p._links?.webui ? `${p._links.base ?? ''}${p._links.webui}` : null };
+      const parent = await res.json();
+      // Page titles are unique in a space, so each child carries the same stamp.
+      const made = [];
+      for (const p of SAMPLE_PAGES) {
+        const r = await make(`${p.title} (${stamp})`, p.body, String(parent.id));
+        if (!r.ok) { log(`sample page ${p.slug} failed: ${r.status}`); continue; }
+        const child = await r.json();
+        // The grader (scripts/sample-grade.js) reads this line.
+        log(`sample page ${p.slug} ${child.id}`);
+        // The check starts on the click, before anyone opens the page; the
+        // progress note keeps the page-created event and the first view from
+        // queueing it again.
+        await store.set(`progress:${child.id}`, { state: 'queued', at: iso() });
+        await enqueue({ kind: 'check-page', pageId: String(child.id), reason: 'sample page' });
+        made.push(String(child.id));
+      }
+      const url = parent._links?.webui ? `${parent._links.base ?? ''}${parent._links.webui}` : null;
+      if (made.length < SAMPLE_PAGES.length) return { ok: true, title, url, pages: made.length, error: `${SAMPLE_PAGES.length - made.length} of ${SAMPLE_PAGES.length} sample pages could not be added.` };
+      return { ok: true, title, url, pages: made.length };
     },
 
     // The storage audit page in one space, made as the person who clicked, from
@@ -389,7 +403,7 @@ export function makeHandlers({ store, enqueue, asUser, asApp, readPage, pageHist
     if (!products.length) return `Perse does not know ${unknown.length ? unknown.map((u) => `"${u}"`).join(', ') : 'those products'}. Name products such as Enbrel, Lantus or Ozempic.`;
     if (products.length > ROVO_CHART_MAX) return `Name at most ${ROVO_CHART_MAX} products at a time in chat; the overview page can write up to ${MAX_CHART_PRODUCTS}.`;
     const key = String(payload?.spaceKey ?? payload?.context?.confluence?.spaceKey ?? '').trim();
-    if (!/^[A-Za-z0-9~_-]{1,255}$/.test(key)) return 'Tell me which space: its space key (for example CLINIC).';
+    if (!/^[A-Za-z0-9~_-]{1,255}$/.test(key)) return 'Tell me which space: its space key (for example MEDINFO).';
     const sp = await asUser(`/wiki/api/v2/spaces?keys=${enc(key)}&limit=1`);
     const space = sp.ok ? ((await sp.json()).results ?? [])[0] : null;
     if (!space) return `I cannot find a space with the key "${key}" that you can open.`;
