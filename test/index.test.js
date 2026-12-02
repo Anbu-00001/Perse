@@ -99,7 +99,7 @@ test('with "Tell page owners" on, the next check posts one comment as the app, o
 });
 
 test('the byline title, the UI resolver and the Rovo action are wired to the same record', async () => {
-  assert.equal((await idx.bylineProps({ context: { extension: { content: { id: 10 } } } })).title, 'Perse: 1 out of date');
+  assert.equal((await idx.bylineProps({ context: { extension: { content: { id: 10 } } } })).title, "Perse: 1 doesn't match the label (1 waste)");
   const got = await idx.uiResolver.getPage({ context: { extension: { content: { id: 10 } } } });
   assert.equal(got.record.findings[0].verdict, 'stale');
   const said = await idx.rovoCheckText({ text: 'Enbrel prefilled syringe: room temperature up to 14 days.' });

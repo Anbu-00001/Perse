@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import ForgeReconciler, { Button, DynamicTable, Heading, Inline, Lozenge, SectionMessage, Spinner, Stack, Strong, Text, Textfield, User, Select, Link, Toggle, Label } from '@forge/react';
 import { invoke } from '@forge/bridge';
+import { matchPhrase } from './summary.js';
 
 const VERDICT_LABEL = {
   stale: 'Out of date',
@@ -171,7 +172,7 @@ function App() {
         <Text><Strong>{data.pages}</Strong> pages</Text>
         <Text><Strong>{data.numbers}</Strong> numbers</Text>
         <Text><Strong>{data.current}</Strong> current</Text>
-        <Text><Strong>{data.open.length}</Strong> don't match the label ({[`${data.waste} waste`, `${data.risk} patient risk`, data.other ? `${data.other} other` : ''].filter(Boolean).join(', ')}){data.beyond ? `; ${data.beyond} beyond the label, as their pages say` : ''}</Text>
+        <Text><Strong>{data.open.length}</Strong> {matchPhrase(data.open.length, data)}{data.beyond ? `; ${data.beyond} beyond the label, as their pages say` : ''}</Text>
         <Text><Strong>{data.manual.length}</Strong> need manual verification{data.unnamed ? ` (and ${data.unnamed} name no product; see each page)` : ''}</Text>
         <Text><Strong>{data.checkedByHand ?? 0}</Strong> checked by hand</Text>
       </Inline>

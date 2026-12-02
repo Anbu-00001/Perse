@@ -70,5 +70,5 @@ test('(h) a page with hundreds of numbers still saves: actionable findings first
   assert.equal(rec.counts.current, 299);
   assert.equal(rec.notShown, 300 - MAX_STORED);
   assert.ok(JSON.stringify(rec).length < 240 * 1024);
-  assert.equal(bylineTitle(rec), 'Perse: 1 out of date');
+  assert.equal(bylineTitle(rec), "Perse: 1 doesn't match the label");
 });

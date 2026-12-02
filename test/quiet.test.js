@@ -28,5 +28,5 @@ test('the byline title is just the name when there is nothing to say', () => {
   assert.equal(bylineTitle(null), 'Perse');
   assert.equal(bylineTitle({ counts: {} }), 'Perse');
   assert.equal(bylineTitle({ counts: { needs_manual_verification: 2 }, unknownProducts: 2 }), 'Perse', 'numbers whose product is unknown stay out of the title');
-  assert.equal(bylineTitle({ counts: { needs_manual_verification: 3, stale: 1 }, unknownProducts: 2 }), 'Perse: 1 out of date, 1 to check by hand');
+  assert.equal(bylineTitle({ counts: { needs_manual_verification: 3, stale: 1 }, unknownProducts: 2 }), "Perse: 1 doesn't match the label, 1 to check by hand");
 });

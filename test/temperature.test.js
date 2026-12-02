@@ -42,7 +42,7 @@ test('no alarm when the label allows the page limit, or the page gives none', ()
   assert.equal(checkTemperature({ text: 'Apidra SoloStar pen: below 25°C for 28 days.' }, APIDRA), null);
 });
 
-test('in the app the finding is "too warm", counted as out of date, with patient risk', async () => {
+test('in the app the finding is "too warm": it does not match the label, and it is patient risk', async () => {
   const m = new Map();
   const store = { get: async (k) => structuredClone(m.get(k)), set: async (k, v) => { m.set(k, structuredClone(v)); }, delete: async (k) => { m.delete(k); }, list: async (p) => [...m].filter(([k]) => k.startsWith(p)).map(([key, value]) => ({ key, value })) };
   const fetch = async (url) => (url.includes('history.json')
@@ -54,8 +54,7 @@ test('in the app the finding is "too warm", counted as out of date, with patient
   assert.equal(f.verdict, VERDICT.WARMER_THAN_LABEL);
   assert.equal(f.direction, DIRECTION.LOOSER);
   assert.equal(f.temperature.label, '77°F (25°C)');
-  // Too warm is wrong, but the label never allowed it: not "out of date".
-  assert.equal(bylineTitle(rec), "Perse: 1 doesn't match the label");
+  assert.equal(bylineTitle(rec), "Perse: 1 doesn't match the label (1 patient risk)");
 });
 
 import { detectCondition } from '../src/resolver/conditions.js';

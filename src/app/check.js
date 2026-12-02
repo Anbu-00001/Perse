@@ -14,6 +14,7 @@ import { findingId } from './ids.js';
 import { whenWritten, writtenStory } from './written.js';
 import { RETRY_NOTE } from './retry.js';
 import { showDays } from '../resolver/durations.js';
+import { matchPhrase, wrongCounts } from '../frontend/summary.js';
 
 const FIX_VERDICTS = [VERDICT.STALE, VERDICT.NOT_IN_LABEL, VERDICT.RIGHT_FOR_ANOTHER_LINE];
 const PLAIN_DAYS = /^\d{1,3}(\s|-)?days?$/i;
@@ -272,11 +273,8 @@ export function bylineTitle(record) {
   const total = Object.entries(c).filter(([k]) => k !== 'dismissed').reduce((a, [, n]) => a + n, 0) - unknown;
   if (!total) return 'Perse';
   const parts = [];
-  // "Out of date" only for numbers the label once gave; the rest (too warm,
-  // another form's number, never in the label) are wrong but not dated.
-  const stale = c[VERDICT.STALE] ?? 0;
-  if (wrong && wrong === stale) parts.push(`${wrong} out of date`);
-  else if (wrong) parts.push(`${wrong} ${wrong > 1 ? "don't" : "doesn't"} match the label${stale ? ` (${stale} out of date)` : ''}`);
+  // The same words as the byline and the overview (summary.js).
+  if (wrong) parts.push(`${wrong} ${matchPhrase(wrong, wrongCounts(record))}`);
   if (manual) parts.push(`${manual} to check by hand`);
   if (c[VERDICT.BEYOND_LABEL]) parts.push(`${c[VERDICT.BEYOND_LABEL]} beyond the label (stated)`);
   if (!parts.length && c.checked_right) parts.push(`${total - c.checked_right} current, ${c.checked_right} checked by hand`);

@@ -277,6 +277,9 @@ M = [
  ('BG8-audit-uses-file-date', 'src/app/audit.js', "version(f.label, f.labelDate), quote", "version(f.label), quote"),
  ('BG8-chart-uses-file-date', 'src/app/chart.js', "date: publishedDate ?? label.effectiveDate ?? null", "date: label.effectiveDate ?? null"),
  ('BG8-chart-drops-published', 'src/app/chart.js', "chartRows(label, p.name, published)", "chartRows(label, p.name)"),
+ ('BG3-title-own-words', 'src/app/check.js', "if (wrong) parts.push(`${wrong} ${matchPhrase(wrong, wrongCounts(record))}`);", "if (wrong) parts.push(`${wrong} out of date`);"),
+ ('BG3-no-other', 'src/frontend/summary.js', "(risk || waste) && other > 0 ? `${other} other` : ''", "''"),
+ ('BG3-dismissed-counted', 'src/frontend/summary.js', "const flagged = (record?.findings ?? []).filter((f) => !(record.dismissed ?? []).includes(f.id));", "const flagged = record?.findings ?? [];"),
  ('DM1-error-page-as-label', 'src/dailymed/client.js', "if (!/<document[\\s>]/.test(xml) || !xml.toLowerCase().includes(String(setId).toLowerCase())) {", "if (false) {"),
 ]
 survived = 0
