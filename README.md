@@ -1,6 +1,6 @@
 # Perse
 
-Perse checks the medicine storage numbers in Confluence pages ("Enbrel prefilled syringe: up to 14 days at room temperature") against the drug's FDA label, and dates every change from the label's own version history on DailyMed. For each number it says whether it is still right. For a wrong one it says which label version changed it and when, and whether the error throws good medicine away or puts patients at risk. Once a person confirms, it fixes the number on the page.
+Asked in Confluence on 2026-12-01 how long an Enbrel prefilled syringe keeps at room temperature, Rovo answered "up to 14 days". The FDA label has said 30 days since July 2022. Perse checks the medicine storage numbers in Confluence pages against the drug's FDA label, and dates every change from the label's own version history on DailyMed. For each number it says whether it is still right. For a wrong one it says which label version changed it and when, and whether the error throws good medicine away or puts patients at risk. Once a person confirms, it fixes the number on the page.
 
 This repository is being built for Codegeist 2026.
 
@@ -12,11 +12,11 @@ This repository is being built for Codegeist 2026.
 - **A drug page two and a half years behind.** Mayo Clinic's adalimumab-ryvk (Simlandi) page, with drug information from Merative Micromedex and last updated Dec 1, 2026, says it keeps "up to 14 days" at room temperature. The Simlandi label said 14 days until version 9 and has said 30 days since version 10 (July 3, 2024), so medicine is thrown away 16 days early. Perse dated the change on its own; we then read both label versions on DailyMed by hand ([results/mayo-adalimumab-ryvk-2026-12-02.md](results/mayo-adalimumab-ryvk-2026-12-02.md)).
 - **AI answers too.** Asked in Confluence on 2026-12-01, Rovo answered from memory that an Enbrel syringe keeps "up to 14 days under the US labeling". The Perse agent in Rovo (2026-11-29) and an outside agent calling Perse through the Atlassian MCP server (2026-12-01) both answer "out of date", with the label's version 198 and 199 sentences ([results/live-clicks-2026-12-01.md](results/live-clicks-2026-12-01.md)).
 
-In all, 17 numbers in public US charts disagree with the current label, and 4 of them were right when written. Of 7 charts downloaded again on 2026-11-26, 5 still print the wrong number. Their publishers were sent a note on 2026-11-27, and the list is sealed by hash until 2026-12-12 ([results/charts-sealed.md](results/charts-sealed.md)). Most of these errors are stricter than the label, so good medicine is thrown away; two are looser, which puts patients at risk.
+In all, 17 numbers in public US charts disagree with the current label. 13 were already wrong on the day they were written, and 4 became wrong when the label changed, so Perse checks a number both when a page is written and whenever its label changes. Of 7 charts downloaded again on 2026-11-26, 5 still print the wrong number. Their publishers were sent a note on 2026-11-27, and the list is sealed by hash until 2026-12-12 ([results/charts-sealed.md](results/charts-sealed.md)). Most of these errors are stricter than the label, so good medicine is thrown away; two are looser, which puts patients at risk.
 
 ## Who it is for
 
-Teams that keep medicine instructions in Confluence, such as medical-information and patient-support teams at drug, device and health-software companies. Every storage number in their answers, guides and training comes from a drug label, and labels change without telling the page. The Joint Commission, which accredits US hospitals and clinics, requires that "the organization stores medications according to the manufacturers' recommendations" (standard MM.03.01.01 EP 2), and its self-check list asks "How are these audits documented?" ([PDF](https://digitalassets.jointcommission.org/api/public/content/b9ebb3f1ccbd48a2980a8cc3e57afb1a)). Perse's audit page is that record for the pages a team keeps.
+Teams that write medicine instructions in Confluence: for example, medical-information and patient-support teams at drug, device and health-software companies. Every storage number in their answers, guides and training comes from a drug label, and labels change without telling the page. We have not found a public source showing how many such teams keep storage numbers in Confluence; the examples above are public charts and drug pages, not Confluence pages.
 
 ## Try it in ten minutes
 
@@ -27,7 +27,8 @@ You need a Confluence Cloud site where you can install apps. Perse needs no sett
 3. **Read the verdicts.** Open the page and click **Perse** under its title. Within two minutes (the first check on a new site reads each label's history from DailyMed; later ones take seconds) it shows 4 out of date, 1 right for another form, 1 too warm and 3 current (counts on 2026-11-26; a new label version can change them). The Enbrel row quotes label version 198 (May 2022), the last that allowed 14 days, and version 199 (July 2022), which changed it to 30.
 4. **Fix one.** Click **Use the label's 30 days**, then **Change it**. The page now says 30 days, and its history keeps the old version with a note naming the label version.
 5. **See the whole site.** Back in **Apps → Perse**: every wrong number on the pages you can open. **Write the chart** writes a storage chart for up to six products from today's labels. **Make the audit page** writes a private audit of one space.
-6. **Ask Rovo.** Open the Perse agent in Rovo chat and ask "Which label version is 'Enbrel syringe, room temp, 14 days' from?", or "Make a storage chart for Enbrel, Lantus and Ozempic in this space" (Rovo asks you to confirm before it writes).
+6. **Ask Rovo** (Rovo must be on for your site). Open the Perse agent in Rovo chat and ask "Which label version is 'Enbrel syringe, room temp, 14 days' from?", or "Make a storage chart for Enbrel, Lantus and Ozempic in this space" (Rovo asks you to confirm before it writes).
+7. **Use it from an outside agent (optional).** A site or organisation admin turns on outside access: in Atlassian Administration, **Apps > Sites**, pick the site, **Connected apps**, **View app details** for Perse, then under **Tools** click **Enable tools**. Connect your agent to `https://mcp.atlassian.com/forge/c751eaef-f63f-4eb8-91d5-5c297643e384` and give it `skills/perse-label-check/SKILL.md`.
 
 | The verdicts (step 3) | The fix (step 4) |
 |---|---|
@@ -54,6 +55,7 @@ Each feature in full, with the live run or test behind it: [docs/DETAILS.md](doc
 
 - US FDA labels only. Durations ("28 days", "two weeks") and room-temperature limits only, not doses or concentrations.
 - Perse calls no outside service but DailyMed, and sends it only a label's id and version number (or, when an administrator adds a product, the name they typed). Page text is not sent outside Atlassian, unless an administrator turns on the MCP tools: then an outside agent a person connects receives Perse's findings, which quote the page, for pages that person can open.
+- Label text comes from DailyMed (source: National Library of Medicine); the labels are submitted to the FDA by the companies that make the medicines. Perse quotes only the storage sentences it checks, with the label version they come from.
 - DailyMed keeps only some old label versions. When the one needed is missing, Perse says so and does not guess.
 
 ## How well it works
