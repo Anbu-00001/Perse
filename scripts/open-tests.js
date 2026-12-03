@@ -16,6 +16,7 @@
 //   npm run open-tests                write results/open-tests/T1.json
 //   npm run open-tests -- --check     exit 1 if any miss
 //   npm run open-tests -- --t2 <cache-dir>   also write results/open-tests/T2.json
+//   npm run open-tests -- --t3 <inputs.json> <cache-dir> <out.json>   T3 (list kept outside the repo)
 import { readFileSync, readdirSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import { gunzipSync } from 'node:zlib';
 import { createHash } from 'node:crypto';
@@ -139,6 +140,35 @@ export async function runT2(cacheDir) {
   return { counts, alarms, onMedicinePage, medAlarms };
 }
 
+/**
+ * T3: manufacturers' own public US pages that give storage numbers, checked
+ * against the live DailyMed label (the shipped copy only if DailyMed is down).
+ * The truth is the label: a "wrong" is either Perse's miss or a page out of
+ * date, and each one is read by hand before anything is said about it.
+ */
+export async function runT3(inputsFile, cacheDir, copy = null) {
+  const inputs = JSON.parse(readFileSync(inputsFile, 'utf8'));
+  const store = memoryStore();
+  const labels = labelService({ store, fetch: (url, opts) => fetch(url, opts), copy });
+  const counts = { pages: 0, changed: 0, numbers: 0, right: 0, wrong: 0, manual: 0, beyond: 0 };
+  const rows = [];
+  for (const p of inputs.pages) {
+    const file = `${cacheDir}/${p.file}`;
+    if (!existsSync(file)) continue;
+    const page = JSON.parse(readFileSync(file, 'utf8'));
+    if (createHash('sha256').update(page.body).digest('hex') !== p.sha256) { counts.changed += 1; continue; }
+    counts.pages += 1;
+    const rec = await checkPage({ pageId: `t3-${p.file}`, title: page.title, spaceId: 't3', version: 1, body: page.body }, { catalog, labels, store, now: () => Date.now() });
+    for (const f of rec.findings) {
+      counts.numbers += 1;
+      const cls = classOf(f.verdict);
+      counts[cls] = (counts[cls] ?? 0) + 1;
+      rows.push({ source: p.source, url: p.url, raw: f.raw, product: f.product?.name ?? null, verdict: f.verdict, code: f.code ?? null, excerpt: f.excerpt?.slice(0, 220) ?? null, quote: f.quotes?.[0] ?? null, message: f.message?.slice(0, 300) ?? null });
+    }
+  }
+  return { counts, rows };
+}
+
 /** Sentences of a page that give a number of days near a storage word. */
 export function hardSentences(text) {
   return text.split(/(?<=[.!?])\s+/).map((s) => s.trim()).filter((s) => s.length <= 400 && HARD.test(s));
@@ -165,6 +195,16 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     console.log(`T2b ${JSON.stringify(t2.onMedicinePage)}`);
     for (const a of t2.medAlarms) console.log(`MED-ALARM ${a.source} "${a.raw}" -> ${a.verdict} ${a.code ?? ''} | ${a.sentence}`);
     for (const a of t2.alarms) console.log(`ALARM ${a.url} "${a.raw}" ${a.product ?? '(no product)'} -> ${a.verdict} ${a.code ?? ''} | ${a.excerpt ?? ''}`);
+  }
+  const t3At = process.argv.indexOf('--t3');
+  if (t3At > 0) {
+    const copy = JSON.parse(readFileSync(new URL('../src/products/label-copy.json', import.meta.url), 'utf8'));
+    net.waitMs = 1000;
+    console.log = () => {};
+    const t3 = await runT3(process.argv[t3At + 1], process.argv[t3At + 2], copy);
+    console.log = log;
+    writeFileSync(process.argv[t3At + 3], `${JSON.stringify({ test: 'T3: manufacturers\' public US storage pages vs the live DailyMed label', ran: new Date().toISOString().slice(0, 10), ...t3 }, null, 1)}\n`);
+    console.log(`T3 ${JSON.stringify(t3.counts)}`);
   }
   if (process.argv.includes('--check') && t1.misses.length) process.exit(1);
 }

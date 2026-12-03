@@ -48,6 +48,10 @@ function pageCondition(text, at) {
   // or shipping context earlier in the sentence governs the clause after it.
   const before = clause === seg ? { use: null } : detectCondition(seg.slice(0, pos));
   if (['reconstituted', 'shipping'].includes(before.use) && (cond.use == null || cond.use === 'in_use')) cond = { ...cond, use: before.use };
+  // "If unopened but stored outside of refrigerated conditions, begin in-use
+  // storage for a maximum of 18 days": the clock starts unopened, which the
+  // label gives as its unopened room-temperature line (open tests, T3).
+  if (cond.use === 'in_use' && before.use === 'unopened' && /\bbegin(?:s|ning)?\s+(?:the\s+)?in[- ]use\b/i.test(clause)) cond = { ...cond, use: 'unopened' };
   cond = fillCondition(cond, detectCondition(seg));
   // Wider text lends its use (unopened / in use) only when it is about the
   // same temperature: in "Prior to use refrigerate. May be kept at room

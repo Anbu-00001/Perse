@@ -72,9 +72,9 @@ The pre-registered run failed its own bar. Its real miss was the Apidra chart ab
 
 ## Checks
 
-- `npm test`: 297 tests. Parser and label-history tests read 44 real FDA label files, including 15 probe lines from an outside review run end to end (`test/crowd-probes.test.js`); the Forge entry points run against fake Confluence, storage, queue and DailyMed.
-- `npm run mutants`: breaks each of 345 rules in a copy of the code ("a vial's number is not a pen's") and confirms a test fails every time.
-- `npm run open-tests`: each of the 37 FDA labels saved in the repo becomes a page and is checked against itself, so any "wrong" is a miss. 9 wrong of 562 numbers on 2026-12-02, all listed in [results/open-tests/T1.json](results/open-tests/T1.json). T2: 31 ordinary public wiki pages with numbers like "messages are kept for 7 days": nothing flagged on them; placed on a page titled for a medicine, 4 of 28 such sentences still flagged as Needs Manual Verification, none wrong ([results/open-tests/T2.json](results/open-tests/T2.json)).
+- `npm test`: 300 tests. Parser and label-history tests read 45 real FDA label files, including 15 probe lines from an outside review run end to end (`test/crowd-probes.test.js`); the Forge entry points run against fake Confluence, storage, queue and DailyMed.
+- `npm run mutants`: breaks each of 349 rules in a copy of the code ("a vial's number is not a pen's") and confirms a test fails every time.
+- `npm run open-tests`: each of the 38 FDA labels saved in the repo becomes a page and is checked against itself, so any "wrong" is a miss. 9 wrong of 595 numbers on 2026-12-03, all listed in [results/open-tests/T1.json](results/open-tests/T1.json). T2: 31 ordinary public wiki pages with numbers like "messages are kept for 7 days": nothing flagged on them; placed on a page titled for a medicine, 4 of 28 such sentences still flagged as Needs Manual Verification, none wrong ([results/open-tests/T2.json](results/open-tests/T2.json)). T3: 14 drug makers' own public pages for health professionals against the live label: 2 wrong at first, both Perse's misreading of a correct sentence, now 0 wrong of 37 numbers ([results/open-tests/T3.json](results/open-tests/T3.json)).
 - Self-checks over 681 real FDA labels: 2,748 label numbers, 12,850 shorthand rewrites ("28d", "4 wks") and 9,678 temperature rewrites, with the bugs they found (now fixed and tested).
 
 Every table and script: [docs/DETAILS.md](docs/DETAILS.md#checks).

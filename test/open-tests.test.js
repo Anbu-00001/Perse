@@ -17,7 +17,7 @@ test('T1: each saved label checked against itself; the only misses left are know
   console.log = () => {};
   let t1;
   try { t1 = await runT1(); } finally { console.log = log; }
-  assert.equal(t1.counts.labels, 37);
+  assert.equal(t1.counts.labels, 38);
   const misses = t1.misses.map((m) => `${m.file.split('/').pop()} ${m.raw}`);
   // Pyzchiva: "returned to the refrigerator ... during the 35-day period" reads as a refrigerator number.
   // Enbrel: its Medication Guide is one table cell that names several forms.

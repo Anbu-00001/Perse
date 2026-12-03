@@ -23,6 +23,10 @@
    "sha256": "a44a593e2356dac53d508d21f87c27d0f69899a0f9807233ea21bdbec693526c"
   },
   {
+   "file": "labels-gz/fiasp-v18.xml.gz",
+   "sha256": "a80a8bf2253589229cc0e940f2e275895f9d4b5f635f2648e570f96f31b8d563"
+  },
+  {
    "file": "labels-gz/hadlima-v13.xml.gz",
    "sha256": "2db7c4133b682657c1910834ba937a6e71945433e1a25a92e7e412838dfa346c"
   },
@@ -152,10 +156,10 @@
   }
  ],
  "counts": {
-  "labels": 37,
-  "numbers": 562,
-  "right": 323,
-  "manual": 230,
+  "labels": 38,
+  "numbers": 595,
+  "right": 339,
+  "manual": 247,
   "beyond": 0,
   "wrong": 9
  },

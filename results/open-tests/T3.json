@@ -1,0 +1,39 @@
+{
+ "test": "T3: drug makers' own public US pages for health professionals, checked against the live DailyMed label",
+ "ran": "2026-12-03",
+ "sources": "public pages of two drug makers' US medical-information sites (one site: 103 pages listed for products in Perse's catalog, 102 read, 13 kept because they give a number of days next to a storage word; the other: 1 storage page). The URL list is kept outside the repo: no company is named unless a page is found out of date.",
+ "first_run": {
+  "pages": 14,
+  "numbers": 37,
+  "right": 26,
+  "manual": 9,
+  "wrong": 2,
+  "wrong_were": "Perse's miss, not the pages': one correct sentence on two pages (\"If unopened but stored outside of refrigerated conditions up to 86°F, begin in-use storage for a maximum of 18 days\"), which the label gives as its unopened room-temperature line. Fixed and tested (test/manufacturer-pages.test.js)."
+ },
+ "after_fixes": {
+  "pages": 14,
+  "changed": 0,
+  "numbers": 37,
+  "right": 29,
+  "wrong": 0,
+  "manual": 8,
+  "beyond": 0
+ },
+ "manual_left": "8: a page's 'pen ... 28 days' where the label gives 28 days for one pen and 56 for another (4), and a pump sentence that gives 18 and 4 days at once (4).",
+ "page_hashes": [
+  "1d350c92fdb97dbca36a8a908e4d214dfdcd642b355a5c91a0ad10c921a7d7e6",
+  "26d82b358845d1dfe2d9f564be926e7af6ecf457ce2e14efa55b3eea44491fdb",
+  "7b96c8110a8f08bf374d4d55c9c3faa0653d35e7f80529bfc6a1630194629b83",
+  "c43cb26821a177333221c63fe798dd0e2d4914e8a1a28b2685bc5683a2d86cb6",
+  "8a840038572f9b404e6b1171225f4c2ec9277adce431f86bbfa525c4ecff3aa6",
+  "fc7d1fe06c7bf6b134abd2abce6a4701d3cb8e51abf8ad086005d428d9287eba",
+  "f719538108626df4303e11a57bc4fdc4f67267108a2beab5ce7ff99c70002477",
+  "77539498b202283d0dce520e2ba95ff951a99f9c2a29d9c506fef519644299f9",
+  "d1dff9c1d85cfd025285c6bcbe5bc64bcf704aaedce5be4467fd84c654447f4c",
+  "69bb5fe8931b74606670f07d2b245228d1d006036d00a628fdd108beb2de4283",
+  "47cf27b62104f9e3d2484893d06eb16339aa454633417d01d7900ab140d8809b",
+  "c6920c2c296ad51eb90802f40f2d6dba70a4982825df5018c868a40b2dd9881c",
+  "9be0b6f48afb3a9a5b919fa28e8196aaea3a5dc2859dd82919666ee4a2f506dc",
+  "41afcffcf6cbd52415da42848db9a0216e0b758c35cf3b69d72ec949128655e4"
+ ]
+}

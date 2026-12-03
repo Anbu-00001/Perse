@@ -38,8 +38,12 @@ const STORAGE = /\bstor(?:e|ed|age|ing)\b|refrigerat|fridge|room temp|\bRT\b|dis
 // this, or the page names a product Perse knows; "logs are stored for 30 days"
 // on an IT page is not a drug number, and neither is "fault injection" or
 // "dependency injection" (open tests, T2).
-const MEDICINE = /\b(?:medicines?|medications?|meds|drugs?|insulins?|biologics?|biosimilars?|vaccines?|(?<!(?:dependency|fault|failure|SQL|code|command|prompt|script|header|error)[- ])injections?|injectables?|pens?|vials?|syringes?|cartridges?|auto-?injectors?|doses?|dosing|pharmac\w*|prescri\w*|patients?|tablets?|capsules?|infusions?|DailyMed|FDA)\b/i;
-const saysMedicine = (text) => MEDICINE.test(text ?? '') || findForms(text ?? '').length > 0;
+const MEDICINE = /\b(?:medicines?|medications?|meds|drugs?|insulins?|biologics?|biosimilars?|vaccines?|injections?|injectables?|pens?|vials?|syringes?|cartridges?|auto-?injectors?|doses?|dosing|pharmac\w*|prescri\w*|patients?|tablets?|capsules?|infusions?|DailyMed|FDA)\b/i;
+const SOFTWARE_INJECTION = /\b(?:dependency|fault|failure|SQL|code|command|prompt|script|header|error)[- ]injections?\b/gi;
+const saysMedicine = (text) => {
+  const t = String(text ?? '').replace(SOFTWARE_INJECTION, ' ');
+  return MEDICINE.test(t) || findForms(t).length > 0;
+};
 
 // Sentences and clauses: "Humalog: 28 days. Levemir: 42 days." is two.
 const BOUNDARY = /[.;!?](?=\s)/g;
@@ -205,10 +209,14 @@ export function findClaims(page, catalog) {
       let product = null, from = null, named = null;
       if (products.length) {
         // A table row is about one product; a sentence is about the product named before the number.
-        const pool = seg.kind === 'row' ? products : before;
+        // "After first use (up to 56 days): Ozempic pen should be stored ...":
+        // nothing named before the number, so one product named after it in
+        // the same sentence (open tests, T3).
+        const after = products.filter((p) => p.start > d.start && p.start < clause.from + clause.text.length);
+        const pool = seg.kind === 'row' ? products : before.length ? before : after;
         const distinct = [...new Map(pool.map((p) => [p.setId ?? `generic:${p.name}`, p])).values()];
         if (distinct.length === 1) {
-          product = seg.kind === 'row' ? products[0] : before.at(-1);
+          product = seg.kind === 'row' ? products[0] : before.length ? before.at(-1) : after[0];
           from = seg.kind === 'row' ? 'row' : 'sentence';
         } else if (distinct.length > 1) {
           // "Lantus and Toujeo pens: 28 days": one number for several products.

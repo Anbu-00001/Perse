@@ -10,6 +10,9 @@
 //   node scripts/open-tests-fetch.js apache <cache-dir>          Apache wiki, via its public search API (2 s apart)
 //   node scripts/open-tests-fetch.js heldout <cache-dir>         a second Apache set, other queries (held out)
 //   node scripts/open-tests-fetch.js nci <cache-dir> <urls.txt>  NIH NCI wiki page URLs, 15 s apart (its robots.txt)
+//   node scripts/open-tests-fetch.js list <cache-dir> <urls.txt> <source> <inputs.json>
+//                                    any public pages, 3 s apart; kept only when they give a
+//                                    number of days near a storage word (T3 keeps its list outside the repo)
 //   node scripts/open-tests-fetch.js recheck <cache-dir>         refetch every listed page, report changed hashes
 import { writeFileSync, readFileSync, mkdirSync, existsSync } from 'node:fs';
 import { createHash } from 'node:crypto';
@@ -78,6 +81,12 @@ export function mainContent(html) {
   return null;
 }
 
+/** A public web page's own content: <main> if it has one, else <body>, without scripts, styles, navigation, header or footer. */
+export function pageContent(html) {
+  const main = html.match(/<main\b[^>]*>([\s\S]*)<\/main>/i)?.[1] ?? html.match(/<body\b[^>]*>([\s\S]*)<\/body>/i)?.[1] ?? html;
+  return main.replace(/<(script|style|noscript|nav|header|footer|svg)\b[\s\S]*?<\/\1>/gi, '');
+}
+
 const titleOf = (html) => (html.match(/<title>([\s\S]*?)<\/title>/)?.[1] ?? '').replace(/\s+/g, ' ').trim();
 
 function readInputs() {
@@ -135,6 +144,30 @@ async function nci(cache, listFile) {
   return inputs;
 }
 
+async function list(cache, listFile, source, inputsFile) {
+  const out = existsSync(inputsFile) ? JSON.parse(readFileSync(inputsFile, 'utf8')) : { pages: [] };
+  out.pages = out.pages.filter((p) => p.source !== source);
+  const urls = readFileSync(listFile, 'utf8').split('\n').map((x) => x.trim()).filter((x) => x && !x.startsWith('#'));
+  let fetched = 0;
+  for (const [i, url] of urls.entries()) {
+    if (i) await wait(3000);
+    try {
+      const html = await (await get(url)).text();
+      fetched += 1;
+      const body = pageContent(html);
+      if (!HARD.test(body.replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').replace(/\s+/g, ' '))) continue;
+      const id = sha(url).slice(0, 12);
+      const file = `${source}-${id}.json`;
+      writeFileSync(join(cache, file), `${JSON.stringify({ source, id, url, title: titleOf(html), fetched: new Date().toISOString().slice(0, 10), body })}\n`);
+      out.pages.push({ source, url, title: titleOf(html), fetched: new Date().toISOString().slice(0, 10), sha256: sha(body), file });
+    } catch (e) { console.log(`failed: ${e.message}`); }
+  }
+  out[source] = { listed: urls.length, fetched, kept: out.pages.filter((p) => p.source === source).length, rule: HARD.source };
+  out.pages.sort((a, b) => a.url.localeCompare(b.url));
+  writeFileSync(inputsFile, `${JSON.stringify(out, null, 1)}\n`);
+  console.log(`${source}: ${fetched} fetched, ${out[source].kept} kept -> ${inputsFile}`);
+}
+
 async function recheck() {
   const inputs = readInputs();
   let changed = 0;
@@ -151,12 +184,13 @@ async function recheck() {
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {
-  const [mode, cache, list] = process.argv.slice(2);
+  const [mode, cache, list_] = process.argv.slice(2);
   if (!mode || !cache) { console.log('usage: open-tests-fetch.js apache|nci|recheck <cache-dir> [urls.txt]'); process.exit(2); }
   mkdirSync(cache, { recursive: true });
   if (mode === 'recheck') await recheck();
+  else if (mode === 'list') await list(cache, list_, process.argv[5], process.argv[6]);
   else {
-    const inputs = mode === 'apache' ? await apache(cache) : mode === 'heldout' ? await apache(cache, APACHE_HELDOUT, 'heldout') : await nci(cache, list);
+    const inputs = mode === 'apache' ? await apache(cache) : mode === 'heldout' ? await apache(cache, APACHE_HELDOUT, 'heldout') : await nci(cache, list_);
     inputs.pages.sort((a, b) => a.url.localeCompare(b.url));
     mkdirSync(new URL('../results/open-tests/', import.meta.url), { recursive: true });
     writeFileSync(INPUTS, `${JSON.stringify(inputs, null, 1)}\n`);

@@ -348,7 +348,11 @@ M = [
  ('NM4-no-retention-word', 'src/page/claims.js', "(?:retention|TTL|", "(?:TTL|"),
  ('TH1-hard-crosses-sentences', 'scripts/open-tests-fetch.js', "\\b[^.<]{0,80}?\\b\\d+", "\\b[^<]{0,80}?\\b\\d+"),
  ('TH2-main-content-depth', 'scripts/open-tests-fetch.js', "depth += m[0] === '</div>' ? -1 : 1;", "depth += m[0] === '</div>' ? -1 : 0;"),
- ('NM5-software-injection-is-medicine', 'src/page/claims.js', "(?<!(?:dependency|fault|failure|SQL|code|command|prompt|script|header|error)[- ])injections?", "injections?"),
+ ('NM5-software-injection-is-medicine', 'src/page/claims.js', "const t = String(text ?? '').replace(SOFTWARE_INJECTION, ' ');", "const t = String(text ?? '');"),
+ ('MP1-begin-in-use-stays-in-use', 'src/resolver/resolve.js', "if (cond.use === 'in_use' && before.use === 'unopened' &&", "if (false && before.use === 'unopened' &&"),
+ ('MP2-begin-in-use-without-unopened', 'src/resolver/resolve.js', "&& before.use === 'unopened' && /", "&& /"),
+ ('MP3-no-product-after-number', 'src/page/claims.js', "const pool = seg.kind === 'row' ? products : before.length ? before : after;", "const pool = seg.kind === 'row' ? products : before;"),
+ ('MP4-product-after-crosses-sentence', 'src/page/claims.js', "const after = products.filter((p) => p.start > d.start && p.start < clause.from + clause.text.length);", "const after = products.filter((p) => p.start > d.start);"),
  ('DM1-error-page-as-label', 'src/dailymed/client.js', "if (!/<document[\\s>]/.test(xml) || !xml.toLowerCase().includes(String(setId).toLowerCase())) {", "if (false) {"),
 ]
 survived = 0
