@@ -1,0 +1,20 @@
+{
+ "drill": "R9 live check, 2026-12-03: one line per fix (P1.2, P1.4, P1.5, P1.6, P1.7, P1.x, T2, T3). Expected answers come from the current FDA labels, written before the pages exist.",
+ "pages": {
+  "A": "Perse live check R9: storage answers (fictional)",
+  "B": "Humira storage card (fictional)"
+ },
+ "rows": [
+  {"id": "A1", "fix": "P1.6 temperature from the number's own clause", "line": "Keep unopened Lantus in the refrigerator at 36°F to 46°F; opened Lantus pens can be kept at room temperature up to 86°F for 28 days.", "raw": "28 days", "product": "Lantus", "expect": "right", "label": "opened Lantus at room temperature up to 86°F (30°C): 28 days"},
+  {"id": "A2", "fix": "P1.7 two products in one paragraph, first", "line": "Opened Humalog vials last 28 days at room temperature.", "raw": "28 days", "product": "Humalog", "expect": "right", "label": "opened Humalog vial, room temperature up to 86°F: 28 days"},
+  {"id": "A3", "fix": "P1.7 two products in one paragraph, second", "line": "Opened Tresiba pens last 56 days at room temperature.", "raw": "56 days", "product": "Tresiba", "expect": "right", "label": "Tresiba FlexTouch in use: 56 days"},
+  {"id": "A4", "fix": "P1.4 a shipping clause is not a storage number", "line": "Prolia orders ship within 3 days; keep the box closed.", "raw": "3 days", "expect": "none"},
+  {"id": "A5", "fix": "T2 a portal link is not a medicine", "line": "The portal link in the welcome email expires in 7 days.", "raw": "7 days", "expect": "none"},
+  {"id": "A6", "fix": "T3 'begin in-use storage' after 'if unopened'", "line": "Fiasp PumpCart: if unopened but stored outside of refrigerated conditions up to 86°F, begin in-use storage for a maximum of 18 days.", "raw": "18 days", "product": "Fiasp", "expect": "right", "label": "PumpCart, not in-use (unopened), room temperature up to 86°F: 18 days"},
+  {"id": "A7", "fix": "T3 a product named after the number", "line": "After first use (up to 56 days): Ozempic pens should be stored at room temperature or in a refrigerator.", "raw": "56 days", "product": "Ozempic", "expect": "right", "label": "after first use, 56 days at 59°F to 86°F or in a refrigerator"},
+  {"id": "A8", "fix": "P1.5 a number that names no product", "line": "Opened pens last 28 days.", "raw": "28 days", "expect": "manual"},
+  {"id": "A9", "fix": "P1.2 beyond the label, stated by the page", "line": "The information below is not in the US Prescribing Information. The company has data on file for Enbrel prefilled syringes exposed to temperatures up to 30°C (86°F) for up to 7 days.", "raw": "7 days", "product": "Enbrel", "expect": "beyond"},
+  {"id": "A10", "fix": "R7 the page's own citation", "line": "Enbrel prefilled syringes may be stored at room temperature for a maximum single period of 14 days. Source: Enbrel (etanercept) [Prescribing Information]. Thousand Oaks, CA: Immunex Corporation; June 2022.", "raw": "14 days", "product": "Enbrel", "expect": "wrong", "label": "30 days since version 199 (Jul 4, 2022); June 2022 (version 198) gave 14", "cited": "all"},
+  {"id": "B1", "fix": "P1.x a row named 'Room temperature limit' takes the title's product", "line": "Room temperature limit | 14 days", "raw": "14 days", "product": "Humira", "expect": "right", "label": "Humira may be stored at room temperature up to 77°F for up to 14 days"}
+ ]
+}
