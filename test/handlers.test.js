@@ -118,6 +118,37 @@ test('Rovo page findings: only for a page the person can open; dismissed numbers
   assert.doesNotMatch(out, /Gone/);
 });
 
+test('Rovo prepare fix: proposes the label number with its version, changes nothing, and sends the person to the byline', async () => {
+  const { h, m, queued, calls } = setup({ canSee: ['10'] });
+  assert.match(await h.rovoPrepareFix({ pageId: '11' }), /cannot see/);
+  assert.match(await h.rovoPrepareFix({ pageId: '10' }), /not checked this page yet/);
+  assert.equal(queued.at(-1).pageId, '10');
+  m.set('page:10', { ...record([
+    { id: 'a', verdict: VERDICT.STALE, direction: 'stricter_than_label', raw: '14 days', labelDays: 30, product: { name: 'Enbrel' }, label: { version: 219 }, labelDate: '2026-11-25', quotes: ['up to 30 days'], excerpt: 'Enbrel syringe, room temp, 14 days' },
+    { id: 'b', verdict: VERDICT.STALE, direction: 'looser_than_label', raw: '42 days', labelDays: 28, product: { name: 'Lantus' }, fixBlocked: 'With 28 days in its place, this sentence would still not match the label (warmer than label), so Perse does not offer to change it. Change it by hand.' },
+    { id: 'c', verdict: VERDICT.STALE, direction: 'stricter_than_label', raw: '7 days', labelDays: 14, product: { name: 'Gone' } },
+    { id: 'd', verdict: VERDICT.STALE, direction: 'stricter_than_label', raw: '10 days', labelDays: 28, product: { name: 'Done' }, fixed: { from: '10 days', to: '28 days' } },
+    { id: 'e', verdict: VERDICT.CURRENT, raw: '28 days', labelDays: 28, product: { name: 'Ozempic' } },
+    { id: 'f', verdict: VERDICT.STALE, raw: '20 days', labelDays: 28, product: { name: 'NoDirection' } },
+  ]), dismissed: ['c'] });
+  const before = calls.length;
+  const out = await h.rovoPrepareFix({ pageId: 'page 10' });
+  assert.match(out, /Nothing was changed/);
+  assert.match(out, /1\. "14 days" for Enbrel -> 30 days, per label version 219 \(2026-11-25\)\. Label: "up to 30 days" In: "Enbrel syringe, room temp, 14 days"/);
+  assert.match(out, /2\. "42 days" for Lantus: change it by hand\. With 28 days/);
+  assert.match(out, /press "Use the label's \.\.\. days" on that row, then "Change it"/);
+  for (const gone of ['Gone', 'Done', 'Ozempic', 'NoDirection']) assert.doesNotMatch(out, new RegExp(gone), `${gone} is not proposed`);
+  assert.ok(calls.slice(before).every((c) => !c.init?.method || c.init.method === 'GET'), 'no write to Confluence');
+  assert.equal(m.get('page:10').fixes, undefined);
+  // Only blocked numbers: no byline instructions that would lead nowhere.
+  m.set('page:10', record([{ id: 'b', verdict: VERDICT.NOT_IN_LABEL, direction: 'looser_than_label', raw: '42 days', labelDays: 28, product: { name: 'Lantus' }, fixBlocked: 'Change it by hand.' }]));
+  const blocked = await h.rovoPrepareFix({ pageId: '10' });
+  assert.match(blocked, /None of these can be changed from the byline/);
+  assert.doesNotMatch(blocked, /Change it"/);
+  m.set('page:10', record([{ id: 'e', verdict: VERDICT.CURRENT, raw: '28 days', product: { name: 'Ozempic' } }]));
+  assert.match(await h.rovoPrepareFix({ pageId: '10' }), /no number on this page to change/);
+});
+
 test('the overview asks Confluence as the person, with the page ids encoded', async () => {
   const { h, m, calls } = setup({ canSee: ['10'] });
   m.set('page:10', record([{ id: 'a', verdict: VERDICT.STALE }]));

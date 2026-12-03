@@ -241,6 +241,11 @@ export async function rovoPageFindings(payload) {
   return handlers.rovoPageFindings(payload);
 }
 
+export async function rovoPrepareFix(payload) {
+  console.log('rovo prepare-fix');
+  return handlers.rovoPrepareFix(payload);
+}
+
 export async function rovoWriteChart(payload) {
   console.log('rovo write-chart');
   return handlers.rovoWriteChart(payload);

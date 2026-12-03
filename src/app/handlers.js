@@ -377,15 +377,44 @@ export function makeHandlers({ store, enqueue, asUser, asApp, readPage, pageHist
     return answerStorage(payload?.question, { catalog: await catalog(), labels: labels(), at: iso() });
   }
 
-  async function rovoPageFindings(payload) {
+  // A page record for an agent, only for a page the person can open; a string says why not.
+  async function pageForAgent(payload) {
     const pageId = String(payload?.pageId ?? payload?.context?.confluence?.contentId ?? '').replace(/\D/g, '');
     if (!pageId) return 'Tell me which page: its numeric page id.';
     if (!(await visible([pageId])).has(pageId)) return 'You cannot see that page, or it does not exist.';
     const record = await store.get(`page:${pageId}`);
     if (!record) { await enqueue({ kind: 'check-page', pageId, reason: 'asked in Rovo' }); return 'Perse has not checked this page yet. It is being checked now; ask again in a minute.'; }
+    return record;
+  }
+
+  async function rovoPageFindings(payload) {
+    const record = await pageForAgent(payload);
+    if (typeof record === 'string') return record;
     const dismissed = new Set(record.dismissed ?? []);
     const shown = record.findings.filter((f) => !dismissed.has(f.id));
     return `Checked ${new Date(record.checkedAt).toISOString().slice(0, 16)} UTC against FDA labels on DailyMed.\n\n${describe(shown)}`;
+  }
+
+  // "Fix this page" from Rovo or an outside agent: prepare the change, never make it.
+  // The person applies it in the byline, where the fix gate checks it again and saves as them.
+  async function rovoPrepareFix(payload) {
+    const record = await pageForAgent(payload);
+    if (typeof record === 'string') return record;
+    const dismissed = new Set(record.dismissed ?? []);
+    const wrong = record.findings.filter((f) => !dismissed.has(f.id) && FIXABLE.includes(f.verdict) && f.direction && !f.fixed);
+    if (!wrong.length) return 'Perse found no number on this page to change to the label\'s number. Nothing was changed.';
+    const name = (f) => f.product?.name ?? 'an unidentified product';
+    const version = (f) => (f.label?.version != null ? `label version ${f.label.version}${f.labelDate ? ` (${f.labelDate})` : ''}` : 'the current label');
+    const lines = wrong.map((f, i) => {
+      const where = f.excerpt ? ` In: "${f.excerpt}"` : '';
+      if (f.fixBlocked || !Number.isInteger(f.labelDays)) return `${i + 1}. "${f.raw}" for ${name(f)}: change it by hand. ${f.fixBlocked ?? 'The label gives no single number of days to put here.'}${where}`;
+      return `${i + 1}. "${f.raw}" for ${name(f)} -> ${showDays(f.labelDays)}, per ${version(f)}.${f.quotes?.[0] ? ` Label: "${f.quotes[0]}"` : ''}${where}`;
+    });
+    const ready = wrong.filter((f) => !f.fixBlocked && Number.isInteger(f.labelDays)).length;
+    const how = ready
+      ? 'To apply a change: open the page, click Perse in the byline, press "Use the label\'s ... days" on that row, then "Change it". Perse checks the changed sentence against the label again and saves the page as you, with the label version in the page history.'
+      : 'None of these can be changed from the byline; change them by hand.';
+    return `Prepared from Perse's check of ${new Date(record.checkedAt).toISOString().slice(0, 16)} UTC. Nothing was changed.\n\n${lines.join('\n')}\n\n${how}`;
   }
 
   // "Make a storage chart" from Rovo chat. Rovo asks the person to confirm
@@ -422,5 +451,5 @@ export function makeHandlers({ store, enqueue, asUser, asApp, readPage, pageHist
       unknown.length ? `Not known to Perse: ${unknown.join(', ')}.` : '', out.failed.length ? `DailyMed did not answer for: ${out.failed.join(', ')}.` : ''].filter(Boolean).join('\n');
   }
 
-  return { ui, afterCheck, rovoCheckText, rovoAnswerQuestion, rovoPageFindings, rovoWriteChart, visible, adminOnly, isSiteAdmin };
+  return { ui, afterCheck, rovoCheckText, rovoAnswerQuestion, rovoPageFindings, rovoPrepareFix, rovoWriteChart, visible, adminOnly, isSiteAdmin };
 }

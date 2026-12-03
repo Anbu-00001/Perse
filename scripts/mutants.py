@@ -354,6 +354,13 @@ M = [
  ('MP3-no-product-after-number', 'src/page/claims.js', "const pool = seg.kind === 'row' ? products : before.length ? before : after;", "const pool = seg.kind === 'row' ? products : before;"),
  ('MP4-product-after-crosses-sentence', 'src/page/claims.js', "const after = products.filter((p) => p.start > d.start && p.start < clause.from + clause.text.length);", "const after = products.filter((p) => p.start > d.start);"),
  ('MP5-earlier-sentence-product-wins', 'src/page/claims.js', "ownKeys.size === 0 && afterKeys.size === 1 ? [] : before0;", "before0;"),
+ ('RF1-prepare-fix-dismissed', 'src/app/handlers.js', "const wrong = record.findings.filter((f) => !dismissed.has(f.id) && ", "const wrong = record.findings.filter((f) => "),
+ ('RF2-prepare-fix-already-fixed', 'src/app/handlers.js', "&& f.direction && !f.fixed);", "&& f.direction);"),
+ ('RF3-prepare-fix-any-verdict', 'src/app/handlers.js', "!dismissed.has(f.id) && FIXABLE.includes(f.verdict) && f.direction", "!dismissed.has(f.id) && f.direction"),
+ ('RF4-prepare-fix-no-direction', 'src/app/handlers.js', "FIXABLE.includes(f.verdict) && f.direction && !f.fixed", "FIXABLE.includes(f.verdict) && !f.fixed"),
+ ('RF5-prepare-fix-ignores-gate', 'src/app/handlers.js', "if (f.fixBlocked || !Number.isInteger(f.labelDays)) return", "if (!Number.isInteger(f.labelDays)) return"),
+ ('RF6-prepare-fix-byline-when-blocked', 'src/app/handlers.js', "wrong.filter((f) => !f.fixBlocked && Number.isInteger(f.labelDays)).length", "wrong.length"),
+ ('RF7-prepare-fix-no-version', 'src/app/handlers.js', "per ${version(f)}.", "per the label."),
  ('DM1-error-page-as-label', 'src/dailymed/client.js', "if (!/<document[\\s>]/.test(xml) || !xml.toLowerCase().includes(String(setId).toLowerCase())) {", "if (false) {"),
 ]
 survived = 0

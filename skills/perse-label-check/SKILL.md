@@ -10,6 +10,7 @@ Perse is a Confluence app. Through the Atlassian MCP server it exposes three too
 - `answer-storage-question`: give it the question as asked, with the medicine's name (for example "How long can an opened Lantus pen stay out of the fridge?"). It returns the current FDA label's storage sentences for that product, form and condition, word for word with the label version, and a number only where Perse's own check of that line agrees.
 - `check-storage-text`: give it the sentence to check, with the product name and the number (for example "Toujeo SoloStar, once opened: 28 days at room temperature"). It returns one paragraph per number. Each paragraph has a verdict, the FDA label sentence the verdict rests on, and, for an out-of-date number, the label versions where it changed.
 - `page-storage-findings`: give it a Confluence page id. It returns what Perse found on that page, provided the person asking can open the page.
+- `prepare-storage-fix`: give it a Confluence page id when someone asks to fix the numbers on it. It lists each proposed change with the label version and changes nothing. Tell the person that nothing was changed and how to apply each change in the Perse byline; never edit the page yourself.
 
 ## How to use the answer
 
