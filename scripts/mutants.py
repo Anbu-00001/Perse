@@ -234,7 +234,7 @@ M = [
  ('FG4-blocked-ignored', 'src/app/handlers.js', "      if (f.fixBlocked) return { error: f.fixBlocked };\n", ""),
  ('CS1-logistics-off', 'src/page/claims.js', "      if (prose && LOGISTICS.test(clause.text) && !STORAGE.test(clause.text)) continue;\n", ""),
  ('CS2-logistics-beats-storage', 'src/page/claims.js', "LOGISTICS.test(clause.text) && !STORAGE.test(clause.text)) continue;", "LOGISTICS.test(clause.text)) continue;"),
- ('CS3-no-sentence-scope', 'src/page/claims.js', "size === 1 ? inSentence : before0;", "size === 99 ? inSentence : before0;"),
+ ('CS3-no-sentence-scope', 'src/page/claims.js', "ownKeys.size === 1 ? inSentence :", "ownKeys.size === 99 ? inSentence :"),
  ('CS4-storage-row-is-other-thing', 'src/page/claims.js', " && findDurations(first).length === 0 && !STORAGE.test(first);", " && findDurations(first).length === 0;"),
  ('CS5-no-semicolon-clause', 'src/page/claims.js', "const BOUNDARY = /[.;!?](?=\\s)/g;", "const BOUNDARY = /[.!?](?=\\s)/g;"),
  ('BL1-beyond-off', 'src/app/check.js', "  if (!c.statedBeyond || !disagrees) return t;", "  return t;"),
@@ -353,6 +353,7 @@ M = [
  ('MP2-begin-in-use-without-unopened', 'src/resolver/resolve.js', "&& before.use === 'unopened' && /", "&& /"),
  ('MP3-no-product-after-number', 'src/page/claims.js', "const pool = seg.kind === 'row' ? products : before.length ? before : after;", "const pool = seg.kind === 'row' ? products : before;"),
  ('MP4-product-after-crosses-sentence', 'src/page/claims.js', "const after = products.filter((p) => p.start > d.start && p.start < clause.from + clause.text.length);", "const after = products.filter((p) => p.start > d.start);"),
+ ('MP5-earlier-sentence-product-wins', 'src/page/claims.js', "ownKeys.size === 0 && afterKeys.size === 1 ? [] : before0;", "before0;"),
  ('DM1-error-page-as-label', 'src/dailymed/client.js', "if (!/<document[\\s>]/.test(xml) || !xml.toLowerCase().includes(String(setId).toLowerCase())) {", "if (false) {"),
 ]
 survived = 0

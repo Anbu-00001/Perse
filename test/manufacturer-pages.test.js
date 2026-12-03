@@ -35,4 +35,7 @@ test('a product named after the number in the same sentence is the product; one 
   assert.equal(claim('<p>After first use (up to 56 days): Ozempic pen should be stored at room temperature or in a refrigerator.</p>').product?.name, 'Ozempic');
   const next = claim('<p>Insulin pens: store at room temperature for up to 28 days. Humalog is covered on another page.</p>');
   assert.equal(next.product, null, 'a product in the next sentence is not used');
+  // Found live on MCP (2026-12-03): with an earlier sentence naming Fiasp, the 56 days went to Fiasp.
+  const para = findClaims({ title: 'FAQ', body: '<p>Fiasp PumpCart: begin in-use storage for a maximum of 18 days. After first use (up to 56 days): Ozempic pen should be stored at room temperature.</p>' }, catalog);
+  assert.deepEqual(para.map((c) => [c.raw, c.product?.name]), [['18 days', 'Fiasp'], ['56 days', 'Ozempic']]);
 });

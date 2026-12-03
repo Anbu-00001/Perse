@@ -205,14 +205,16 @@ export function findClaims(page, catalog) {
       // The product named in the number's own sentence wins over one named earlier in the paragraph.
       const before0 = products.filter((p) => p.start < d.start);
       const inSentence = before0.filter((p) => p.start >= clause.from);
-      const before = new Set(inSentence.map((p) => p.setId ?? `generic:${p.name}`)).size === 1 ? inSentence : before0;
+      // "After first use (up to 56 days): Ozempic pen should be stored ...":
+      // one product named after the number in its own sentence beats one
+      // named in an earlier sentence (open tests, T3; found live on MCP).
+      const after = products.filter((p) => p.start > d.start && p.start < clause.from + clause.text.length);
+      const ownKeys = new Set(inSentence.map((p) => p.setId ?? `generic:${p.name}`));
+      const afterKeys = new Set(after.map((p) => p.setId ?? `generic:${p.name}`));
+      const before = ownKeys.size === 1 ? inSentence : ownKeys.size === 0 && afterKeys.size === 1 ? [] : before0;
       let product = null, from = null, named = null;
       if (products.length) {
         // A table row is about one product; a sentence is about the product named before the number.
-        // "After first use (up to 56 days): Ozempic pen should be stored ...":
-        // nothing named before the number, so one product named after it in
-        // the same sentence (open tests, T3).
-        const after = products.filter((p) => p.start > d.start && p.start < clause.from + clause.text.length);
         const pool = seg.kind === 'row' ? products : before.length ? before : after;
         const distinct = [...new Map(pool.map((p) => [p.setId ?? `generic:${p.name}`, p])).values()];
         if (distinct.length === 1) {

@@ -84,7 +84,7 @@ Most errors are stricter than the label, so good medicine is thrown away. Two ar
 
 - `npm test` runs 300 unit tests. The parser and label-history tests read 45 real FDA label files in `test/fixtures/labels/` and `test/fixtures/labels-gz/`; the app tests use fakes for Confluence and storage.
 - `test/index.test.js` runs the Forge entry points themselves (page event, queue worker, owner comment, byline, Rovo action, administrator-only controls, a DailyMed outage and its retries) with fake Confluence, storage and queue, and a fake DailyMed serving real label files.
-- `npm run mutants` breaks each of 349 rules in a copy of the code (for example "a vial's number is not a pen's") and confirms that at least one test fails every time. (The last full run was on 2026-12-02, with 243 rules: two survivors and four rules whose text had gone stale were fixed and re-run; each rule added since was run on its own when it was added.)
+- `npm run mutants` breaks each of 350 rules in a copy of the code (for example "a vial's number is not a pen's") and confirms that at least one test fails every time. (The last full run was on 2026-12-02, with 243 rules: two survivors and four rules whose text had gone stale were fixed and re-run; each rule added since was run on its own when it was added.)
 - `npm run eval:retrace -- --rows <file> --labels <dir>` runs the checker over a set of rows.
 - Self-checks on real FDA labels (run 2026-11-27). Labels: the 174 refrigerated injectables openFDA lists for subcutaneous use, 180 more for IV, eye, oral and intramuscular use, and the 327 current and archived versions saved for our evals (back to 2005).
 
