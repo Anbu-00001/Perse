@@ -1,14 +1,14 @@
 import React, { useEffect, useState } from 'react';
 import ForgeReconciler, { Button, DynamicTable, Heading, Inline, Lozenge, SectionMessage, Spinner, Stack, Strong, Text, Textfield, User, Select, Link, Toggle, Label, Tabs, TabList, Tab, TabPanel } from '@forge/react';
 import { invoke } from '@forge/bridge';
-import { matchPhrase, STATE, stateOf, headline, reasonOf } from './summary.js';
+import { matchPhrase, STATE, stateOf, headline, reasonOf, productName } from './summary.js';
 
 // The same state names as the byline, the audit page and Rovo (summary.js).
 const rowsOf = (list) => list.map((f, i) => ({
   key: `${f.pageId}-${f.id}-${i}`,
   cells: [
     { key: 'page', content: f.pageTitle },
-    { key: 'product', content: f.product?.name ?? '—' },
+    { key: 'product', content: productName(f, '—') },
     { key: 'number', content: f.raw },
     { key: 'state', content: <Lozenge appearance={STATE[stateOf(f)].appearance}>{STATE[stateOf(f)].label}</Lozenge> },
     { key: 'what', content: `${headline(f)} Why: ${reasonOf(f)}.${f.written ? ` ${f.written.message}` : ''}` },

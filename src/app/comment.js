@@ -2,7 +2,7 @@
 // so that Confluence notifies the page's watchers. Storage-format HTML.
 
 import { VERDICT } from '../history/timeline.js';
-import { stateWords } from '../frontend/summary.js';
+import { stateWords, productName } from '../frontend/summary.js';
 
 const FLAGGED = [VERDICT.STALE, VERDICT.NOT_IN_LABEL, VERDICT.RIGHT_FOR_ANOTHER_LINE, VERDICT.WARMER_THAN_LABEL];
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
@@ -14,7 +14,7 @@ export function commentBody(record) {
   if (!flagged.length) return null;
   const items = flagged.map((f) => {
     // The same words as the byline and the overview: the state, then why.
-    const parts = [`<strong>${esc(f.raw)}</strong> (${esc(f.product?.name ?? 'product not identified')}): ${esc(stateWords(f))}`];
+    const parts = [`<strong>${esc(f.raw)}</strong> (${esc(productName(f))}): ${esc(stateWords(f))}`];
     if (f.since) parts.push(`label version ${esc(f.since.firstWrong.version)} (${esc(f.since.firstWrong.date)}) changed it${f.slim ? '' : `: “${esc(f.since.firstWrong.quote ?? 'no number for this form')}”`}`);
     else parts.push(esc(f.message));
     return `<li>${parts.join('; ')}</li>`;

@@ -98,11 +98,16 @@ test('an out-of-date number gives the agent both label sentences word for word',
   const text = describe([{ id: 'q1', verdict: VERDICT.STALE, raw: '14 days', product: { name: 'ENBREL' }, direction: 'stricter_than_label',
     since: { lastRight: { version: 198, date: 'May 06, 2022', quote: 'up to 14 days' }, firstWrong: { version: 199, date: 'Jul 04, 2022', quote: 'up to 30 days' } } }]);
   assert.match(text, /Version 198 said: "up to 14 days"/);
-  assert.match(text, /Version 199 says: "up to 30 days"/);
+  assert.match(text, /Version 199 changed it to: "up to 30 days"/);
 });
 
 test('a generic name wrong for every label it is on is not said to be absent from every label version', () => {
   const out = describe([{ raw: '42 days', product: { name: 'insulin glargine' }, verdict: VERDICT.NOT_IN_LABEL, code: 'WRONG_FOR_EVERY_LABEL', message: '"insulin glargine" is in 3 labels Perse holds, and the number is wrong for every one (TOUJEO: stale).' }]);
   assert.match(out, /Wrong \(wrong for every label with this name\)/);
   assert.doesNotMatch(out, /no version of the label gives/);
+});
+
+test('the agent names the products of a several-product line', () => {
+  const f = { raw: '28 days', product: null, verdict: VERDICT.NEEDS_MANUAL, code: 'SEVERAL_PRODUCTS', message: 'Give each product its own number.', family: { right: ['Lantus'], wrong: [{ name: 'TOUJEO', labelDays: 56 }], unsure: [] } };
+  assert.match(describe([f]), /^"28 days" for Lantus, TOUJEO:/);
 });

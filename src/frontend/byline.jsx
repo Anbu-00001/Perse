@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import ForgeReconciler, { Box, Button, DatePicker, Heading, Inline, Lozenge, SectionMessage, Spinner, Stack, Strong, Text, Textfield, User } from '@forge/react';
 import { invoke } from '@forge/bridge';
-import { summaryLine, stateOf, STATE, splitUnnamed, unnamedLine, progressLine, headline, reasonOf, productChoices } from './summary.js';
+import { summaryLine, stateOf, STATE, splitUnnamed, unnamedLine, progressLine, headline, reasonOf, productChoices, productName } from './summary.js';
 
 const STRIP = { right: 'success', changed: 'removed', before: 'default' };
 const LOOK = {
@@ -36,7 +36,7 @@ function Finding({ f, send, busy }) {
         <Inline space="space.100" alignBlock="center" shouldWrap>
           <Lozenge appearance={STATE[stateOf(f)].appearance}>{STATE[stateOf(f)].label}</Lozenge>
           <Strong>{headline(f)}</Strong>
-          <Text>{f.product?.name ?? 'product not identified'}</Text>
+          <Text>{productName(f)}</Text>
         </Inline>
         {f.resolved ? (
           <Inline space="space.050" alignBlock="center">
@@ -124,7 +124,7 @@ function AsOf() {
       <Heading as="h4">Was this page right on a past date?</Heading>
       <Text>Reads the page as it stood on that date, and each label as it stood on that date.</Text>
       <Inline space="space.100" alignBlock="center">
-        <DatePicker value={date} onChange={setDate} />
+        <DatePicker value={date} onChange={setDate} placeholder="Pick a date" />
         <Button isDisabled={!date || busy} onClick={run}>Check that date</Button>
       </Inline>
       {busy ? <Spinner label="Reading old versions" /> : null}

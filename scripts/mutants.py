@@ -302,7 +302,7 @@ M = [
  ('LC7-copy-not-said', 'src/app/labels.js', "const whose = cur.stale.fromCopy ? `Perse's dated copy of DailyMed, built on ${day}` : `Perse's copy of the label read on ${day}`;", "const whose = `Perse's copy of the label read on ${day}`;"),
  ('VB1-hand-old-name', 'src/frontend/summary.js', "  hand: { label: 'Needs Manual Verification', appearance: 'inprogress' },", "  hand: { label: 'Check by hand', appearance: 'inprogress' },"),
  ('VB2-rovo-own-words', 'src/app/rovo.js', "    const head = stateWords(f);", "    const head = f.verdict;"),
- ('VB3-comment-no-state', 'src/app/comment.js', "(${esc(f.product?.name ?? 'product not identified')}): ${esc(stateWords(f))}`];", "(${esc(f.product?.name ?? 'product not identified')})`];"),
+ ('VB3-comment-no-state', 'src/app/comment.js', "(${esc(productName(f))}): ${esc(stateWords(f))}`];", "(${esc(productName(f))})`];"),
  ('HL1-stale-no-version', 'src/frontend/summary.js', "      ? `${raw} → the label says ${days(f.labelDays)}${f.since?.firstWrong ? ` since version ${f.since.firstWrong.version} (${f.since.firstWrong.date})` : ''}.`", "      ? `${raw} → the label says ${days(f.labelDays)}.`"),
  ('HL2-family-count-wrong', 'src/frontend/summary.js', "const n = f.family.right.length + f.family.wrong.length + f.family.unsure.length;", "const n = f.family.right.length + f.family.wrong.length;"),
  ('PK1-trust-browser-outcome', 'src/app/handlers.js', "const outcome = f.family.right.includes(name) ? 'right' : wrong ? 'wrong' : null;", "const outcome = payload.outcome ?? (f.family.right.includes(name) ? 'right' : wrong ? 'wrong' : null);"),
@@ -368,6 +368,9 @@ M = [
  ('CV5-agent-not-told-older', 'src/app/handlers.js', "? { ...record, olderChecker: true } : record;", "? record : record;"),
  ('CV6-byline-not-told-older', 'src/app/handlers.js', "...((await recheckIfOld(pageId, record)) ? { rechecking: true } : {})", "...((await recheckIfOld(pageId, record)) ? {} : {})"),
  ('DM1-error-page-as-label', 'src/dailymed/client.js', "if (!/<document[\\s>]/.test(xml) || !xml.toLowerCase().includes(String(setId).toLowerCase())) {", "if (false) {"),
+ ('PN1-family-names-dropped', 'src/frontend/summary.js', "return names.length ? names.join(', ') : null;", "return null;"),
+ ('PN2-product-before-family', 'src/frontend/summary.js', "f.product?.name ?? familyNames(f) ?? none", "familyNames(f) ?? f.product?.name ?? none"),
+ ('PN3-rovo-no-family-names', 'src/app/rovo.js', "${productName(f, 'an unidentified product')}", "${f.product?.name ?? 'an unidentified product'}"),
 ]
 survived = 0
 only = sys.argv[2:]

@@ -158,3 +158,10 @@ export function labelChanges(open) {
       return { ...x, pages: n, text: `${x.product}: label version ${x.version} (${x.date}) changed ${x.from}${x.to != null ? ` to ${days(x.to)}` : ''}; ${n} ${n === 1 ? 'page still says' : 'pages still say'} ${x.from}.` };
     });
 }
+
+// The products a line names when it gives one number for several of them ("Lantus and Toujeo pens: 28 days").
+const familyNames = (f) => {
+  const names = f.family ? [...(f.family.right ?? []), ...(f.family.wrong ?? []).map((w) => w.name), ...(f.family.unsure ?? [])] : [];
+  return names.length ? names.join(', ') : null;
+};
+export const productName = (f, none = 'product not identified') => f.product?.name ?? familyNames(f) ?? none;

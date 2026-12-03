@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { summaryLine } from '../src/frontend/summary.js';
 import { stateOf } from '../src/frontend/summary.js';
+import { productName } from '../src/frontend/summary.js';
 
 test('the byline opens with one line: how many are wrong, waste or risk, then the rest', () => {
   const rec = {
@@ -93,4 +94,12 @@ test('a name several products share offers each product Perse settled, never an 
   assert.deepEqual(productChoices(f).map((c) => [c.name, c.outcome, c.text]), [['Lantus', 'right', 'Lantus: 28 days is right'], ['Toujeo', 'wrong', 'Toujeo: label says 56 days']]);
   assert.deepEqual(productChoices({ ...f, resolved: { outcome: 'right' } }), []);
   assert.deepEqual(productChoices({ ...f, code: 'CONDITION_UNCLEAR' }), []);
+});
+
+test('a line with one number for several products names them, not "product not identified"', () => {
+  const f = { raw: '28 days', verdict: 'needs_manual_verification', code: 'SEVERAL_PRODUCTS', product: null, family: { right: ['Lantus'], wrong: [{ name: 'TOUJEO', labelDays: 56 }], unsure: [] } };
+  assert.equal(productName(f), 'Lantus, TOUJEO');
+  assert.equal(productName({ product: { name: 'Prolia' }, family: { right: ['X'] } }), 'Prolia');
+  assert.equal(productName({ product: null }), 'product not identified');
+  assert.equal(productName({}, 'an unidentified product'), 'an unidentified product');
 });

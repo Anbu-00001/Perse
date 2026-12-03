@@ -4,7 +4,7 @@
 // notifies them). A number already announced is never announced again while
 // it stays wrong; if it is fixed and goes wrong again, it is new again.
 
-import { stateWords } from '../frontend/summary.js';
+import { stateWords, productName } from '../frontend/summary.js';
 import { VERDICT } from '../history/timeline.js';
 
 const FLAGGED = [VERDICT.STALE, VERDICT.NOT_IN_LABEL, VERDICT.RIGHT_FOR_ANOTHER_LINE, VERDICT.WARMER_THAN_LABEL];
@@ -33,7 +33,7 @@ export function ownerComment(findings, { mentions = [], reason = '' } = {}) {
   const who = [...new Set(mentions)].filter((id) => ACCOUNT.test(String(id)))
     .map((id) => `<ac:link><ri:user ri:account-id="${esc(id)}" /></ac:link>`).join(' ');
   const items = findings.map((f) => {
-    const parts = [`<strong>${esc(f.raw)}</strong> (${esc(f.product?.name ?? 'product not identified')}): ${esc(stateWords(f))}`];
+    const parts = [`<strong>${esc(f.raw)}</strong> (${esc(productName(f))}): ${esc(stateWords(f))}`];
     if (f.since?.firstWrong) parts.push(`the label changed in version ${esc(f.since.firstWrong.version)} (${esc(f.since.firstWrong.date)})${f.slim ? '' : `: “${esc(f.since.firstWrong.quote ?? 'no number for this form')}”`}`);
     else if (f.resolved?.outcome === 'wrong') parts.push(`checked by hand and found wrong${f.resolved.note ? `: “${esc(f.resolved.note)}”` : ''}`);
     else parts.push(esc(f.message));

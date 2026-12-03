@@ -3,7 +3,7 @@
 
 import { checkPage } from './check.js';
 import { VERDICT } from '../history/timeline.js';
-import { stateWords } from '../frontend/summary.js';
+import { stateWords, productName } from '../frontend/summary.js';
 
 // A too-warm number has the right days; its risk is heat, not time.
 const WARM_EFFECT = 'The medicine may be kept warmer than the label allows.';
@@ -21,7 +21,7 @@ export function describe(findings, { limit = 12 } = {}) {
     // "no version gives it" would be untrue; say what was checked.
     // The state names every screen uses (Right, Wrong: waste, Needs Manual Verification ...), then why.
     const head = stateWords(f);
-    const parts = [`"${f.raw}" for ${f.product?.name ?? 'an unidentified product'}: ${head}.`];
+    const parts = [`"${f.raw}" for ${productName(f, 'an unidentified product')}: ${head}.`];
     if (f.message) parts.push(f.message);
     // The label message often states the effect already; say it once.
     const said = /thrown away|after it should be/.test(f.message ?? '');
@@ -30,7 +30,7 @@ export function describe(findings, { limit = 12 } = {}) {
     if (f.since) parts.push(`Last right in label version ${f.since.lastRight.version} (${f.since.lastRight.date}); changed in version ${f.since.firstWrong.version} (${f.since.firstWrong.date}).`);
     // The two label sentences, word for word, so the agent can quote them instead of paraphrasing.
     if (f.since?.lastRight?.quote) parts.push(`Version ${f.since.lastRight.version} said: "${f.since.lastRight.quote}"`);
-    if (f.since?.firstWrong?.quote) parts.push(`Version ${f.since.firstWrong.version} says: "${f.since.firstWrong.quote}"`);
+    if (f.since?.firstWrong?.quote) parts.push(`Version ${f.since.firstWrong.version} changed it to: "${f.since.firstWrong.quote}"`);
     if (f.since?.unreadAfter) parts.push(`${f.since.unreadAfter} later label versions were not read; it was wrong in every later version that was.`);
     else if (f.quotes?.[0]) parts.push(`Label: "${f.quotes[0]}"`);
     if (f.written?.message) parts.push(f.written.message);
