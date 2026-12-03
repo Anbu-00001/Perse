@@ -35,5 +35,13 @@
   "c6920c2c296ad51eb90802f40f2d6dba70a4982825df5018c868a40b2dd9881c",
   "9be0b6f48afb3a9a5b919fa28e8196aaea3a5dc2859dd82919666ee4a2f506dc",
   "41afcffcf6cbd52415da42848db9a0216e0b758c35cf3b69d72ec949128655e4"
- ]
+ ],
+ "rerun_2026_12_03_166_products": {
+  "numbers": 37,
+  "right": 29,
+  "manual": 8,
+  "wrong": 0,
+  "same_as_after_fix": true,
+  "note": "13 of 14 pages' HTML changed since the first fetch (rebuilt pages), not their storage text; compared number by number (url, number, product, verdict)."
+ }
 }

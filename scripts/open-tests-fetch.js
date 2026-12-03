@@ -13,7 +13,7 @@
 //   node scripts/open-tests-fetch.js list <cache-dir> <urls.txt> <source> <inputs.json>
 //                                    any public pages, 3 s apart; kept only when they give a
 //                                    number of days near a storage word (T3 keeps its list outside the repo)
-//   node scripts/open-tests-fetch.js recheck <cache-dir>         refetch every listed page, report changed hashes, cache the unchanged ones
+//   node scripts/open-tests-fetch.js recheck <cache-dir> [inputs.json]   refetch every listed page (T2 list by default), report changed hashes, cache the unchanged ones
 import { writeFileSync, readFileSync, mkdirSync, existsSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { join } from 'node:path';
@@ -168,17 +168,18 @@ async function list(cache, listFile, source, inputsFile) {
   console.log(`${source}: ${fetched} fetched, ${out[source].kept} kept -> ${inputsFile}`);
 }
 
-async function recheck(cache) {
-  const inputs = readInputs();
+async function recheck(cache, inputsFile) {
+  const inputs = inputsFile ? JSON.parse(readFileSync(inputsFile, 'utf8')) : readInputs();
   mkdirSync(cache, { recursive: true });
   let changed = 0;
   for (const p of inputs.pages) {
     await wait(p.source === 'nci' ? 15000 : 2000);
     let body;
-    if (p.source !== 'nci') {
+    if (p.source === 'nci') body = mainContent(await (await get(p.url)).text());
+    else if (/pageId=\d+/.test(p.url)) {
       const id = p.url.match(/pageId=(\d+)/)[1];
       body = (await (await get(`${APACHE}/rest/api/content/${id}?expand=body.storage`)).json()).body.storage.value;
-    } else body = mainContent(await (await get(p.url)).text());
+    } else body = pageContent(await (await get(p.url)).text()); // T3: a drug maker's page
     if (sha(body ?? '') !== p.sha256) { changed += 1; console.log(`changed since ${p.fetched}: ${p.url}`); }
     // Refill the cache, so T2 can be run again on the pages as they were listed.
     else writeFileSync(join(cache, p.file), `${JSON.stringify({ source: p.source, id: p.file.replace(/^[a-z]+-|\.json$/g, ''), url: p.url, title: p.title, fetched: p.fetched, body })}\n`);
@@ -190,7 +191,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   const [mode, cache, list_] = process.argv.slice(2);
   if (!mode || !cache) { console.log('usage: open-tests-fetch.js apache|nci|recheck <cache-dir> [urls.txt]'); process.exit(2); }
   mkdirSync(cache, { recursive: true });
-  if (mode === 'recheck') await recheck(cache);
+  if (mode === 'recheck') await recheck(cache, list_);
   else if (mode === 'list') await list(cache, list_, process.argv[5], process.argv[6]);
   else {
     const inputs = mode === 'apache' ? await apache(cache) : mode === 'heldout' ? await apache(cache, APACHE_HELDOUT, 'heldout') : await nci(cache, list_);
