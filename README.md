@@ -46,7 +46,7 @@ You need a Confluence Cloud site where you can install apps. Perse needs no sett
 - **The site.** An overview of every wrong number, filtered to the pages the viewer can open. Site-wide controls are for Confluence administrators only.
 - **Tell people.** One click comments for the page's watchers. An administrator can turn on a comment that mentions the page owner (off by default).
 - **Write the chart and keep the audit.** A storage chart written from today's labels, each row checked before it is written; a private audit page listing every number, its label version and every change, with who and when.
-- **Rovo and MCP.** A Rovo agent with three actions (check a sentence, check a page, write a chart), and the two checks exposed to outside agents through the Atlassian MCP server, with `skills/perse-label-check/SKILL.md`.
+- **Rovo and MCP.** A Rovo agent with four actions (answer a storage question from the label, check a sentence, check a page, write a chart). The first three are exposed to outside agents through the Atlassian MCP server, with `skills/perse-label-check/SKILL.md`; the chart writer is not, so outside agents can read but not write. Details and live runs: [docs/MCP-and-Rovo.md](docs/MCP-and-Rovo.md).
 - **Products.** 65 products by brand and generic name (insulins, GLP-1s and biologics). An administrator can add another from DailyMed.
 
 Each feature in full, with the live run or test behind it: [docs/DETAILS.md](docs/DETAILS.md).

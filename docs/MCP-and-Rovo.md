@@ -1,0 +1,38 @@
+# Perse in Rovo and through the Atlassian MCP server
+
+The problem Perse works on also shows up in AI answers. Asked on 2026-12-01 how long an Enbrel prefilled syringe keeps at room temperature, plain Rovo answered from memory "up to 14 days under the US labeling". The FDA label has said 30 days since version 199 (July 4, 2022). So Perse gives agents the same check it gives pages: the label's own sentence, with its version, and the version that changed it.
+
+## The Rovo agent (`rovo:agent`)
+
+One agent, "Perse", with four actions:
+
+| Action | What it does |
+|---|---|
+| `answer-storage-question` | Answers "how long does X keep / how should X be stored" from the current label on DailyMed, quoting the label's storage sentences word for word with the label version. It gives a number only where Perse's check of that label line agrees; otherwise it quotes the sentence and says to read it. |
+| `check-storage-text` | Checks every storage number in a piece of text (a sentence, a draft answer, another assistant's reply) against the label and its past versions: right, which version it came from, and when it changed. |
+| `page-storage-findings` | Lists what Perse found on a Confluence page and whether each number still matches. |
+| `write-storage-chart` | Writes a new Confluence page with a storage chart for up to 3 products, each row checked against the label before it is written. Rovo asks the user to confirm first. |
+
+Live runs:
+- 2026-11-29: asked "Which label version is 'Enbrel syringe, room temp, 14 days' from?", the agent answered: out of date, last right in version 198 (May 6, 2022), changed to 30 days in version 199 (Jul 4, 2022), with both label sentences ([results/live-run-2026-11-29.md](../results/live-run-2026-11-29.md)).
+- 2026-12-01: "Make a storage chart for Enbrel, Lantus and Ozempic". Rovo showed its confirm card, and about 20 s later linked the new page: 12 rows, each with its label version and quote ([results/live-clicks-2026-12-01.md](../results/live-clicks-2026-12-01.md)).
+
+## Outside agents (`rovo:mcp`)
+
+The first three actions, but not the chart writer, are exposed through the Atlassian MCP server, so an agent outside Atlassian can check a number before repeating it. Outside agents can read, not write. [`skills/perse-label-check/SKILL.md`](../skills/perse-label-check/SKILL.md) is an open skill file that any agent can load: it tells the agent to call `answer-storage-question` instead of answering from memory, to call `check-storage-text` before repeating a number it already has, to quote the label word for word, and never to guess. How to turn the tools on is in the README (step 7).
+
+Live runs, each by Claude Code as the outside agent, on the development site:
+- 2026-12-01: `check-storage-text` on plain Rovo's own answer ("up to 14 days under the US labeling") returned out of date: matched version 198, changed to 30 days by version 199, with both label sentences ([results/live-clicks-2026-12-01.md](../results/live-clicks-2026-12-01.md)).
+- 2026-12-02: the same check on a text citing the 2021 label said which 2021 versions gave 14 and 30 days, and that version 198 (May 6, 2022) "went back to 14 days".
+- 2026-12-03: `page-storage-findings` read the 11 results of a live check page back, all 11 as committed before the page existed ([results/drill/R9.md](../results/drill/R9.md)). `answer-storage-question` asked "How long can an Enbrel prefilled syringe stay at room temperature?" answered "up to 30 days" from label version 219 (Nov 25, 2026), quoting the label's two sentences.
+- 2026-12-03: a mixed text found a bug: with an earlier sentence naming Fiasp, the 56 days in "After first use (up to 56 days): Ozempic pen should be stored ..." went to Fiasp and was called patient risk. Fixed the same day (a product named in the number's own sentence wins) and checked again on the MCP tool: Ozempic, right.
+
+## What an agent gets back
+
+Every answer is in the words the app uses everywhere (Right, Wrong: waste, Wrong: patient risk, Needs Manual Verification, Beyond the label (stated)), with the label sentence quoted and its version. When Perse cannot tell (a number that names no product, two products on one line, a form the label does not list), it says Needs Manual Verification instead of guessing.
+
+## Limits
+
+- Rovo must be on for the site; the MCP tools are off until a site or organisation admin turns them on.
+- The agent and the tools read DailyMed (US labels only) and send it only a label's id and version number. Page text is not sent outside Atlassian, unless an administrator turns on the MCP tools: then an outside agent a person connects receives Perse's findings, which quote the page, for pages that person can open.
+- The chart writer runs only inside Rovo, after the user confirms.
