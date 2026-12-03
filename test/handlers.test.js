@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { makeHandlers, PROGRESS_QUIET_MS } from '../src/app/handlers.js';
 import { VERDICT } from '../src/history/timeline.js';
+import { CHECKER_VERSION } from '../src/app/check.js';
 
 function setup({ canSee = ['10'], status = 200, canEdit = ['10'], pageStatuses = [] } = {}) {
   let made = 0;
@@ -29,7 +30,7 @@ function setup({ canSee = ['10'], status = 200, canEdit = ['10'], pageStatuses =
   return { h, m, queued, calls };
 }
 const ctx = (id, accountId = 'acct-1') => ({ extension: { content: { id } }, accountId });
-const record = (findings) => ({ pageId: '10', checkedAt: '2026-11-26T00:00:00Z', findings, dismissed: [] });
+const record = (findings) => ({ pageId: '10', checkedAt: '2026-11-26T00:00:00Z', checker: CHECKER_VERSION, findings, dismissed: [] });
 
 test('a reader who cannot edit the page cannot mark its numbers for everyone', async () => {
   const { h, m, queued } = setup({ canEdit: [] });
@@ -147,6 +148,42 @@ test('Rovo prepare fix: proposes the label number with its version, changes noth
   assert.doesNotMatch(blocked, /Change it"/);
   m.set('page:10', record([{ id: 'e', verdict: VERDICT.CURRENT, raw: '28 days', product: { name: 'Ozempic' } }]));
   assert.match(await h.rovoPrepareFix({ pageId: '10' }), /no number on this page to change/);
+});
+
+test('a record from an older checker is shown with a note and checked again once, in the byline and for agents', async () => {
+  const { h, m, queued } = setup({ canSee: ['10'] });
+  const old = { ...record([{ id: 'a', verdict: VERDICT.STALE, direction: 'stricter_than_label', raw: '14 days', labelDays: 30, product: { name: 'Enbrel' } }]), checker: undefined };
+  m.set('page:10', old);
+  const first = await h.ui.getPage({ context: ctx('10') });
+  assert.equal(first.rechecking, true);
+  assert.equal(first.record.findings.length, 1, 'the older check is still shown');
+  assert.deepEqual(queued.map((q) => q.reason), ['checked by an older version of Perse']);
+  await h.ui.getPage({ context: ctx('10') });
+  const findings = await h.rovoPageFindings({ pageId: '10' });
+  assert.equal(queued.length, 1, 'one new check, not one per read');
+  assert.match(findings, /^This page was last checked by an older version of Perse\. It is being checked again now/);
+  assert.match(findings, /"14 days" for Enbrel/);
+  assert.match(await h.rovoPrepareFix({ pageId: '10' }), /older version of Perse.*ask again in a minute for the changes to make/);
+  // Any other checker number counts as older.
+  m.set('page:10', { ...old, checker: CHECKER_VERSION - 1 });
+  assert.equal((await h.ui.getPage({ context: ctx('10') })).rechecking, true);
+  // The new check is stored: no note, nothing queued.
+  m.set('page:10', { ...old, checker: CHECKER_VERSION });
+  const now = await h.ui.getPage({ context: ctx('10') });
+  assert.equal(now.rechecking, undefined);
+  assert.doesNotMatch(await h.rovoPageFindings({ pageId: '10' }), /older version/);
+  assert.equal(queued.length, 1);
+});
+
+test('a re-check that went quiet is asked for again', async () => {
+  const { h, m, queued } = setup({ canSee: ['10'] });
+  m.set('page:10', { ...record([]), checker: undefined });
+  m.set('recheck:10', { checker: CHECKER_VERSION, at: new Date(Date.UTC(2026, 10, 26) - PROGRESS_QUIET_MS - 1000).toISOString() });
+  await h.ui.getPage({ context: ctx('10') });
+  assert.equal(queued.length, 1);
+  m.set('recheck:10', { checker: CHECKER_VERSION, at: new Date(Date.UTC(2026, 10, 26) - 1000).toISOString() });
+  await h.ui.getPage({ context: ctx('10') });
+  assert.equal(queued.length, 1, 'a recent request is not repeated');
 });
 
 test('the overview asks Confluence as the person, with the page ids encoded', async () => {

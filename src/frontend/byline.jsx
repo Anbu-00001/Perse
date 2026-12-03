@@ -155,7 +155,7 @@ function App() {
   // minutes (the first check on a new site reads each label's history: 72 s on 2026-12-01).
   const [tries, setTries] = useState(0);
   useEffect(() => {
-    if (!data || data.record || data.error || tries >= WAIT_TRIES) return undefined;
+    if (!data || (data.record && !data.rechecking) || data.error || tries >= WAIT_TRIES) return undefined;
     const t = setTimeout(() => { setTries((n) => n + 1); load(); }, 4000);
     return () => clearTimeout(t);
   }, [data, tries]);
@@ -179,6 +179,7 @@ function App() {
         </Stack>
       ) : (
         <>
+          {data.rechecking ? <Text>This page was checked by an older version of Perse. It is being checked again; the result appears here when it is done.</Text> : null}
           <Text><Strong>{summaryLine(rec)}</Strong></Text>
           <Text>Checked {new Date(rec.checkedAt).toLocaleString()} against the FDA labels on DailyMed. Every verdict quotes the label line it relies on.</Text>
           {rec.findings.length === 0 ? <Text>No storage numbers were found on this page.</Text> : null}

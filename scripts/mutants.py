@@ -361,6 +361,12 @@ M = [
  ('RF5-prepare-fix-ignores-gate', 'src/app/handlers.js', "if (f.fixBlocked || !Number.isInteger(f.labelDays)) return", "if (!Number.isInteger(f.labelDays)) return"),
  ('RF6-prepare-fix-byline-when-blocked', 'src/app/handlers.js', "wrong.filter((f) => !f.fixBlocked && Number.isInteger(f.labelDays)).length", "wrong.length"),
  ('RF7-prepare-fix-no-version', 'src/app/handlers.js', "per ${version(f)}.", "per the label."),
+ ('CV1-old-record-never-rechecked', 'src/app/handlers.js', "if (record.checker === CHECKER_VERSION) return false;", "if (true) return false;"),
+ ('CV2-recheck-every-read', 'src/app/handlers.js', "if (asked?.checker !== CHECKER_VERSION || now() - Date.parse(asked.at) > PROGRESS_QUIET_MS) {", "if (true) {"),
+ ('CV3-quiet-recheck-not-repeated', 'src/app/handlers.js', "asked?.checker !== CHECKER_VERSION || now() - Date.parse(asked.at)", "asked?.checker !== CHECKER_VERSION && now() - Date.parse(asked.at)"),
+ ('CV4-record-without-checker', 'src/app/check.js', "    checker: CHECKER_VERSION,\n", "\n"),
+ ('CV5-agent-not-told-older', 'src/app/handlers.js', "? { ...record, olderChecker: true } : record;", "? record : record;"),
+ ('CV6-byline-not-told-older', 'src/app/handlers.js', "...((await recheckIfOld(pageId, record)) ? { rechecking: true } : {})", "...((await recheckIfOld(pageId, record)) ? {} : {})"),
  ('DM1-error-page-as-label', 'src/dailymed/client.js', "if (!/<document[\\s>]/.test(xml) || !xml.toLowerCase().includes(String(setId).toLowerCase())) {", "if (false) {"),
 ]
 survived = 0

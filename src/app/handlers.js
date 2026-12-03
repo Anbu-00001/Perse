@@ -2,7 +2,7 @@
 // tested with fakes. `asUser(path, init)` calls Confluence as the person
 // using the app; every value put into a path is encoded here.
 
-import { bylineTitle } from './check.js';
+import { bylineTitle, CHECKER_VERSION } from './check.js';
 import { checkText, describe } from './rovo.js';
 import { answerStorage } from './answer.js';
 import { checkAsOf } from './asof.js';
@@ -35,6 +35,7 @@ export function productNamed(cat, typed) {
 
 const enc = encodeURIComponent;
 // A wrong number Perse can offer to change: the label gives one number for its form.
+const OLDER_CHECKER = 'This page was last checked by an older version of Perse. It is being checked again now; ask again in a minute. Until then, the older check:';
 const FIXABLE = [VERDICT.STALE, VERDICT.NOT_IN_LABEL, VERDICT.RIGHT_FOR_ANOTHER_LINE];
 // How long a check holds its claim on announcing a number (longer than one check runs).
 const CLAIM_SECONDS = 300;
@@ -86,12 +87,24 @@ export function makeHandlers({ store, enqueue, asUser, asApp, readPage, pageHist
   };
   const adminOnly = (fn) => async (req = {}) => ((await isSiteAdmin()) ? fn(req) : { error: ADMIN_ONLY });
 
+  // A record from an older checker: queue one new check (not one per read, unless
+  // the last one has gone quiet) and say so. Returns true while a new check is due.
+  async function recheckIfOld(pageId, record) {
+    if (record.checker === CHECKER_VERSION) return false;
+    const asked = (await store.get(`recheck:${pageId}`)) ?? null;
+    if (asked?.checker !== CHECKER_VERSION || now() - Date.parse(asked.at) > PROGRESS_QUIET_MS) {
+      await store.set(`recheck:${pageId}`, { checker: CHECKER_VERSION, at: iso() });
+      await enqueue({ kind: 'check-page', pageId, reason: 'checked by an older version of Perse' });
+    }
+    return true;
+  }
+
   const ui = {
     async getPage({ context }) {
       const pageId = contentId(context);
       if (!pageId) return { error: 'No page in context.' };
       const record = await store.get(`page:${pageId}`);
-      if (record) return { pageId, record, title: bylineTitle(record) };
+      if (record) return { pageId, record, title: bylineTitle(record), ...((await recheckIfOld(pageId, record)) ? { rechecking: true } : {}) };
       // First view. The byline asks every few seconds: queue one check, not one
       // per ask, unless the last one has gone quiet (a worker that died).
       let progress = (await store.get(`progress:${pageId}`)) ?? null;
@@ -384,7 +397,7 @@ export function makeHandlers({ store, enqueue, asUser, asApp, readPage, pageHist
     if (!(await visible([pageId])).has(pageId)) return 'You cannot see that page, or it does not exist.';
     const record = await store.get(`page:${pageId}`);
     if (!record) { await enqueue({ kind: 'check-page', pageId, reason: 'asked in Rovo' }); return 'Perse has not checked this page yet. It is being checked now; ask again in a minute.'; }
-    return record;
+    return (await recheckIfOld(pageId, record)) ? { ...record, olderChecker: true } : record;
   }
 
   async function rovoPageFindings(payload) {
@@ -392,7 +405,7 @@ export function makeHandlers({ store, enqueue, asUser, asApp, readPage, pageHist
     if (typeof record === 'string') return record;
     const dismissed = new Set(record.dismissed ?? []);
     const shown = record.findings.filter((f) => !dismissed.has(f.id));
-    return `Checked ${new Date(record.checkedAt).toISOString().slice(0, 16)} UTC against FDA labels on DailyMed.\n\n${describe(shown)}`;
+    return `${record.olderChecker ? `${OLDER_CHECKER}\n\n` : ''}Checked ${new Date(record.checkedAt).toISOString().slice(0, 16)} UTC against FDA labels on DailyMed.\n\n${describe(shown)}`;
   }
 
   // "Fix this page" from Rovo or an outside agent: prepare the change, never make it.
@@ -414,6 +427,7 @@ export function makeHandlers({ store, enqueue, asUser, asApp, readPage, pageHist
     const how = ready
       ? 'To apply a change: open the page, click Perse in the byline, press "Use the label\'s ... days" on that row, then "Change it". Perse checks the changed sentence against the label again and saves the page as you, with the label version in the page history.'
       : 'None of these can be changed from the byline; change them by hand.';
+    if (record.olderChecker) return 'This page was last checked by an older version of Perse. It is being checked again now; ask again in a minute for the changes to make.';
     return `Prepared from Perse's check of ${new Date(record.checkedAt).toISOString().slice(0, 16)} UTC. Nothing was changed.\n\n${lines.join('\n')}\n\n${how}`;
   }
 

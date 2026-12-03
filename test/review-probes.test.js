@@ -56,7 +56,7 @@ test('(a) the watch reopens a page checked against an old version even after ano
   assert.deepEqual(queued, ['B']);
 });
 
-import { checkPage, bylineTitle, MAX_STORED } from '../src/app/check.js';
+import { checkPage, bylineTitle, MAX_STORED, CHECKER_VERSION } from '../src/app/check.js';
 
 test('(h) a page with hundreds of numbers still saves: actionable findings first, counts complete', async () => {
   const m = new Map();
@@ -69,6 +69,7 @@ test('(h) a page with hundreds of numbers still saves: actionable findings first
   assert.equal(rec.findings[0].verdict, 'stale');
   assert.equal(rec.counts.current, 299);
   assert.equal(rec.notShown, 300 - MAX_STORED);
+  assert.equal(m.get('page:P').checker, CHECKER_VERSION, 'the stored record names the checker that made it, so it is not checked again on every read');
   assert.ok(JSON.stringify(rec).length < 240 * 1024);
   assert.equal(bylineTitle(rec), "Perse: 1 doesn't match the label");
 });

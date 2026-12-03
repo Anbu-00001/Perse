@@ -11,6 +11,39 @@
   ]
  },
  {
+  "key": "actemra",
+  "setId": "2e5365ff-cb2a-4b16-b2c7-e35c6bf2de13",
+  "names": [
+   "ACTEMRA",
+   "Actemra",
+   "Actemra ACTPen",
+   "Actemra ACT"
+  ],
+  "generics": [
+   "tocilizumab"
+  ]
+ },
+ {
+  "key": "acthar",
+  "setId": "7b48ddec-e815-45f4-9ca0-5c0daaf56f30",
+  "names": [
+   "Acthar"
+  ],
+  "generics": [
+   "repository corticotropin"
+  ]
+ },
+ {
+  "key": "actimmune",
+  "setId": "5d0b1256-1981-4519-94f4-a4a2f98bd8a3",
+  "names": [
+   "ACTIMMUNE"
+  ],
+  "generics": [
+   "interferon gamma-1b"
+  ]
+ },
+ {
   "key": "adalimumab-fkjp",
   "setId": "5cde907d-6747-0e62-db25-1718ee717fe7",
   "names": [
@@ -21,6 +54,16 @@
   ]
  },
  {
+  "key": "adbry",
+  "setId": "d8020b69-3001-44e2-9b5d-5f93d9aaf6e1",
+  "names": [
+   "Adbry"
+  ],
+  "generics": [
+   "tralokinumab-ldrm"
+  ]
+ },
+ {
   "key": "admelog",
   "setId": "0691def8-4a7b-4de3-866f-a280989f47f1",
   "names": [
@@ -28,6 +71,16 @@
   ],
   "generics": [
    "insulin lispro"
+  ]
+ },
+ {
+  "key": "aimovig",
+  "setId": "b998ed05-94b0-47fd-b28f-cddd1e128fd8",
+  "names": [
+   "AIMOVIG"
+  ],
+  "generics": [
+   "erenumab-aooe"
   ]
  },
  {
@@ -42,6 +95,26 @@
   ]
  },
  {
+  "key": "andembry",
+  "setId": "07b0b671-db81-49f0-a402-0c0219db7fa2",
+  "names": [
+   "ANDEMBRY"
+  ],
+  "generics": [
+   "garadacimab"
+  ]
+ },
+ {
+  "key": "aphexda",
+  "setId": "e704b2db-f119-40ba-9346-9229e3281c9e",
+  "names": [
+   "APHEXDA"
+  ],
+  "generics": [
+   "motixafortide"
+  ]
+ },
+ {
   "key": "apidra",
   "setId": "e7af6a7a-8046-4fb4-9979-4ec4230b23aa",
   "names": [
@@ -50,6 +123,16 @@
   ],
   "generics": [
    "insulin glulisine"
+  ]
+ },
+ {
+  "key": "avtozma",
+  "setId": "581c288f-8015-40ef-a4c3-683c96db193d",
+  "names": [
+   "AVTOZMA"
+  ],
+  "generics": [
+   "tocilizumab"
   ]
  },
  {
@@ -65,6 +148,56 @@
   ]
  },
  {
+  "key": "bildyos",
+  "setId": "b9e32bf7-d70a-4083-8577-c15751c7f769",
+  "names": [
+   "BILDYOS"
+  ],
+  "generics": [
+   "denosumab"
+  ]
+ },
+ {
+  "key": "bilprevda",
+  "setId": "b1f0590e-f5bb-44ac-99a0-4aa4596c7e54",
+  "names": [
+   "Bilprevda"
+  ],
+  "generics": [
+   "denosumab"
+  ]
+ },
+ {
+  "key": "bimzelx",
+  "setId": "26b88358-871f-4c80-9d80-b2fb16477f81",
+  "names": [
+   "Bimzelx"
+  ],
+  "generics": [
+   "bimekizumab"
+  ]
+ },
+ {
+  "key": "bomyntra",
+  "setId": "49d25732-e05d-47e4-98cb-67df04796d4b",
+  "names": [
+   "BOMYNTRA"
+  ],
+  "generics": [
+   "denosumab"
+  ]
+ },
+ {
+  "key": "bonsity",
+  "setId": "2d0c89a2-3849-adf6-007d-aeca21cf417c",
+  "names": [
+   "Bonsity"
+  ],
+  "generics": [
+   "teriparatide"
+  ]
+ },
+ {
   "key": "byetta",
   "setId": "53d03c03-ebf7-418d-88a8-533eabd2ee4f",
   "names": [
@@ -72,6 +205,47 @@
   ],
   "generics": [
    "exenatide"
+  ]
+ },
+ {
+  "key": "cetrotide",
+  "setId": "aca7768e-28a7-4027-b1d8-e66247665f79",
+  "names": [
+   "Cetrotide"
+  ],
+  "generics": [
+   "cetrorelix acetate",
+   "cetrorelix"
+  ]
+ },
+ {
+  "key": "cimzia",
+  "setId": "b4c2c9dc-a0bb-4d64-a667-a67ebe88392d",
+  "names": [
+   "Cimzia"
+  ],
+  "generics": [
+   "certolizumab pegol"
+  ]
+ },
+ {
+  "key": "conexxence",
+  "setId": "39a0a789-778f-4695-b3a9-61643e6396cd",
+  "names": [
+   "CONEXXENCE"
+  ],
+  "generics": [
+   "denosumab"
+  ]
+ },
+ {
+  "key": "cuvitru",
+  "setId": "9aad7ec9-6097-4805-8f1b-898bec35f218",
+  "names": [
+   "CUVITRU"
+  ],
+  "generics": [
+   "immune globulin subcutaneous (human)"
   ]
  },
  {
@@ -86,6 +260,27 @@
   ]
  },
  {
+  "key": "darzalex_faspro",
+  "setId": "4bb241af-4299-4373-8762-2d6709515db0",
+  "names": [
+   "Darzalex Faspro"
+  ],
+  "generics": [
+   "daratumumab and hyaluronidase-fihj (human recombinant)"
+  ]
+ },
+ {
+  "key": "depo_subq_provera",
+  "setId": "390087a6-f3c3-4f0b-a930-79acf412f153",
+  "names": [
+   "Depo-SubQ Provera"
+  ],
+  "generics": [
+   "medroxyprogesterone acetate",
+   "medroxyprogesterone"
+  ]
+ },
+ {
   "key": "dupixent",
   "setId": "595f437d-2729-40bb-9c62-c8ece1f82780",
   "names": [
@@ -93,6 +288,68 @@
   ],
   "generics": [
    "dupilumab"
+  ]
+ },
+ {
+  "key": "ebglyss",
+  "setId": "7a774ea2-acde-4aaa-9a8f-ccba5a5b1d5f",
+  "names": [
+   "EBGLYSS"
+  ],
+  "generics": [
+   "lebrikizumab-lbkz"
+  ]
+ },
+ {
+  "key": "emgality",
+  "setId": "33a147be-233a-40e8-a55e-e40936e28db0",
+  "names": [
+   "EMGALITY"
+  ],
+  "generics": [
+   "galcanezumab-gnlm"
+  ]
+ },
+ {
+  "key": "empaveli",
+  "setId": "c23d89e9-b00b-4520-e053-2995a90a95af",
+  "names": [
+   "Empaveli"
+  ],
+  "generics": [
+   "pegcetacoplan"
+  ]
+ },
+ {
+  "key": "enspryng",
+  "setId": "64c156a4-9bad-4d45-a294-0733c141f47b",
+  "names": [
+   "Enspryng"
+  ],
+  "generics": [
+   "satralizumab"
+  ]
+ },
+ {
+  "key": "entyvio",
+  "setId": "6e94621c-1a95-4af9-98d1-52b9e6f1949c",
+  "names": [
+   "Entyvio",
+   "ENTYVIO Pen",
+   "ENTYVIO"
+  ],
+  "generics": [
+   "vedolizumab"
+  ]
+ },
+ {
+  "key": "epkinly",
+  "setId": "d7836711-b677-412d-bf2d-0f7c8444103a",
+  "names": [
+   "EPKINLY"
+  ],
+  "generics": [
+   "epcoritamab-bysp"
   ]
  },
  {
@@ -116,6 +373,16 @@
   ]
  },
  {
+  "key": "evenity",
+  "setId": "471baba2-7154-4488-9891-0db2f46791e7",
+  "names": [
+   "Evenity"
+  ],
+  "generics": [
+   "romosozumab-aqqg"
+  ]
+ },
+ {
   "key": "fiasp",
   "setId": "834e7efc-393f-4c55-9125-628562a8a5cf",
   "names": [
@@ -124,6 +391,16 @@
   "generics": [
    "insulin aspart injection",
    "insulin aspart"
+  ]
+ },
+ {
+  "key": "follistim_aq",
+  "setId": "48489027-e52b-4b10-ae74-4ba03839150c",
+  "names": [
+   "Follistim AQ"
+  ],
+  "generics": [
+   "follitropin"
   ]
  },
  {
@@ -137,6 +414,57 @@
   ]
  },
  {
+  "key": "forzinity",
+  "setId": "146bf34c-76f2-48db-ac07-fb29cce2cd75",
+  "names": [
+   "FORZINITY"
+  ],
+  "generics": [
+   "elamipretide hydrochloride",
+   "elamipretide"
+  ]
+ },
+ {
+  "key": "garzulys",
+  "setId": "30c64769-d2f7-4604-ac9e-2a6bc09506c9",
+  "names": [
+   "Garzulys"
+  ],
+  "generics": [
+   "insulin aspart-fsan"
+  ]
+ },
+ {
+  "key": "gattex",
+  "setId": "66b69c1e-b25c-44d3-b5ff-1c1de9a516fa",
+  "names": [
+   "Gattex"
+  ],
+  "generics": [
+   "teduglutide"
+  ]
+ },
+ {
+  "key": "gonal_f",
+  "setId": "ae85b9c3-e7eb-4981-a5d9-346050e8f189",
+  "names": [
+   "Gonal-f"
+  ],
+  "generics": [
+   "follitropin alfa"
+  ]
+ },
+ {
+  "key": "gonal_f_rff_redi_ject",
+  "setId": "b6d11c45-b502-478e-bb28-2ff596ea259c",
+  "names": [
+   "Gonal-f RFF Redi-ject"
+  ],
+  "generics": [
+   "follitropin"
+  ]
+ },
+ {
   "key": "hadlima",
   "setId": "4774a951-3ce8-43b6-80b1-e6b23752aae6",
   "names": [
@@ -145,6 +473,26 @@
   ],
   "generics": [
    "adalimumab"
+  ]
+ },
+ {
+  "key": "hemlibra",
+  "setId": "2483adba-fab6-4d1b-96c5-c195577ed071",
+  "names": [
+   "Hemlibra"
+  ],
+  "generics": [
+   "emicizumab"
+  ]
+ },
+ {
+  "key": "herceptin_hylecta",
+  "setId": "ebf30894-41cf-480c-8bc3-56f592a13813",
+  "names": [
+   "Herceptin Hylecta"
+  ],
+  "generics": [
+   "trastuzumab and hyaluronidase-oysk"
   ]
  },
  {
@@ -180,6 +528,16 @@
   ],
   "generics": [
    "insulin lispro"
+  ]
+ },
+ {
+  "key": "humatrope",
+  "setId": "a774e1ae-3997-49ee-8b0e-99a2b315d409",
+  "names": [
+   "HUMATROPE"
+  ],
+  "generics": [
+   "somatropin"
   ]
  },
  {
@@ -235,6 +593,26 @@
   ]
  },
  {
+  "key": "hylenex_recombinant",
+  "setId": "3023cc56-ed4b-4e87-b3a1-81b20943f658",
+  "names": [
+   "HYLENEX Recombinant"
+  ],
+  "generics": [
+   "hyaluronidase"
+  ]
+ },
+ {
+  "key": "hympavzi",
+  "setId": "a2cc631e-13a6-40c2-acf9-065ccedfb90a",
+  "names": [
+   "HYMPAVZI"
+  ],
+  "generics": [
+   "marstacimab-hncq"
+  ]
+ },
+ {
   "key": "hyrimoz",
   "setId": "1ac7d061-3380-468c-b077-c05f8dfbc829",
   "names": [
@@ -268,6 +646,66 @@
   ]
  },
  {
+  "key": "kalbitor",
+  "setId": "f56aec67-c662-477c-b866-bfc23e8809cf",
+  "names": [
+   "Kalbitor"
+  ],
+  "generics": [
+   "ecallantide"
+  ]
+ },
+ {
+  "key": "kesimpta",
+  "setId": "6a8a3f53-2062-48ff-9dbe-b939df133ca3",
+  "names": [
+   "KESIMPTA"
+  ],
+  "generics": [
+   "ofatumumab"
+  ]
+ },
+ {
+  "key": "kevzara",
+  "setId": "827bc01c-d379-4266-a18c-c7f904b76af3",
+  "names": [
+   "KEVZARA"
+  ],
+  "generics": [
+   "sarilumab"
+  ]
+ },
+ {
+  "key": "keytruda_qlex",
+  "setId": "097d166f-b73b-41d3-9b37-7653cd2a0c41",
+  "names": [
+   "KEYTRUDA QLEX"
+  ],
+  "generics": [
+   "pembrolizumab and berahyaluronidase alfa-pmph"
+  ]
+ },
+ {
+  "key": "kineret",
+  "setId": "d9d74915-6606-4570-9c52-c4001d3177de",
+  "names": [
+   "Kineret"
+  ],
+  "generics": [
+   "anakinra"
+  ]
+ },
+ {
+  "key": "langlara",
+  "setId": "5328761e-59d3-ca7a-e063-6394a90ae810",
+  "names": [
+   "LANGLARA"
+  ],
+  "generics": [
+   "insulin glargine-aldy"
+  ]
+ },
+ {
   "key": "lantus",
   "setId": "d5e07a0c-7e14-4756-9152-9fea485d654a",
   "names": [
@@ -276,6 +714,17 @@
   ],
   "generics": [
    "insulin glargine"
+  ]
+ },
+ {
+  "key": "leqembi",
+  "setId": "9d1ff786-e577-410a-a273-c4d7d0e4e975",
+  "names": [
+   "LEQEMBI"
+  ],
+  "generics": [
+   "lecanemab",
+   "lecanemab-irmb"
   ]
  },
  {
@@ -300,6 +749,16 @@
   ]
  },
  {
+  "key": "lunsumio_velo",
+  "setId": "6a2b6dc2-48bd-4da7-a611-bc6bae2893c8",
+  "names": [
+   "Lunsumio Velo"
+  ],
+  "generics": [
+   "mosunetuzumab"
+  ]
+ },
+ {
   "key": "lyumjev",
   "setId": "c5a056e2-b568-4ca6-9ed8-79c010942d00",
   "names": [
@@ -313,6 +772,16 @@
   ]
  },
  {
+  "key": "merilog",
+  "setId": "eee07a52-1102-4d48-9782-26061db175ad",
+  "names": [
+   "MERILOG"
+  ],
+  "generics": [
+   "insulin aspart-szjj"
+  ]
+ },
+ {
   "key": "mounjaro",
   "setId": "d2d7da5d-ad07-4228-955f-cf7e355c8cc0",
   "names": [
@@ -321,6 +790,16 @@
   ],
   "generics": [
    "tirzepatide"
+  ]
+ },
+ {
+  "key": "myalept",
+  "setId": "d3b50bbd-140b-425c-b5ec-d4682aad62bc",
+  "names": [
+   "Myalept"
+  ],
+  "generics": [
+   "metreleptin"
   ]
  },
  {
@@ -341,6 +820,26 @@
   ],
   "generics": [
    "filgrastim"
+  ]
+ },
+ {
+  "key": "ngenla",
+  "setId": "06dce529-b741-4a1b-8842-3ad77be6e308",
+  "names": [
+   "Ngenla"
+  ],
+  "generics": [
+   "somatrogon-ghla"
+  ]
+ },
+ {
+  "key": "nivestym",
+  "setId": "d23ab39c-b6ec-41cf-a529-9dd2852c9d9a",
+  "names": [
+   "Nivestym"
+  ],
+  "generics": [
+   "filgrastim-aafi"
   ]
  },
  {
@@ -394,6 +893,107 @@
   ]
  },
  {
+  "key": "nypozitxid",
+  "setId": "89092bb8-6a20-e23e-e053-2a95a90aa750",
+  "names": [
+   "NYPOZItxid"
+  ],
+  "generics": [
+   "filgrastim-txid"
+  ]
+ },
+ {
+  "key": "nyvepria",
+  "setId": "99d30b99-2743-446b-98f3-0430bf4ea869",
+  "names": [
+   "NYVEPRIA"
+  ],
+  "generics": [
+   "pegfilgrastim-apgf"
+  ]
+ },
+ {
+  "key": "ocrevus_zunovo",
+  "setId": "b216af61-99d0-42a3-afc2-b5bf86df1ec0",
+  "names": [
+   "Ocrevus Zunovo"
+  ],
+  "generics": [
+   "ocrelizumab and hyaluronidase"
+  ]
+ },
+ {
+  "key": "omlyclo",
+  "setId": "dbd8709f-1636-45d9-ba94-5a3bc5f22f84",
+  "names": [
+   "OMLYCLO"
+  ],
+  "generics": [
+   "omalizumab-igec"
+  ]
+ },
+ {
+  "key": "omvoh",
+  "setId": "472cbe04-263e-433d-9a0f-58c1b50b715a",
+  "names": [
+   "Omvoh"
+  ],
+  "generics": [
+   "mirikizumab-mrkz"
+  ]
+ },
+ {
+  "key": "onswik_kwikpen",
+  "setId": "6e02229e-262c-4e25-9240-9e9de4eb7c1d",
+  "names": [
+   "ONSWIK KwikPen",
+   "ONSWIK"
+  ],
+  "generics": [
+   "insulin efsitora alfa-gobe"
+  ]
+ },
+ {
+  "key": "orencia",
+  "setId": "0836c6ac-ee37-5640-2fed-a3185a0b16eb",
+  "names": [
+   "ORENCIA"
+  ],
+  "generics": [
+   "abatacept"
+  ]
+ },
+ {
+  "key": "osenvelt",
+  "setId": "c5a5d750-80be-49cd-b4a6-c8a815956059",
+  "names": [
+   "Osenvelt"
+  ],
+  "generics": [
+   "denosumab-bmwo"
+  ]
+ },
+ {
+  "key": "ospomyv",
+  "setId": "e1d80a82-de52-4a34-9df3-609e50667ffb",
+  "names": [
+   "OSPOMYV"
+  ],
+  "generics": [
+   "denosumab"
+  ]
+ },
+ {
+  "key": "osvyrti",
+  "setId": "5f3be096-5100-4d0e-b765-481bbb2672e1",
+  "names": [
+   "OSVYRTI"
+  ],
+  "generics": [
+   "denosumab-desu"
+  ]
+ },
+ {
   "key": "otulfi",
   "setId": "853130e5-7406-4fd6-8138-ff2179195927",
   "names": [
@@ -405,6 +1005,16 @@
   ]
  },
  {
+  "key": "ovidrel",
+  "setId": "a683e58a-63ea-44b8-a326-1a99a537bcf2",
+  "names": [
+   "Ovidrel"
+  ],
+  "generics": [
+   "choriogonadotropin alfa"
+  ]
+ },
+ {
   "key": "ozempic",
   "setId": "adec4fd2-6858-4c99-91d4-531f5f2a2d79",
   "names": [
@@ -412,6 +1022,67 @@
   ],
   "generics": [
    "semaglutide"
+  ]
+ },
+ {
+  "key": "palynziq",
+  "setId": "6dba844a-db02-44f8-8593-ce497ed9406c",
+  "names": [
+   "Palynziq"
+  ],
+  "generics": [
+   "pegvaliase-pqpz"
+  ]
+ },
+ {
+  "key": "papzimeos",
+  "setId": "103db7f1-8540-4bea-935e-217d69e7aa01",
+  "names": [
+   "PAPZIMEOS"
+  ],
+  "generics": [
+   "zopapogene imadenovec"
+  ]
+ },
+ {
+  "key": "pegasys",
+  "setId": "d9290e5b-6d40-2318-e053-2995a90a9916",
+  "names": [
+   "Pegasys"
+  ],
+  "generics": [
+   "peginterferon alfa-2a"
+  ]
+ },
+ {
+  "key": "phesgo",
+  "setId": "27dd5e6b-72cd-458d-a015-cf4dab5800da",
+  "names": [
+   "Phesgo"
+  ],
+  "generics": [
+   "pertuzumab, trastuzumab, and hyaluronidase-zzxf"
+  ]
+ },
+ {
+  "key": "piasky",
+  "setId": "2597efc2-a97b-487c-b500-a67fd282a73b",
+  "names": [
+   "Piasky"
+  ],
+  "generics": [
+   "crovalimab"
+  ]
+ },
+ {
+  "key": "plegridy",
+  "setId": "08f0ea03-4e6d-195d-aef4-886e32befa95",
+  "names": [
+   "Plegridy",
+   "PlegridyPen"
+  ],
+  "generics": [
+   "peginterferon beta-1a"
   ]
  },
  {
@@ -435,6 +1106,16 @@
   ]
  },
  {
+  "key": "purified_cortrophin_gel",
+  "setId": "f27544ee-a0e2-4d84-b193-1c9efdf9e34c",
+  "names": [
+   "Purified Cortrophin Gel"
+  ],
+  "generics": [
+   "repository corticotropin"
+  ]
+ },
+ {
   "key": "pyzchiva",
   "setId": "e8a14922-7902-4d9f-8ba5-d91dccffed29",
   "names": [
@@ -443,6 +1124,48 @@
   ],
   "generics": [
    "ustekinumab"
+  ]
+ },
+ {
+  "key": "qfitlia",
+  "setId": "6dd2f8ac-6f90-4cbf-b197-97d74964135c",
+  "names": [
+   "Qfitlia"
+  ],
+  "generics": [
+   "fitusiran"
+  ]
+ },
+ {
+  "key": "rebif",
+  "setId": "c6fcb5d2-8fcd-44fa-a838-b84ee5f44f0f",
+  "names": [
+   "Rebif",
+   "REBIF REBIDOSE",
+   "REBIF"
+  ],
+  "generics": [
+   "interferon beta-1a"
+  ]
+ },
+ {
+  "key": "reblozyl",
+  "setId": "82f4d266-3f52-41eb-86ba-0abf3cf468e8",
+  "names": [
+   "Reblozyl"
+  ],
+  "generics": [
+   "luspatercept"
+  ]
+ },
+ {
+  "key": "repatha",
+  "setId": "cd61e902-166d-4aa6-9f3c-a18c1008d07e",
+  "names": [
+   "REPATHA"
+  ],
+  "generics": [
+   "evolocumab"
   ]
  },
  {
@@ -457,6 +1180,46 @@
   ]
  },
  {
+  "key": "rituxan_hycela",
+  "setId": "3e5b7e82-f018-4eaf-ae78-d6145a906b20",
+  "names": [
+   "Rituxan Hycela"
+  ],
+  "generics": [
+   "rituximab and hyaluronidase"
+  ]
+ },
+ {
+  "key": "rybrevant_faspro",
+  "setId": "9e58b045-e352-4f62-99bf-77fae1bebc69",
+  "names": [
+   "Rybrevant Faspro"
+  ],
+  "generics": [
+   "amivantamab and hyaluronidase-lpuj (human recombinant)"
+  ]
+ },
+ {
+  "key": "rystiggo",
+  "setId": "3c0eb8c2-c042-4954-b451-3baa77f5e6d1",
+  "names": [
+   "RYSTIGGO"
+  ],
+  "generics": [
+   "rozanolixizumab"
+  ]
+ },
+ {
+  "key": "sarclisa_escena",
+  "setId": "07730e8c-1340-4d30-8d71-e20f850db8da",
+  "names": [
+   "Sarclisa Escena"
+  ],
+  "generics": [
+   "isatuximab-irfc"
+  ]
+ },
+ {
   "key": "saxenda",
   "setId": "3946d389-0926-4f77-a708-0acb8153b143",
   "names": [
@@ -464,6 +1227,16 @@
   ],
   "generics": [
    "liraglutide"
+  ]
+ },
+ {
+  "key": "scenesse",
+  "setId": "94f53286-11dd-7fbb-e053-2a95a90a7c48",
+  "names": [
+   "SCENESSE"
+  ],
+  "generics": [
+   "afamelanotide"
   ]
  },
  {
@@ -488,6 +1261,16 @@
   ]
  },
  {
+  "key": "serostim",
+  "setId": "62b01d29-90f0-45b2-a0c4-3a750ba36c8a",
+  "names": [
+   "Serostim"
+  ],
+  "generics": [
+   "somatropin"
+  ]
+ },
+ {
   "key": "simlandi",
   "setId": "12f609c9-2088-bb05-e063-6394a90a9ecc",
   "names": [
@@ -499,6 +1282,16 @@
   ]
  },
  {
+  "key": "skytrofa",
+  "setId": "9229f871-bc61-4ddc-8122-d126d40e36ac",
+  "names": [
+   "Skytrofa"
+  ],
+  "generics": [
+   "lonapegsomatropin-tcgd"
+  ]
+ },
+ {
   "key": "soliqua",
   "setId": "4bba538b-cf7c-4310-ae8f-cb711ed21bcc",
   "names": [
@@ -507,6 +1300,27 @@
   ],
   "generics": [
    "insulin glargine and lixisenatide"
+  ]
+ },
+ {
+  "key": "somatuline_depot",
+  "setId": "6e4a41fd-a753-4362-87ee-8cc56ed3660d",
+  "names": [
+   "SOMATULINE DEPOT"
+  ],
+  "generics": [
+   "lanreotide acetate",
+   "lanreotide"
+  ]
+ },
+ {
+  "key": "spevigo",
+  "setId": "78a4f7eb-8d34-4467-8d40-74ed24323806",
+  "names": [
+   "SPEVIGO"
+  ],
+  "generics": [
+   "spesolimab"
   ]
  },
  {
@@ -542,6 +1356,36 @@
   ]
  },
  {
+  "key": "stoboclo",
+  "setId": "10b9eea3-bf70-4ff3-a0b9-54248cbfd156",
+  "names": [
+   "Stoboclo"
+  ],
+  "generics": [
+   "denosumab-bmwo"
+  ]
+ },
+ {
+  "key": "strensiq",
+  "setId": "3387574f-5eaa-4501-a71d-4cbfbd563031",
+  "names": [
+   "STRENSIQ"
+  ],
+  "generics": [
+   "asfotase alfa"
+  ]
+ },
+ {
+  "key": "sublocade",
+  "setId": "6189fb21-9432-45f8-8481-0bfaf3ccde95",
+  "names": [
+   "SUBLOCADE"
+  ],
+  "generics": [
+   "buprenorphine"
+  ]
+ },
+ {
   "key": "symlin",
   "setId": "4aea30ff-eb0d-45c1-b114-3127966328ff",
   "names": [
@@ -554,6 +1398,56 @@
   ]
  },
  {
+  "key": "takhzyro",
+  "setId": "15f99d8c-efe7-4f7d-aa20-0d0f1e30c6e8",
+  "names": [
+   "TAKHZYRO"
+  ],
+  "generics": [
+   "lanadelumab-flyo"
+  ]
+ },
+ {
+  "key": "taltz",
+  "setId": "ac96658a-d7dc-4c7c-8928-2adcdf4318b2",
+  "names": [
+   "TALTZ"
+  ],
+  "generics": [
+   "ixekizumab"
+  ]
+ },
+ {
+  "key": "talvey",
+  "setId": "9001355e-003d-4d4e-b4ce-337e0fd14952",
+  "names": [
+   "TALVEY"
+  ],
+  "generics": [
+   "talquetamab-tgvs"
+  ]
+ },
+ {
+  "key": "tecentriq_hybreza",
+  "setId": "a617b089-ce66-464b-987b-b45d029b4d6f",
+  "names": [
+   "Tecentriq Hybreza"
+  ],
+  "generics": [
+   "atezolizumab and hyaluronidase-tqjs"
+  ]
+ },
+ {
+  "key": "tecvayli",
+  "setId": "54e0f974-ccee-44ea-9254-40e9883cee1e",
+  "names": [
+   "TECVAYLI"
+  ],
+  "generics": [
+   "teclistamab-cqyv"
+  ]
+ },
+ {
   "key": "toujeo",
   "setId": "c9561d96-124d-48ca-982f-0aa1575bff36",
   "names": [
@@ -562,6 +1456,16 @@
   ],
   "generics": [
    "insulin glargine"
+  ]
+ },
+ {
+  "key": "tremfya",
+  "setId": "1e6dc9ae-1c4c-42d9-87aa-c315ecc51b56",
+  "names": [
+   "TREMFYA"
+  ],
+  "generics": [
+   "guselkumab"
   ]
  },
  {
@@ -585,6 +1489,47 @@
   ]
  },
  {
+  "key": "trutakna",
+  "setId": "24aa29f6-ccff-45d3-89af-4d26e525cef8",
+  "names": [
+   "Trutakna"
+  ],
+  "generics": [
+   "atacicept"
+  ]
+ },
+ {
+  "key": "tryngolza",
+  "setId": "0f51aa8e-8475-8cf9-e063-6394a90a6848",
+  "names": [
+   "TRYNGOLZA"
+  ],
+  "generics": [
+   "olezarsen sodium",
+   "olezarsen"
+  ]
+ },
+ {
+  "key": "tymlos",
+  "setId": "712143d9-e21e-4013-bb3b-3426a21060a8",
+  "names": [
+   "Tymlos"
+  ],
+  "generics": [
+   "abaloparatide"
+  ]
+ },
+ {
+  "key": "veopoz",
+  "setId": "a8d6f10e-9430-450a-a3dd-b538f9b2a308",
+  "names": [
+   "VEOPOZ"
+  ],
+  "generics": [
+   "pozelimab"
+  ]
+ },
+ {
   "key": "victoza",
   "setId": "5a9ef4ea-c76a-4d34-a604-27c5b505f5a4",
   "names": [
@@ -592,6 +1537,26 @@
   ],
   "generics": [
    "liraglutide"
+  ]
+ },
+ {
+  "key": "voyxact",
+  "setId": "c8a93b32-0676-4704-86dc-cb65f425c6e5",
+  "names": [
+   "VOYXACT"
+  ],
+  "generics": [
+   "sibeprenlimab"
+  ]
+ },
+ {
+  "key": "vyalev",
+  "setId": "28e806e4-951c-40a9-9f0c-d0929caf054c",
+  "names": [
+   "Vyalev"
+  ],
+  "generics": [
+   "foscarbidopa/foslevodopa"
   ]
  },
  {
@@ -636,6 +1601,18 @@
   ]
  },
  {
+  "key": "xolair",
+  "setId": "7f6a2191-adfb-48b9-9bfa-0d9920479f0d",
+  "names": [
+   "XOLAIR",
+   "Xolair PFS",
+   "Xolair"
+  ],
+  "generics": [
+   "omalizumab"
+  ]
+ },
+ {
   "key": "xultophy",
   "setId": "21335fe4-d395-4501-ac2a-2f20d7520da9",
   "names": [
@@ -647,6 +1624,16 @@
   ]
  },
  {
+  "key": "xyosted",
+  "setId": "8a3d204c-be26-49e0-8599-0ac12a272e81",
+  "names": [
+   "XYOSTED"
+  ],
+  "generics": [
+   "testosterone enanthate"
+  ]
+ },
+ {
   "key": "yesintek",
   "setId": "12a75613-ee33-d30a-215b-2a51cfa19b00",
   "names": [
@@ -655,6 +1642,16 @@
   ],
   "generics": [
    "ustekinumab"
+  ]
+ },
+ {
+  "key": "yorvipath",
+  "setId": "a1fa23fd-c434-443e-9a17-5750578c8602",
+  "names": [
+   "Yorvipath"
+  ],
+  "generics": [
+   "palopegteriparatide"
   ]
  },
  {
@@ -680,6 +1677,16 @@
   ]
  },
  {
+  "key": "zegalogue",
+  "setId": "14704879-872c-4967-8779-04a3bbdfb4e6",
+  "names": [
+   "Zegalogue"
+  ],
+  "generics": [
+   "dasiglucagon"
+  ]
+ },
+ {
   "key": "zepbound",
   "setId": "487cd7e7-434c-4925-99fa-aa80b1cc776b",
   "names": [
@@ -689,6 +1696,27 @@
   ],
   "generics": [
    "tirzepatide"
+  ]
+ },
+ {
+  "key": "zomacton",
+  "setId": "85ba081b-bee0-4a9a-aa0f-ae5b5e9a0886",
+  "names": [
+   "ZOMACTON"
+  ],
+  "generics": [
+   "somatropin"
+  ]
+ },
+ {
+  "key": "zurnai",
+  "setId": "a59a5847-9fe4-4341-a203-be0a5e6d3e36",
+  "names": [
+   "Zurnai"
+  ],
+  "generics": [
+   "nalmefene hydrochloride",
+   "nalmefene"
   ]
  }
 ]
