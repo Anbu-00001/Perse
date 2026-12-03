@@ -36,8 +36,9 @@ const STORAGE = /\bstor(?:e|ed|age|ing)\b|refrigerat|fridge|room temp|\bRT\b|dis
 // Words that say a text is about medicines. A number whose product Perse
 // cannot tell is kept only when its row, sentence, heading or page title says
 // this, or the page names a product Perse knows; "logs are stored for 30 days"
-// on an IT page is not a drug number.
-const MEDICINE = /\b(?:medicines?|medications?|meds|drugs?|insulins?|biologics?|biosimilars?|vaccines?|injections?|injectables?|pens?|vials?|syringes?|cartridges?|auto-?injectors?|doses?|dosing|pharmac\w*|prescri\w*|patients?|tablets?|capsules?|infusions?|DailyMed|FDA)\b/i;
+// on an IT page is not a drug number, and neither is "fault injection" or
+// "dependency injection" (open tests, T2).
+const MEDICINE = /\b(?:medicines?|medications?|meds|drugs?|insulins?|biologics?|biosimilars?|vaccines?|(?<!(?:dependency|fault|failure|SQL|code|command|prompt|script|header|error)[- ])injections?|injectables?|pens?|vials?|syringes?|cartridges?|auto-?injectors?|doses?|dosing|pharmac\w*|prescri\w*|patients?|tablets?|capsules?|infusions?|DailyMed|FDA)\b/i;
 const saysMedicine = (text) => MEDICINE.test(text ?? '') || findForms(text ?? '').length > 0;
 
 // Sentences and clauses: "Humalog: 28 days. Levemir: 42 days." is two.
@@ -54,6 +55,11 @@ const clauseAround = (text, start, end) => {
 // no storage word in that clause, is not a storage number ("ships within
 // 3 days; keep the box closed").
 const LOGISTICS = /\b(?:ship(?:s|ped|ping)?|deliver(?:y|ed|s)?|arriv\w*|enrol\w*|calls?|valid|refills?|reminders?|orders?|dispatch\w*|mailed|appointments?|follow-?up)\b/i;
+// A clause about a thing that is not a medicine ("messages expire after
+// 7 days", "the portal link expires in 7 days", "certificates expire within
+// 90 days") gives no drug number, even on a page titled for a medicine,
+// unless the clause itself names a medicine (open tests, T2b).
+const NOT_MEDICINE = /\b(?:retention|TTL|messages?|segments?|offsets?|logs?|log cleaner|topics?|tokens?|links?|passwords?|accounts?|logins?|sessions?|backups?|snapshots?|cach(?:e|es|ed)|certificates?|licen[cs]es?|subscriptions?|quer(?:y|ies)|jobs?|builds?|artifacts?|tickets?|e-?mails?|invit(?:e|es|ations?)|trainings?|payloads?|producer IDs?|brokers?|servers?|clusters?|partitions?|state entries|Kafka|portal)\b/i;
 // A clause about dosing or a trial ("8 weeks after the first dose", "a 26-week
 // study", "it takes at least 1 hour to receive the full dose") gives no storage
 // time unless it says so in its own words (open tests, T1).
@@ -187,6 +193,7 @@ export function findClaims(page, catalog) {
       const prose = seg.kind === 'text' || seg.text.length > PROSE_CELL;
       if (prose && LOGISTICS.test(clause.text) && !STORAGE.test(clause.text)) continue;
       if (prose && DOSING.test(clause.text) && !STORAGE.test(clause.text)) continue;
+      if (prose && NOT_MEDICINE.test(clause.text) && !saysMedicine(clause.text) && !products.some((p) => p.start >= clause.from && p.start < clause.from + clause.text.length)) continue;
       if (d.days < 1 && WARMUP.test(clause.text) && !/\bstor(?:e|ed|age|ing)\b|\bkept\b/i.test(clause.text)) continue;
       // The product named nearest before the number in its segment, then the
       // heading above it, then the page title. Two different products named

@@ -342,6 +342,13 @@ M = [
  ('OT8-long-cell-is-row', 'src/page/claims.js', "const prose = seg.kind === 'text' || seg.text.length > PROSE_CELL;", "const prose = seg.kind === 'text';"),
  ('OT9-short-row-is-prose', 'src/page/claims.js', "const PROSE_CELL = 300;", "const PROSE_CELL = 0;"),
  ('CT10-no-step-back', 'src/app/cited.js', "since.lastRight.version > last.version ?", "false ?"),
+ ('NM1-no-not-medicine-rule', 'src/page/claims.js', "if (prose && NOT_MEDICINE.test(clause.text)", "if (false && NOT_MEDICINE.test(clause.text)"),
+ ('NM2-medicine-word-ignored', 'src/page/claims.js', "NOT_MEDICINE.test(clause.text) && !saysMedicine(clause.text) &&", "NOT_MEDICINE.test(clause.text) &&"),
+ ('NM3-product-in-clause-ignored', 'src/page/claims.js', "&& !products.some((p) => p.start >= clause.from && p.start < clause.from + clause.text.length)) continue;", ") continue;"),
+ ('NM4-no-retention-word', 'src/page/claims.js', "(?:retention|TTL|", "(?:TTL|"),
+ ('TH1-hard-crosses-sentences', 'scripts/open-tests-fetch.js', "\\b[^.<]{0,80}?\\b\\d+", "\\b[^<]{0,80}?\\b\\d+"),
+ ('TH2-main-content-depth', 'scripts/open-tests-fetch.js', "depth += m[0] === '</div>' ? -1 : 1;", "depth += m[0] === '</div>' ? -1 : 0;"),
+ ('NM5-software-injection-is-medicine', 'src/page/claims.js', "(?<!(?:dependency|fault|failure|SQL|code|command|prompt|script|header|error)[- ])injections?", "injections?"),
  ('DM1-error-page-as-label', 'src/dailymed/client.js', "if (!/<document[\\s>]/.test(xml) || !xml.toLowerCase().includes(String(setId).toLowerCase())) {", "if (false) {"),
 ]
 survived = 0

@@ -52,3 +52,35 @@ test('a step in instructions for use ("3d.") is not three days; "28d" in a chart
   assert.deepEqual(findDurations('Enbrel: 14d at room temp').map((d) => d.raw), ['14d']);
   assert.deepEqual(findDurations('Keep 28d').map((d) => d.raw), ['28d']);
 });
+
+test('T2 keeps only pages with a number of days near a storage word, and reads a page body', async () => {
+  const { HARD, mainContent } = await import('../scripts/open-tests-fetch.js');
+  assert.ok(HARD.test('Snapshots are kept for 7 days.'));
+  assert.ok(HARD.test('Logs older than 30 days are removed from storage.'));
+  assert.ok(HARD.test('The retention period is 14 days'));
+  assert.ok(!HARD.test('The release vote runs for 3 days.'));
+  assert.ok(!HARD.test('We store the index. It takes 3 days to rebuild.'), 'a sentence break ends the match');
+  assert.equal(mainContent('<div id="x"><div id="main-content" class="wiki-content"><p>a</p><div>b</div></div><div>c</div></div>'), '<p>a</p><div>b</div>');
+  assert.equal(mainContent('<div>no body</div>'), null);
+});
+
+test('a number about a thing that is not a medicine is not a drug number, even on a page titled for one (T2b)', () => {
+  const on = (sentence) => findClaims({ title: 'Enbrel standard response', body: `<p>${sentence}</p>` }, catalog).map((c) => c.raw);
+  assert.deepEqual(on('Old messages expire after 7 days.'), []);
+  assert.deepEqual(on('The portal link expires in 7 days.'), []);
+  assert.deepEqual(on('Since the certificates are expired within 90 days, renewal is automatic.'), []);
+  assert.deepEqual(on('The retention period can be between 1 minute and 14 days.'), []);
+  // The clause names a medicine, a form or a product: still a storage number.
+  assert.deepEqual(on('Once out of the fridge, the syringe expires after 30 days, whatever the portal says.'), ['30 days']);
+  assert.deepEqual(on('Enbrel may be kept at room temperature for 30 days; log the date.'), ['30 days']);
+  assert.deepEqual(on('Store at room temperature for up to 30 days.'), ['30 days'], 'no non-medicine word: kept');
+  assert.deepEqual(findClaims({ title: 'Notes', body: '<p>Log: Humira kept at room temperature for 14 days.</p>' }, catalog).map((c) => c.raw), ['14 days']);
+});
+
+test('"failure-injection" and "dependency injection" do not make a software page about medicines (T2)', () => {
+  const page = (body) => findClaims({ title: 'Design notes', body }, catalog).map((c) => c.raw);
+  assert.deepEqual(page('<p>The sketch is kept for shape. A realistic GA is 12-18 months, gated by failure-injection tests.</p>'), []);
+  assert.deepEqual(page('<p>Caches are kept for 7 days; we use dependency injection.</p>'), []);
+  assert.deepEqual(page('<p>Caches are kept for 7 days; see the SQL injection notes.</p>'), []);
+  assert.deepEqual(page('<p>After the injection, the pen may be kept at room temperature for 28 days.</p>'), ['28 days']);
+});

@@ -1,0 +1,67 @@
+{
+ "test": "T2: ordinary public Confluence pages; every finding is a false alarm",
+ "ran": "2026-12-03",
+ "inputs": "results/open-tests/T2-inputs.json",
+ "counts": {
+  "pages": 31,
+  "changed": 0,
+  "findings": 0,
+  "wrong": 0,
+  "manual": 0,
+  "right": 0,
+  "beyond": 0
+ },
+ "alarms": [],
+ "onMedicinePage": {
+  "apache": {
+   "sentences": 27,
+   "findings": 3,
+   "wrong": 0,
+   "manual": 3,
+   "right": 0,
+   "beyond": 0
+  },
+  "heldout": {
+   "sentences": 1,
+   "findings": 1,
+   "wrong": 0,
+   "manual": 1,
+   "right": 0,
+   "beyond": 0
+  }
+ },
+ "medAlarms": [
+  {
+   "source": "heldout",
+   "url": "https://cwiki.apache.org/confluence/pages/viewpage.action?pageId=103091418",
+   "sentence": "Ledger Id is 64 bits (can be extended to 128 bits) Scale: 3-5 machines, 30 millions blobs per day, keep them for 2 weeks (Enrico) Started using dlog for some WAL use cases (Enrico Sijie) : Talked about Zoom, Google Docs, and ASF policy.",
+   "raw": "2 weeks",
+   "verdict": "needs_manual_verification",
+   "code": "FORM_UNCLEAR"
+  },
+  {
+   "source": "apache",
+   "url": "https://cwiki.apache.org/confluence/pages/viewpage.action?pageId=158868457",
+   "sentence": "Thus, I'm proposing to replace Windows#size() with EnumerableWindowDefinition #maxSize(), so that variable-sized window definitions like monthly windows could give an upper bound like 32 days on their size, ensuring windows would never get ",
+   "raw": "32 days",
+   "verdict": "needs_manual_verification",
+   "code": "FORM_UNCLEAR"
+  },
+  {
+   "source": "apache",
+   "url": "https://cwiki.apache.org/confluence/pages/viewpage.action?pageId=430409381",
+   "sentence": "Execute the Gap Analysis: The Test: Ensure you have two lots in stock: Lot A: Received yesterday, expires in 30 days.",
+   "raw": "30 days",
+   "verdict": "needs_manual_verification",
+   "code": "FORM_UNCLEAR"
+  },
+  {
+   "source": "apache",
+   "url": "https://cwiki.apache.org/confluence/pages/viewpage.action?pageId=430409381",
+   "sentence": "Lot B: Received today, expires in 10 days.",
+   "raw": "10 days",
+   "verdict": "needs_manual_verification",
+   "code": "FORM_UNCLEAR"
+  }
+ ]
+}

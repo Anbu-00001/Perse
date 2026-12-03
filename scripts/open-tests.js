@@ -7,9 +7,16 @@
 // itself, so any "wrong" verdict is Perse's miss. "Right", "Needs Manual
 // Verification" and no finding are all acceptable; the misses are listed.
 //
+// T2, ordinary pages: public Confluence pages that say "days" near "stored"
+// or "keep" but are not about medicines (scripts/open-tests-fetch.js lists
+// them, with hashes, in results/open-tests/T2-inputs.json). Every finding on
+// them is a false alarm. The pages are not in this repo; T2 runs when the
+// cache folder is given.
+//
 //   npm run open-tests                write results/open-tests/T1.json
 //   npm run open-tests -- --check     exit 1 if any miss
-import { readFileSync, readdirSync, writeFileSync, mkdirSync } from 'node:fs';
+//   npm run open-tests -- --t2 <cache-dir>   also write results/open-tests/T2.json
+import { readFileSync, readdirSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import { gunzipSync } from 'node:zlib';
 import { createHash } from 'node:crypto';
 import { DOMParser } from '@xmldom/xmldom';
@@ -19,6 +26,7 @@ import { buildCatalog } from '../src/products/catalog.js';
 import { net } from '../src/dailymed/client.js';
 import { classOf } from './sample-grade.js';
 import { fakeDailyMed, memoryStore } from '../test/support/fixture-dailymed.js';
+import { HARD } from './open-tests-fetch.js';
 import defaultCatalog from '../src/products/default-catalog.json' with { type: 'json' };
 
 net.waitMs = 0;
@@ -85,6 +93,57 @@ export async function runT1() {
   return { counts, misses: rows };
 }
 
+/** T2: each cached ordinary page checked; every finding is listed as a false alarm. */
+export async function runT2(cacheDir) {
+  const inputs = JSON.parse(readFileSync(new URL('../results/open-tests/T2-inputs.json', import.meta.url), 'utf8'));
+  const counts = { pages: 0, changed: 0, findings: 0, wrong: 0, manual: 0, right: 0, beyond: 0 };
+  const alarms = [];
+  for (const p of inputs.pages) {
+    const file = `${cacheDir}/${p.file}`;
+    if (!existsSync(file)) continue;
+    const page = JSON.parse(readFileSync(file, 'utf8'));
+    if (createHash('sha256').update(page.body).digest('hex') !== p.sha256) { counts.changed += 1; continue; }
+    counts.pages += 1;
+    const store = memoryStore();
+    const rec = await checkPage({ pageId: `t2-${p.source}-${page.id}`, title: page.title, spaceId: 't2', version: 1, body: page.body }, { catalog, labels: labelService({ store, fetch: fakeDailyMed().fetch }), store, now: () => Date.parse('2026-12-03T00:00:00Z') });
+    for (const f of rec.findings) {
+      counts.findings += 1;
+      const cls = classOf(f.verdict);
+      counts[cls] = (counts[cls] ?? 0) + 1;
+      alarms.push({ url: p.url, title: p.title, raw: f.raw, product: f.product?.name ?? null, verdict: f.verdict, code: f.code ?? null, excerpt: f.excerpt?.slice(0, 200) ?? null });
+    }
+  }
+  // T2b: the same sentences on a medicine page. Each sentence with a number of
+  // days near a storage word goes on a page titled for Enbrel, under one right
+  // Enbrel line; anything flagged besides that line is a false alarm.
+  const onMedicinePage = {};
+  const medAlarms = [];
+  const ENBREL = 'Enbrel single-dose prefilled syringes may be stored at room temperature for a maximum single period of 30 days.';
+  for (const p of inputs.pages) {
+    const file = `${cacheDir}/${p.file}`;
+    if (!existsSync(file)) continue;
+    const text = JSON.parse(readFileSync(file, 'utf8')).body.replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').replace(/&[a-z]+;/g, ' ').replace(/\s+/g, ' ');
+    const tally = (onMedicinePage[p.source] ??= { sentences: 0, findings: 0, wrong: 0, manual: 0, right: 0, beyond: 0 });
+    for (const sentence of hardSentences(text)) {
+      tally.sentences += 1;
+      const store = memoryStore();
+      const rec = await checkPage({ pageId: `t2b-${p.source}-${tally.sentences}`, title: 'Enbrel standard response', spaceId: 't2b', version: 1, body: `<p>${esc(ENBREL)}</p><p>${esc(sentence)}</p>` }, { catalog, labels: labelService({ store, fetch: fakeDailyMed().fetch }), store, now: () => Date.parse('2026-12-03T00:00:00Z') });
+      for (const f of rec.findings.filter((x) => !ENBREL.includes((x.excerpt ?? '').replace(/…/g, '').trim()))) {
+        tally.findings += 1;
+        const cls = classOf(f.verdict);
+        tally[cls] = (tally[cls] ?? 0) + 1;
+        medAlarms.push({ source: p.source, url: p.url, sentence: sentence.slice(0, 240), raw: f.raw, verdict: f.verdict, code: f.code ?? null });
+      }
+    }
+  }
+  return { counts, alarms, onMedicinePage, medAlarms };
+}
+
+/** Sentences of a page that give a number of days near a storage word. */
+export function hardSentences(text) {
+  return text.split(/(?<=[.!?])\s+/).map((s) => s.trim()).filter((s) => s.length <= 400 && HARD.test(s));
+}
+
 if (import.meta.url === `file://${process.argv[1]}`) {
   // The fake DailyMed logs each history read; keep the report readable.
   const log = console.log;
@@ -96,5 +155,16 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   writeFileSync(new URL('../results/open-tests/T1.json', import.meta.url), `${JSON.stringify({ test: 'T1: each saved FDA label checked against itself', ran: new Date().toISOString().slice(0, 10), inputs, ...t1 }, null, 1)}\n`);
   console.log(JSON.stringify(t1.counts));
   for (const m of t1.misses) console.log(`MISS ${m.file} v${m.version}: "${m.raw}" ${m.product ?? '(no product)'} -> ${m.verdict} | ${m.heading ?? ''} | ${m.excerpt ?? ''}`);
+  const t2At = process.argv.indexOf('--t2');
+  if (t2At > 0) {
+    console.log = () => {};
+    const t2 = await runT2(process.argv[t2At + 1]);
+    console.log = log;
+    writeFileSync(new URL('../results/open-tests/T2.json', import.meta.url), `${JSON.stringify({ test: 'T2: ordinary public Confluence pages; every finding is a false alarm', ran: new Date().toISOString().slice(0, 10), inputs: 'results/open-tests/T2-inputs.json', ...t2 }, null, 1)}\n`);
+    console.log(`T2 ${JSON.stringify(t2.counts)}`);
+    console.log(`T2b ${JSON.stringify(t2.onMedicinePage)}`);
+    for (const a of t2.medAlarms) console.log(`MED-ALARM ${a.source} "${a.raw}" -> ${a.verdict} ${a.code ?? ''} | ${a.sentence}`);
+    for (const a of t2.alarms) console.log(`ALARM ${a.url} "${a.raw}" ${a.product ?? '(no product)'} -> ${a.verdict} ${a.code ?? ''} | ${a.excerpt ?? ''}`);
+  }
   if (process.argv.includes('--check') && t1.misses.length) process.exit(1);
 }

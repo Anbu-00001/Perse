@@ -1,0 +1,165 @@
+// Open test T2: ordinary public Confluence pages that say "days" near a
+// storage word ("stored", "keep", "retention") but are not about medicines.
+// Perse should find nothing to flag on them; each finding is a false alarm.
+//
+// The pages are not copied into this repo. This script fetches them into a
+// cache folder outside it, and results/open-tests/T2-inputs.json keeps each
+// page's URL and the SHA-256 of the body that was checked, so anyone can
+// fetch the same pages and see whether they changed since.
+//
+//   node scripts/open-tests-fetch.js apache <cache-dir>          Apache wiki, via its public search API (2 s apart)
+//   node scripts/open-tests-fetch.js heldout <cache-dir>         a second Apache set, other queries (held out)
+//   node scripts/open-tests-fetch.js nci <cache-dir> <urls.txt>  NIH NCI wiki page URLs, 15 s apart (its robots.txt)
+//   node scripts/open-tests-fetch.js recheck <cache-dir>         refetch every listed page, report changed hashes
+import { writeFileSync, readFileSync, mkdirSync, existsSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { join } from 'node:path';
+import { setDefaultAutoSelectFamilyAttemptTimeout } from 'node:net';
+
+// Node's default 250 ms per address times out on slow links where curl does not.
+setDefaultAutoSelectFamilyAttemptTimeout(3000);
+
+const UA = 'Perse open-test fetcher (one page at a time; robots.txt respected)';
+const INPUTS = new URL('../results/open-tests/T2-inputs.json', import.meta.url);
+const APACHE = 'https://cwiki.apache.org/confluence';
+// Fixed queries, oldest pages first, so the sample does not drift with new pages.
+export const APACHE_QUERIES = [
+  'type=page AND text~"days" AND text~"stored" order by created asc',
+  'type=page AND text~"days" AND text~"keep" order by created asc',
+  'type=page AND text~"retention" AND text~"days" order by created asc',
+  'type=page AND text~"kept for" AND text~"days" order by created asc',
+  'type=page AND text~"expire" AND text~"days" order by created asc',
+  'type=page AND text~"backup" AND text~"days" order by created asc',
+  'type=page AND text~"room temperature" order by created asc',
+  'type=page AND text~"refrigerator" order by created asc',
+];
+// Held out: different queries, fetched after the not-a-medicine rule was
+// written from the first set, so its count is not tuned to these pages.
+export const APACHE_HELDOUT = [
+  'type=page AND text~"deleted after" AND text~"days" order by created asc',
+  'type=page AND text~"purge" AND text~"days" order by created asc',
+  'type=page AND text~"cleanup" AND text~"days" order by created asc',
+  'type=page AND text~"expires after" order by created asc',
+  'type=page AND text~"stored for" AND text~"weeks" order by created asc',
+  'type=page AND text~"retained for" order by created asc',
+  'type=page AND text~"older than" AND text~"days" order by created asc',
+  'type=page AND text~"archive" AND text~"days" order by created asc',
+  'type=page AND text~"expiry" AND text~"days" order by created asc',
+  'type=page AND text~"kept for" AND text~"weeks" order by created asc',
+];
+// A page is kept only when it has a number of days or weeks within 80
+// characters of a storage word: the sentences Perse has to leave alone.
+export const HARD = /\b(?:stor(?:e|ed|age|ing)|keep|kept|retain(?:ed)?|retention|expire[sd]?|refrigerat\w*|room temperature)\b[^.<]{0,80}?\b\d+\s*(?:days?|weeks?)\b|\b\d+\s*(?:days?|weeks?)\b[^.<]{0,80}?\b(?:stor(?:e|ed|age|ing)|keep|kept|retain(?:ed)?|retention|expire[sd]?|refrigerat\w*|room temperature)\b/i;
+const PER_QUERY = 25;
+const PAGES_PER_QUERY = 4; // up to 100 results per query
+
+const sha = (s) => createHash('sha256').update(s).digest('hex');
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+
+async function get(url) {
+  const res = await fetch(url, { headers: { 'User-Agent': UA, Accept: 'application/json, text/html' } });
+  if (!res.ok) throw new Error(`${res.status} ${url}`);
+  return res;
+}
+
+/** The page body of a Confluence Server/DC page as served to a browser. */
+export function mainContent(html) {
+  const start = html.search(/<div[^>]*id="main-content"[^>]*>/);
+  if (start < 0) return null;
+  // Walk nested divs to the matching close.
+  const re = /<div\b|<\/div>/g;
+  re.lastIndex = start + 1;
+  let depth = 1;
+  let m;
+  while ((m = re.exec(html))) {
+    depth += m[0] === '</div>' ? -1 : 1;
+    if (depth === 0) return html.slice(html.indexOf('>', start) + 1, m.index);
+  }
+  return null;
+}
+
+const titleOf = (html) => (html.match(/<title>([\s\S]*?)<\/title>/)?.[1] ?? '').replace(/\s+/g, ' ').trim();
+
+function readInputs() {
+  return existsSync(INPUTS) ? JSON.parse(readFileSync(INPUTS, 'utf8')) : { test: 'T2: ordinary public Confluence pages; every finding is a false alarm', pages: [] };
+}
+
+function save(cache, page, inputs) {
+  const file = `${page.source}-${page.id}.json`;
+  writeFileSync(join(cache, file), `${JSON.stringify(page)}\n`);
+  inputs.pages = inputs.pages.filter((p) => p.url !== page.url);
+  inputs.pages.push({ source: page.source, url: page.url, title: page.title, fetched: page.fetched, sha256: sha(page.body), file });
+}
+
+async function apache(cache, queries = APACHE_QUERIES, source = 'apache') {
+  const inputs = readInputs();
+  const seen = new Set();
+  let fetched = 0;
+  inputs.pages = inputs.pages.filter((p) => p.source !== source);
+  for (const cql of queries) for (let n = 0; n < PAGES_PER_QUERY; n += 1) {
+    const url = `${APACHE}/rest/api/content/search?${new URLSearchParams({ cql, start: String(n * PER_QUERY), limit: String(PER_QUERY), expand: 'body.storage' })}`;
+    const data = await (await get(url)).json();
+    for (const r of data.results ?? []) {
+      if (seen.has(r.id) || (source !== 'apache' && inputs.pages.some((p) => p.url.endsWith(`pageId=${r.id}`)))) continue;
+      seen.add(r.id);
+      const body = r.body?.storage?.value ?? '';
+      fetched += 1;
+      if (!HARD.test(body.replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' '))) continue;
+      save(cache, { source, id: r.id, url: `${APACHE}/pages/viewpage.action?pageId=${r.id}`, title: r.title, fetched: new Date().toISOString().slice(0, 10), query: cql, body }, inputs);
+    }
+    console.log(`apache: ${data.results?.length ?? 0} pages for ${cql} (from ${n * PER_QUERY})`);
+    await wait(2000);
+    if ((data.results?.length ?? 0) < PER_QUERY) break;
+  }
+  inputs[source] = { queries, perQuery: PER_QUERY * PAGES_PER_QUERY, fetched, kept: inputs.pages.filter((p) => p.source === source).length, rule: HARD.source };
+  return inputs;
+}
+
+const NCI_ALLOWED = /^https:\/\/wiki\.nci\.nih\.gov\/spaces\/[^/]+\/pages\//;
+
+async function nci(cache, listFile) {
+  const inputs = readInputs();
+  const urls = readFileSync(listFile, 'utf8').split('\n').map((s) => s.trim()).filter((s) => s && !s.startsWith('#'));
+  for (const [i, url] of urls.entries()) {
+    if (!NCI_ALLOWED.test(url)) { console.log(`skip (robots.txt): ${url}`); continue; }
+    if (i) await wait(15000);
+    try {
+      const html = await (await get(url)).text();
+      const body = mainContent(html);
+      if (!body) { console.log(`no page body: ${url}`); continue; }
+      const id = url.match(/\/pages\/(\d+)/)?.[1] ?? sha(url).slice(0, 12);
+      save(cache, { source: 'nci', id, url, title: titleOf(html), fetched: new Date().toISOString().slice(0, 10), body }, inputs);
+      console.log(`nci: ${url}`);
+    } catch (e) { console.log(`failed: ${e.message}`); }
+  }
+  return inputs;
+}
+
+async function recheck() {
+  const inputs = readInputs();
+  let changed = 0;
+  for (const p of inputs.pages) {
+    await wait(p.source === 'nci' ? 15000 : 2000);
+    let body;
+    if (p.source !== 'nci') {
+      const id = p.url.match(/pageId=(\d+)/)[1];
+      body = (await (await get(`${APACHE}/rest/api/content/${id}?expand=body.storage`)).json()).body.storage.value;
+    } else body = mainContent(await (await get(p.url)).text());
+    if (sha(body ?? '') !== p.sha256) { changed += 1; console.log(`changed since ${p.fetched}: ${p.url}`); }
+  }
+  console.log(`${inputs.pages.length - changed} of ${inputs.pages.length} pages unchanged`);
+}
+
+if (import.meta.url === `file://${process.argv[1]}`) {
+  const [mode, cache, list] = process.argv.slice(2);
+  if (!mode || !cache) { console.log('usage: open-tests-fetch.js apache|nci|recheck <cache-dir> [urls.txt]'); process.exit(2); }
+  mkdirSync(cache, { recursive: true });
+  if (mode === 'recheck') await recheck();
+  else {
+    const inputs = mode === 'apache' ? await apache(cache) : mode === 'heldout' ? await apache(cache, APACHE_HELDOUT, 'heldout') : await nci(cache, list);
+    inputs.pages.sort((a, b) => a.url.localeCompare(b.url));
+    mkdirSync(new URL('../results/open-tests/', import.meta.url), { recursive: true });
+    writeFileSync(INPUTS, `${JSON.stringify(inputs, null, 1)}\n`);
+    console.log(`${inputs.pages.length} pages listed in results/open-tests/T2-inputs.json`);
+  }
+}

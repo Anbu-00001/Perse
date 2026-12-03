@@ -1,0 +1,287 @@
+{
+ "test": "T2: ordinary public Confluence pages; every finding is a false alarm",
+ "pages": [
+  {
+   "source": "apache",
+   "url": "https://cwiki.apache.org/confluence/pages/viewpage.action?pageId=103089503",
+   "title": "Partition Aware Query Routing",
+   "fetched": "2026-12-03",
+   "sha256": "2d4ba5099ab69fa939245570fe6a3b32f419802238414884b352284d5b45fdfe",
+   "file": "apache-103089503.json"
+  },
+  {
+   "source": "heldout",
+   "url": "https://cwiki.apache.org/confluence/pages/viewpage.action?pageId=103091418",
+   "title": "2019-02-21 Meeting Notes",
+   "fetched": "2026-12-03",
+   "sha256": "76c14f60874a3ced262b91e5935213c7ad44657842cecb96128e856b250d7b93",
+   "file": "heldout-103091418.json"
+  },
+  {
+   "source": "apache",
+   "url": "https://cwiki.apache.org/confluence/pages/viewpage.action?pageId=115523487",
+   "title": "ApacheConUS2008Proposal",
+   "fetched": "2026-12-03",
+   "sha256": "636e93ac7d253891f1aa026b05babe70b675ba1983342e9b03b1269d5493e94d",
+   "file": "apache-115523487.json"
+  },
+  {
+   "source": "heldout",
+   "url": "https://cwiki.apache.org/confluence/pages/viewpage.action?pageId=119541500",
+   "title": "BetterDocumentation SqlReadmeAwl",
+   "fetched": "2026-12-03",
+   "sha256": "d235fc1f034c18846095f5796bf309e00921603b764593bc771c871e5e3a2ff7",
+   "file": "heldout-119541500.json"
+  },
+  {
+   "source": "apache",
+   "url": "https://cwiki.apache.org/confluence/pages/viewpage.action?pageId=152113301",
+   "title": "Custos Architecture and Internals",
+   "fetched": "2026-12-03",
+   "sha256": "a2151ed74869d2bd3a63e43ed14381af762b79e80686fafd7c6ee5b69edc90ec",
+   "file": "apache-152113301.json"
+  },
+  {
+   "source": "apache",
+   "url": "https://cwiki.apache.org/confluence/pages/viewpage.action?pageId=158868457",
+   "title": "KIP-645: Replace Windows with a proper interface",
+   "fetched": "2026-12-03",
+   "sha256": "1367adc56b418cf001c13ae98d6b31e42c7163cf6e7a16491a59714adef3731a",
+   "file": "apache-158868457.json"
+  },
+  {
+   "source": "apache",
+   "url": "https://cwiki.apache.org/confluence/pages/viewpage.action?pageId=217392092",
+   "title": "KIP-854 Separate configuration for producer ID expiry",
+   "fetched": "2026-12-03",
+   "sha256": "a67f8c927e8ffa2d87e7fa66ca8987cfcd2ad747d6b2ca9ecb414b0bd593ec86",
+   "file": "apache-217392092.json"
+  },
+  {
+   "source": "apache",
+   "url": "https://cwiki.apache.org/confluence/pages/viewpage.action?pageId=240884239",
+   "title": "PRs and You - A reviewer Guide",
+   "fetched": "2026-12-03",
+   "sha256": "8af914ae59081816207f9bdd8a480ce6bb247cd448750824d2c741edcbcc3261",
+   "file": "apache-240884239.json"
+  },
+  {
+   "source": "apache",
+   "url": "https://cwiki.apache.org/confluence/pages/viewpage.action?pageId=318606081",
+   "title": "FLIP-477 Amazon SQS Source Connector",
+   "fetched": "2026-12-03",
+   "sha256": "7a9cd169a0735b48afb2dec53fd33652cdf8255591064b1bc2bf7b2eaec2b1c8",
+   "file": "apache-318606081.json"
+  },
+  {
+   "source": "apache",
+   "url": "https://cwiki.apache.org/confluence/pages/viewpage.action?pageId=332499857",
+   "title": "FLIP-490: Enhanced Job History Retention Policies for HistoryServer​",
+   "fetched": "2026-12-03",
+   "sha256": "363c1611a70b9689c1d16f2cc630f388ccec11fcbca33c7855cfbff7fb6c5051",
+   "file": "apache-332499857.json"
+  },
+  {
+   "source": "apache",
+   "url": "https://cwiki.apache.org/confluence/pages/viewpage.action?pageId=340036477",
+   "title": "AIP-89 Privacy-First Telemetry for Apache Airflow",
+   "fetched": "2026-12-03",
+   "sha256": "791d4590f15150ca973d77ceac0c2a17493e58a5badeb0b67466bb7f4033713d",
+   "file": "apache-340036477.json"
+  },
+  {
+   "source": "apache",
+   "url": "https://cwiki.apache.org/confluence/pages/viewpage.action?pageId=372214338",
+   "title": "FIP-1: Fluss Lakehouse Storage Design",
+   "fetched": "2026-12-03",
+   "sha256": "2bff2f4a0b27411ef9a82f5d1fbf632fb7594a4a0f84a4ae66506407892ed239",
+   "file": "apache-372214338.json"
+  },
+  {
+   "source": "apache",
+   "url": "https://cwiki.apache.org/confluence/pages/viewpage.action?pageId=390761112",
+   "title": "KIP-1225: Add Optional TTL Support to Kafka Streams State Stores",
+   "fetched": "2026-12-03",
+   "sha256": "1e55acebba633d5e3ce859d5e185ded94af1c8d6ee2d7169031bbac03c179de7",
+   "file": "apache-390761112.json"
+  },
+  {
+   "source": "apache",
+   "url": "https://cwiki.apache.org/confluence/pages/viewpage.action?pageId=399278595",
+   "title": "KIP-1241: Reduce tiered storage redundancy with delayed upload",
+   "fetched": "2026-12-03",
+   "sha256": "32753510d6923572ae1e5c2a1f91342f44c9c27c865e91b0c5a010bb68c617f4",
+   "file": "apache-399278595.json"
+  },
+  {
+   "source": "apache",
+   "url": "https://cwiki.apache.org/confluence/pages/viewpage.action?pageId=406618613",
+   "title": "KIP-1266: Bounding The Number Of RemoteLogMetadata Messages via Compacted Topic",
+   "fetched": "2026-12-03",
+   "sha256": "fdf02f18e45cb169edc51cb71b93022125c57904b33e7a688f3e231e3fdcbd7f",
+   "file": "apache-406618613.json"
+  },
+  {
+   "source": "apache",
+   "url": "https://cwiki.apache.org/confluence/pages/viewpage.action?pageId=406620533",
+   "title": "FIP-29: (m)TLS Support",
+   "fetched": "2026-12-03",
+   "sha256": "d07c21501220170f340a848db0342d9ade02569cef988acb892fcacd391a4e1a",
+   "file": "apache-406620533.json"
+  },
+  {
+   "source": "apache",
+   "url": "https://cwiki.apache.org/confluence/pages/viewpage.action?pageId=406620639",
+   "title": "FLIP-564: Support FROM_CHANGELOG and TO_CHANGELOG built-in PTFs",
+   "fetched": "2026-12-03",
+   "sha256": "b2fa7ad9f62825cb6151c25c581c9148b19b9916515eaea805b65add1f1897e2",
+   "file": "apache-406620639.json"
+  },
+  {
+   "source": "apache",
+   "url": "https://cwiki.apache.org/confluence/pages/viewpage.action?pageId=430409381",
+   "title": "Apache OFBiz Executive Sandbox Playbook - Perishable Goods Segment",
+   "fetched": "2026-12-03",
+   "sha256": "9cf810bbc204d49fc883312f4cbe6de864d642c95696efc7f5db690906753002",
+   "file": "apache-430409381.json"
+  },
+  {
+   "source": "heldout",
+   "url": "https://cwiki.apache.org/confluence/pages/viewpage.action?pageId=449282216",
+   "title": "FIP-52: ZooKeeper Removal and Embedded Raft Metadata Backend",
+   "fetched": "2026-12-03",
+   "sha256": "6a1bac15df61deca6b73c2c15b8c92612f31923536191c917420c16519ffe09c",
+   "file": "heldout-449282216.json"
+  },
+  {
+   "source": "apache",
+   "url": "https://cwiki.apache.org/confluence/pages/viewpage.action?pageId=451979130",
+   "title": "KIP-1385: Measure local.retention.ms from remote upload time instead of record timestamps",
+   "fetched": "2026-12-03",
+   "sha256": "b9e9471fafb402005e613007570b2a46cf4d16b8cf29552c90f99293814c44fd",
+   "file": "apache-451979130.json"
+  },
+  {
+   "source": "apache",
+   "url": "https://cwiki.apache.org/confluence/pages/viewpage.action?pageId=462817120",
+   "title": "FIP-61: Snapshot-Based Bulk Loading for Primary Key Tables",
+   "fetched": "2026-12-03",
+   "sha256": "036321fc959dfb2e5c7cab383eb78c7f0a80a2d3f3ae1bb6657cfed54004fcf0",
+   "file": "apache-462817120.json"
+  },
+  {
+   "source": "apache",
+   "url": "https://cwiki.apache.org/confluence/pages/viewpage.action?pageId=50859233",
+   "title": "Kafka Improvement Proposals",
+   "fetched": "2026-12-03",
+   "sha256": "8d04ea28dd80eeae314bf33e5740c56ad99462788b46594032fe1ee45967a77c",
+   "file": "apache-50859233.json"
+  },
+  {
+   "source": "apache",
+   "url": "https://cwiki.apache.org/confluence/pages/viewpage.action?pageId=59689153",
+   "title": "Pig on Spark",
+   "fetched": "2026-12-03",
+   "sha256": "10ed5d3a24d814fcbc08226944a643366adde3d8c25bd36850700d3c2f10cc5b",
+   "file": "apache-59689153.json"
+  },
+  {
+   "source": "apache",
+   "url": "https://cwiki.apache.org/confluence/pages/viewpage.action?pageId=69410314",
+   "title": "Kafka Stream Usage Patterns",
+   "fetched": "2026-12-03",
+   "sha256": "0d8c547c807f56c091f6718099cb1d4d4671212ccc24636eb6440d56cffed574",
+   "file": "apache-69410314.json"
+  },
+  {
+   "source": "apache",
+   "url": "https://cwiki.apache.org/confluence/pages/viewpage.action?pageId=73632673",
+   "title": "KIP-186: Increase offsets retention default to 7 days",
+   "fetched": "2026-12-03",
+   "sha256": "667a0ca0b7abe96ce054e60ea639a49ab81d9b39c1a4cbb13f1550ad77f9716c",
+   "file": "apache-73632673.json"
+  },
+  {
+   "source": "apache",
+   "url": "https://cwiki.apache.org/confluence/pages/viewpage.action?pageId=74682795",
+   "title": "SEP-9 Add a Kinesis SystemConsumer and SystemProducer",
+   "fetched": "2026-12-03",
+   "sha256": "3d0d7fd30e708cc7932733d3100cdf2499b9be5cd775564d9d1875deb1043918",
+   "file": "apache-74682795.json"
+  },
+  {
+   "source": "apache",
+   "url": "https://cwiki.apache.org/confluence/pages/viewpage.action?pageId=74683993",
+   "title": "KIP-211: Revise Expiration Semantics of Consumer Group Offsets",
+   "fetched": "2026-12-03",
+   "sha256": "f3a5cba353e4d06a671f2d75413badc3779657be48f683046b86fd42dac20159",
+   "file": "apache-74683993.json"
+  },
+  {
+   "source": "apache",
+   "url": "https://cwiki.apache.org/confluence/pages/viewpage.action?pageId=74688596",
+   "title": "KIP-229: DeleteGroups API",
+   "fetched": "2026-12-03",
+   "sha256": "2bb528e08d564f4ad4e165507607bdb81832cc9c130842708b278132813c3ec4",
+   "file": "apache-74688596.json"
+  },
+  {
+   "source": "apache",
+   "url": "https://cwiki.apache.org/confluence/pages/viewpage.action?pageId=74690578",
+   "title": "Loan Guarantee Specifications:",
+   "fetched": "2026-12-03",
+   "sha256": "2717d18b57dedda0dfccb00473a148595c174d64a889e16c7e3b55bcca62e0ff",
+   "file": "apache-74690578.json"
+  },
+  {
+   "source": "heldout",
+   "url": "https://cwiki.apache.org/confluence/pages/viewpage.action?pageId=75977563",
+   "title": "2018-03-28 OW Tech Interchange - Meeting Notes",
+   "fetched": "2026-12-03",
+   "sha256": "22ce676a0f0b9482209e316ec0e472f0113afe169d54dbdd6b6f217b8eb09de4",
+   "file": "heldout-75977563.json"
+  },
+  {
+   "source": "apache",
+   "url": "https://cwiki.apache.org/confluence/pages/viewpage.action?pageId=97554472",
+   "title": "KIP-405: Kafka Tiered Storage",
+   "fetched": "2026-12-03",
+   "sha256": "3c822dca975b29b4d89adc4a047a59ad2e2b2fb1398054fbdb2349908c894fd1",
+   "file": "apache-97554472.json"
+  }
+ ],
+ "apache": {
+  "queries": [
+   "type=page AND text~\"days\" AND text~\"stored\" order by created asc",
+   "type=page AND text~\"days\" AND text~\"keep\" order by created asc",
+   "type=page AND text~\"retention\" AND text~\"days\" order by created asc",
+   "type=page AND text~\"kept for\" AND text~\"days\" order by created asc",
+   "type=page AND text~\"expire\" AND text~\"days\" order by created asc",
+   "type=page AND text~\"backup\" AND text~\"days\" order by created asc",
+   "type=page AND text~\"room temperature\" order by created asc",
+   "type=page AND text~\"refrigerator\" order by created asc"
+  ],
+  "perQuery": 100,
+  "fetched": 340,
+  "kept": 27,
+  "rule": "\\b(?:stor(?:e|ed|age|ing)|keep|kept|retain(?:ed)?|retention|expire[sd]?|refrigerat\\w*|room temperature)\\b[^.<]{0,80}?\\b\\d+\\s*(?:days?|weeks?)\\b|\\b\\d+\\s*(?:days?|weeks?)\\b[^.<]{0,80}?\\b(?:stor(?:e|ed|age|ing)|keep|kept|retain(?:ed)?|retention|expire[sd]?|refrigerat\\w*|room temperature)\\b"
+ },
+ "heldout": {
+  "queries": [
+   "type=page AND text~\"deleted after\" AND text~\"days\" order by created asc",
+   "type=page AND text~\"purge\" AND text~\"days\" order by created asc",
+   "type=page AND text~\"cleanup\" AND text~\"days\" order by created asc",
+   "type=page AND text~\"expires after\" order by created asc",
+   "type=page AND text~\"stored for\" AND text~\"weeks\" order by created asc",
+   "type=page AND text~\"retained for\" order by created asc",
+   "type=page AND text~\"older than\" AND text~\"days\" order by created asc",
+   "type=page AND text~\"archive\" AND text~\"days\" order by created asc",
+   "type=page AND text~\"expiry\" AND text~\"days\" order by created asc",
+   "type=page AND text~\"kept for\" AND text~\"weeks\" order by created asc"
+  ],
+  "perQuery": 100,
+  "fetched": 550,
+  "kept": 4,
+  "rule": "\\b(?:stor(?:e|ed|age|ing)|keep|kept|retain(?:ed)?|retention|expire[sd]?|refrigerat\\w*|room temperature)\\b[^.<]{0,80}?\\b\\d+\\s*(?:days?|weeks?)\\b|\\b\\d+\\s*(?:days?|weeks?)\\b[^.<]{0,80}?\\b(?:stor(?:e|ed|age|ing)|keep|kept|retain(?:ed)?|retention|expire[sd]?|refrigerat\\w*|room temperature)\\b"
+ }
+}
