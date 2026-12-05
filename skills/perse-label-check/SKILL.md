@@ -5,7 +5,7 @@ description: Check a medicine storage or handling number (days at room temperatu
 
 # Perse label check
 
-Perse is a Confluence app. Through the Atlassian MCP server it exposes three tools:
+Perse is a Confluence app. Through the Atlassian MCP server it exposes four tools:
 
 - `answer-storage-question`: give it the question as asked, with the medicine's name (for example "How long can an opened Lantus pen stay out of the fridge?"). It returns the current FDA label's storage sentences for that product, form and condition, word for word with the label version, and a number only where Perse's own check of that line agrees.
 - `check-storage-text`: give it the sentence to check, with the product name and the number (for example "Toujeo SoloStar, once opened: 28 days at room temperature"). It returns one paragraph per number. Each paragraph has a verdict, the FDA label sentence the verdict rests on, and, for an out-of-date number, the label versions where it changed.

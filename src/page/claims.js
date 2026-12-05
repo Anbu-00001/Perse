@@ -31,7 +31,10 @@ function textOf(node) {
 const clean = (s) => s.replace(/ /g, ' ').replace(/[®™]/g, '').replace(/\s+/g, ' ').trim();
 
 // A storage number: a duration in a sentence that talks about storage.
-const STORAGE = /\bstor(?:e|ed|age|ing)\b|refrigerat|fridge|room temp|\bRT\b|discard|throw away|expir|use within|used within|in[- ]?use|unopened|opened|open\b(?![- ]label)|first use|stable(?! (?:doses?|dosing|disease|regimen))|temperature|°|\bkeep\b(?! (?:all|your|track|taking|using|appointments))|\bkept\b|beyond[- ]use|BUD\b|\bambient\b|\bCRT\b|excursion/i;
+const SHORT_LINE = 160;
+// A dose or how often to take it: not a storage line, whatever the heading says.
+const DOSE_LINE = /\b\d+(?:\.\d+)?\s*(?:mg|mcg|micrograms?|milligrams?|units?|IU)\b|\b(?:weekly|daily|monthly|every|once|twice|times a)\b|\b(?:doses?|dosing|injections? per)\b/i;
+const STORAGE = /\bstor(?:e|ed|age|ing)\b|refrigerat|fridge|room temp|\bRT\b|discard|throw away|expir|use within|used within|in[- ]?use|unopened|opened|opening|open\b(?![- ]label)|first use|\bpunctur(?:e|ed|ing)\b|stable(?! (?:doses?|dosing|disease|regimen))|temperature|°|\bkeep\b(?! (?:all|your|track|taking|using|appointments))|\bkept\b|beyond[- ]use|BUD\b|\bambient\b|\bCRT\b|excursion/i;
 
 // Words that say a text is about medicines. A number whose product Perse
 // cannot tell is kept only when its row, sentence, heading or page title says
@@ -188,7 +191,13 @@ export function findClaims(page, catalog) {
     const said = beyondQuote(seg.text) ?? beyondQuote(seg.heading);
     if (said && !beyondUnder.has(seg.heading ?? '')) beyondUnder.set(seg.heading ?? '', said);
     const beyond = said ?? beyondUnder.get(seg.heading ?? '') ?? null;
-    if (seg.kind === 'row' ? !(STORAGE.test(seg.text) || STORAGE.test(seg.heading ?? '') || titleSaysStorage) : !STORAGE.test(seg.text)) return;
+    // A short line naming a known medicine under a heading (or page title) about
+    // storage is a storage line, as a table row is: "Prolia (denosumab): up to
+    // 14 days." under "How long can my medicine stay out of the fridge?" (P10
+    // dry run, 2026-12-05: a list like Rovo's drafts lost two of six numbers).
+    const shortUnderStorage = () => seg.text.length <= SHORT_LINE && !DOSE_LINE.test(seg.text)
+      && (seg.heading ? STORAGE.test(seg.heading) : titleSaysStorage) && findProducts(catalog, seg.text).length > 0;
+    if (seg.kind === 'row' ? !(STORAGE.test(seg.text) || STORAGE.test(seg.heading ?? '') || titleSaysStorage) : !(STORAGE.test(seg.text) || shortUnderStorage())) return;
     const products = findProducts(catalog, seg.text);
     const headingProducts = findProducts(catalog, seg.heading);
     for (const d of findDurations(seg.text)) {
@@ -250,4 +259,22 @@ export function findClaims(page, catalog) {
     }
   });
   return claims;
+}
+
+/**
+ * Lines that name a known product and a number of days but no storage words,
+ * so findClaims skips them. Shown only when a page has no storage numbers at
+ * all, so the reader learns what was skipped (post-mortem round 6).
+ * @returns {{product:string, raw:string}[]}
+ */
+export function unreadLines(page, catalog, limit = 3) {
+  const out = [];
+  for (const seg of pageSegments(page.body)) {
+    if (STORAGE.test(seg.text) || (seg.kind === 'row' && (STORAGE.test(seg.heading ?? '') || STORAGE.test(page.title ?? '')))) continue;
+    const d = findDurations(seg.text)[0];
+    const p = d && findProducts(catalog, seg.text)[0];
+    if (p) out.push({ product: p.text ?? p.name, raw: d.raw });
+    if (out.length >= limit) break;
+  }
+  return out;
 }

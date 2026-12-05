@@ -122,7 +122,9 @@ test('every answer quotes label text that exists in the label', () => {
 
 test('form and duration finders', () => {
   assert.deepEqual(findForms('3 mL single-patient-use KwikPenb prefilled pen').map((f) => f.device), ['KwikPen']);
-  assert.equal(findForms('single-patient-use KwikPen')[0].dose, null);
+  // "Single-patient-use" is not "single-dose": a KwikPen holds several doses (judge round 6, Mounjaro).
+  assert.equal(findForms('single-patient-use KwikPen')[0].dose, 'multiple');
+  assert.equal(findForms('single-dose pen')[0].dose, 'single');
   assert.equal(findForms('multi-use vials')[0].dose, 'multiple');
   assert.equal(findForms('NovoLog PenFill cartridges')[0].kind, 'cartridge');
   assert.equal(findForms('Do not open the pen').length, 1);

@@ -84,6 +84,16 @@
   ]
  },
  {
+  "key": "ajovy",
+  "setId": "98e344ea-5916-4947-b6f2-4a76ccc04b6b",
+  "names": [
+   "AJOVY"
+  ],
+  "generics": [
+   "fremanezumab-vfrm"
+  ]
+ },
+ {
   "key": "amjevita",
   "setId": "9c44bd5b-4464-40a4-8933-8680950f00f2",
   "names": [
@@ -239,6 +249,16 @@
   ]
  },
  {
+  "key": "cosentyx",
+  "setId": "77c4b13e-7df3-42d4-81db-3d0cddb7f67a",
+  "names": [
+   "COSENTYX"
+  ],
+  "generics": [
+   "secukinumab"
+  ]
+ },
+ {
   "key": "cuvitru",
   "setId": "9aad7ec9-6097-4805-8f1b-898bec35f218",
   "names": [
@@ -380,6 +400,16 @@
   ],
   "generics": [
    "romosozumab-aqqg"
+  ]
+ },
+ {
+  "key": "fasenra",
+  "setId": "da6aca1a-19ed-44a4-abb7-696c7d58b784",
+  "names": [
+   "FASENRA"
+  ],
+  "generics": [
+   "benralizumab"
   ]
  },
  {
@@ -893,6 +923,16 @@
   ]
  },
  {
+  "key": "nucala",
+  "setId": "fefb887c-e4ac-431e-8893-e9d1a5a63fea",
+  "names": [
+   "Nucala"
+  ],
+  "generics": [
+   "mepolizumab"
+  ]
+ },
+ {
   "key": "nypozitxid",
   "setId": "89092bb8-6a20-e23e-e053-2a95a90aa750",
   "names": [
@@ -1083,6 +1123,16 @@
   ],
   "generics": [
    "peginterferon beta-1a"
+  ]
+ },
+ {
+  "key": "praluent",
+  "setId": "7bcfbac2-e8ac-4569-8edc-bcde3b1fd172",
+  "names": [
+   "Praluent"
+  ],
+  "generics": [
+   "alirocumab"
   ]
  },
  {
@@ -1282,6 +1332,26 @@
   ]
  },
  {
+  "key": "simponi",
+  "setId": "f86cb4a7-c358-4136-ae57-b32bda9bba00",
+  "names": [
+   "Simponi"
+  ],
+  "generics": [
+   "golimumab"
+  ]
+ },
+ {
+  "key": "skyrizi",
+  "setId": "7148c8eb-b39e-e20a-6494-a6df82392858",
+  "names": [
+   "Skyrizi"
+  ],
+  "generics": [
+   "risankizumab-rzaa"
+  ]
+ },
+ {
   "key": "skytrofa",
   "setId": "9229f871-bc61-4ddc-8122-d126d40e36ac",
   "names": [
@@ -1445,6 +1515,16 @@
   ],
   "generics": [
    "teclistamab-cqyv"
+  ]
+ },
+ {
+  "key": "tezspire",
+  "setId": "60f0aa03-ad25-4d48-80ce-7fcfa76f325f",
+  "names": [
+   "TEZSPIRE"
+  ],
+  "generics": [
+   "tezepelumab-ekko"
   ]
  },
  {

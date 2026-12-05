@@ -9,6 +9,14 @@ export const isUnnamed = (f) => f.code === 'PRODUCT_UNKNOWN' && f.verdict === 'n
 export function splitUnnamed(findings = []) {
   return { cards: findings.filter((f) => !isUnnamed(f)), unnamed: findings.filter(isUnnamed) };
 }
+// Problems first (critical-thinking judge P4): wrong numbers, then those a
+// person must check, then the rest; right numbers are folded under one line.
+const RANK = { risk: 0, waste: 1, wrong: 2, hand: 3, beyond: 4, dismissed: 5, right: 6 };
+export function orderCards(cards = []) {
+  const sorted = [...cards].sort((a, b) => (RANK[stateOf(a)] ?? 9) - (RANK[stateOf(b)] ?? 9));
+  return { problems: sorted.filter((f) => stateOf(f) !== 'right'), right: sorted.filter((f) => stateOf(f) === 'right') };
+}
+export const rightLine = (n) => `${plural(n, 'number')} ${n === 1 ? 'matches' : 'match'} the label.`;
 export const unnamedLine = (n) => `${plural(n, 'number')} ${n === 1 ? 'names' : 'name'} no product Perse knows. To check one, name the medicine next to it.`;
 
 // Blind judge 5, bug 3: the page title, the byline and the overview said the
@@ -39,7 +47,7 @@ export function summaryLine(record) {
   if (hand) parts.push(`${hand} ${hand === 1 ? 'needs' : 'need'} manual verification`);
   if (unnamed) parts.push(`${plural(unnamed, 'number')} with no product named`);
   if (c.beyond_label) parts.push(`${c.beyond_label} beyond the label (stated by the page)`);
-  if (c.current) parts.push(`${c.current} current`);
+  if (c.current) parts.push(`${c.current} right`);
   return parts.length ? `${parts.join('; ')}.` : 'No storage numbers found.';
 }
 
@@ -93,7 +101,38 @@ export const reasonOf = (f) => (f.code === 'WRONG_FOR_EVERY_LABEL' ? 'wrong for 
 export const stateWords = (f) => `${STATE[stateOf(f)].label} (${reasonOf(f)})`;
 
 const days = (n) => `${n} ${n === 1 ? 'day' : 'days'}`;
-const firstSentence = (s) => { const t = String(s ?? '').trim(); const m = t.match(/^.*?[.!?](?=\s|$)/); return (m ? m[0] : t).slice(0, 220); };
+// A long first sentence is cut at a clause or word, never mid-word (C10, 2026-12-05).
+const HEAD_MAX = 220;
+const firstSentence = (s) => {
+  const t = String(s ?? '').trim(); const m = t.match(/^.*?[.!?](?=\s|$)/); const f = m ? m[0] : t;
+  if (f.length <= HEAD_MAX) return f;
+  const cut = f.slice(0, HEAD_MAX); const clause = cut.lastIndexOf('; '); const at = clause > HEAD_MAX / 2 ? clause : cut.lastIndexOf(' ');
+  return `${cut.slice(0, at > 0 ? at : HEAD_MAX).replace(/[;,:]$/, '')} …`;
+};
+
+// When the label changed more than once (Toujeo 28 -> 42 -> 56 days), the version that first
+// disagreed did not give today's number: say both (judge round 6, bug 1).
+const twice = (f) => { const d = f.since?.firstWrong?.days; return d != null && f.labelDays != null && d !== f.labelDays ? d : null; };
+const sinceWords = (f) => {
+  const w = f.since?.firstWrong; if (!w) return '';
+  const d = twice(f);
+  return d != null ? ` today; version ${w.version} (${w.date}) first changed it, to ${days(d)}` : ` since version ${w.version} (${w.date})`;
+};
+
+/** What to say when a page has no storage numbers: name a line Perse skipped, if any (post-mortem round 6). */
+// The same, when the page has other numbers: one line under the cards.
+export function seenNote(unread) {
+  const u = unread ?? [];
+  if (!u.length) return '';
+  const list = u.map((x) => `${x.product} and ${x.raw}`).join('; ');
+  return `Seen, not checked: ${list}, in ${u.length === 1 ? 'a line' : 'lines'} with no storage words, so Perse did not check ${u.length === 1 ? 'it' : 'them'}. Add the storage words (for example "at room temperature for 14 days") to have it checked.`;
+}
+
+export function emptyNote(unread, what = 'this page') {
+  const u = (unread ?? [])[0];
+  const base = `No storage numbers were found on ${what}.`;
+  return u ? `${base} Perse saw ${u.product} and ${u.raw} in a line with no storage words (such as "stored", "room temperature", "discard" or "after opening"), so it did not check that line.` : base;
+}
 
 /** One line a reader takes in at a glance (F4a); the rest goes under "Why". */
 export function headline(f) {
@@ -102,9 +141,9 @@ export function headline(f) {
   const v = f.label?.version != null ? ` (label version ${f.label.version})` : '';
   switch (reasonKey(f)) {
     case 'current': return `${raw} matches the label${v}.`;
-    case 'stale': if (f.cited?.fits === 'all' && f.labelDays != null) return `${raw} was right for the ${f.cited.said} label the page cites; the label says ${days(f.labelDays)}${f.since?.firstWrong ? ` since version ${f.since.firstWrong.version} (${f.since.firstWrong.date})` : ''}.`;
+    case 'stale': if (f.cited?.fits === 'all' && f.labelDays != null) return `${raw} was right for the ${f.cited.said} label the page cites; the label says ${days(f.labelDays)}${sinceWords(f)}.`;
       return f.labelDays != null
-      ? `${raw} → the label says ${days(f.labelDays)}${f.since?.firstWrong ? ` since version ${f.since.firstWrong.version} (${f.since.firstWrong.date})` : ''}.`
+      ? `${raw} → the label says ${days(f.labelDays)}${sinceWords(f)}.`
       : `${raw}: the label no longer gives it${f.since?.firstWrong ? ` since version ${f.since.firstWrong.version} (${f.since.firstWrong.date})` : ''}.`;
     case 'right_for_another_line': return f.labelDays != null ? `${raw} → the label says ${days(f.labelDays)}; ${raw} is for another form.` : `${raw} is the label's number for another form.`;
     case 'right_for_another_condition': return f.labelDays != null ? `${raw} → the label says ${days(f.labelDays)}; ${raw} is for another condition.` : `${raw} is the label's number for another condition.`;
@@ -147,7 +186,7 @@ export function labelChanges(open) {
   for (const f of open) {
     if (f.verdict !== 'stale' || !f.since?.firstWrong) continue;
     const k = `${f.product?.name ?? ''}|${f.since.firstWrong.version}|${f.raw}`;
-    const x = by.get(k) ?? { product: f.product?.name ?? 'a product', version: f.since.firstWrong.version, date: f.since.firstWrong.date, from: f.raw, to: f.labelDays, pages: new Set() };
+    const x = by.get(k) ?? { product: f.product?.name ?? 'a product', version: f.since.firstWrong.version, date: f.since.firstWrong.date, from: f.raw, to: f.since.firstWrong.days ?? f.labelDays, now: f.labelDays, pages: new Set() };
     x.pages.add(String(f.pageId));
     by.set(k, x);
   }
@@ -155,7 +194,7 @@ export function labelChanges(open) {
     .sort((a, b) => b.pages.size - a.pages.size || a.product.localeCompare(b.product))
     .map((x) => {
       const n = x.pages.size;
-      return { ...x, pages: n, text: `${x.product}: label version ${x.version} (${x.date}) changed ${x.from}${x.to != null ? ` to ${days(x.to)}` : ''}; ${n} ${n === 1 ? 'page still says' : 'pages still say'} ${x.from}.` };
+      return { ...x, pages: n, text: `${x.product}: label version ${x.version} (${x.date}) changed ${x.from}${x.to != null ? ` to ${days(x.to)}` : ''}${x.now != null && x.to != null && x.now !== x.to ? ` (${days(x.now)} today)` : ''}; ${n} ${n === 1 ? 'page still says' : 'pages still say'} ${x.from}.` };
     });
 }
 
@@ -165,3 +204,19 @@ const familyNames = (f) => {
   return names.length ? names.join(', ') : null;
 };
 export const productName = (f, none = 'product not identified') => f.product?.name ?? familyNames(f) ?? none;
+
+// One row of the label-history table: what changed, when, and the label's own
+// words before and after (dates are DailyMed publication dates).
+const span = (n) => (n < 1 ? `${Math.round(n * 24)} hours` : days(n));
+export function changeRow(c) {
+  const notes = [
+    c.republished ? 'an older label published again' : '',
+    c.gap ? `DailyMed no longer has every version between ${c.before.version} and ${c.version}` : '',
+  ].filter(Boolean);
+  return {
+    what: `${c.product}: ${c.form}, ${c.condition}`,
+    change: `${span(c.from)} → ${span(c.to)}`,
+    version: `version ${c.version} (${c.date})${notes.length ? `, ${notes.join('; ')}` : ''}`,
+    words: `Version ${c.before.version}: “${c.before.quote}” Version ${c.version}: “${c.quoteAfter}”`,
+  };
+}

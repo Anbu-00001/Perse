@@ -22,7 +22,10 @@ test('the audit lists every number with its label version, quote and check date,
   const { body, counts } = auditBody([enbrel], AT);
   assert.deepEqual(counts, { pages: 1, checked: 1, numbers: 3, right: 2, waste: 1, risk: 0, wrong: 0, hand: 0, beyond: 0, dismissed: 1 });
   assert.match(body, /Wrong: waste<\/strong>, since label version 199 \(2022-07-04\)/);
-  assert.match(body, /219 \(2026-03-09\)/);
+  assert.match(body, /219 \(label dated 2026-03-09\)/, 'no DailyMed date known: the label file\'s own date, named as such');
+  assert.match(body, /Label version \(published on DailyMed\)/);
+  const pub = { ...enbrel, findings: [{ ...enbrel.findings[0], labelDate: 'Nov 25, 2026' }] };
+  assert.match(auditBody([pub], AT).body, /219 \(Nov 25, 2026\)/);
   assert.match(body, /“for a maximum single period of 30 days”/);
   assert.match(body, /“use within 28 days”/);
   assert.match(body, /2026-11-29/);

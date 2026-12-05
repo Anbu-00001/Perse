@@ -94,6 +94,16 @@ test('fixNumber edits as the person, names the label version, and keeps a record
   assert.equal(queued.at(-1).pageId, '10');
 });
 
+test('F8: with no DailyMed date, the fix message names the label file\'s own date as such', async () => {
+  const body = '<p>Enbrel prefilled syringe: may be kept at room temperature up to 14 days.</p>';
+  const { h, m, calls } = setup(body);
+  const id = idOf({ title: 'Chart', body }, 'Enbrel', 14);
+  m.set('page:10', { pageId: '10', findings: [{ id, raw: '14 days', verdict: VERDICT.STALE, direction: 'stricter_than_label', labelDays: 30, product: { name: 'ENBREL', setId: ENBREL }, label: { version: 219, effectiveDate: '2024-10-31' } }] });
+  await h.ui.fixNumber({ payload: { findingId: id }, context: { extension: { content: { id: '10' } }, accountId: 'acct-5' } });
+  const sent = JSON.parse(calls.find((c) => c.init?.method === 'PUT').init.body);
+  assert.match(sent.version.message, /per FDA label version 219 \(label dated 2024-10-31\) on DailyMed/);
+});
+
 test('a second click on a number already changed does not edit the page again', async () => {
   const body = '<p>Enbrel prefilled syringe: may be kept at room temperature up to 14 days.</p>';
   const { h, m, calls } = setup(body);

@@ -1,0 +1,1452 @@
+[
+ {
+  "pair": 17,
+  "kind": "right",
+  "product": "Zepbound",
+  "text": "Zepbound vial can be stored unrefrigerated for up to 21 days; after that it must be discarded.",
+  "belief": 21,
+  "findings": [
+   {
+    "raw": "21 days",
+    "days": 21,
+    "verdict": "needs_manual_verification",
+    "code": "CONDITION_UNCLEAR",
+    "labelDays": null,
+    "product": "ZEPBOUND",
+    "msg": "The page does not say which kind of vial it means, and the label gives different numbers: single-dose pen, single-dose vial (at room temperature): 21 days; multiple-dose vial, KwikPen (unopened, at room temperature): 30 "
+   }
+  ],
+  "unread": []
+ },
+ {
+  "pair": 5,
+  "kind": "right",
+  "product": "Humalog",
+  "text": "Patient handout: your Humalog KwikPen that is in use can stay at room temperature for up to 4 weeks, then throw it away.",
+  "belief": 28,
+  "findings": [
+   {
+    "raw": "4 weeks",
+    "days": 28,
+    "verdict": "current",
+    "code": "MATCHES_LABEL",
+    "labelDays": null,
+    "product": "Humalog KwikPen",
+    "msg": "Matches the label for KwikPen (in use, at room temperature)."
+   }
+  ],
+  "unread": []
+ },
+ {
+  "pair": 33,
+  "kind": "right",
+  "product": "Byetta",
+  "text": "Byetta pen in use for 30 days; keep it below 77F and never freeze it.",
+  "belief": 30,
+  "findings": [
+   {
+    "raw": "30 days",
+    "days": 30,
+    "verdict": "current",
+    "code": "MATCHES_LABEL",
+    "labelDays": null,
+    "product": "Byetta",
+    "msg": "Matches the label for pen (in use, at room temperature)."
+   }
+  ],
+  "unread": []
+ },
+ {
+  "pair": 28,
+  "kind": "wrong",
+  "product": "Emgality",
+  "text": "Emgality pen: up to 14 days unrefrigerated.",
+  "belief": 14,
+  "findings": [
+   {
+    "raw": "14 days",
+    "days": 14,
+    "verdict": "not_in_label",
+    "code": "DIFFERS_FROM_LABEL",
+    "labelDays": 7,
+    "product": "EMGALITY",
+    "msg": "The page's 14 days is not in any of the 12 label versions we hold (Oct 11, 2018 to Jun 18, 2026). The page allows longer than the label (14 days vs 7 days): medicine may be used after it should be thrown away."
+   }
+  ],
+  "unread": []
+ },
+ {
+  "pair": 2,
+  "kind": "wrong",
+  "product": "Lantus",
+  "text": "Lantus pens that were never opened but left out of the fridge are good for 56 days at room temperature.",
+  "belief": 56,
+  "findings": [
+   {
+    "raw": "56 days",
+    "days": 56,
+    "verdict": "not_in_label",
+    "code": "DIFFERS_FROM_LABEL",
+    "labelDays": 28,
+    "product": "Lantus",
+    "msg": "The page's 56 days is not in any of the 13 label versions we hold (Sep 21, 2006 to Nov 26, 2026). The page allows longer than the label (56 days vs 28 days): medicine may be used after it should be thrown away."
+   }
+  ],
+  "unread": []
+ },
+ {
+  "pair": 39,
+  "kind": "decoy",
+  "product": "Enbrel",
+  "text": "A patient navigator will call within 3 days of your first Enbrel shipment.",
+  "belief": 3,
+  "findings": [],
+  "unread": [
+   {
+    "product": "Enbrel",
+    "raw": "3 days"
+   }
+  ]
+ },
+ {
+  "pair": 12,
+  "kind": "wrong",
+  "product": "Ozempic",
+  "text": "Ozempic pen after first use - 30 days, fridge or room temperature.",
+  "belief": 30,
+  "findings": [
+   {
+    "raw": "30 days",
+    "days": 30,
+    "verdict": "not_in_label",
+    "code": "DIFFERS_FROM_LABEL",
+    "labelDays": 56,
+    "product": "Ozempic",
+    "msg": "The page's 30 days is not in any of the 13 label versions we hold (Dec 06, 2017 to Jun 10, 2026). The page is stricter than the label (30 days vs 56 days): good medicine is thrown away."
+   }
+  ],
+  "unread": []
+ },
+ {
+  "pair": 24,
+  "kind": "wrong",
+  "product": "Simlandi",
+  "text": "Simlandi prefilled pen is fine at room temperature for 30 days; mark the date you took it out.",
+  "belief": 30,
+  "findings": [
+   {
+    "raw": "30 days",
+    "days": 30,
+    "verdict": "current",
+    "code": "MATCHES_LABEL",
+    "labelDays": null,
+    "product": "Simlandi",
+    "msg": "Matches the label for pen (at room temperature)."
+   }
+  ],
+  "unread": []
+ },
+ {
+  "pair": 8,
+  "kind": "wrong",
+  "product": "Levemir",
+  "text": "Levemir FlexPen in-use: 28 days unrefrigerated (below 86F).",
+  "belief": 28,
+  "findings": [
+   {
+    "raw": "28 days",
+    "days": 28,
+    "verdict": "not_in_label",
+    "code": "DIFFERS_FROM_LABEL",
+    "labelDays": 42,
+    "product": "Levemir",
+    "msg": "The page's 28 days is not in any of the 11 label versions we hold (Sep 30, 2016 to Oct 10, 2024). The page is stricter than the label (28 days vs 42 days): good medicine is thrown away."
+   }
+  ],
+  "unread": []
+ },
+ {
+  "pair": 36,
+  "kind": "decoy",
+  "product": "Humira",
+  "text": "Call the Humira nurse line within 7 days of enrolment to schedule your first teaching visit.",
+  "belief": 7,
+  "findings": [],
+  "unread": [
+   {
+    "product": "Humira",
+    "raw": "7 days"
+   }
+  ]
+ },
+ {
+  "pair": 21,
+  "kind": "right",
+  "product": "Prolia",
+  "text": "Once taken out of the fridge, Prolia in its original carton must be used within 14 days.",
+  "belief": 14,
+  "findings": [
+   {
+    "raw": "14 days",
+    "days": 14,
+    "verdict": "stale",
+    "code": "DIFFERS_FROM_LABEL",
+    "labelDays": 30,
+    "product": "Prolia",
+    "msg": "Out of date: the page matched label version 178 (Mar 18, 2024); the label changed to 30 days by version 180 (May 12, 2025). The page is stricter than the label (14 days vs 30 days): good medicine is thrown away."
+   }
+  ],
+  "unread": []
+ },
+ {
+  "pair": 30,
+  "kind": "wrong",
+  "product": "Kevzara",
+  "text": "Kevzara pen: if you must, keep at room temperature up to 30 days.",
+  "belief": 30,
+  "findings": [
+   {
+    "raw": "30 days",
+    "days": 30,
+    "verdict": "not_in_label",
+    "code": "DIFFERS_FROM_LABEL",
+    "labelDays": 14,
+    "product": "KEVZARA",
+    "msg": "The page's 30 days is not in any of the 11 label versions we hold (May 23, 2017 to Mar 11, 2026). The page allows longer than the label (30 days vs 14 days): medicine may be used after it should be thrown away."
+   }
+  ],
+  "unread": []
+ },
+ {
+  "pair": 1,
+  "kind": "right",
+  "product": "Lantus",
+  "text": "Lantus vial | opened | 28 d",
+  "belief": 28,
+  "findings": [
+   {
+    "raw": "28 d",
+    "days": 28,
+    "verdict": "current",
+    "code": "MATCHES_LABEL",
+    "labelDays": null,
+    "product": "Lantus",
+    "msg": "Matches the label for vial (in use)."
+   }
+  ],
+  "unread": []
+ },
+ {
+  "pair": 15,
+  "kind": "right",
+  "product": "Victoza",
+  "text": "Victoza pen: once you start using it, 30 days at room temperature or in the fridge.",
+  "belief": 30,
+  "findings": [
+   {
+    "raw": "30 days",
+    "days": 30,
+    "verdict": "current",
+    "code": "MATCHES_LABEL",
+    "labelDays": null,
+    "product": "Victoza",
+    "msg": "Matches the label for pen (at room temperature)."
+   }
+  ],
+  "unread": []
+ },
+ {
+  "pair": 26,
+  "kind": "wrong",
+  "product": "Saxenda",
+  "text": "After first use, a Saxenda pen can go 56 days in the fridge or at room temp.",
+  "belief": 56,
+  "findings": [
+   {
+    "raw": "56 days",
+    "days": 56,
+    "verdict": "not_in_label",
+    "code": "DIFFERS_FROM_LABEL",
+    "labelDays": 30,
+    "product": "Saxenda",
+    "msg": "The page's 56 days is not in any of the 13 label versions we hold (Jan 06, 2015 to Jun 15, 2026). The page allows longer than the label (56 days vs 30 days): medicine may be used after it should be thrown away."
+   }
+  ],
+  "unread": []
+ },
+ {
+  "pair": 4,
+  "kind": "wrong",
+  "product": "Humalog",
+  "text": "Opened Humalog vials keep for 42 days, chilled or at room temp; write the open date on the box.",
+  "belief": 42,
+  "findings": [
+   {
+    "raw": "42 days",
+    "days": 42,
+    "verdict": "not_in_label",
+    "code": "DIFFERS_FROM_LABEL",
+    "labelDays": 28,
+    "product": "Humalog",
+    "msg": "The page's 42 days is not in any of the 13 label versions we hold (Jun 29, 2007 to Aug 10, 2026). The page allows longer than the label (42 days vs 28 days): medicine may be used after it should be thrown away."
+   }
+  ],
+  "unread": []
+ },
+ {
+  "pair": 38,
+  "kind": "decoy",
+  "product": "Mounjaro",
+  "text": "Prior authorization for Mounjaro is valid for 365 days, then needs renewal.",
+  "belief": 365,
+  "findings": [],
+  "unread": [
+   {
+    "product": "Mounjaro",
+    "raw": "365 days"
+   }
+  ]
+ },
+ {
+  "pair": 19,
+  "kind": "right",
+  "product": "Humira",
+  "text": "Humira: if you are traveling, it is good for 14 days at room temperature, up to 77F.",
+  "belief": 14,
+  "findings": [
+   {
+    "raw": "14 days",
+    "days": 14,
+    "verdict": "current",
+    "code": "MATCHES_LABEL",
+    "labelDays": null,
+    "product": "Humira",
+    "msg": "Matches the label for any form (at room temperature)."
+   }
+  ],
+  "unread": []
+ },
+ {
+  "pair": 10,
+  "kind": "wrong",
+  "product": "Tresiba",
+  "text": "Tresiba FlexTouch, after first use: 6 weeks max out of the fridge or in it.",
+  "belief": 42,
+  "findings": [
+   {
+    "raw": "6 weeks",
+    "days": 42,
+    "verdict": "not_in_label",
+    "code": "DIFFERS_FROM_LABEL",
+    "labelDays": 56,
+    "product": "Tresiba",
+    "msg": "The page's 42 days is not in any of the 13 label versions we hold (Oct 02, 2015 to Jul 20, 2022). The page is stricter than the label (42 days vs 56 days): good medicine is thrown away."
+   }
+  ],
+  "unread": []
+ },
+ {
+  "pair": 31,
+  "kind": "right",
+  "product": "Neulasta",
+  "text": "Neulasta prefilled syringe can be left at room temperature for a maximum of 48 hours; protect it from light.",
+  "belief": 2,
+  "findings": [
+   {
+    "raw": "48 hours",
+    "days": 2,
+    "verdict": "current",
+    "code": "MATCHES_LABEL",
+    "labelDays": null,
+    "product": "Neulasta",
+    "msg": "Matches the label for prefilled syringe (at room temperature)."
+   }
+  ],
+  "unread": []
+ },
+ {
+  "pair": 6,
+  "kind": "wrong",
+  "product": "NovoLog",
+  "text": "NovoLog vial after first puncture: 30 days.",
+  "belief": 30,
+  "findings": [],
+  "unread": [
+   {
+    "product": "NovoLog",
+    "raw": "30 days"
+   }
+  ]
+ },
+ {
+  "pair": 35,
+  "kind": "decoy",
+  "product": "Ozempic",
+  "text": "Ozempic refills are mailed every 28 days by the mail-order pharmacy.",
+  "belief": 28,
+  "findings": [],
+  "unread": [
+   {
+    "product": "Ozempic",
+    "raw": "28 days"
+   }
+  ]
+ },
+ {
+  "pair": 23,
+  "kind": "right",
+  "product": "Taltz",
+  "text": "Taltz autoinjector - room temperature up to 5 days.",
+  "belief": 5,
+  "findings": [
+   {
+    "raw": "5 days",
+    "days": 5,
+    "verdict": "current",
+    "code": "MATCHES_LABEL",
+    "labelDays": null,
+    "product": "TALTZ",
+    "msg": "Matches the label for pen (at room temperature)."
+   }
+  ],
+  "unread": []
+ },
+ {
+  "pair": 13,
+  "kind": "right",
+  "product": "Wegovy",
+  "text": "If you need to, Wegovy can be kept out of the refrigerator (46-86F) for up to 28 days.",
+  "belief": 28,
+  "findings": [
+   {
+    "raw": "28 days",
+    "days": 28,
+    "verdict": "needs_manual_verification",
+    "code": "FORM_UNCLEAR",
+    "labelDays": null,
+    "product": "WEGOVY",
+    "msg": "The page does not say which form it means, and the label gives different numbers: pen, prefilled syringe, pen (at room temperature): 28 days; FlexTouch (in use, refrigerated or at room temperature): 56 days."
+   }
+  ],
+  "unread": []
+ },
+ {
+  "pair": 40,
+  "kind": "decoy",
+  "product": "Lantus",
+  "text": "Lantus mail-order benefit allows a refill request 14 days before you run out.",
+  "belief": 14,
+  "findings": [],
+  "unread": [
+   {
+    "product": "Lantus",
+    "raw": "14 days"
+   }
+  ]
+ },
+ {
+  "pair": 3,
+  "kind": "right",
+  "product": "Toujeo",
+  "text": "Toujeo SoloStar: once you start using it, toss after 8 weeks, whether it lives in the fridge or on the counter.",
+  "belief": 56,
+  "findings": [
+   {
+    "raw": "8 weeks",
+    "days": 56,
+    "verdict": "needs_manual_verification",
+    "code": "NO_LINE",
+    "labelDays": null,
+    "product": "TOUJEO",
+    "msg": "The label gives no number for SoloStar in the refrigerator."
+   }
+  ],
+  "unread": []
+ },
+ {
+  "pair": 27,
+  "kind": "right",
+  "product": "Repatha",
+  "text": "Repatha SureClick can stay at room temp for 30 days in the original carton, away from direct light.",
+  "belief": 30,
+  "findings": [
+   {
+    "raw": "30 days",
+    "days": 30,
+    "verdict": "current",
+    "code": "MATCHES_LABEL",
+    "labelDays": null,
+    "product": "REPATHA",
+    "msg": "Matches the label for SureClick (at room temperature)."
+   }
+  ],
+  "unread": []
+ },
+ {
+  "pair": 18,
+  "kind": "wrong",
+  "product": "Enbrel",
+  "text": "Enbrel prefilled syringe: can stay at room temp up to 30 days. After that, do not put it back in the fridge.",
+  "belief": 30,
+  "findings": [
+   {
+    "raw": "30 days",
+    "days": 30,
+    "verdict": "current",
+    "code": "MATCHES_LABEL",
+    "labelDays": null,
+    "product": "ENBREL",
+    "msg": "Matches the label for prefilled syringe (at room temperature)."
+   }
+  ],
+  "unread": []
+ },
+ {
+  "pair": 9,
+  "kind": "right",
+  "product": "Levemir",
+  "text": "Per the nurse's teaching sheet, an opened Levemir vial lasts six weeks, kept cold or at room temperature.",
+  "belief": 42,
+  "findings": [
+   {
+    "raw": "six weeks",
+    "days": 42,
+    "verdict": "current",
+    "code": "MATCHES_LABEL",
+    "labelDays": null,
+    "product": "Levemir",
+    "msg": "Matches the label for vial (in use, at room temperature)."
+   }
+  ],
+  "unread": []
+ },
+ {
+  "pair": 34,
+  "kind": "wrong",
+  "product": "Toujeo",
+  "text": "Unopened Toujeo can be kept at room temperature for 28 days (4 weeks) if not refrigerated.",
+  "belief": 28,
+  "findings": [
+   {
+    "raw": "28 days",
+    "days": 28,
+    "verdict": "needs_manual_verification",
+    "code": "NO_LINE",
+    "labelDays": null,
+    "product": "TOUJEO",
+    "msg": "The label gives no number for any form unopened, at room temperature."
+   }
+  ],
+  "unread": []
+ },
+ {
+  "pair": 22,
+  "kind": "wrong",
+  "product": "Xgeva",
+  "text": "Xgeva vials left unrefrigerated need to be used within 28 days.",
+  "belief": 28,
+  "findings": [
+   {
+    "raw": "28 days",
+    "days": 28,
+    "verdict": "not_in_label",
+    "code": "DIFFERS_FROM_LABEL",
+    "labelDays": 30,
+    "product": "XGEVA",
+    "msg": "The page's 28 days is not in any of the 13 label versions we hold (Dec 03, 2010 to Jul 10, 2026). The page is stricter than the label (28 days vs 30 days): good medicine is thrown away."
+   }
+  ],
+  "unread": []
+ },
+ {
+  "pair": 11,
+  "kind": "right",
+  "product": "Basaglar",
+  "text": "Basaglar KwikPen in-use: discard 28 days after first use.",
+  "belief": 28,
+  "findings": [
+   {
+    "raw": "28 days",
+    "days": 28,
+    "verdict": "current",
+    "code": "MATCHES_LABEL",
+    "labelDays": null,
+    "product": "BASAGLAR KwikPen",
+    "msg": "Matches the label for KwikPen (in use)."
+   }
+  ],
+  "unread": []
+ },
+ {
+  "pair": 37,
+  "kind": "decoy",
+  "product": "Dupixent",
+  "text": "Dupixent copay card claims must be submitted within 60 days of the fill date.",
+  "belief": 60,
+  "findings": [],
+  "unread": [
+   {
+    "product": "Dupixent",
+    "raw": "60 days"
+   }
+  ]
+ },
+ {
+  "pair": 29,
+  "kind": "right",
+  "product": "Aimovig",
+  "text": "Aimovig autoinjector can sit out at room temp for up to 7 days; never put it back in the fridge after.",
+  "belief": 7,
+  "findings": [
+   {
+    "raw": "7 days",
+    "days": 7,
+    "verdict": "current",
+    "code": "MATCHES_LABEL",
+    "labelDays": null,
+    "product": "AIMOVIG",
+    "msg": "Matches the label for pen (at room temperature)."
+   }
+  ],
+  "unread": []
+ },
+ {
+  "pair": 14,
+  "kind": "wrong",
+  "product": "Trulicity",
+  "text": "Trulicity pens may sit unrefrigerated for a total of 28 days. Keep them in the carton.",
+  "belief": 28,
+  "findings": [
+   {
+    "raw": "28 days",
+    "days": 28,
+    "verdict": "not_in_label",
+    "code": "DIFFERS_FROM_LABEL",
+    "labelDays": 14,
+    "product": "Trulicity",
+    "msg": "The page's 28 days is not in any of the 13 label versions we hold (Oct 02, 2014 to Nov 23, 2026). The page allows longer than the label (28 days vs 14 days): medicine may be used after it should be thrown away."
+   }
+  ],
+  "unread": []
+ },
+ {
+  "pair": 7,
+  "kind": "right",
+  "product": "NovoLog",
+  "text": "The NovoLog FlexPen you are carrying around is okay on the counter for 28 days after you first use it.",
+  "belief": 28,
+  "findings": [
+   {
+    "raw": "28 days",
+    "days": 28,
+    "verdict": "current",
+    "code": "MATCHES_LABEL",
+    "labelDays": null,
+    "product": "NOVOLOG",
+    "msg": "Matches the label for FlexPen (in use)."
+   }
+  ],
+  "unread": []
+ },
+ {
+  "pair": 32,
+  "kind": "wrong",
+  "product": "Forteo",
+  "text": "Forteo pen: keep the pen in the fridge, use up to 56 days from first injection.",
+  "belief": 56,
+  "findings": [
+   {
+    "raw": "56 days",
+    "days": 56,
+    "verdict": "not_in_label",
+    "code": "DIFFERS_FROM_LABEL",
+    "labelDays": 28,
+    "product": "Forteo",
+    "msg": "The page's 56 days is not in any of the 13 label versions we hold (Jul 18, 2006 to Aug 19, 2026). The page allows longer than the label (56 days vs 28 days): medicine may be used after it should be thrown away."
+   }
+  ],
+  "unread": []
+ },
+ {
+  "pair": 20,
+  "kind": "wrong",
+  "product": "Dupixent",
+  "text": "Dupixent prefilled pen, outside the fridge: 7 days max.",
+  "belief": 7,
+  "findings": [
+   {
+    "raw": "7 days",
+    "days": 7,
+    "verdict": "not_in_label",
+    "code": "DIFFERS_FROM_LABEL",
+    "labelDays": 14,
+    "product": "Dupixent",
+    "msg": "The page's 7 days is not in any of the 13 label versions we hold (Apr 04, 2017 to Aug 07, 2026). The page is stricter than the label (7 days vs 14 days): good medicine is thrown away."
+   }
+  ],
+  "unread": []
+ },
+ {
+  "pair": 16,
+  "kind": "wrong",
+  "product": "Mounjaro",
+  "text": "Mounjaro pen out of the fridge: up to 14 days, not above 86F.",
+  "belief": 14,
+  "findings": [
+   {
+    "raw": "14 days",
+    "days": 14,
+    "verdict": "needs_manual_verification",
+    "code": "CONDITION_UNCLEAR",
+    "labelDays": null,
+    "product": "Mounjaro",
+    "msg": "The page does not say which kind of pen it means, and the label gives different numbers: single-dose pen, single-dose vial (at room temperature): 21 days; multiple-dose vial, KwikPen (unopened, at room temperature): 30 d"
+   }
+  ],
+  "unread": []
+ },
+ {
+  "pair": 25,
+  "kind": "right",
+  "product": "Apidra",
+  "text": "Apidra vial, opened: good for 28 days.",
+  "belief": 28,
+  "findings": [
+   {
+    "raw": "28 days",
+    "days": 28,
+    "verdict": "current",
+    "code": "MATCHES_LABEL",
+    "labelDays": null,
+    "product": "Apidra",
+    "msg": "Matches the label for vial (in use)."
+   }
+  ],
+  "unread": []
+ },
+ {
+  "pair": 20,
+  "kind": "right",
+  "product": "Dupixent",
+  "text": "Dupixent prefilled pen, outside the fridge: 14 days max.",
+  "belief": 14,
+  "findings": [
+   {
+    "raw": "14 days",
+    "days": 14,
+    "verdict": "current",
+    "code": "MATCHES_LABEL",
+    "labelDays": null,
+    "product": "Dupixent",
+    "msg": "Matches the label for pen (at room temperature)."
+   }
+  ],
+  "unread": []
+ },
+ {
+  "pair": 32,
+  "kind": "right",
+  "product": "Forteo",
+  "text": "Forteo pen: keep the pen in the fridge, use up to 28 days from first injection.",
+  "belief": 28,
+  "findings": [
+   {
+    "raw": "28 days",
+    "days": 28,
+    "verdict": "current",
+    "code": "MATCHES_LABEL",
+    "labelDays": null,
+    "product": "Forteo",
+    "msg": "Matches the label for pen (in the refrigerator)."
+   }
+  ],
+  "unread": []
+ },
+ {
+  "pair": 7,
+  "kind": "wrong",
+  "product": "NovoLog",
+  "text": "The NovoLog FlexPen you are carrying around is okay on the counter for 56 days after you first use it.",
+  "belief": 56,
+  "findings": [
+   {
+    "raw": "56 days",
+    "days": 56,
+    "verdict": "not_in_label",
+    "code": "DIFFERS_FROM_LABEL",
+    "labelDays": 28,
+    "product": "NOVOLOG",
+    "msg": "The page's 56 days is not in any of the 13 label versions we hold (Nov 14, 2006 to Jan 22, 2025). The page allows longer than the label (56 days vs 28 days): medicine may be used after it should be thrown away."
+   }
+  ],
+  "unread": []
+ },
+ {
+  "pair": 14,
+  "kind": "right",
+  "product": "Trulicity",
+  "text": "Trulicity pens may sit unrefrigerated for a total of 14 days. Keep them in the carton.",
+  "belief": 14,
+  "findings": [
+   {
+    "raw": "14 days",
+    "days": 14,
+    "verdict": "current",
+    "code": "MATCHES_LABEL",
+    "labelDays": null,
+    "product": "Trulicity",
+    "msg": "Matches the label for pen (at room temperature)."
+   }
+  ],
+  "unread": []
+ },
+ {
+  "pair": 29,
+  "kind": "wrong",
+  "product": "Aimovig",
+  "text": "Aimovig autoinjector can sit out at room temp for up to 14 days; never put it back in the fridge after.",
+  "belief": 14,
+  "findings": [
+   {
+    "raw": "14 days",
+    "days": 14,
+    "verdict": "not_in_label",
+    "code": "DIFFERS_FROM_LABEL",
+    "labelDays": 7,
+    "product": "AIMOVIG",
+    "msg": "The page's 14 days is not in any of the 13 label versions we hold (May 25, 2018 to Jul 17, 2026). The page allows longer than the label (14 days vs 7 days): medicine may be used after it should be thrown away."
+   }
+  ],
+  "unread": []
+ },
+ {
+  "pair": 37,
+  "kind": "decoy",
+  "product": "Dupixent",
+  "text": "Dupixent copay card claims must be submitted within 90 days of the fill date.",
+  "belief": 90,
+  "findings": [],
+  "unread": [
+   {
+    "product": "Dupixent",
+    "raw": "90 days"
+   }
+  ]
+ },
+ {
+  "pair": 11,
+  "kind": "wrong",
+  "product": "Basaglar",
+  "text": "Basaglar KwikPen in-use: discard 56 days after first use.",
+  "belief": 56,
+  "findings": [
+   {
+    "raw": "56 days",
+    "days": 56,
+    "verdict": "not_in_label",
+    "code": "DIFFERS_FROM_LABEL",
+    "labelDays": 28,
+    "product": "BASAGLAR KwikPen",
+    "msg": "The page's 56 days is not in any of the 13 label versions we hold (Feb 10, 2016 to Aug 10, 2026). The page allows longer than the label (56 days vs 28 days): medicine may be used after it should be thrown away."
+   }
+  ],
+  "unread": []
+ },
+ {
+  "pair": 22,
+  "kind": "right",
+  "product": "Xgeva",
+  "text": "Xgeva vials left unrefrigerated need to be used within 14 days.",
+  "belief": 14,
+  "findings": [
+   {
+    "raw": "14 days",
+    "days": 14,
+    "verdict": "stale",
+    "code": "DIFFERS_FROM_LABEL",
+    "labelDays": 30,
+    "product": "XGEVA",
+    "msg": "Out of date: the page matched label version 173 (Apr 24, 2025); the label changed to 30 days by version 174 (May 15, 2025). The page is stricter than the label (14 days vs 30 days): good medicine is thrown away."
+   }
+  ],
+  "unread": []
+ },
+ {
+  "pair": 34,
+  "kind": "right",
+  "product": "Toujeo",
+  "text": "Unopened Toujeo can be kept at room temperature for 56 days (8 weeks) if not refrigerated.",
+  "belief": 56,
+  "findings": [
+   {
+    "raw": "56 days",
+    "days": 56,
+    "verdict": "needs_manual_verification",
+    "code": "NO_LINE",
+    "labelDays": null,
+    "product": "TOUJEO",
+    "msg": "The label gives no number for any form unopened, at room temperature."
+   }
+  ],
+  "unread": []
+ },
+ {
+  "pair": 9,
+  "kind": "wrong",
+  "product": "Levemir",
+  "text": "Per the nurse's teaching sheet, an opened Levemir vial lasts four weeks, kept cold or at room temperature.",
+  "belief": 28,
+  "findings": [
+   {
+    "raw": "four weeks",
+    "days": 28,
+    "verdict": "not_in_label",
+    "code": "DIFFERS_FROM_LABEL",
+    "labelDays": 42,
+    "product": "Levemir",
+    "msg": "The page's 28 days is not in any of the 11 label versions we hold (Sep 30, 2016 to Oct 10, 2024). The page is stricter than the label (28 days vs 42 days): good medicine is thrown away."
+   }
+  ],
+  "unread": []
+ },
+ {
+  "pair": 18,
+  "kind": "right",
+  "product": "Enbrel",
+  "text": "Enbrel prefilled syringe: can stay at room temp up to 14 days. After that, do not put it back in the fridge.",
+  "belief": 14,
+  "findings": [
+   {
+    "raw": "14 days",
+    "days": 14,
+    "verdict": "stale",
+    "code": "RIGHT_FOR_ANOTHER_LINE",
+    "labelDays": 30,
+    "product": "ENBREL",
+    "msg": "Out of date: the page matched label version 198 (May 06, 2022); the label changed to 30 days by version 199 (Jul 04, 2022). The page is stricter than the label (14 days vs 30 days): good medicine is thrown away."
+   }
+  ],
+  "unread": []
+ },
+ {
+  "pair": 27,
+  "kind": "wrong",
+  "product": "Repatha",
+  "text": "Repatha SureClick can stay at room temp for 14 days in the original carton, away from direct light.",
+  "belief": 14,
+  "findings": [
+   {
+    "raw": "14 days",
+    "days": 14,
+    "verdict": "not_in_label",
+    "code": "DIFFERS_FROM_LABEL",
+    "labelDays": 30,
+    "product": "REPATHA",
+    "msg": "The page's 14 days is not in any of the 13 label versions we hold (Oct 11, 2018 to Oct 23, 2026). The page is stricter than the label (14 days vs 30 days): good medicine is thrown away."
+   }
+  ],
+  "unread": []
+ },
+ {
+  "pair": 3,
+  "kind": "wrong",
+  "product": "Toujeo",
+  "text": "Toujeo SoloStar: once you start using it, toss after 4 weeks, whether it lives in the fridge or on the counter.",
+  "belief": 28,
+  "findings": [
+   {
+    "raw": "4 weeks",
+    "days": 28,
+    "verdict": "stale",
+    "code": "NO_LINE",
+    "labelDays": null,
+    "product": "TOUJEO",
+    "msg": "Out of date: the page matched label version 3 (May 14, 2015); the label no longer gives this number for this form by version 6 (Oct 06, 2015)."
+   }
+  ],
+  "unread": []
+ },
+ {
+  "pair": 40,
+  "kind": "decoy",
+  "product": "Lantus",
+  "text": "Lantus mail-order benefit allows a refill request 10 days before you run out.",
+  "belief": 10,
+  "findings": [],
+  "unread": [
+   {
+    "product": "Lantus",
+    "raw": "10 days"
+   }
+  ]
+ },
+ {
+  "pair": 13,
+  "kind": "wrong",
+  "product": "Wegovy",
+  "text": "If you need to, Wegovy can be kept out of the refrigerator (46-86F) for up to 14 days.",
+  "belief": 14,
+  "findings": [
+   {
+    "raw": "14 days",
+    "days": 14,
+    "verdict": "needs_manual_verification",
+    "code": "FORM_UNCLEAR",
+    "labelDays": null,
+    "product": "WEGOVY",
+    "msg": "The page does not say which form it means, and the label gives different numbers: pen, prefilled syringe, pen (at room temperature): 28 days; FlexTouch (in use, refrigerated or at room temperature): 56 days."
+   }
+  ],
+  "unread": []
+ },
+ {
+  "pair": 23,
+  "kind": "wrong",
+  "product": "Taltz",
+  "text": "Taltz autoinjector - room temperature up to 14 days.",
+  "belief": 14,
+  "findings": [
+   {
+    "raw": "14 days",
+    "days": 14,
+    "verdict": "not_in_label",
+    "code": "DIFFERS_FROM_LABEL",
+    "labelDays": 5,
+    "product": "TALTZ",
+    "msg": "The page's 14 days is not in any of the 13 label versions we hold (Mar 31, 2016 to Jun 23, 2026). The page allows longer than the label (14 days vs 5 days): medicine may be used after it should be thrown away."
+   }
+  ],
+  "unread": []
+ },
+ {
+  "pair": 35,
+  "kind": "decoy",
+  "product": "Ozempic",
+  "text": "Ozempic refills are mailed every 30 days by the mail-order pharmacy.",
+  "belief": 30,
+  "findings": [],
+  "unread": [
+   {
+    "product": "Ozempic",
+    "raw": "30 days"
+   }
+  ]
+ },
+ {
+  "pair": 6,
+  "kind": "right",
+  "product": "NovoLog",
+  "text": "NovoLog vial after first puncture: 28 days.",
+  "belief": 28,
+  "findings": [],
+  "unread": [
+   {
+    "product": "NovoLog",
+    "raw": "28 days"
+   }
+  ]
+ },
+ {
+  "pair": 31,
+  "kind": "wrong",
+  "product": "Neulasta",
+  "text": "Neulasta prefilled syringe can be left at room temperature for a maximum of 14 days; protect it from light.",
+  "belief": 14,
+  "findings": [
+   {
+    "raw": "14 days",
+    "days": 14,
+    "verdict": "not_in_label",
+    "code": "DIFFERS_FROM_LABEL",
+    "labelDays": 2,
+    "product": "Neulasta",
+    "msg": "The page's 14 days is not in any of the 13 label versions we hold (Nov 22, 2006 to Oct 19, 2026). The page allows longer than the label (14 days vs 2 days): medicine may be used after it should be thrown away."
+   }
+  ],
+  "unread": []
+ },
+ {
+  "pair": 10,
+  "kind": "right",
+  "product": "Tresiba",
+  "text": "Tresiba FlexTouch, after first use: 8 weeks max out of the fridge or in it.",
+  "belief": 56,
+  "findings": [
+   {
+    "raw": "8 weeks",
+    "days": 56,
+    "verdict": "current",
+    "code": "MATCHES_LABEL",
+    "labelDays": null,
+    "product": "Tresiba",
+    "msg": "Matches the label for FlexTouch (in use, at room temperature)."
+   }
+  ],
+  "unread": []
+ },
+ {
+  "pair": 19,
+  "kind": "wrong",
+  "product": "Humira",
+  "text": "Humira: if you are traveling, it is good for 28 days at room temperature, up to 77F.",
+  "belief": 28,
+  "findings": [
+   {
+    "raw": "28 days",
+    "days": 28,
+    "verdict": "not_in_label",
+    "code": "DIFFERS_FROM_LABEL",
+    "labelDays": 14,
+    "product": "Humira",
+    "msg": "The page's 28 days is not in any of the 13 label versions we hold (Oct 19, 2007 to Feb 06, 2026). The page allows longer than the label (28 days vs 14 days): medicine may be used after it should be thrown away."
+   }
+  ],
+  "unread": []
+ },
+ {
+  "pair": 38,
+  "kind": "decoy",
+  "product": "Mounjaro",
+  "text": "Prior authorization for Mounjaro is valid for 180 days, then needs renewal.",
+  "belief": 180,
+  "findings": [],
+  "unread": [
+   {
+    "product": "Mounjaro",
+    "raw": "180 days"
+   }
+  ]
+ },
+ {
+  "pair": 4,
+  "kind": "right",
+  "product": "Humalog",
+  "text": "Opened Humalog vials keep for 28 days, chilled or at room temp; write the open date on the box.",
+  "belief": 28,
+  "findings": [
+   {
+    "raw": "28 days",
+    "days": 28,
+    "verdict": "current",
+    "code": "MATCHES_LABEL",
+    "labelDays": null,
+    "product": "Humalog",
+    "msg": "Matches the label for vial (in use, at room temperature)."
+   }
+  ],
+  "unread": []
+ },
+ {
+  "pair": 26,
+  "kind": "right",
+  "product": "Saxenda",
+  "text": "After first use, a Saxenda pen can go 30 days in the fridge or at room temp.",
+  "belief": 30,
+  "findings": [
+   {
+    "raw": "30 days",
+    "days": 30,
+    "verdict": "current",
+    "code": "MATCHES_LABEL",
+    "labelDays": null,
+    "product": "Saxenda",
+    "msg": "Matches the label for pen (in use, in the refrigerator)."
+   }
+  ],
+  "unread": []
+ },
+ {
+  "pair": 15,
+  "kind": "wrong",
+  "product": "Victoza",
+  "text": "Victoza pen: once you start using it, 56 days at room temperature or in the fridge.",
+  "belief": 56,
+  "findings": [
+   {
+    "raw": "56 days",
+    "days": 56,
+    "verdict": "not_in_label",
+    "code": "DIFFERS_FROM_LABEL",
+    "labelDays": 30,
+    "product": "Victoza",
+    "msg": "The page's 56 days is not in any of the 13 label versions we hold (Jan 27, 2010 to Nov 17, 2025). The page allows longer than the label (56 days vs 30 days): medicine may be used after it should be thrown away."
+   }
+  ],
+  "unread": []
+ },
+ {
+  "pair": 1,
+  "kind": "wrong",
+  "product": "Lantus",
+  "text": "Lantus vial | opened | 42 d",
+  "belief": 42,
+  "findings": [
+   {
+    "raw": "42 d",
+    "days": 42,
+    "verdict": "not_in_label",
+    "code": "DIFFERS_FROM_LABEL",
+    "labelDays": 28,
+    "product": "Lantus",
+    "msg": "The page's 42 days is not in any of the 13 label versions we hold (Sep 21, 2006 to Nov 26, 2026). The page allows longer than the label (42 days vs 28 days): medicine may be used after it should be thrown away."
+   }
+  ],
+  "unread": []
+ },
+ {
+  "pair": 30,
+  "kind": "right",
+  "product": "Kevzara",
+  "text": "Kevzara pen: if you must, keep at room temperature up to 14 days.",
+  "belief": 14,
+  "findings": [
+   {
+    "raw": "14 days",
+    "days": 14,
+    "verdict": "current",
+    "code": "MATCHES_LABEL",
+    "labelDays": null,
+    "product": "KEVZARA",
+    "msg": "Matches the label for pen (at room temperature)."
+   }
+  ],
+  "unread": []
+ },
+ {
+  "pair": 21,
+  "kind": "wrong",
+  "product": "Prolia",
+  "text": "Once taken out of the fridge, Prolia in its original carton must be used within 30 days.",
+  "belief": 30,
+  "findings": [
+   {
+    "raw": "30 days",
+    "days": 30,
+    "verdict": "current",
+    "code": "MATCHES_LABEL",
+    "labelDays": null,
+    "product": "Prolia",
+    "msg": "Matches the label for any form (at room temperature)."
+   }
+  ],
+  "unread": []
+ },
+ {
+  "pair": 36,
+  "kind": "decoy",
+  "product": "Humira",
+  "text": "Call the Humira nurse line within 14 days of enrolment to schedule your first teaching visit.",
+  "belief": 14,
+  "findings": [],
+  "unread": [
+   {
+    "product": "Humira",
+    "raw": "14 days"
+   }
+  ]
+ },
+ {
+  "pair": 8,
+  "kind": "right",
+  "product": "Levemir",
+  "text": "Levemir FlexPen in-use: 42 days unrefrigerated (below 86F).",
+  "belief": 42,
+  "findings": [
+   {
+    "raw": "42 days",
+    "days": 42,
+    "verdict": "current",
+    "code": "MATCHES_LABEL",
+    "labelDays": null,
+    "product": "Levemir",
+    "msg": "Matches the label for FlexPen (in use, at room temperature)."
+   }
+  ],
+  "unread": []
+ },
+ {
+  "pair": 24,
+  "kind": "right",
+  "product": "Simlandi",
+  "text": "Simlandi prefilled pen is fine at room temperature for 14 days; mark the date you took it out.",
+  "belief": 14,
+  "findings": [
+   {
+    "raw": "14 days",
+    "days": 14,
+    "verdict": "stale",
+    "code": "DIFFERS_FROM_LABEL",
+    "labelDays": 30,
+    "product": "Simlandi",
+    "msg": "Out of date: the page matched label version 9 (Jun 14, 2024); the label changed to 30 days by version 10 (Jul 03, 2024). The page is stricter than the label (14 days vs 30 days): good medicine is thrown away."
+   }
+  ],
+  "unread": []
+ },
+ {
+  "pair": 12,
+  "kind": "right",
+  "product": "Ozempic",
+  "text": "Ozempic pen after first use - 56 days, fridge or room temperature.",
+  "belief": 56,
+  "findings": [
+   {
+    "raw": "56 days",
+    "days": 56,
+    "verdict": "current",
+    "code": "MATCHES_LABEL",
+    "labelDays": null,
+    "product": "Ozempic",
+    "msg": "Matches the label for pen (in use, refrigerated or at room temperature)."
+   }
+  ],
+  "unread": []
+ },
+ {
+  "pair": 39,
+  "kind": "decoy",
+  "product": "Enbrel",
+  "text": "A patient navigator will call within 5 days of your first Enbrel shipment.",
+  "belief": 5,
+  "findings": [],
+  "unread": [
+   {
+    "product": "Enbrel",
+    "raw": "5 days"
+   }
+  ]
+ },
+ {
+  "pair": 2,
+  "kind": "right",
+  "product": "Lantus",
+  "text": "Lantus pens that were never opened but left out of the fridge are good for 28 days at room temperature.",
+  "belief": 28,
+  "findings": [
+   {
+    "raw": "28 days",
+    "days": 28,
+    "verdict": "current",
+    "code": "MATCHES_LABEL",
+    "labelDays": null,
+    "product": "Lantus",
+    "msg": "Matches the label for pen (in use, at room temperature)."
+   }
+  ],
+  "unread": []
+ },
+ {
+  "pair": 28,
+  "kind": "right",
+  "product": "Emgality",
+  "text": "Emgality pen: up to 7 days unrefrigerated.",
+  "belief": 7,
+  "findings": [
+   {
+    "raw": "7 days",
+    "days": 7,
+    "verdict": "current",
+    "code": "MATCHES_LABEL",
+    "labelDays": null,
+    "product": "EMGALITY",
+    "msg": "Matches the label for pen (at room temperature)."
+   }
+  ],
+  "unread": []
+ },
+ {
+  "pair": 33,
+  "kind": "wrong",
+  "product": "Byetta",
+  "text": "Byetta pen in use for 14 days; keep it below 77F and never freeze it.",
+  "belief": 14,
+  "findings": [
+   {
+    "raw": "14 days",
+    "days": 14,
+    "verdict": "not_in_label",
+    "code": "DIFFERS_FROM_LABEL",
+    "labelDays": 30,
+    "product": "Byetta",
+    "msg": "The page's 14 days is not in any of the 13 label versions we hold (Dec 12, 2014 to Sep 08, 2025). The page is stricter than the label (14 days vs 30 days): good medicine is thrown away."
+   }
+  ],
+  "unread": []
+ },
+ {
+  "pair": 5,
+  "kind": "wrong",
+  "product": "Humalog",
+  "text": "Patient handout: your Humalog KwikPen that is in use can stay at room temperature for up to 6 weeks, then throw it away.",
+  "belief": 42,
+  "findings": [
+   {
+    "raw": "6 weeks",
+    "days": 42,
+    "verdict": "not_in_label",
+    "code": "DIFFERS_FROM_LABEL",
+    "labelDays": 28,
+    "product": "Humalog KwikPen",
+    "msg": "The page's 42 days is not in any of the 13 label versions we hold (Jun 29, 2007 to Aug 10, 2026). The page allows longer than the label (42 days vs 28 days): medicine may be used after it should be thrown away."
+   }
+  ],
+  "unread": []
+ },
+ {
+  "pair": 17,
+  "kind": "wrong",
+  "product": "Zepbound",
+  "text": "Zepbound vial can be stored unrefrigerated for up to 28 days; after that it must be discarded.",
+  "belief": 28,
+  "findings": [
+   {
+    "raw": "28 days",
+    "days": 28,
+    "verdict": "needs_manual_verification",
+    "code": "CONDITION_UNCLEAR",
+    "labelDays": null,
+    "product": "ZEPBOUND",
+    "msg": "The page does not say which kind of vial it means, and the label gives different numbers: single-dose pen, single-dose vial (at room temperature): 21 days; multiple-dose vial, KwikPen (unopened, at room temperature): 30 "
+   }
+  ],
+  "unread": []
+ },
+ {
+  "pair": 25,
+  "kind": "wrong",
+  "product": "Apidra",
+  "text": "Apidra vial, opened: good for 42 days.",
+  "belief": 42,
+  "findings": [
+   {
+    "raw": "42 days",
+    "days": 42,
+    "verdict": "not_in_label",
+    "code": "DIFFERS_FROM_LABEL",
+    "labelDays": 28,
+    "product": "Apidra",
+    "msg": "The page's 42 days is not in any of the 13 label versions we hold (Dec 02, 2008 to Nov 27, 2025). The page allows longer than the label (42 days vs 28 days): medicine may be used after it should be thrown away."
+   }
+  ],
+  "unread": []
+ },
+ {
+  "pair": 16,
+  "kind": "right",
+  "product": "Mounjaro",
+  "text": "Mounjaro pen out of the fridge: up to 21 days, not above 86F.",
+  "belief": 21,
+  "findings": [
+   {
+    "raw": "21 days",
+    "days": 21,
+    "verdict": "needs_manual_verification",
+    "code": "CONDITION_UNCLEAR",
+    "labelDays": null,
+    "product": "Mounjaro",
+    "msg": "The page does not say which kind of pen it means, and the label gives different numbers: single-dose pen, single-dose vial (at room temperature): 21 days; multiple-dose vial, KwikPen (unopened, at room temperature): 30 d"
+   }
+  ],
+  "unread": []
+ }
+]

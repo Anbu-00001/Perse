@@ -188,7 +188,8 @@ const handlers = makeHandlers({
   readPage,
   pageHistory,
   catalog,
-  labels: () => labelService({ store, fetch, copy: labelCopy }),
+  labels: (opts = {}) => labelService({ store, fetch, copy: labelCopy, ...opts }),
+  copy: labelCopy,
   log: (s) => console.log(s),
 });
 for (const [name, fn] of Object.entries(handlers.ui)) resolver.define(name, fn);
@@ -239,6 +240,11 @@ export async function rovoAnswerQuestion(payload) {
 export async function rovoPageFindings(payload) {
   console.log('rovo page-findings');
   return handlers.rovoPageFindings(payload);
+}
+
+export async function rovoSpaceFindings(payload) {
+  console.log('rovo space-findings');
+  return handlers.rovoSpaceFindings(payload);
 }
 
 export async function rovoPrepareFix(payload) {

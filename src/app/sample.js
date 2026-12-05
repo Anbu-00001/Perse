@@ -66,7 +66,13 @@ export const SAMPLE_PAGES = [
   },
 ];
 
+// Which real, public mistake each planted error copies. Sources are described,
+// not named: a publisher may correct its page (which would make a name here
+// out of date), the sealed chart list opens only on 2026-12-12, and the sample
+// must not read as aimed at anyone. The README links the evidence.
+const SOURCES = '<p><strong>Where the wrong numbers come from.</strong> The pages and the company are made up, but three of their wrong numbers copy real mistakes found in public. The room-temperature limit on SR-014 matches a US health plan\'s refrigerator chart that was still online in November 2026. The temperature for the opened insulin pen on the training page matches a diabetes educator\'s public insulin chart; its author checked the label and agreed to correct it. The Prolia limit on the call guide is what two AI models answered from memory in our test. The evidence for each is in the Perse README.</p>';
+
 /** The parent page: what the sample is, and no numbers of its own. */
 export function sampleParentBody() {
-  return `${NOTE}<p>Five pages of the kinds a medical-information or patient-support team writes: a standard response, a call guide, training material, a software spec and an excursion answer. Perse checks every storage number on them against the FDA label on DailyMed. Open a page and look at the Perse byline, or open Perse in the Apps menu for the whole space.</p>`;
+  return `${NOTE}<p>Five pages of the kinds a medical-information or patient-support team writes: a standard response, a call guide, training material, a software spec and an excursion answer. Perse checks every storage number on them against the FDA label on DailyMed. Open a page and look at the Perse byline, or open Perse in the Apps menu for the whole space.</p>${SOURCES}`;
 }

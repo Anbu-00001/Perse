@@ -19,9 +19,11 @@ export const MAX_IN_FORCE = 6;
 
 
 /**
- * @param {{store: {get:Function, set:Function}, fetch: Function, now?: () => number}} deps
+ * @param {{store: {get:Function, set:Function}, fetch: Function, now?: () => number, deadline?: number}} deps
+ *   deadline: a time (ms) after which no more older versions are read, for
+ *   callers that must answer within Forge's 25-second limit (a person waiting).
  */
-export function labelService({ store, fetch, now = () => Date.now(), copy = null }) {
+export function labelService({ store, fetch, now = () => Date.now(), copy = null, deadline = null }) {
   const memo = new Map(); // per invocation
   const fromCopy = copyLookup(copy);
   // A check reads several products at once: two asks for the same file while
@@ -154,10 +156,12 @@ export function labelService({ store, fetch, now = () => Date.now(), copy = null
     const listed = (await history(setId)).versions.filter((v) => v.version < cur.label.version).sort((a, b) => a.version - b.version);
     let tries = 0;
     let failed = 0;
+    let outOfTime = false;
     const tried = new Map(); // index -> true (matched) | false (did not) | null (not kept by DailyMed)
     const probe = async (i) => {
       if (tried.has(i)) return tried.get(i);
       if (tries >= MAX_VERSIONS_BACK) return undefined;
+      if (deadline != null && now() > deadline) { outOfTime = true; return undefined; }
       tries += 1;
       const rec = await version(setId, listed[i].version, listed[i].publishedDate);
       let hit = null;
@@ -235,8 +239,12 @@ export function labelService({ store, fetch, now = () => Date.now(), copy = null
     console.log(`history ${setId}: ${listed.length} older versions listed, ${tries} read, ${missing} not kept, held ${held.map((h) => h.version).join(',')}`);
     // Without a matching older version Perse cannot tell "out of date" from
     // "not in label", so a failed read must not become a verdict.
-    if (failed && lo < 0) throw new Error(`${failed} older label version${failed > 1 ? 's' : ''} could not be read`);
+    if (failed && lo < 0 && !outOfTime) throw new Error(`${failed} older label version${failed > 1 ? 's' : ''} could not be read`);
     const out = { ...traceClaim(claim, held), versionsRead: held.length, versionsTried: tries + 1 };
+    if (outOfTime) {
+      out.outOfTime = true;
+      out.message = `${out.message} Perse stopped reading older label versions to answer in time; ask again and it reads further back.`;
+    }
     if (failed) {
       out.versionsFailed = failed;
       out.message = `${out.message} ${failed} older label version${failed > 1 ? 's' : ''} could not be read just now, so the change may be dated more widely than it is. ${RETRY_NOTE}`;

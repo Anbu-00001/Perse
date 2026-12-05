@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import ForgeReconciler, { Button, DynamicTable, Heading, Inline, Lozenge, SectionMessage, Spinner, Stack, Strong, Text, Textfield, User, Select, Link, Toggle, Label, Tabs, TabList, Tab, TabPanel } from '@forge/react';
 import { invoke } from '@forge/bridge';
-import { matchPhrase, STATE, stateOf, headline, reasonOf, productName } from './summary.js';
+import { matchPhrase, STATE, stateOf, headline, reasonOf, productName, changeRow } from './summary.js';
 
 // The same state names as the byline, the audit page and Rovo (summary.js).
 const rowsOf = (list) => list.map((f, i) => ({
@@ -99,7 +99,7 @@ function Chart() {
       <Inline space="space.100" alignBlock="center">
         <Select isMulti placeholder="Products" options={products.map((p) => ({ label: p.name, value: p.setId }))} onChange={(o) => setPicked((o ?? []).map((x) => x.value))} />
         <Select placeholder="Space" options={spaces.map((sp) => ({ label: sp.name, value: sp.id }))} onChange={(o) => setSpace(o?.value ?? null)} />
-        <Button isDisabled={!space || !picked.length || busy} onClick={async () => { setBusy(true); setOut(null); for (const [i, setId] of picked.entries()) { setStep(`Reading label ${i + 1} of ${picked.length}`); await invoke('prepareChart', { setId }); } setStep('Writing the page'); setOut(await invoke('makeChart', { spaceId: space, setIds: picked })); setBusy(false); setStep(''); }}>Write the chart</Button>
+        <Button isDisabled={!space || !picked.length || busy} onClick={async () => { setBusy(true); setOut(null); try { for (const [i, setId] of picked.entries()) { setStep(`Reading label ${i + 1} of ${picked.length}`); await invoke('prepareChart', { setId }); } setStep('Writing the page'); setOut(await invoke('makeChart', { spaceId: space, setIds: picked })); } catch (e) { setOut({ error: NO_ANSWER }); } finally { setBusy(false); setStep(''); } }}>Write the chart</Button>
       </Inline>
       {busy ? <Inline space="space.100" alignBlock="center"><Spinner label={step || "Working"} /><Text>{step}</Text></Inline> : null}
       {out?.error ? <SectionMessage appearance="warning"><Text>{out.error}</Text></SectionMessage> : null}
@@ -120,7 +120,7 @@ function Audit() {
       <Text>Writes one private page, as you, in the space you pick (only you can see it until you share it, because it may list pages others cannot open), listing every storage number on that space's pages you can open: the FDA label version it was checked against and when, and every change, hand check and "not a drug number" mark, with who and when. Making it again adds a page version, so the page history keeps each earlier audit.</Text>
       <Inline space="space.100" alignBlock="center">
         <Select placeholder="Space" options={spaces.map((sp) => ({ label: sp.name, value: sp.id }))} onChange={(o) => setSpace(o?.value ?? null)} />
-        <Button isDisabled={!space || busy} onClick={async () => { setBusy(true); setOut(await invoke('makeAudit', { spaceId: space })); setBusy(false); }}>Make the audit page</Button>
+        <Button isDisabled={!space || busy} onClick={async () => { setBusy(true); setOut(null); try { setOut(await invoke('makeAudit', { spaceId: space })); } catch (e) { setOut({ error: NO_ANSWER }); } finally { setBusy(false); } }}>Make the audit page</Button>
       </Inline>
       {out?.error ? <SectionMessage appearance="warning"><Text>{out.error}</Text></SectionMessage> : null}
       {out?.ok ? <Text>Wrote “{out.title}”: {out.counts.numbers} numbers on {out.counts.pages} pages{out.counts.left ? ` (${out.counts.left} pages left out)` : ''}. {out.url ? <Link href={out.url}>Open it</Link> : null}</Text> : null}
@@ -132,17 +132,85 @@ function Sample() {
   const [spaces, setSpaces] = useState([]);
   const [space, setSpace] = useState(null);
   const [out, setOut] = useState(null);
+  const [busy, setBusy] = useState(false);
   useEffect(() => { invoke('mySpaces').then(setSpaces); }, []);
+  // A new space or a new click clears the last result (live run 2026-12-05: a
+  // 404 from one space stayed on screen after the sample was made in another).
+  const create = async () => {
+    setBusy(true); setOut(null);
+    try { setOut(await invoke('createSample', { spaceId: space })); }
+    catch (e) { setOut({ error: NO_ANSWER }); }
+    finally { setBusy(false); }
+  };
   return (
     <Stack space="space.100">
       <Heading as="h2">Try it on a sample</Heading>
       <Text>Creates six pages, as you: five made-up medical-information and patient-support pages (a standard response, a call guide, training, an app spec, an excursion answer) under one parent page. The company is fictional; the medicines and their labels are real.</Text>
       <Inline space="space.100" alignBlock="center">
-        <Select placeholder="Space" options={spaces.map((sp) => ({ label: sp.name, value: sp.id }))} onChange={(o) => setSpace(o?.value ?? null)} />
-        <Button isDisabled={!space} onClick={async () => setOut(await invoke('createSample', { spaceId: space }))}>Create the sample</Button>
+        <Select placeholder="Space" options={spaces.map((sp) => ({ label: sp.name, value: sp.id }))} onChange={(o) => { setSpace(o?.value ?? null); setOut(null); }} />
+        <Button isDisabled={!space || busy} onClick={create}>Create the sample</Button>
+        {busy ? <Spinner label="Writing the pages" /> : null}
       </Inline>
       {out?.error ? <SectionMessage appearance="warning"><Text>{out.error}</Text></SectionMessage> : null}
       {out?.ok ? <Text>Created “{out.title}” and {out.pages} pages under it. {out.url ? <Link href={out.url}>Open it</Link> : null} Each page's byline shows its result within a few minutes.</Text> : null}
+    </Stack>
+  );
+}
+
+// Paste any line and see what Perse says, without making a page. The starters
+// are lines like ones found in public (live-checked 2026-12-05).
+// Shown when a call to Perse fails or runs past Forge's time limit.
+export const NO_ANSWER = 'Perse did not answer in time. Try again.';
+
+export const STARTERS = [
+  { label: 'A drug page', text: 'Simlandi pens may be kept at room temperature for up to 14 days.', expect: 'Wrong: waste, changed in label version 10 (Jul 03, 2024)' },
+  { label: 'A health plan chart', text: 'Enbrel: may store at room temperature (up to 77°F) for up to 14 days.', expect: 'Needs Manual Verification: right only for the multiple-dose vial and dose tray' },
+  { label: 'A nurse handout', text: 'NovoLog vials can be used for 42 days after opening.', expect: 'Wrong: patient risk (the label says 28 days)' },
+  { label: 'Not a medicine', text: 'Backups of the shared drive are retained for 30 days.', expect: 'Nothing to check' },
+];
+function CheckText() {
+  const [text, setText] = useState('');
+  const [out, setOut] = useState(null);
+  const [busy, setBusy] = useState(false);
+  // The spinner must end even when the call fails (live run 2026-12-05).
+  const run = async (t) => {
+    setBusy(true); setOut(null);
+    try { setOut(await invoke('checkAnyText', { text: t })); }
+    catch (e) { setOut({ error: `${NO_ANSWER} It continues where it stopped.` }); }
+    finally { setBusy(false); }
+  };
+  return (
+    <Stack space="space.100">
+      <Heading as="h2">Check any text</Heading>
+      <Text>Paste a line from any chart, answer or AI reply. Perse checks it against the FDA label the way it checks a page; nothing is saved. Or try one of these (each says what you should see):</Text>
+      <Inline space="space.100">{STARTERS.map((s) => <Button key={s.label} onClick={() => { setText(s.text); run(s.text); }}>{s.label}</Button>)}</Inline>
+      <Textfield value={text} onChange={(e) => setText(e.target.value)} placeholder="Lantus pen, once opened: keep at room temperature for up to 28 days." />
+      <Button appearance="primary" isDisabled={!text.trim() || busy} onClick={() => run(text)}>Check</Button>
+      {busy ? <Spinner label="Reading the label" /> : null}
+      {STARTERS.find((s) => s.text === text) ? <Text>{`You should see: ${STARTERS.find((s) => s.text === text).expect}.`}</Text> : null}
+      {out ? (out.error ? <SectionMessage appearance="error"><Text>{out.error}</Text></SectionMessage> : String(out.text).split('\n\n').map((p, i) => <Text key={i}>{p}</Text>)) : null}
+    </Stack>
+  );
+}
+
+// Every storage number the FDA labels changed, from Perse's dated copy of DailyMed.
+function LabelHistory() {
+  const [h, setH] = useState(null);
+  useEffect(() => { invoke('labelHistory').then(setH); }, []);
+  if (!h) return <Spinner label="Reading the label history" />;
+  return (
+    <Stack space="space.100">
+      <Heading as="h2">{`Every storage number the labels changed (${h.changes.length})`}</Heading>
+      <Text>From Perse's copy of DailyMed{h.builtAt ? ` (read ${h.builtAt.slice(0, 10)})` : ''}, for the products Perse knows. Dates are when DailyMed published the version. A line that gives two numbers, or that only one version has, is left out.</Text>
+      <DynamicTable
+        head={{ cells: ['Product, form and condition', 'Change', 'Label version', 'Pages here still giving the old number', 'The label\'s words'].map((c) => ({ key: c, content: c })) }}
+        rows={h.changes.map((c, i) => { const r = changeRow(c); return { key: `${c.setId}-${c.version}-${i}`, cells: [
+          { key: 'w', content: r.what }, { key: 'c', content: r.change }, { key: 'v', content: r.version },
+          { key: 'p', content: c.pages.length ? c.pages.map((p) => p.title).join(', ') : 'none' }, { key: 'q', content: r.words },
+        ] }; })}
+        rowsPerPage={10}
+        emptyView="No changes found."
+      />
     </Stack>
   );
 }
@@ -160,7 +228,7 @@ function App() {
       <Inline space="space.300">
         <Text><Strong>{data.pages}</Strong> pages</Text>
         <Text><Strong>{data.numbers}</Strong> numbers</Text>
-        <Text><Strong>{data.current}</Strong> current</Text>
+        <Text><Strong>{data.current}</Strong> right</Text>
         <Text><Strong>{data.open.length}</Strong> {matchPhrase(data.open.length, data)}{data.beyond ? `; ${data.beyond} beyond the label, as their pages say` : ''}</Text>
         <Text><Strong>{data.manual.length}</Strong> need manual verification{data.unnamed ? ` (and ${data.unnamed} name no product; see each page)` : ''}</Text>
         <Text><Strong>{data.checkedByHand ?? 0}</Strong> checked by hand</Text>
@@ -173,6 +241,7 @@ function App() {
       {note ? <SectionMessage appearance="information"><Text>{note}</Text></SectionMessage> : null}
       {/* A new site has nothing checked yet: the sample is the first thing to try. */}
       {data.numbers === 0 ? <Sample /> : null}
+      <CheckText />
       <Tabs id="perse-overview">
         <TabList>
           <Tab>{`Needs a person (${data.open.length + data.manual.length})`}</Tab>
@@ -197,6 +266,7 @@ function App() {
           <Stack space="space.150">
             <Heading as="h2">Label changes behind out-of-date numbers</Heading>
             {(data.changes ?? []).length ? data.changes.map((c) => <Text key={`${c.product}-${c.version}-${c.from}`}>{c.text}</Text>) : <Text>No page you can open still gives a number an older label version gave.</Text>}
+            <LabelHistory />
             <Heading as="h2">Label watch</Heading>
             <Text>{data.watch ? `Last run ${new Date(data.watch.at).toLocaleString()}: ${data.watch.labelsChecked} labels checked, ${data.watch.changed.length} changed.` : 'The daily label watch has not run yet.'}</Text>
             {(data.watch?.changed ?? []).map((c) => <Text key={c.setId}>{c.title}: version {c.from} → {c.to}, {c.pages} pages re-checked.</Text>)}

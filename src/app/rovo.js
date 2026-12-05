@@ -3,7 +3,7 @@
 
 import { checkPage } from './check.js';
 import { VERDICT } from '../history/timeline.js';
-import { stateWords, productName } from '../frontend/summary.js';
+import { stateWords, productName, emptyNote, seenNote } from '../frontend/summary.js';
 
 // A too-warm number has the right days; its risk is heat, not time.
 const WARM_EFFECT = 'The medicine may be kept warmer than the label allows.';
@@ -14,8 +14,9 @@ const esc = (s) => String(s).replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt
 // A number right only for another condition is not "right for another form".
 export const verdictKey = (f) => (f.verdict === 'right_for_another_line' && f.otherKind === 'condition' ? 'right_for_another_condition' : f.verdict);
 
-export function describe(findings, { limit = 12 } = {}) {
-  if (!findings.length) return 'No storage or handling numbers with a known product were found.';
+export function describe(findings, { limit = 12, unread = [] } = {}) {
+  if (!findings.length) return unread.length ? emptyNote(unread, 'it') : 'No storage or handling numbers with a known product were found.';
+  const seen = seenNote(unread);
   const out = findings.slice(0, limit).map((f) => {
     // A generic name on several labels: older versions may give the number, so
     // "no version gives it" would be untrue; say what was checked.
@@ -37,6 +38,7 @@ export function describe(findings, { limit = 12 } = {}) {
     return parts.join(' ');
   });
   if (findings.length > limit) out.push(`${findings.length - limit} more not listed.`);
+  if (seen) out.push(seen);
   return out.join('\n\n');
 }
 
@@ -49,5 +51,5 @@ export async function checkText(text, { catalog, labels, now = Date.now }) {
   const rec = await checkPage({ pageId: 'rovo', title: '', body: clean.split(/\n+/).map((l) => `<p>${esc(l)}</p>`).join('') }, { catalog, labels, store: scratch, now });
   // Pasted text is not a page: say "the text" in the label messages.
   const asText = (msg) => (msg ? msg.replace(/\b([Tt])he page\b/g, (_, t) => `${t}he text`) : msg);
-  return describe(rec.findings.map((f) => ({ ...f, message: asText(f.message) })));
+  return describe(rec.findings.map((f) => ({ ...f, message: asText(f.message) })), { unread: rec.unread });
 }

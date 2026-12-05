@@ -8,7 +8,9 @@ import { readFileSync } from 'node:fs';
 const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
 const unescape = (s) => s.replace(/\\(n|\\|"|')/g, (_, c) => ({ n: '\n', '\\': '\\', '"': '"', "'": "'" })[c]);
 
-test('every mutant rule names text that is in the code exactly once', () => {
+// Skipped inside a mutant run: a mutated copy never holds its rule's old text,
+// so this test would fail for every mutant and count it as caught.
+test('every mutant rule names text that is in the code exactly once', { skip: process.env.PERSE_MUTANT === '1' }, () => {
   const src = read('scripts/mutants.py');
   const rules = [...src.matchAll(/^ \('([^']+)', '([^']+)', (r?)("(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'),/gm)];
   const total = (src.match(/^ \('/gm) ?? []).length;

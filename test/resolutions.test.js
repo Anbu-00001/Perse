@@ -39,7 +39,7 @@ test('a hand check marked right counts as checked, not as needing a check', asyn
   const again = await checkPage(page, { catalog, labels: manualAt(5), store });
   assert.equal(again.counts.checked_right, 1);
   assert.equal(again.counts[VERDICT.NEEDS_MANUAL], undefined);
-  assert.equal(bylineTitle(again), 'Perse: 0 current, 1 checked by hand');
+  assert.equal(bylineTitle(again), 'Perse: 0 right, 1 checked by hand');
 });
 
 import { overviewOf } from '../src/app/overview.js';

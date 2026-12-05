@@ -67,7 +67,7 @@ export function traceClaim(claim, versions) {
     .sort((a, b) => a.version - b.version)
     // Prefer the date DailyMed published the version (from its history list):
     // the label file's own effective date can be months earlier.
-    .map((v) => ({ version: v.version, date: v.publishedDate ?? v.effectiveDate, result: resolveClaim(claim, v.label) }));
+    .map((v) => ({ version: v.version, date: v.publishedDate ?? v.effectiveDate, eff: v.effectiveDate ?? v.label?.effectiveDate ?? null, result: resolveClaim(claim, v.label) }));
   const current = runs.at(-1);
   const history = runs.map((r) => ({ version: r.version, date: r.date, status: r.result.status, code: r.result.code }));
   const held = `the ${runs.length} label version${runs.length > 1 ? 's' : ''} we hold (${runs[0].date} to ${current.date})`;
@@ -110,13 +110,26 @@ export function traceClaim(claim, versions) {
         : nextDays == null && labelDays != null
           ? `the label changed by version ${next.version} (${next.date}) and gives ${showDays(labelDays)} today`
           : `the label changed to ${showDays(labelDays)} by version ${next.version} (${next.date})`;
+    // An older label published again (Enbrel 198, May 2022, dated April 2021,
+    // came after 197 had already said 30 days): say so, or "since 199" reads
+    // as the first change.
+    const prev = last > 0 ? runs[last - 1] : null;
+    const again = prev && was.eff && prev.eff && was.eff < prev.eff && prev.result.status !== STATUS.CURRENT ? prev : null;
+    const againDays = again ? directionOf(claim.days, again.result).labelDays : null;
+    const republished = again
+      ? ` Version ${was.version} was an older label (dated ${was.eff}) published again; version ${again.version} (${again.date}) had already given ${againDays != null ? showDays(againDays) : 'a different number'}.`
+      : '';
     return {
       ...base,
       verdict: VERDICT.STALE,
-      since: { lastRight: withQuote(was), firstWrong: withQuote(next) },
+      since: {
+        lastRight: withQuote(was),
+        firstWrong: { ...withQuote(next), days: nextDays ?? null },
+        ...(again ? { republished: { version: was.version, dated: was.eff, earlier: { version: again.version, date: again.date, days: againDays } } } : {}),
+      },
       direction,
       labelDays,
-      message: `Out of date: the page matched label version ${was.version} (${was.date}); ${what}.${effect}`,
+      message: `Out of date: the page matched label version ${was.version} (${was.date}); ${what}.${republished}${effect}`,
     };
   }
 

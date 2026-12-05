@@ -13,8 +13,8 @@ const user = (id) => (id ? `<ac:link><ri:user ri:account-id="${esc(id)}" /></ac:
 const pageLink = (p) => `<a href="/wiki/pages/viewpage.action?pageId=${encodeURIComponent(String(p.pageId))}">${esc(p.title ?? p.pageId)}</a>`;
 const row = (cells, th = false) => `<tr>${cells.map((c) => (th ? `<th><p>${c}</p></th>` : `<td><p>${c}</p></td>`)).join('')}</tr>`;
 const table = (head, rows) => `<table><tbody>${row(head, true)}${rows.join('')}</tbody></table>`;
-// The date DailyMed published the version (as the byline shows it), else the label file's own date.
-const version = (l, date) => (l?.version != null ? `${esc(l.version)}${(date ?? l.effectiveDate) ? ` (${esc(date ?? l.effectiveDate)})` : ''}` : '');
+// The date DailyMed published the version (as the byline shows it), else the label file's own date, named as such.
+const version = (l, date) => (l?.version != null ? `${esc(l.version)}${date ? ` (${esc(date)})` : l.effectiveDate ? ` (label dated ${esc(l.effectiveDate)})` : ''}` : '');
 
 /**
  * @param {object[]} records page records, already limited to what the person can open
@@ -61,7 +61,7 @@ export function auditBody(records, at) {
     `<p>Made by Perse on ${esc(at.slice(0, 16).replace('T', ' '))} UTC, from the pages in this space that the person who made it can open. Perse made this page private to that person; it may list pages other people cannot open. Each storage number was checked against the drug's FDA label on DailyMed, which is the manufacturer's label. Making the audit again adds a new version of this page, so its page history keeps every earlier audit.</p>`,
     `<p><strong>${counts.numbers}</strong> storage numbers on <strong>${counts.pages}</strong> pages (${counts.checked} pages checked): ${counts.right} right, ${counts.waste} wrong (waste), ${counts.risk} wrong (patient risk), ${counts.wrong} wrong (other), ${counts.hand} to check by hand${counts.beyond ? `, ${counts.beyond} beyond the label (stated by the page)` : ''}.</p>`,
     '<h2>Every number</h2>',
-    numberRows.length ? table(['Page', 'Product', 'Page says', 'Result', 'Label version', 'Label says', 'Checked'], numberRows) : none('storage numbers found'),
+    numberRows.length ? table(['Page', 'Product', 'Page says', 'Result', 'Label version (published on DailyMed)', 'Label says', 'Checked'], numberRows) : none('storage numbers found'),
     '<h2>Numbers changed by a person</h2>',
     fixRows.length ? table(['Date', 'Page', 'Product', 'Change', 'Label version', 'Page version', 'Who'], fixRows) : none('numbers changed with Perse'),
     '<h2>Checked by hand</h2>',

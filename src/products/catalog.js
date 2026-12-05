@@ -17,6 +17,16 @@ function namePattern(name) {
 
 const pattern = (n) => new RegExp(`(?<![A-Za-z\\d])${namePattern(n)}(?![A-Za-z\\d])`, 'gi');
 
+// openFDA glues some brand names ("HumalogKwikPen", "NovolinR"): show them spaced,
+// match them as written (judge round 6).
+const DEVICE_STEMS = new Set(['ACT', 'Kwik', 'Flex', 'Solo', 'Ultra', 'Auto', 'Smart', 'Sure', 'Easy', 'Click', 'Touch', 'Inj']);
+export const tidyName = (n, generics = []) => generics
+  .map((g) => g.match(/-([a-z]{4})$/)?.[1]).filter(Boolean)
+  .reduce((s, sfx) => s.replace(new RegExp(`^([A-Z]{3,})${sfx}$`), '$1'), n)
+  .replace(/\b(\w+?)(KwikPen|SoloStar|FlexPen|FlexTouch|Pen)\b/g, (m, a, b) => (DEVICE_STEMS.has(a) ? m : `${a} ${b}`))
+  .replace(/([A-Z]{3,})(Junior)\b/g, '$1 $2')
+  .replace(/^(Novolin|Humulin)([NR])\b/, '$1 $2');
+
 /**
  * Brand names point at one label. A generic name ("etanercept") points at
  * every label that carries it: one label, it works like a brand; several
@@ -28,7 +38,7 @@ export function buildCatalog(entries) {
   for (const e of entries) {
     for (const n of e.names) {
       if (n.trim().length < 3) continue;
-      names.push({ name: n, setId: e.setId, re: pattern(n) });
+      names.push({ name: tidyName(n, e.generics), setId: e.setId, re: pattern(n) });
     }
   }
   const brands = new Set(names.map((n) => n.name.toLowerCase()));
@@ -38,7 +48,7 @@ export function buildCatalog(entries) {
       const k = g.toLowerCase().trim();
       if (k.length < 4 || brands.has(k)) continue;
       if (!generic.has(k)) generic.set(k, { name: g.trim(), labels: new Map() });
-      generic.get(k).labels.set(e.setId, e.names[0]);
+      generic.get(k).labels.set(e.setId, tidyName(e.names[0], e.generics));
     }
   }
   for (const { name, labels } of generic.values()) {
@@ -61,11 +71,26 @@ export function findProducts(catalog, text) {
       if (VARIANT_NEXT.test(text.slice(e, e + 16)) && !VARIANT_IN.test(n.name)) continue;
       // "etanercept-szzs" is a biosimilar, not the product named "etanercept"
       if (n.generic && /^-[a-z]{4}\b/i.test(text.slice(e, e + 6))) continue;
-      hits.push({ setId: n.setId, name: n.name, text: m[0], start: s, end: e, ...(n.candidates ? { candidates: n.candidates } : {}) });
+      const hit = { setId: n.setId, name: n.name, text: m[0], start: s, end: e, ...(n.candidates ? { candidates: n.candidates } : {}) };
+      if (n.generic) GENERIC.add(hit);
+      hits.push(hit);
     }
   }
-  return hits.sort((a, b) => a.start - b.start);
+  hits.sort((a, b) => a.start - b.start);
+  // "Prolia (denosumab)" or "denosumab (Prolia)": a generic name in brackets
+  // next to its own brand restates that brand, so the brand is the one named
+  // (P10 dry run, 2026-12-05: denosumab is seven products, and the pair was
+  // read as two products and left unchecked).
+  const covers = (g, b) => g.setId === b.setId || (g.candidates ?? []).some((c) => c.setId === b.setId);
+  const bracketed = (a, b) => /^\s*\(\s*$/.test(text.slice(a.end, b.start));
+  return hits.filter((h, i) => {
+    if (!GENERIC.has(h)) return true;
+    const prev = hits[i - 1], next = hits[i + 1];
+    const brand = (b) => b && !GENERIC.has(b) && b.setId && covers(h, b);
+    return !((brand(prev) && bracketed(prev, h)) || (brand(next) && bracketed(h, next)));
+  });
 }
+const GENERIC = new WeakSet();
 
 /** Generic names for a catalog entry (diluents and water left out). */
 export function genericNamesFromLabelXml(doc) {

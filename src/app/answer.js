@@ -23,6 +23,10 @@ export function linesFor(question, label) {
   const formOk = (l) => !kinds.size || !(l.forms ?? []).length || l.forms.some((f) => kinds.has(f.kind));
   const useOk = (l) => (SPECIAL.has(l.condition?.use) ? l.condition.use === asked.use : fits(asked.use, l.condition?.use));
   const exact = lines.filter((l) => formOk(l) && useOk(l) && fits(asked.temp, l.condition?.temp));
+  // "a Wegovy FlexTouch pen": that device's lines, not also the label's lines for pens in general.
+  const devices = new Set(findForms(question).map((f) => f.device).filter(Boolean));
+  const sameDevice = devices.size ? exact.filter((l) => (l.forms ?? []).some((f) => devices.has(f.device))) : [];
+  if (sameDevice.length) return { lines: sameDevice, narrowed: true };
   if (exact.length) return { lines: exact, narrowed: Boolean(kinds.size || asked.use || asked.temp) };
   const plain = lines.filter((l) => !SPECIAL.has(l.condition?.use));
   const byForm = plain.filter(formOk);

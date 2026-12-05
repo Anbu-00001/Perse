@@ -5,7 +5,7 @@ Source: National Library of Medicine, DailyMed (https://dailymed.nlm.nih.gov). T
 are submitted to the FDA by the companies that make the medicines.
 
 Current versions were read from `services/v2/spls/{set id}.xml` between 2026-11-25 and
-2026-12-02; the two older Prolia versions (177, 180) from DailyMed's archive
+2026-12-04 (Mounjaro, judge round 6); the two older Prolia versions (177, 180) and Enbrel version 197 (2026-12-04) from DailyMed's archive
 (`getFile.cfm?type=zip&setid=...&version=...`). The SHA-256 is of the unzipped XML.
 
 | File | Set id | Version | SHA-256 |
@@ -37,3 +37,5 @@ Current versions were read from `services/v2/spls/{set id}.xml` between 2026-11-
 | yesintek-v10.xml.gz | 12a75613-ee33-d30a-215b-2a51cfa19b00 | 10 | b28e07e03b857a22601c634873f42690e557dbb6531554c24e3ee18fee939b28 |
 | yuflyma-v16.xml.gz | 526d626f-8c9f-496c-b838-00a73bb36383 | 16 | c1f7e289cc5645eaf121d5d669efa12aa09be8f33841552f763f72b73e15bc0c |
 | yusimry-v16.xml.gz | 4cab600d-6950-409f-a6d8-d447da22cd95 | 16 | 56d21fa1a2e0fb7dd42f4757472500df26c8ea71180bffcaf1cb47a8ecc3d0fb |
+| mounjaro-v41.xml.gz | d2d7da5d-ad07-4228-955f-cf7e355c8cc0 | 41 | 4686bdfb52c2948f5275fba9a73cd62addf635d4b68b4ee00176e5decf95b52f |
+| etanercept-v197.xml.gz | a002b40c-097d-47a5-957f-7a7b1807af7f | 197 | ace6cae03f3e8577168d4f93041ff0f15ecd0cf5187867e5ffa25a9da18709e7 |

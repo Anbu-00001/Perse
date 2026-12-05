@@ -18,7 +18,7 @@ test('a table row named "Room temperature limit" takes the product from the titl
 });
 
 test('each sentence keeps its own product when a paragraph names two', () => {
-  assert.deepEqual(read('Training', '<p>Humalog KwikPen: discard 28 days after first use. Levemir FlexPen: discard after 42 days.</p>'), ['28 days@HumalogKwikPen', '42 days@Levemir']);
+  assert.deepEqual(read('Training', '<p>Humalog KwikPen: discard 28 days after first use. Levemir FlexPen: discard after 42 days.</p>'), ['28 days@Humalog KwikPen', '42 days@Levemir']);
 });
 
 test('two products in one sentence before the number still go to a person', () => {

@@ -13,12 +13,12 @@ test('the byline opens with one line: how many are wrong, waste or risk, then th
       { id: 'e', verdict: 'right_for_another_line', direction: 'looser_than_label' }, { id: 'f', verdict: 'warmer_than_label', direction: 'looser_than_label' },
     ],
   };
-  assert.equal(summaryLine(rec), "6 numbers don't match the label (2 patient risk, 4 waste); 3 current.");
-  assert.equal(summaryLine({ counts: { current: 1, needs_manual_verification: 2 }, findings: [] }), '2 need manual verification; 1 current.');
+  assert.equal(summaryLine(rec), "6 numbers don't match the label (2 patient risk, 4 waste); 3 right.");
+  assert.equal(summaryLine({ counts: { current: 1, needs_manual_verification: 2 }, findings: [] }), '2 need manual verification; 1 right.');
   assert.equal(summaryLine({ counts: { stale: 1 }, findings: [{ id: 'x', verdict: 'stale', direction: 'stricter_than_label' }] }), "1 number doesn't match the label (1 waste).");
   assert.equal(summaryLine({ counts: {}, findings: [] }), 'No storage numbers found.');
   assert.equal(summaryLine(null), '');
-  assert.equal(summaryLine({ counts: { checked_wrong: 1, current: 2 }, findings: [] }), "1 number doesn't match the label; 2 current.", 'a number a person checked and found wrong counts as wrong');
+  assert.equal(summaryLine({ counts: { checked_wrong: 1, current: 2 }, findings: [] }), "1 number doesn't match the label; 2 right.", 'a number a person checked and found wrong counts as wrong');
 });
 
 test('each number shows one of four states first: right, wrong (waste or patient risk), or check by hand', () => {
@@ -72,6 +72,10 @@ test('every verdict has a one-line headline that says what the label says', asyn
   const since = { firstWrong: { version: 199, date: 'Jul 4, 2022' } };
   assert.equal(headline({ raw: '14 days', verdict: 'stale', labelDays: 30, since }), '14 days → the label says 30 days since version 199 (Jul 4, 2022).');
   assert.equal(headline({ raw: '14 days', verdict: 'stale', labelDays: null, since }), '14 days: the label no longer gives it since version 199 (Jul 4, 2022).');
+  // Judge round 6, bug 1: a number that changed twice is not dated to the first change.
+  const twiceSince = { firstWrong: { version: 6, date: 'Oct 6, 2015', days: 42 } };
+  assert.equal(headline({ raw: '28 days', verdict: 'stale', labelDays: 56, since: twiceSince }), '28 days → the label says 56 days today; version 6 (Oct 6, 2015) first changed it, to 42 days.');
+  assert.equal(headline({ raw: '28 days', verdict: 'stale', labelDays: 30, since: { firstWrong: { version: 199, date: 'Jul 4, 2022', days: 30 } } }), '28 days → the label says 30 days since version 199 (Jul 4, 2022).');
   assert.equal(headline({ raw: '28 days', verdict: 'current', label: { version: 60 } }), '28 days matches the label (label version 60).');
   assert.equal(headline({ raw: '21 days', verdict: 'right_for_another_line', labelDays: 14 }), '21 days → the label says 14 days; 21 days is for another form.');
   assert.equal(headline({ raw: '28 days', verdict: 'right_for_another_line', otherKind: 'condition', labelDays: 14 }), '28 days → the label says 14 days; 28 days is for another condition.');
@@ -102,4 +106,11 @@ test('a line with one number for several products names them, not "product not i
   assert.equal(productName({ product: { name: 'Prolia' }, family: { right: ['X'] } }), 'Prolia');
   assert.equal(productName({ product: null }), 'product not identified');
   assert.equal(productName({}, 'an unidentified product'), 'an unidentified product');
+});
+
+// Judge round 6, bug 1: the overview's label-change line for a number that changed twice.
+test('label changes name the first change and today\'s number when they differ', async () => {
+  const { labelChanges } = await import('../src/frontend/summary.js');
+  const [x] = labelChanges([{ verdict: 'stale', raw: '28 days', labelDays: 56, pageId: 1, product: { name: 'Toujeo' }, since: { firstWrong: { version: 6, date: 'Oct 6, 2015', days: 42 } } }]);
+  assert.equal(x.text, 'Toujeo: label version 6 (Oct 6, 2015) changed 28 days to 42 days (56 days today); 1 page still says 28 days.');
 });

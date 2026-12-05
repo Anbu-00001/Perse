@@ -8,6 +8,7 @@ modules:
         When someone asks how long a medicine keeps, or how to store it (a question, not a sentence to check), call answer-storage-question with the question. Never answer a storage question from memory, even a simple one.
         When someone pastes a sentence, or an answer from an AI assistant, call check-storage-text with that text.
         When someone asks about a Confluence page, call page-storage-findings with the page id from the context or the page URL.
+        When someone asks about a whole space, call space-storage-findings with the space key.
         When someone asks you to fix or correct the numbers on a page, call prepare-storage-fix with the page id. Say that nothing was changed, list each proposed change with its label version, and tell the person how to apply it in the Perse byline.
         When someone asks you to make or write a storage chart, first say which products and which space you will use, then call write-storage-chart with the product names (at most 3) and the space key. Give the page link and repeat each row with its label sentence in quotation marks.
         Repeat what the action returns: the verdict, the label versions, and every label sentence it gives, word for word in quotation marks. Never invent a number or a label quote. If the action says a number needs manual verification, say so and do not guess.
@@ -15,12 +16,14 @@ modules:
         - How long can an opened Apidra SoloStar pen stay out of the fridge?
         - 'Which label version is "Enbrel syringe, room temp, 14 days" from?'
         - Is anything on this page out of date against the FDA label?
+        - What is out of date in this space?
         - Check what an AI assistant told me about how long an opened insulin pen lasts
         - Make a storage chart for Enbrel, Lantus and Ozempic in this space
       actions:
         - answer-storage-question
         - check-storage-text
         - page-storage-findings
+        - space-storage-findings
         - prepare-storage-fix
         - write-storage-chart
   rovo:mcp:
@@ -81,6 +84,17 @@ modules:
           type: string
           required: true
           description: The numeric id of the Confluence page.
+    - key: space-storage-findings
+      name: Space storage findings
+      function: rovo-space-findings
+      actionVerb: GET
+      description: Lists, worst first, every storage number on the pages of one Confluence space that does not match the FDA label or needs a person, from Perse's last check of each page the person can open.
+      inputs:
+        spaceKey:
+          title: Space key
+          type: string
+          required: false
+          description: The key of the Confluence space. Leave empty to use the space the person is in.
     - key: prepare-storage-fix
       name: Prepare storage fix
       function: rovo-prepare-fix
@@ -131,6 +145,8 @@ modules:
       handler: index.rovoAnswerQuestion
     - key: rovo-page-findings
       handler: index.rovoPageFindings
+    - key: rovo-space-findings
+      handler: index.rovoSpaceFindings
     - key: rovo-prepare-fix
       handler: index.rovoPrepareFix
     - key: rovo-write-chart

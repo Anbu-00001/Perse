@@ -57,9 +57,12 @@ test('right for the label it cites: the cited month\'s versions all gave the pag
   assert.deepEqual(f.cited.versions.map((v) => v.version), [198], 'in force all of June');
   assert.match(f.message, /^Right for the June 2022 label the page cites \(version 198\)\. Out of date:/);
   assert.equal(headline(f), '14 days was right for the June 2022 label the page cites; the label says 30 days since version 199 (Jul 4, 2022).');
-  // May 2022 began under version 197, which is not saved here: nothing is said.
+  // May 2022 began under version 197 (30 days); 198, an older label published
+  // again on May 6, gave 14 (version 197 added as a fixture 2026-12-04).
   const may = (await check(`${LINE}<p>Enbrel [Prescribing Information]. Immunex; May 2022.</p>`)).f;
-  assert.equal(may.cited, undefined);
+  assert.equal(may.cited.fits, 'some');
+  assert.deepEqual(may.cited.versions.map((v) => [v.version, v.days]), [[197, 30], [198, 14]]);
+  assert.match(may.message, /Version 198 was an older label \(dated 2021-04-03\) published again; version 197 \(Dec 20, 2021\) had already given 30 days\./);
 });
 
 test('a cited period that spans the change gives both numbers; a citation the number never fitted says so', async () => {

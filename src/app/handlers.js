@@ -17,6 +17,9 @@ import { labelName } from './labelname.js';
 import { auditBody, AUDIT_TITLE } from './audit.js';
 import { writeChart, CHART_TITLE, MAX_CHART_PRODUCTS } from './chart.js';
 import { showDays } from '../resolver/durations.js';
+import { storageChanges } from '../history/changes.js';
+import { tidyName } from '../products/catalog.js';
+import { stateOf, STATE, headline, productName } from '../frontend/summary.js';
 
 // A chart from chat reads its labels inside one Rovo action call.
 const ROVO_CHART_MAX = 3;
@@ -56,8 +59,17 @@ export const contentId = (context) => (context?.extension?.content?.id ? String(
 // "Check again" queues one at once.
 export const PROGRESS_QUIET_MS = 15 * 60 * 1000;
 
-export function makeHandlers({ store, enqueue, asUser, asApp, readPage, pageHistory, catalog, labels, now = Date.now, log = () => {} }) {
+export const ANSWER_WITHIN_MS = 15000;
+// Lines in a space answer; the rest are counted and left to the Perse page.
+export const SPACE_ROWS_MAX = 20;
+
+export function makeHandlers({ store, enqueue, asUser, asApp, readPage, pageHistory, catalog, labels, copy = null, now = Date.now, log = () => {} }) {
+  let changesCache = null;
   const iso = () => new Date(now()).toISOString();
+  // A person is waiting and Forge stops the function at 25 seconds: stop
+  // reading older label versions after this, and say so (live run 2026-12-05:
+  // NovoLog's history took 75 s and the "Check any text" spinner never ended).
+  const answerLabels = () => labels({ deadline: now() + ANSWER_WITHIN_MS });
 
   const listVisible = async (batch) => {
     const res = await asUser(`/wiki/api/v2/pages?id=${batch.map(enc).join(',')}&limit=250`);
@@ -179,6 +191,38 @@ export function makeHandlers({ store, enqueue, asUser, asApp, readPage, pageHist
       };
     },
 
+    // Every storage number the FDA labels changed, from Perse's dated copy of
+    // DailyMed, with the pages this person can open that still give the old one.
+    // "Check any text" on the Perse page: the same check as a page, on text a
+    // person pastes; nothing is stored. Up to 4,000 characters.
+    async checkAnyText({ payload }) {
+      const text = String(payload?.text ?? '').trim();
+      if (!text) return { text: 'Paste a line with a medicine name and a number of days.' };
+      try {
+        return { text: await checkText(text, { catalog: await catalog(), labels: answerLabels() }) };
+      } catch (e) {
+        return { error: `The label could not be read just now (${String(e.message).slice(0, 80)}). Try again in a minute.` };
+      }
+    },
+
+    async labelHistory() {
+      if (!changesCache) {
+        const names = new Map(((await catalog())?.entries ?? []).map((e) => [e.setId, tidyName(e.names?.[0] ?? e.setId, e.generics)]));
+        changesCache = storageChanges(copy, (s) => names.get(s) ?? s);
+      }
+      const all = (await store.list('page:')).map((r) => r.value);
+      const canSee = await visible(all.map((p) => p.pageId));
+      const stale = all.filter((p) => canSee.has(String(p.pageId)))
+        .flatMap((p) => (p.findings ?? []).filter((f) => f.verdict === VERDICT.STALE && !f.fixed).map((f) => ({ pageId: p.pageId, title: p.title, f })));
+      return {
+        builtAt: copy?.builtAt ?? null,
+        changes: changesCache.map((c) => ({
+          ...c,
+          pages: stale.filter(({ f }) => f.product?.setId === c.setId && f.days === c.from && f.since?.firstWrong?.version === c.version).map(({ pageId, title }) => ({ pageId, title })),
+        })),
+      };
+    },
+
     // Change one wrong number to the label's number, as the person who
     // clicked, with the label version in the page's version note. Never automatic.
     async fixNumber({ payload = {}, context }) {
@@ -205,7 +249,8 @@ export function makeHandlers({ store, enqueue, asUser, asApp, readPage, pageHist
       } catch (e) {
         return { error: `The label could not be read just now (${String(e.message).slice(0, 80)}). The page was not changed.` };
       }
-      const v = f.label?.version != null ? `FDA label version ${f.label.version}${(f.labelDate ?? f.label.effectiveDate) ? ` (${f.labelDate ?? f.label.effectiveDate})` : ''}` : 'the current FDA label';
+      // Dates are DailyMed publication dates; the label file's own date is named as such.
+      const v = f.label?.version != null ? `FDA label version ${f.label.version}${f.labelDate ? ` (${f.labelDate})` : f.label.effectiveDate ? ` (label dated ${f.label.effectiveDate})` : ''}` : 'the current FDA label';
       const message = `Perse: ${f.product?.name ?? 'storage number'} ${out.from} -> ${out.to}, per ${v} on DailyMed`.slice(0, 250);
       const put = await asUser(`/wiki/api/v2/pages/${enc(pageId)}`, { method: 'PUT', headers: JSON_HEADERS, body: JSON.stringify({ id: pageId, status: 'current', title: p.title, body: { representation: 'storage', value: out.body }, version: { number: (p.version?.number ?? 0) + 1, message } }) });
       log(`fix on page ${pageId}: ${put.status}`);
@@ -383,11 +428,11 @@ export function makeHandlers({ store, enqueue, asUser, asApp, readPage, pageHist
   }
 
   async function rovoCheckText(payload) {
-    return checkText(payload?.text, { catalog: await catalog(), labels: labels() });
+    return checkText(payload?.text, { catalog: await catalog(), labels: answerLabels() });
   }
 
   async function rovoAnswerQuestion(payload) {
-    return answerStorage(payload?.question, { catalog: await catalog(), labels: labels(), at: iso() });
+    return answerStorage(payload?.question, { catalog: await catalog(), labels: answerLabels(), at: iso() });
   }
 
   // A page record for an agent, only for a page the person can open; a string says why not.
@@ -405,7 +450,39 @@ export function makeHandlers({ store, enqueue, asUser, asApp, readPage, pageHist
     if (typeof record === 'string') return record;
     const dismissed = new Set(record.dismissed ?? []);
     const shown = record.findings.filter((f) => !dismissed.has(f.id));
-    return `${record.olderChecker ? `${OLDER_CHECKER}\n\n` : ''}Checked ${new Date(record.checkedAt).toISOString().slice(0, 16)} UTC against FDA labels on DailyMed.\n\n${describe(shown)}`;
+    return `${record.olderChecker ? `${OLDER_CHECKER}\n\n` : ''}Checked ${new Date(record.checkedAt).toISOString().slice(0, 16)} UTC against FDA labels on DailyMed.\n\n${describe(shown, { unread: record.unread })}`;
+  }
+
+  // "What is out of date in this space?" (post-mortem fix 2): every number on the
+  // pages in one space that this person can open and that does not match the
+  // label, worst first, from Perse's last check of each page. Reads only.
+  async function rovoSpaceFindings(payload) {
+    const key = String(payload?.spaceKey ?? payload?.context?.confluence?.spaceKey ?? '').trim();
+    if (!/^[A-Za-z0-9~_-]{1,255}$/.test(key)) return 'Tell me which space to list: its space key (for example MEDINFO).';
+    const sp = await asUser(`/wiki/api/v2/spaces?keys=${enc(key)}&limit=1`);
+    const space = sp.ok ? ((await sp.json()).results ?? [])[0] : null;
+    if (!space) return `I cannot find a space with the key "${key}" that you can open, so I cannot list its pages.`;
+    const inSpace = (await store.list('page:')).map((r) => r.value).filter((p) => String(p.spaceId ?? '') === String(space.id));
+    const open = await visible(inSpace.map((p) => p.pageId));
+    const pages = inSpace.filter((p) => open.has(p.pageId));
+    if (!pages.length) return `Perse has not checked any page in ${key} that you can open yet. Pages are checked when they are created or edited.`;
+    const RANK = { risk: 0, waste: 1, wrong: 2, hand: 3 };
+    const rows = [];
+    for (const p of pages) {
+      const dismissed = new Set(p.dismissed ?? []);
+      for (const f of p.findings ?? []) {
+        const st = stateOf(f);
+        if (dismissed.has(f.id) || f.fixed || !(st in RANK)) continue;
+        rows.push({ st, line: `"${p.title ?? p.pageId}" (page ${p.pageId}): ${productName(f, 'a product not named')}, ${STATE[st].label}. ${headline(f)}` });
+      }
+    }
+    const right = pages.reduce((n, p) => n + (p.findings ?? []).filter((f) => stateOf(f) === 'right').length, 0);
+    const head = `In ${key}, Perse has checked ${pages.length} page${pages.length === 1 ? '' : 's'} you can open: ${right} number${right === 1 ? ' matches' : 's match'} the label`;
+    if (!rows.length) return `${head}, and none is wrong or waiting for a person.`;
+    rows.sort((a, b) => RANK[a.st] - RANK[b.st]);
+    const shown = rows.slice(0, SPACE_ROWS_MAX);
+    const more = rows.length > shown.length ? `\n\n${rows.length - shown.length} more; the Perse page (Apps, Perse) lists them all.` : '';
+    return `${head}; ${rows.length} ${rows.length === 1 ? 'needs' : 'need'} attention, worst first:\n\n${shown.map((r, i) => `${i + 1}. ${r.line}`).join('\n')}${more}\n\nTo fix one, open the page and use the Perse byline, or ask me to prepare the changes for that page.`;
   }
 
   // "Fix this page" from Rovo or an outside agent: prepare the change, never make it.
@@ -465,5 +542,5 @@ export function makeHandlers({ store, enqueue, asUser, asApp, readPage, pageHist
       unknown.length ? `Not known to Perse: ${unknown.join(', ')}.` : '', out.failed.length ? `DailyMed did not answer for: ${out.failed.join(', ')}.` : ''].filter(Boolean).join('\n');
   }
 
-  return { ui, afterCheck, rovoCheckText, rovoAnswerQuestion, rovoPageFindings, rovoPrepareFix, rovoWriteChart, visible, adminOnly, isSiteAdmin };
+  return { ui, afterCheck, rovoCheckText, rovoAnswerQuestion, rovoPageFindings, rovoSpaceFindings, rovoPrepareFix, rovoWriteChart, visible, adminOnly, isSiteAdmin };
 }

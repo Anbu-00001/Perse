@@ -92,7 +92,10 @@ function forStrength(lines, strengths) {
 const strengthNote = (l) => ((l.strengths ?? []).length ? ` ${l.strengths.join(', ')}` : '');
 
 /** Forms named nearest the number: its clause, then its cell, then the whole text. */
-function pageForms(text, at) {
+// `listed`: forms found only by widening past the number's own segment are kept
+// only if this label lists them, so "Enbrel prefilled syringe ... Xgeva: 14 days"
+// in one paragraph does not lend Enbrel's syringe to Xgeva (P10 dry run, 2026-12-05).
+function pageForms(text, at, listed = () => true) {
   const segs = segmentsOf(text);
   const i = Math.max(0, segs.findIndex(([a, b]) => at >= a && at <= b));
   const [s, e] = segs[i];
@@ -108,8 +111,26 @@ function pageForms(text, at) {
   }
   const f = findForms(seg);
   if (f.length) return f;
-  const prev = i > 0 ? findForms(text.slice(...segs[i - 1])) : [];
-  return prev.length ? prev : findForms(text);
+  // Inside the number's own sentence or table row (cells split by "|"), a form
+  // counts as found, even one this label no longer lists (a dropped form).
+  const [rs, re] = sentenceAround(text, at);
+  const prevCell = i > 0 && segs[i - 1][0] >= rs ? findForms(text.slice(...segs[i - 1])) : [];
+  if (prevCell.length) return prevCell;
+  const row = findForms(text.slice(rs, re));
+  if (row.length) return row;
+  // Past it, another sentence may be about another product: keep only forms this label lists.
+  const prev = i > 0 ? findForms(text.slice(...segs[i - 1])).filter(listed) : [];
+  return prev.length ? prev : findForms(text).filter(listed);
+}
+
+// The sentence or table row around `at`: split at line breaks and sentence ends, not at "|" or ";".
+function sentenceAround(text, at) {
+  let start = 0;
+  for (const m of text.matchAll(/\n|\.\s+(?=[A-Z])/g)) {
+    if (m.index >= at) return [start, m.index];
+    start = m.index + m[0].length;
+  }
+  return [start, text.length];
 }
 
 // Mixes and strengths in a product name ("Mix 50/50", "70/30", "U-500"): a page
@@ -129,6 +150,11 @@ function findNumber(text, days) {
 function linesFor(form, cond, label) {
   const fit = label.lines.filter((l) => conditionFits(cond, l.condition));
   const named = form ? fit.filter((l) => l.forms.some((f) => compatible(form, f))) : [];
+  // A page that names a device ("FlexTouch") is about the lines for that device,
+  // not also the label's lines for pens in general (Wegovy: single-dose pens
+  // 28 days, FlexTouch 56; found 2026-12-05 when the answer gave no number).
+  const sameDevice = form?.device ? named.filter((l) => l.forms.some((f) => f.device === form.device)) : [];
+  if (sameDevice.length) return sameDevice;
   if (named.length) return named;
   if (!form) return fit; // page names no form: every line for the condition counts
   return fit.filter((l) => l.forms.length === 0);
@@ -140,6 +166,31 @@ const lineView = (l) => ({ id: l.id, section: l.section, quote: l.quote, values:
  * @param {{text:string, days:number, at?:number}} claim  the page text, the number (in days) and where it sits
  * @param {ReturnType<import('./spl.js').parseSpl>} label
  */
+// "Enbrel 14 days" with no form named: say which forms the number is right for
+// and what the label gives the others, instead of only listing every line (C10,
+// 2026-12-05: Rovo wrote "Enbrel ... up to 14 days"; 14 is the dose tray's and
+// multiple-dose vial's number, 30 the syringe's, SureClick's, vial's and cartridge's).
+// Only when every line names its forms, under one condition, with no strength.
+function formSplit(lines, days) {
+  if (!lines.length || lines.some((l) => !l.forms.length || l.strengths.length)) return null;
+  if (new Set(lines.map((l) => describeCondition(l.condition))).size !== 1) return null;
+  const fits = (l) => l.values.some((v) => sameDays(v, days));
+  const right = lines.filter(fits);
+  const wrong = lines.filter((l) => !fits(l));
+  if (!wrong.length) return null;
+  const forms = (ls) => [...new Set(ls.flatMap((l) => l.forms))].join(', ');
+  const byValue = new Map();
+  for (const l of wrong) {
+    const k = l.values.map(showDays).join(' / ');
+    byValue.set(k, [...new Set([...(byValue.get(k) ?? []), ...l.forms])]);
+  }
+  const gives = [...byValue].map(([v, f]) => `${v} for ${f.join(', ')}`).join('; ');
+  const head = right.length
+    ? `${showDays(days)} is right only for ${forms(right)}; the label gives ${gives}.`
+    : `${showDays(days)} is not what the label gives for any form: ${gives}.`;
+  return `${head} The page does not say which form it means.`;
+}
+
 export function resolveClaim(claim, label) {
   const { text, days } = claim;
   const at = claim.at ?? findNumber(text, days);
@@ -165,7 +216,7 @@ export function resolveClaim(claim, label) {
     };
   }
 
-  const forms = pageForms(text, at);
+  const forms = pageForms(text, at, (f) => label.inventory.some((g) => compatible(f, g)));
   const unknown = forms.filter((f) => !label.inventory.some((g) => compatible(f, g)));
   if (unknown.length) {
     return {
@@ -237,10 +288,13 @@ export function resolveClaim(claim, label) {
         : u.code === 'FORM_UNCLEAR' && u.lines.every((l) => l.forms.length === 0)
           ? `The label gives more than one number here (${describeCondition(cond)}), and the page does not say which one it means: ${options.join('; ')}.`
           : u.code === 'FORM_UNCLEAR'
-          ? `The page does not say which form it means, and the label gives different numbers: ${options.join('; ')}.`
+          ? formSplit(u.lines, days) ?? `The page does not say which form it means, and the label gives different numbers: ${options.join('; ')}.`
           : !strengths.length && new Set(u.lines.map((l) => l.strengths.join(','))).size > 1
             ? `The page does not say which strength it means for ${u.form}, and the label gives different numbers: ${options.join('; ')}.`
-            : `The page does not say enough about the condition for ${u.form}, and the label gives different numbers: ${options.join('; ')}.`;
+            : new Set(u.lines.map((l) => l.forms.join(','))).size > 1
+              // "Mounjaro pen": the label's single-dose pen and KwikPen differ (judge round 6).
+              ? `The page does not say which kind of ${u.form} it means, and the label gives different numbers: ${options.join('; ')}.`
+              : `The page does not say enough about the condition for ${u.form}, and the label gives different numbers: ${options.join('; ')}.`;
     return { ...base, status: STATUS.NEEDS_MANUAL, code: u.code, message, condition: describeCondition(cond), forms: perForm, candidates: u.lines };
   }
 

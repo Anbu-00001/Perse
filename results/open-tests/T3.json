@@ -1,6 +1,6 @@
 {
  "test": "T3: drug makers' own public US pages for health professionals, checked against the live DailyMed label",
- "ran": "2026-12-03",
+ "ran": "2026-12-05",
  "sources": "public pages of two drug makers' US medical-information sites (one site: 103 pages listed for products in Perse's catalog, 102 read, 13 kept because they give a number of days next to a storage word; the other: 1 storage page). The URL list is kept outside the repo: no company is named unless a page is found out of date.",
  "first_run": {
   "pages": 14,
@@ -43,5 +43,15 @@
   "wrong": 0,
   "same_as_after_fix": true,
   "note": "13 of 14 pages' HTML changed since the first fetch (rebuilt pages), not their storage text; compared number by number (url, number, product, verdict)."
+ },
+ "rerun_2026_12_05": {
+  "why": "after the storage-word changes of 2026-12-04 and 2026-12-05 ('opening', 'puncture') and the other judge-round-6 fixes (post-mortem fix 3: rerun T1 to T3)",
+  "pages": 14,
+  "page_html_changed_since_2026_12_03": 13,
+  "numbers": 37,
+  "right": 29,
+  "manual": 8,
+  "wrong": 0,
+  "same_verdicts_as_2026_12_03": true
  }
 }

@@ -1,11 +1,18 @@
 import React, { useEffect, useState } from 'react';
 import ForgeReconciler, { Box, Button, DatePicker, Heading, Inline, Lozenge, SectionMessage, Spinner, Stack, Strong, Text, Textfield, User } from '@forge/react';
-import { invoke } from '@forge/bridge';
-import { summaryLine, stateOf, STATE, splitUnnamed, unnamedLine, progressLine, headline, reasonOf, productChoices, productName } from './summary.js';
+import { invoke, rovo } from '@forge/bridge';
+import { emptyNote, seenNote, orderCards, rightLine, summaryLine, stateOf, STATE, splitUnnamed, unnamedLine, progressLine, headline, reasonOf, productChoices, productName } from './summary.js';
+
+// The Perse agent in Rovo chat, opened from the byline with a question about
+// this page. Shown only where Rovo is turned on (rovo.isEnabled).
+export const AGENT = { type: 'forge', agentKey: 'perse-agent', agentName: 'Perse', prompt: 'Is this page right? Check its storage numbers against the FDA label.' };
+function AskAgent() {
+  return <Button onClick={() => rovo.open(AGENT).catch(() => {})}>Ask the Perse agent in Rovo</Button>;
+}
 
 const STRIP = { right: 'success', changed: 'removed', before: 'default' };
 const LOOK = {
-  current: { label: 'Current', appearance: 'success' },
+  current: { label: 'Right', appearance: 'success' },
   stale: { label: 'Out of date', appearance: 'removed' },
   not_in_label: { label: 'Not in label', appearance: 'removed' },
   right_for_another_line: { label: 'Right for another form', appearance: 'moved' },
@@ -23,6 +30,7 @@ function Finding({ f, send, busy }) {
   const [words, setWords] = useState('');
   const [err, setErr] = useState('');
   const [open, setOpen] = useState(false);
+  const [more, setMore] = useState(false);
   const [changed, setChanged] = useState(null);
   const submit = async (name, payload) => { const r = await send(name, payload); if (r?.error) setErr(r.error); else { if (name === 'fixNumber') setChanged(r); setMode(null); setWords(''); setErr(''); } };
   const fixed = changed ?? f.fixed;
@@ -74,7 +82,8 @@ function Finding({ f, send, busy }) {
             {f.resolved ? <Button appearance="subtle" isDisabled={busy} onClick={() => submit('resolveManual', { findingId: f.id, undo: true })}>Undo check</Button> : null}
             {f.verdict === 'dismissed'
               ? <Button appearance="subtle" isDisabled={busy} onClick={() => submit('dismiss', { findingId: f.id, undo: true })}>Undo</Button>
-              : <Button appearance="subtle" isDisabled={busy} onClick={() => setMode('dismiss')}>Not a drug number</Button>}
+              : more ? <Button appearance="subtle" isDisabled={busy} onClick={() => setMode('dismiss')}>Not a drug number</Button>
+                : <Button appearance="subtle" onClick={() => setMore(true)}>More</Button>}
           </Inline>
         )}
         {err ? <Text>{err}</Text> : null}
@@ -149,8 +158,18 @@ function App() {
   const [busy, setBusy] = useState(false);
   const [posted, setPosted] = useState('');
   const [showUnnamed, setShowUnnamed] = useState(false);
+  const [showRight, setShowRight] = useState(false);
+  const [tools, setTools] = useState(false);
   const load = () => invoke('getPage').then(setData);
   useEffect(() => { load(); }, []);
+  // Whether Rovo is on is known before the popup is drawn, so the button does
+  // not appear late and push the cards down (live run 2026-12-05: a misclick).
+  const [rovoOn, setOn] = useState(null);
+  useEffect(() => {
+    rovo.isEnabled().then((x) => setOn(x === true)).catch(() => setOn(false));
+    const t = setTimeout(() => setOn((v) => v ?? false), 3000);
+    return () => clearTimeout(t);
+  }, []);
   // First view: the check runs in the background; look again every 4 s, for up to three
   // minutes (the first check on a new site reads each label's history: 72 s on 2026-12-01).
   const [tries, setTries] = useState(0);
@@ -159,7 +178,7 @@ function App() {
     const t = setTimeout(() => { setTries((n) => n + 1); load(); }, 4000);
     return () => clearTimeout(t);
   }, [data, tries]);
-  if (!data) return <Spinner label="Loading Perse" />;
+  if (!data || rovoOn === null) return <Spinner label="Loading Perse" />;
   if (data.error) return <SectionMessage appearance="warning"><Text>{data.error}</Text></SectionMessage>;
   const rec = data.record;
   const act = async (fn) => { setBusy(true); try { await fn(); await load(); } finally { setBusy(false); } };
@@ -181,14 +200,24 @@ function App() {
         <>
           {data.rechecking ? <Text>This page was checked by an older version of Perse. It is being checked again; the result appears here when it is done.</Text> : null}
           <Text><Strong>{summaryLine(rec)}</Strong></Text>
+          {rovoOn ? <AskAgent /> : null}
           <Text>Checked {new Date(rec.checkedAt).toLocaleString()} against the FDA labels on DailyMed. Every verdict quotes the label line it relies on.</Text>
-          {rec.findings.length === 0 ? <Text>No storage numbers were found on this page.</Text> : null}
+          {rec.findings.length === 0 ? <Text>{emptyNote(rec.unread)}</Text> : (rec.unread ?? []).length ? <Text>{seenNote(rec.unread)}</Text> : null}
           {(() => {
             const send = async (name, payload) => { let r; await act(async () => { r = await invoke(name, payload); }); return r; };
             const { cards, unnamed } = splitUnnamed(rec.findings);
             return (
               <>
-                {cards.map((f) => <Finding key={f.id} f={f} busy={busy} send={send} />)}
+                {orderCards(cards).problems.map((f) => <Finding key={f.id} f={f} busy={busy} send={send} />)}
+                {orderCards(cards).right.length ? (
+                  <Stack space="space.050">
+                    <Inline space="space.100" alignBlock="center">
+                      <Text>{rightLine(orderCards(cards).right.length)}</Text>
+                      <Button appearance="subtle" onClick={() => setShowRight(!showRight)}>{showRight ? 'Hide them' : 'Show them'}</Button>
+                    </Inline>
+                    {showRight ? orderCards(cards).right.map((f) => <Finding key={f.id} f={f} busy={busy} send={send} />) : null}
+                  </Stack>
+                ) : null}
                 {unnamed.length ? (
                   <Stack space="space.050">
                     <Inline space="space.100" alignBlock="center">
@@ -201,7 +230,7 @@ function App() {
               </>
             );
           })()}
-          {rec.notShown ? <Text>{rec.notShown} more numbers on this page are current and not listed.</Text> : null}
+          {rec.notShown ? <Text>{rec.notShown} more numbers on this page are right and not listed.</Text> : null}
           {(rec.fixes ?? []).length ? (
             <Stack space="space.050">
               <Text><Strong>Numbers changed to the label's</Strong> (each is a page version with the label version in its note):</Text>
@@ -217,12 +246,13 @@ function App() {
       )}
       <Inline space="space.100">
         <Button isDisabled={busy} onClick={() => act(() => invoke('checkNow'))}>Check again</Button>
-        {rec?.findings?.some((f) => FLAGGED.includes(f.verdict)) ? (
+        <Button appearance="subtle" onClick={() => setTools(!tools)}>{tools ? 'Fewer tools' : 'More tools'}</Button>
+        {tools && rec?.findings?.some((f) => FLAGGED.includes(f.verdict)) ? (
           <Button isDisabled={busy || posted} onClick={async () => { setBusy(true); try { const r = await invoke('postComment'); setPosted(r.ok ? 'Comment posted: the page\'s watchers are notified.' : r.error); } finally { setBusy(false); } }}>Tell this page's watchers</Button>
         ) : null}
       </Inline>
       {posted ? <Text>{posted}</Text> : null}
-      <AsOf />
+      {tools ? <AsOf /> : null}
     </Stack>
   );
 }

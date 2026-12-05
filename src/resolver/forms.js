@@ -23,6 +23,10 @@ const DEVICES = [
   [/on-?pro(?:\s+kit)?/, 'onbody', 'Onpro'],
 ].map(([re, kind, device]) => [new RegExp(`\\b(?:${re.source})s?${FN}`, 'gi'), kind, device]);
 
+// Insulin-style pens that always hold several doses: "single-dose pen" is not one
+// of them (Mounjaro's single-dose pen 21 days vs KwikPen 30 days; judge round 6).
+const MULTI_DOSE_DEVICES = new Set(['Max SoloStar', 'SoloStar', 'Junior KwikPen', 'Tempo Pen', 'KwikPen', 'FlexPen', 'FlexTouch']);
+
 const GENERIC = [
   [/dose\s+trays?/, 'tray'],
   [/on-?body\s+injectors?|OBI/, 'onbody'],
@@ -52,7 +56,7 @@ export function findForms(text) {
       const s = m.index, e = s + m[0].length;
       if (!free(s, e)) continue;
       taken.push([s, e]);
-      hits.push({ kind, dose: null, device, text: m[0], start: s, end: e });
+      hits.push({ kind, dose: MULTI_DOSE_DEVICES.has(device) ? 'multiple' : null, device, text: m[0], start: s, end: e });
     }
   }
   for (const [re, kind] of GENERIC) {

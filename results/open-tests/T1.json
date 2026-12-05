@@ -1,6 +1,6 @@
 {
  "test": "T1: each saved FDA label checked against itself",
- "ran": "2026-12-03",
+ "ran": "2026-12-05",
  "inputs": [
   {
    "file": "labels-gz/abrilada-v8.xml.gz",
@@ -53,6 +53,10 @@
   {
    "file": "labels-gz/lantus-v35.xml.gz",
    "sha256": "535d6c9aef778526d5e09e37fa49e921b165241559c33d77a6a169c7ab3b8830"
+  },
+  {
+   "file": "labels-gz/mounjaro-v41.xml.gz",
+   "sha256": "4686bdfb52c2948f5275fba9a73cd62addf635d4b68b4ee00176e5decf95b52f"
   },
   {
    "file": "labels-gz/otulfi-v5.xml.gz",
@@ -156,10 +160,10 @@
   }
  ],
  "counts": {
-  "labels": 38,
-  "numbers": 595,
-  "right": 339,
-  "manual": 247,
+  "labels": 39,
+  "numbers": 612,
+  "right": 350,
+  "manual": 253,
   "beyond": 0,
   "wrong": 9
  },

@@ -22,7 +22,7 @@ test('unnamed numbers are split from the cards; ambiguous and hand-checked ones 
 });
 
 test('the summary line counts them apart from the ones that need manual verification', () => {
-  assert.equal(summaryLine({ counts: { needs_manual_verification: 3, current: 1 }, unknownProducts: 2, findings: [] }), '1 needs manual verification; 2 numbers with no product named; 1 current.');
+  assert.equal(summaryLine({ counts: { needs_manual_verification: 3, current: 1 }, unknownProducts: 2, findings: [] }), '1 needs manual verification; 2 numbers with no product named; 1 right.');
 });
 
 test('the overview lists only named numbers for manual checking and counts the rest', () => {

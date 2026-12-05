@@ -2,7 +2,7 @@
 // and store the result for the byline and the overview.
 
 import { citedLabel, citedSentence } from './cited.js';
-import { findClaims } from '../page/claims.js';
+import { findClaims, unreadLines } from '../page/claims.js';
 import { VERDICT, versionStrip } from '../history/timeline.js';
 
 const excerpt = (text, at, width = 140) => {
@@ -107,7 +107,7 @@ export async function checkPage(page, { catalog, labels, store, now = () => Date
     }
     if (!c.product && c.named) return anyOf(c, base, labels, products);
     if (!c.product) {
-      return { ...base, verdict: VERDICT.NEEDS_MANUAL, code: 'PRODUCT_UNKNOWN', message: 'Perse could not tell which product this number is about.' };
+      return { ...base, verdict: VERDICT.NEEDS_MANUAL, code: 'PRODUCT_UNKNOWN', message: 'Perse could not tell which product this number is about. If the page names a medicine Perse does not know yet, a Confluence administrator can add it from DailyMed (Apps, Perse, Products).' };
     }
     if (!c.product.setId && c.product.candidates) {
       return anyOf(c, base, labels, products);
@@ -198,7 +198,7 @@ export async function checkPage(page, { catalog, labels, store, now = () => Date
   let used = 0;
   for (const f of [...findings].sort((a, b) => rank(a) - rank(b)).slice(0, MAX_STORED)) {
     const full = { ...f, message: f.message?.slice(0, 600), quotes: f.quotes?.slice(0, 2) };
-    const slim = { ...full, quotes: [], otherLine: null, strip: undefined, slim: true, ...(f.since ? { since: { lastRight: { version: f.since.lastRight.version, date: f.since.lastRight.date }, firstWrong: { version: f.since.firstWrong.version, date: f.since.firstWrong.date }, unreadAfter: f.since.unreadAfter } } : {}) };
+    const slim = { ...full, quotes: [], otherLine: null, strip: undefined, slim: true, ...(f.since ? { since: { lastRight: { version: f.since.lastRight.version, date: f.since.lastRight.date }, firstWrong: { version: f.since.firstWrong.version, date: f.since.firstWrong.date, days: f.since.firstWrong.days ?? null }, unreadAfter: f.since.unreadAfter } } : {}) };
     if (used + size(slim) > FINDINGS_BUDGET) break;
     used += size(slim);
     kept.push({ full, slim });
@@ -215,6 +215,9 @@ export async function checkPage(page, { catalog, labels, store, now = () => Date
     checkedAt: new Date(now()).toISOString(),
     checker: CHECKER_VERSION,
     findings: kept,
+    // Lines that name a known product and a duration but no storage words:
+    // said on every page, so a named medicine is never passed over in silence.
+    unread: unreadLines({ title: page.title, body: page.body }, catalog),
     notShown: findings.length - kept.length,
     counts,
     unknownProducts: findings.filter((f) => f.code === 'PRODUCT_UNKNOWN' && !f.resolved).length,
@@ -338,7 +341,7 @@ export function bylineTitle(record) {
   if (wrong) parts.push(`${wrong} ${matchPhrase(wrong, wrongCounts(record))}`);
   if (manual) parts.push(`${manual} ${manual === 1 ? 'needs' : 'need'} manual verification`);
   if (c[VERDICT.BEYOND_LABEL]) parts.push(`${c[VERDICT.BEYOND_LABEL]} beyond the label (stated)`);
-  if (!parts.length && c.checked_right) parts.push(`${total - c.checked_right} current, ${c.checked_right} checked by hand`);
-  if (!parts.length) parts.push(`${total} current`);
+  if (!parts.length && c.checked_right) parts.push(`${total - c.checked_right} right, ${c.checked_right} checked by hand`);
+  if (!parts.length) parts.push(`${total} right`);
   return `Perse: ${parts.join(', ')}`;
 }
