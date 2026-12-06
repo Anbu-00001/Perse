@@ -453,6 +453,7 @@ M = [
  ('TW4-note-no-warm-effect', 'src/app/notify.js', "    if (f.verdict === 'warmer_than_label' || f.temperature) parts.push(", "    if (f.verdict === 'warmer_than_label') parts.push("),
  ('PL1-link-digits-glued', 'src/app/handlers.js', "  const m = s.match(/\\/pages\\/(\\d+)/) ?? s.match(/[?&]pageId=(\\d+)/);", "  const m = null;"),
  ('PL2-any-number-is-id', 'src/app/handlers.js', "  return runs.length === 1 ? runs[0] : '';", "  return runs.join('');"),
+ ('SP1-rovo-page-text-changed', 'src/app/sample.js', "<tr><td><p>Rystiggo unopened vial</p></td><td><p>8 days, up to 30°C (86°F)</p></td></tr>", "<tr><td><p>Rystiggo unopened vial</p></td><td><p>20 days, up to 30°C (86°F)</p></td></tr>"),
  ('SL5-any-length', 'src/page/claims.js', "seg.text.length <= SHORT_LINE && !DOSE_LINE", "true && !DOSE_LINE"),
  ('DV1-device-lines-mixed', 'src/resolver/resolve.js', "if (sameDevice.length) return sameDevice;\n  if (named.length) return named;", "if (named.length) return named;"),
  ('DV2-answer-device-mixed', 'src/app/answer.js', "if (sameDevice.length) return { lines: sameDevice, narrowed: true };", ";"),

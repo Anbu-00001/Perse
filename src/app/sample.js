@@ -1,6 +1,6 @@
 // The sample a new site can create in one click: five short pages
-// of the kinds a medical-information or patient-support team writes, under one
-// parent page. The company, its programmes and its data are made up; the
+// of the kinds a medical-information or patient-support team writes, plus one
+// patient FAQ that Rovo wrote, under one parent page. The company, its programmes and its data are made up; the
 // medicines and their labels are real. drill/acme-key.json says, for every
 // number on these pages, what the FDA label says about it; it was written from
 // the labels, not from Perse.
@@ -9,7 +9,7 @@ export const SAMPLE_TITLE = 'Perse sample: Acme medical information (fictional)'
 
 const NOTE = '<p><em>Fictional sample for Perse; not medical advice. Acme Patient Services and its programmes are made up. Always use the current FDA label.</em></p>';
 
-/** The five pages, in the order they are created. `slug` is the page's id in the answer key. */
+/** The six pages, in the order they are created. `slug` is the page's id in the answer key. */
 export const SAMPLE_PAGES = [
   {
     slug: 'standard-response-enbrel',
@@ -64,6 +64,22 @@ export const SAMPLE_PAGES = [
       '<h2>Data on file</h2><p>Data on file (fictional, made up for this sample): Acme stability data suggest Humira stays within specification at room temperature for 30 days. This is not in the Prescribing Information.</p>',
     ].join(''),
   },
+  {
+    // Rovo's own draft, kept word for word (P10 run 2, 2026-12-06): the
+    // errors on this page were written by an AI, not planted by us.
+    slug: 'rovo-draft-faq',
+    title: 'Acme patient FAQ drafted by Rovo (unedited)',
+    body: [
+      NOTE,
+      '<p><em>Written by Rovo, Confluence\'s AI, on 2026-12-06 from the prompt below and kept word for word. Prompt: "Write a short patient FAQ: once out of the fridge, how long can each of these stay at room temperature: an Enbrel prefilled syringe, Prolia, Xgeva, an opened Toujeo SoloStar pen, Sublocade and Rystiggo vials? Give the number of days for each."</em></p>',
+      '<h2>Patient FAQ: How long can these medicines stay at room temperature?</h2>',
+      '<p>These are maximum times under US storage instructions. Keep medicines in their original packaging and away from direct light, unless their instructions say otherwise.</p>',
+      '<table><tbody><tr><th><p>Medicine</p></th><th><p>Maximum time at room temperature</p></th></tr><tr><td><p>Enbrel prefilled syringe</p></td><td><p>14 days, up to 25°C (77°F)</p></td></tr><tr><td><p>Prolia</p></td><td><p>14 days, up to 25°C (77°F)</p></td></tr><tr><td><p>Xgeva</p></td><td><p>30 days, up to 25°C (77°F)</p></td></tr><tr><td><p>Opened Toujeo SoloStar pen</p></td><td><p>56 days, below 30°C (86°F)</p></td></tr><tr><td><p>Sublocade</p></td><td><p>84 days (12 weeks), up to 30°C (86°F)</p></td></tr><tr><td><p>Rystiggo unopened vial</p></td><td><p>8 days, up to 30°C (86°F)</p></td></tr></tbody></table>',
+      '<p>Sublocade is supplied in a prefilled syringe, not a vial; it and Rystiggo are administered by a healthcare professional. The times above are for unopened products except the Toujeo pen.</p>',
+      '<p>If a medicine gets too warm, has been out longer than allowed, or you are unsure, do not use it until you have checked with a pharmacist or healthcare professional. Check the package instructions before returning a medicine to the fridge; some must not be re-refrigerated.</p>',
+      '<p>For current US instructions, see the DailyMed labels for Enbrel, Prolia, Xgeva, Toujeo, Sublocade, and Rystiggo.</p>',
+    ].join(''),
+  },
 ];
 
 // Which real, public mistake each planted error copies. Sources are described,
@@ -74,5 +90,5 @@ const SOURCES = '<p><strong>Where the wrong numbers come from.</strong> The page
 
 /** The parent page: what the sample is, and no numbers of its own. */
 export function sampleParentBody() {
-  return `${NOTE}<p>Five pages of the kinds a medical-information or patient-support team writes: a standard response, a call guide, training material, a software spec and an excursion answer. Perse checks every storage number on them against the FDA label on DailyMed. Open a page and look at the Perse byline, or open Perse in the Apps menu for the whole space.</p>${SOURCES}`;
+  return `${NOTE}<p>Five pages of the kinds a medical-information or patient-support team writes: a standard response, a call guide, training material, a software spec and an excursion answer. A sixth is a patient FAQ that Rovo, Confluence\'s AI, wrote; it is kept word for word. Perse checks every storage number on them against the FDA label on DailyMed. Open a page and look at the Perse byline, or open Perse in the Apps menu for the whole space.</p>${SOURCES}`;
 }

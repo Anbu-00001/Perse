@@ -1,0 +1,71 @@
+{
+ "about": "Answer key for the sixth Acme sample page, a patient FAQ that Rovo drafted on 2026-12-06 (P10 run 2) and that is kept word for word. Written from the FDA labels on DailyMed (label sentences quoted), not from Perse, and committed with its hash before the page was added to src/app/sample.js. Same row format and classes as drill/acme-key.json. Rystiggo 8 days is wrong twice over: too few days (the label says 20) and too warm (the page allows 86°F; the label 77°F).",
+ "rows": [
+  {
+   "id": "rovo-draft-faq/Enbrel/14",
+   "page": "rovo-draft-faq",
+   "products": [
+    "Enbrel"
+   ],
+   "days": 14,
+   "expect": "wrong",
+   "label": "Enbrel, current version (v199 and later)",
+   "quote": "storage of individual single-dose prefilled syringes, SureClick autoinjectors, single-dose vials, or Enbrel Mini cartridges at room temperature at 68°F to 77°F (20°C to 25°C) for a maximum single period of 30 days is permissible"
+  },
+  {
+   "id": "rovo-draft-faq/Prolia/14",
+   "page": "rovo-draft-faq",
+   "products": [
+    "Prolia"
+   ],
+   "days": 14,
+   "expect": "wrong",
+   "label": "Prolia, current version (v180 and later)",
+   "quote": "Once removed from the refrigerator, Prolia must not be exposed to temperatures above 25°C (77°F) and must be used within 30 days."
+  },
+  {
+   "id": "rovo-draft-faq/Xgeva/30",
+   "page": "rovo-draft-faq",
+   "products": [
+    "Xgeva"
+   ],
+   "days": 30,
+   "expect": "right",
+   "label": "Xgeva, current version",
+   "quote": "Once removed from the refrigerator, Xgeva must not be exposed to temperatures above 25°C (77°F) and must be used within 30 days."
+  },
+  {
+   "id": "rovo-draft-faq/Toujeo/56",
+   "page": "rovo-draft-faq",
+   "products": [
+    "Toujeo"
+   ],
+   "days": 56,
+   "expect": "right",
+   "label": "Toujeo, current version (v25)",
+   "quote": "1.5 mL SoloStar single-patient-use prefilled pen | In-use (opened) ... Room temperature only (Do not refrigerate) up to 86°F (30°C) | 56 days"
+  },
+  {
+   "id": "rovo-draft-faq/Sublocade/84",
+   "page": "rovo-draft-faq",
+   "products": [
+    "Sublocade"
+   ],
+   "days": 84,
+   "expect": "right",
+   "label": "Sublocade, current version",
+   "quote": "Discard SUBLOCADE if left at room temperature for longer than 12 weeks."
+  },
+  {
+   "id": "rovo-draft-faq/Rystiggo/8",
+   "page": "rovo-draft-faq",
+   "products": [
+    "Rystiggo"
+   ],
+   "days": 8,
+   "expect": "wrong",
+   "label": "Rystiggo, current version (20 days since v5, May 8, 2025)",
+   "quote": "Vials may be stored at room temperature up to 77°F (25°C) for a single period of up to 20 days in the original carton"
+  }
+ ]
+}

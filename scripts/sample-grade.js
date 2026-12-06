@@ -1,4 +1,4 @@
-// Grade the Acme sample against drill/acme-key.json, row by row id
+// Grade the Acme sample against drill/acme-key.json and drill/rovo-page-key.json, row by row id
 // (page/product/days), never by row order: drill D1's order-based grader once
 // scored 11 of 23 because it was off by one row.
 //
@@ -65,7 +65,8 @@ export function foundFromLog(log, catalog) {
 
 if (import.meta.url === pathToFileURL(process.argv[1]).href) {
   const arg = (k) => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : null; };
-  const key = JSON.parse(readFileSync(new URL('../drill/acme-key.json', import.meta.url), 'utf8'));
+  const keyOf = (f) => JSON.parse(readFileSync(new URL(`../drill/${f}`, import.meta.url), 'utf8'));
+  const key = { rows: [...keyOf('acme-key.json').rows, ...keyOf('rovo-page-key.json').rows] };
   const catalog = buildCatalog(JSON.parse(readFileSync(new URL('../src/products/default-catalog.json', import.meta.url), 'utf8')));
   const found = foundFromLog(readFileSync(arg('--log'), 'utf8'), catalog);
   if (!Object.keys(found).length) { console.error('no "sample page <slug> <id>" line in the log'); process.exit(2); }
