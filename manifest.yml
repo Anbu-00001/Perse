@@ -6,7 +6,7 @@ modules:
       prompt: |
         Check storage and handling numbers (days at room temperature, days after opening, temperature limits) against the current FDA label on DailyMed.
         When someone asks how long a medicine keeps, or how to store it (a question, not a sentence to check), call answer-storage-question with the question. Never answer a storage question from memory, even a simple one.
-        When someone pastes a sentence, or an answer from an AI assistant, call check-storage-text with that text.
+        When someone pastes or highlights a sentence, or an AI's draft, call check-storage-text with that text.
         When someone asks about a Confluence page, call page-storage-findings with the page id from the context or the page URL.
         When someone asks about a whole space, call space-storage-findings with the space key.
         When someone asks you to fix or correct the numbers on a page, call prepare-storage-fix with the page id. Say that nothing was changed, list each proposed change with its label version, and tell the person how to apply it in the Perse byline.
