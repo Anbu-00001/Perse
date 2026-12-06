@@ -36,7 +36,7 @@ You need a Confluence Cloud site where you can install apps. Perse needs no sett
 6. **Ask Rovo** (Rovo must be on for your site). Click **Ask the Perse agent in Rovo** in the byline, or open the Perse agent in Rovo chat, and ask "Which label version is 'Enbrel syringe, room temp, 14 days' from?", "What is out of date in this space?", or "Make a storage chart for Enbrel, Lantus and Ozempic in this space" (Rovo asks you to confirm before it writes).
 7. **Use it from an outside agent (optional).** A site or organisation admin turns on outside access: in Atlassian Administration, **Apps > Sites**, pick the site, **Connected apps**, **View app details** for Perse, then under **Tools** click **Enable tools**. Connect your agent to `https://mcp.atlassian.com/forge/c751eaef-f63f-4eb8-91d5-5c297643e384` and give it `skills/perse-label-check/SKILL.md`.
 
-Screens from runs of these steps: the verdict, why and "is this page right?" on 2026-12-06, the app spec, whole site, label changes and check any text on 2026-12-05 (production install, with Rovo); the change, page history, the two other Rovo answers and the knowledge base on 2026-12-03. The pages are the fictional sample; the overview counts every sample made on that site.
+Screens from runs of these steps: the verdict, why and "is this page right?" on 2026-12-06, the app spec, whole site, label changes and check any text on 2026-12-05 (production install, with Rovo); the change, page history and the two other Rovo answers on 2026-12-03; the knowledge base, label changes and Rovo's draft retaken on 2026-12-06. The pages are the fictional sample; the overview counts every sample made on that site.
 
 | 3. The verdict | 3. Why | 4. The change |
 |---|---|---|
@@ -48,7 +48,7 @@ Screens from runs of these steps: the verdict, why and "is this page right?" on 
 | **A Jira Service Management knowledge-base article** | **The same article in the help center** | |
 | ![A fictional patient-support article in the knowledge base of a JSM service project: both 14 days are Wrong: waste, changed in Simlandi label version 10 (Jul 2024)](docs/img/jsm-kb.png) | ![The article as customers read it; Perse shows only to the people who write it](docs/img/jsm-portal.png) | [How this was run](results/drill/F1b-jsm-kb.md) |
 | **5. Label changes** | **5. Check any text** | **7. Rovo wrote it, Perse flagged it** |
-| ![Every storage number the labels changed, with the version and date, and the pages here that still give the old number](docs/img/label-changes.png) | ![Check any text: "NovoLog vials can be used for 42 days after opening" is Wrong: patient risk; the label says 28 days](docs/img/check-any-text.png) || ![A patient FAQ written by Confluence's Ask Rovo, published unedited: Enbrel and Prolia 14 days are Wrong: waste, dated to the label versions that changed them; Rystiggo 8 days, the label says 20, and the card says why Perse does not change it](docs/img/rovo-draft.png) |
+| ![Every storage number the labels changed, with the version and date, and the pages here that still give the old number](docs/img/label-changes.png) | ![Check any text: "NovoLog vials can be used for 42 days after opening" is Wrong: patient risk; the label says 28 days](docs/img/check-any-text.png) | ![A patient FAQ written by Confluence's Ask Rovo, published unedited: Enbrel and Prolia 14 days are Wrong: waste, dated to the label versions that changed them; Rystiggo 8 days is Wrong: patient risk, the label says 20 days at up to 77°F](docs/img/rovo-draft.png) |
 
 ## It has already found real ones
 
