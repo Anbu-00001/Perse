@@ -21,8 +21,17 @@ test('empty text asks for a sentence; nothing found says so', async () => {
 
 test('long answers are cut and say how many were left out', () => {
   const f = { raw: '1 day', verdict: VERDICT.CURRENT, product: { name: 'X' } };
-  const out = describe(Array(15).fill(f));
+  const out = describe(Array.from({ length: 15 }, (_, i) => ({ ...f, raw: `${i + 1} days` })));
   assert.match(out, /3 more not listed/);
+});
+
+test('the same number, product and verdict said twice is one finding, with the count', () => {
+  const f = { raw: '10 days', verdict: VERDICT.CURRENT, product: { name: 'Humulin 70/30 KwikPen' }, message: 'Matches the label.' };
+  const out = describe([f, { ...f }, { ...f, raw: '28 days' }]);
+  assert.equal(out.match(/"10 days"/g).length, 1);
+  assert.match(out, /"10 days" for Humulin 70\/30 KwikPen \(written 2 times\): Right/);
+  assert.doesNotMatch(out, /"28 days"[^\n]*written/);
+  assert.equal(describe(Array.from({ length: 20 }, () => ({ ...f }))).includes('more not listed'), false, 'repeats do not count against the limit');
 });
 
 import { commentBody } from '../src/app/comment.js';

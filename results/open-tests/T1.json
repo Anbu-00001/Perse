@@ -1,6 +1,6 @@
 {
  "test": "T1: each saved FDA label checked against itself",
- "ran": "2026-12-05",
+ "ran": "2026-12-06",
  "inputs": [
   {
    "file": "labels-gz/abrilada-v8.xml.gz",

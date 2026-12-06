@@ -39,6 +39,15 @@ export function beyondLabel(c, t) {
   };
 }
 
+// Why the label's number alone would not make a sentence right, in words a
+// reader can act on (the card shows it where the fix button would be).
+const STILL = {
+  warmer_than_label: 'the sentence would still allow a warmer room than the label does',
+  needs_manual_verification: 'Perse still could not tell which label line the sentence means',
+  right_for_another_line: 'the sentence would still give the number for another form or condition',
+};
+export const stillWrong = (days, verdict) => `Change it by hand: with ${days} days in its place, ${STILL[verdict] ?? 'the sentence would still not match the label'}.`;
+
 /**
  * The fix gate: Perse offers "Use the label's N days" only when the sentence,
  * with N in its place, checks as right. "Up to 30°C (86°F) for up to 7 days"
@@ -54,7 +63,7 @@ export async function fixGate(c, t, labels) {
   try {
     const t2 = await labels.verdict(after, c.product.setId);
     if (t2.verdict === VERDICT.CURRENT) return null;
-    return `With ${t.labelDays} days in its place, this sentence would still not match the label (${t2.verdict.replace(/_/g, ' ')}), so Perse does not offer to change it. Change it by hand.`;
+    return stillWrong(t.labelDays, t2.verdict);
   } catch {
     return 'Perse could not check the changed sentence, so it does not offer to change it. Change it by hand.';
   }
@@ -62,7 +71,7 @@ export async function fixGate(c, t, labels) {
 
 // Raise by one whenever the checker's logic changes: a page record made by an
 // older checker is shown with a note and checked again the next time it is read.
-export const CHECKER_VERSION = 2;
+export const CHECKER_VERSION = 5;
 
 export const MAX_STORED = 120;
 // Bytes of findings per stored page record; Forge allows 240 KiB per value, and the rest of the record needs room.

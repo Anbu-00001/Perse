@@ -161,7 +161,7 @@ test('fixNumber re-checks the changed sentence and refuses when it would still b
   const id = idOf({ title: 'Chart', body }, 'Enbrel', 14);
   m.set('page:10', { pageId: '10', findings: [{ id, raw: '14 days', verdict: VERDICT.STALE, direction: 'stricter_than_label', labelDays: 30, product: { name: 'ENBREL', setId: ENBREL } }] });
   const r = await h.ui.fixNumber({ payload: { findingId: id }, context: { extension: { content: { id: '10' } } } });
-  assert.match(r.error, /would still not match the label \(warmer than label\)/);
+  assert.match(r.error, /^Change it by hand: with 30 days in its place, the sentence would still allow a warmer room than the label does\.$/);
   assert.match(gate[0], /up to 30 days/, 'the gate read the changed sentence');
   assert.equal(calls.filter((c) => c.init?.method === 'PUT').length, 0, 'the page is not changed');
 });

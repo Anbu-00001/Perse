@@ -1,6 +1,6 @@
 {
  "test": "T2: ordinary public Confluence pages; every finding is a false alarm",
- "ran": "2026-12-05",
+ "ran": "2026-12-06",
  "inputs": "results/open-tests/T2-inputs.json",
  "counts": {
   "pages": 31,

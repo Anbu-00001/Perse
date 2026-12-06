@@ -33,6 +33,12 @@ const clean = (s) => s.replace(/ /g, ' ').replace(/[®™]/g, '').replace(/\s+/
 // A storage number: a duration in a sentence that talks about storage.
 const SHORT_LINE = 160;
 // A dose or how often to take it: not a storage line, whatever the heading says.
+// A bare answer under a question heading: "Up to 14 days." under "How long can
+// Prolia stay out of the fridge?" (2026-12-06: a Q&A page gave no claim).
+// Only a question heading gives a bare answer its context: under "Ozempic pen" a bare
+// "56 days" does not say whether it is before or after first use (T3, 2026-12-06).
+const ASKS = /\?\s*$/;
+const BARE_ANSWER = /^\s*(?:(?:for\s+)?up to|about|around|no (?:more|longer) than|at most|a maximum of)?\s*\d+(?:\.\d+)?\s*(?:days?|weeks?|months?|hours?)\b/i;
 const DOSE_LINE = /\b\d+(?:\.\d+)?\s*(?:mg|mcg|micrograms?|milligrams?|units?|IU)\b|\b(?:weekly|daily|monthly|every|once|twice|times a)\b|\b(?:doses?|dosing|injections? per)\b/i;
 const STORAGE = /\bstor(?:e|ed|age|ing)\b|refrigerat|fridge|room temp|\bRT\b|discard|throw away|expir|use within|used within|in[- ]?use|unopened|opened|opening|open\b(?![- ]label)|first use|\bpunctur(?:e|ed|ing)\b|stable(?! (?:doses?|dosing|disease|regimen))|temperature|°|\bkeep\b(?! (?:all|your|track|taking|using|appointments))|\bkept\b|beyond[- ]use|BUD\b|\bambient\b|\bCRT\b|excursion/i;
 
@@ -196,7 +202,8 @@ export function findClaims(page, catalog) {
     // 14 days." under "How long can my medicine stay out of the fridge?" (P10
     // dry run, 2026-12-05: a list like Rovo's drafts lost two of six numbers).
     const shortUnderStorage = () => seg.text.length <= SHORT_LINE && !DOSE_LINE.test(seg.text)
-      && (seg.heading ? STORAGE.test(seg.heading) : titleSaysStorage) && findProducts(catalog, seg.text).length > 0;
+      && (seg.heading ? STORAGE.test(seg.heading) : titleSaysStorage)
+      && (findProducts(catalog, seg.text).length > 0 || (seg.heading && ASKS.test(seg.heading) && BARE_ANSWER.test(seg.text) && findProducts(catalog, seg.heading).length > 0));
     if (seg.kind === 'row' ? !(STORAGE.test(seg.text) || STORAGE.test(seg.heading ?? '') || titleSaysStorage) : !(STORAGE.test(seg.text) || shortUnderStorage())) return;
     const products = findProducts(catalog, seg.text);
     const headingProducts = findProducts(catalog, seg.heading);

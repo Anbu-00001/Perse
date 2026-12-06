@@ -10,36 +10,43 @@ const WARM_EFFECT = 'The medicine may be kept warmer than the label allows.';
 const EFFECT = { stricter_than_label: 'Good medicine is thrown away early.', looser_than_label: 'The medicine may be kept past its limit.' };
 const esc = (s) => String(s).replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]);
 
-/** One paragraph per finding. */
-// A number right only for another condition is not "right for another form".
-export const verdictKey = (f) => (f.verdict === 'right_for_another_line' && f.otherKind === 'condition' ? 'right_for_another_condition' : f.verdict);
-
 export function describe(findings, { limit = 12, unread = [] } = {}) {
   if (!findings.length) return unread.length ? emptyNote(unread, 'it') : 'No storage or handling numbers with a known product were found.';
   const seen = seenNote(unread);
-  const out = findings.slice(0, limit).map((f) => {
-    // A generic name on several labels: older versions may give the number, so
-    // "no version gives it" would be untrue; say what was checked.
-    // The state names every screen uses (Right, Wrong: waste, Needs Manual Verification ...), then why.
-    const head = stateWords(f);
-    const parts = [`"${f.raw}" for ${productName(f, 'an unidentified product')}: ${head}.`];
-    if (f.message) parts.push(f.message);
-    // The label message often states the effect already; say it once.
-    const said = /thrown away|after it should be/.test(f.message ?? '');
-    if (f.verdict === 'warmer_than_label') parts.push(WARM_EFFECT);
-    else if (f.direction && EFFECT[f.direction] && !said) parts.push(EFFECT[f.direction]);
-    if (f.since) parts.push(`Last right in label version ${f.since.lastRight.version} (${f.since.lastRight.date}); changed in version ${f.since.firstWrong.version} (${f.since.firstWrong.date}).`);
-    // The two label sentences, word for word, so the agent can quote them instead of paraphrasing.
-    if (f.since?.lastRight?.quote) parts.push(`Version ${f.since.lastRight.version} said: "${f.since.lastRight.quote}"`);
-    if (f.since?.firstWrong?.quote) parts.push(`Version ${f.since.firstWrong.version} changed it to: "${f.since.firstWrong.quote}"`);
-    if (f.since?.unreadAfter) parts.push(`${f.since.unreadAfter} later label versions were not read; it was wrong in every later version that was.`);
-    else if (f.quotes?.[0]) parts.push(`Label: "${f.quotes[0]}"`);
-    if (f.written?.message) parts.push(f.written.message);
-    return parts.join(' ');
-  });
-  if (findings.length > limit) out.push(`${findings.length - limit} more not listed.`);
+  // The same number for the same product with the same verdict, said twice on
+  // a page ("up to 10 days ... discard after 10 days"), is one finding to read.
+  const groups = new Map();
+  for (const f of findings) {
+    const key = paragraph(f, 1);
+    groups.set(key, [groups.get(key)?.[0] ?? f, (groups.get(key)?.[1] ?? 0) + 1]);
+  }
+  const unique = [...groups.values()];
+  const out = unique.slice(0, limit).map(([f, n]) => paragraph(f, n));
+  if (unique.length > limit) out.push(`${unique.length - limit} more not listed.`);
   if (seen) out.push(seen);
   return out.join('\n\n');
+}
+
+/** One finding as a paragraph; n > 1 says how often the page repeats it. */
+function paragraph(f, n) {
+  // A generic name on several labels: older versions may give the number, so
+  // "no version gives it" would be untrue; say what was checked.
+  // The state names every screen uses (Right, Wrong: waste, Needs Manual Verification ...), then why.
+  const head = stateWords(f);
+  const parts = [`"${f.raw}" for ${productName(f, 'an unidentified product')}${n > 1 ? ` (written ${n} times)` : ''}: ${head}.`];
+  if (f.message) parts.push(f.message);
+  // The label message often states the effect already; say it once.
+  const said = /thrown away|after it should be/.test(f.message ?? '');
+  if (f.verdict === 'warmer_than_label') parts.push(WARM_EFFECT);
+  else if (f.direction && EFFECT[f.direction] && !said) parts.push(EFFECT[f.direction]);
+  if (f.since) parts.push(`Last right in label version ${f.since.lastRight.version} (${f.since.lastRight.date}); changed in version ${f.since.firstWrong.version} (${f.since.firstWrong.date}).`);
+  // The two label sentences, word for word, so the agent can quote them instead of paraphrasing.
+  if (f.since?.lastRight?.quote) parts.push(`Version ${f.since.lastRight.version} said: "${f.since.lastRight.quote}"`);
+  if (f.since?.firstWrong?.quote) parts.push(`Version ${f.since.firstWrong.version} changed it to: "${f.since.firstWrong.quote}"`);
+  if (f.since?.unreadAfter) parts.push(`${f.since.unreadAfter} later label versions were not read; it was wrong in every later version that was.`);
+  else if (f.quotes?.[0]) parts.push(`Label: "${f.quotes[0]}"`);
+  if (f.written?.message) parts.push(f.written.message);
+  return parts.join(' ');
 }
 
 /** Check a sentence someone pasted (or an AI wrote). Nothing is stored. */

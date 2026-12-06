@@ -89,6 +89,10 @@ test('the sample goes to the chosen space only: a parent page and five pages und
   assert.equal(posts[0].parentId, undefined);
   assert.ok(posts.slice(1).every((p) => p.parentId === '77'), 'the five pages sit under the parent');
   assert.equal(new Set(posts.map((p) => p.title)).size, 6, 'titles are unique in the space');
+  // A second sample in the same space must not clash: every page carries the parent's stamp.
+  const stamp = posts[0].title.match(/ \(\d{4}-\d{2}-\d{2} \d{2}:\d{2}\)$/)?.[0];
+  assert.ok(stamp, 'the parent title ends with its stamp');
+  assert.ok(posts.slice(1).every((p) => p.title.endsWith(stamp)), 'each child title ends with the same stamp');
   assert.deepEqual(queued.map((q) => q.pageId), ['78', '79', '80', '81', '82']);
   assert.ok(queued.every((q) => q.kind === 'check-page' && q.reason === 'sample page'));
   // Opening a new page does not queue its check a second time.
@@ -126,19 +130,22 @@ test('Rovo prepare fix: proposes the label number with its version, changes noth
   assert.equal(queued.at(-1).pageId, '10');
   m.set('page:10', { ...record([
     { id: 'a', verdict: VERDICT.STALE, direction: 'stricter_than_label', raw: '14 days', labelDays: 30, product: { name: 'Enbrel' }, label: { version: 219 }, labelDate: '2026-11-25', quotes: ['up to 30 days'], excerpt: 'Enbrel syringe, room temp, 14 days' },
-    { id: 'b', verdict: VERDICT.STALE, direction: 'looser_than_label', raw: '42 days', labelDays: 28, product: { name: 'Lantus' }, fixBlocked: 'With 28 days in its place, this sentence would still not match the label (warmer than label), so Perse does not offer to change it. Change it by hand.' },
+    { id: 'b', verdict: VERDICT.STALE, direction: 'looser_than_label', raw: '42 days', labelDays: 28, product: { name: 'Lantus' }, fixBlocked: 'Change it by hand: with 28 days in its place, the sentence would still allow a warmer room than the label does.' },
     { id: 'c', verdict: VERDICT.STALE, direction: 'stricter_than_label', raw: '7 days', labelDays: 14, product: { name: 'Gone' } },
     { id: 'd', verdict: VERDICT.STALE, direction: 'stricter_than_label', raw: '10 days', labelDays: 28, product: { name: 'Done' }, fixed: { from: '10 days', to: '28 days' } },
     { id: 'e', verdict: VERDICT.CURRENT, raw: '28 days', labelDays: 28, product: { name: 'Ozempic' } },
     { id: 'f', verdict: VERDICT.STALE, raw: '20 days', labelDays: 28, product: { name: 'NoDirection' } },
+    // Too warm, or for a person to check: Perse has no number to put in, even with a direction.
+    { id: 'g', verdict: VERDICT.WARMER_THAN_LABEL, direction: 'looser_than_label', raw: '28 days', labelDays: 28, product: { name: 'TooWarm' } },
+    { id: 'h', verdict: VERDICT.NEEDS_MANUAL, direction: 'stricter_than_label', raw: '14 days', labelDays: 30, product: { name: 'ForAPerson' } },
   ]), dismissed: ['c'] });
   const before = calls.length;
   const out = await h.rovoPrepareFix({ pageId: 'page 10' });
   assert.match(out, /Nothing was changed/);
   assert.match(out, /1\. "14 days" for Enbrel -> 30 days, per label version 219 \(2026-11-25\)\. Label: "up to 30 days" In: "Enbrel syringe, room temp, 14 days"/);
-  assert.match(out, /2\. "42 days" for Lantus: change it by hand\. With 28 days/);
+  assert.match(out, /2\. "42 days" for Lantus: change it by hand: with 28 days in its place, the sentence would still allow a warmer room/);
   assert.match(out, /press "Use the label's \.\.\. days" on that row, then "Change it"/);
-  for (const gone of ['Gone', 'Done', 'Ozempic', 'NoDirection']) assert.doesNotMatch(out, new RegExp(gone), `${gone} is not proposed`);
+  for (const gone of ['Gone', 'Done', 'Ozempic', 'NoDirection', 'TooWarm', 'ForAPerson']) assert.doesNotMatch(out, new RegExp(gone), `${gone} is not proposed`);
   assert.ok(calls.slice(before).every((c) => !c.init?.method || c.init.method === 'GET'), 'no write to Confluence');
   assert.equal(m.get('page:10').fixes, undefined);
   // Only blocked numbers: no byline instructions that would lead nowhere.

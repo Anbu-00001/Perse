@@ -2,7 +2,7 @@
 // tested with fakes. `asUser(path, init)` calls Confluence as the person
 // using the app; every value put into a path is encoded here.
 
-import { bylineTitle, CHECKER_VERSION } from './check.js';
+import { bylineTitle, CHECKER_VERSION, stillWrong } from './check.js';
 import { checkText, describe } from './rovo.js';
 import { answerStorage } from './answer.js';
 import { checkAsOf } from './asof.js';
@@ -245,7 +245,7 @@ export function makeHandlers({ store, enqueue, asUser, asApp, readPage, pageHist
       if (!changed?.product?.setId || changed.product.setId !== f.product?.setId) return { error: 'Perse cannot place this number safely. Change it by hand.' };
       try {
         const t2 = await labels().verdict(changed, changed.product.setId);
-        if (t2.verdict !== VERDICT.CURRENT) return { error: `With ${f.labelDays} days in its place, this sentence would still not match the label (${t2.verdict.replace(/_/g, ' ')}). Change it by hand.` };
+        if (t2.verdict !== VERDICT.CURRENT) return { error: stillWrong(f.labelDays, t2.verdict) };
       } catch (e) {
         return { error: `The label could not be read just now (${String(e.message).slice(0, 80)}). The page was not changed.` };
       }
@@ -497,7 +497,8 @@ export function makeHandlers({ store, enqueue, asUser, asApp, readPage, pageHist
     const version = (f) => (f.label?.version != null ? `label version ${f.label.version}${f.labelDate ? ` (${f.labelDate})` : ''}` : 'the current label');
     const lines = wrong.map((f, i) => {
       const where = f.excerpt ? ` In: "${f.excerpt}"` : '';
-      if (f.fixBlocked || !Number.isInteger(f.labelDays)) return `${i + 1}. "${f.raw}" for ${name(f)}: change it by hand. ${f.fixBlocked ?? 'The label gives no single number of days to put here.'}${where}`;
+      if (f.fixBlocked) return `${i + 1}. "${f.raw}" for ${name(f)}: ${f.fixBlocked.replace(/^C/, 'c')}${where}`;
+      if (!Number.isInteger(f.labelDays)) return `${i + 1}. "${f.raw}" for ${name(f)}: change it by hand. The label gives no single number of days to put here.${where}`;
       return `${i + 1}. "${f.raw}" for ${name(f)} -> ${showDays(f.labelDays)}, per ${version(f)}.${f.quotes?.[0] ? ` Label: "${f.quotes[0]}"` : ''}${where}`;
     });
     const ready = wrong.filter((f) => !f.fixBlocked && Number.isInteger(f.labelDays)).length;

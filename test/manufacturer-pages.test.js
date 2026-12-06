@@ -25,6 +25,10 @@ test('18 days in the pump is still wrong: the label allows 4', () => {
   // "begin in-use" without an unopened clause before it keeps its in-use reading.
   const r2 = check('Fiasp PumpCart: begin in-use storage in the pump, at up to 98.6°F, for a maximum of 18 days.', 18);
   assert.notEqual(r2.status, STATUS.CURRENT, r2.message);
+  // At room temperature too: opened, the PumpCart keeps 4 days, so 18 is wrong.
+  // Without the unopened clause the 18 days must not be read as the unopened line.
+  const r3 = check('Fiasp PumpCart: once opened, begin in-use storage at room temperature for a maximum of 18 days.', 18);
+  assert.notEqual(r3.status, STATUS.CURRENT, r3.message);
 });
 
 test('a product named after the number in the same sentence is the product; one in the next sentence is not', async () => {

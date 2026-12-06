@@ -27,7 +27,7 @@ test('no fix is offered when the changed sentence would be warmer than the label
   // Without "data on file" (that is the beyond-the-label state, test/beyond.test.js).
   const [f] = await check('Enbrel prefilled syringes exposed to temperatures up to 30°C (86°F) are fine for up to 7 days.');
   assert.equal(f.labelDays, 30, 'the label number Perse would have offered');
-  assert.match(f.fixBlocked ?? '', /would still not match the label \(warmer than label\)/);
+  assert.match(f.fixBlocked ?? '', /^Change it by hand: with 30 days in its place, the sentence would still allow a warmer room than the label does\.$/);
 });
 
 test('the ordinary fix is still offered: 14 days at up to 77°F becomes 30', async () => {

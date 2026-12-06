@@ -87,6 +87,7 @@ function Finding({ f, send, busy }) {
           </Inline>
         )}
         {err ? <Text>{err}</Text> : null}
+        {f.fixBlocked && !mode ? <Text>{f.fixBlocked}</Text> : null}
         {open ? (
           <Stack space="space.050">
             <Text><Strong>Why:</Strong> {reasonOf(f)} ({look.label}).</Text>
@@ -94,7 +95,6 @@ function Finding({ f, send, busy }) {
             <Text>{f.message}</Text>
             {f.dismissedBy ? <Inline space="space.050" alignBlock="center"><Text>Marked by</Text><User accountId={f.dismissedBy} /></Inline> : null}
             {f.direction ? <Text><Strong>{f.verdict === 'warmer_than_label' ? 'Warmer than the label: medicine may be kept too warm.' : EFFECT[f.direction]}</Strong></Text> : null}
-            {f.fixBlocked ? <Text>{f.fixBlocked}</Text> : null}
             {f.strip ? (
               <Inline space="space.050" alignBlock="center" shouldWrap>
                 <Text>Label versions read:</Text>
