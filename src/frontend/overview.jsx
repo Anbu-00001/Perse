@@ -241,7 +241,6 @@ function App() {
       {note ? <SectionMessage appearance="information"><Text>{note}</Text></SectionMessage> : null}
       {/* A new site has nothing checked yet: the sample is the first thing to try. */}
       {data.numbers === 0 ? <Sample /> : null}
-      <CheckText />
       <Tabs id="perse-overview">
         <TabList>
           <Tab>{`Needs a person (${data.open.length + data.manual.length})`}</Tab>
@@ -279,6 +278,7 @@ function App() {
         </TabPanel>
         <TabPanel>
           <Stack space="space.200">
+            <CheckText />
             {data.numbers === 0 ? null : <Sample />}
             <Chart />
             <Audit />

@@ -55,6 +55,7 @@ For each wrong number Perse also says:
 
 Tools that already work on label versions start from the label. Perse starts from someone else's sentence.
 - Label comparison tools compare one label with another. Navigator for Drug Labels (LexisNexis) lets a user "select 2 labels to compare" and sends email alerts on label updates ([product page](https://www.lexisnexis.com/en-us/products/singlesource-drug-products/navigator.page), read 2026-12-05). LabelComp, a research tool, "is designed to compare two Labeling PDFs" and highlight changed adverse events ([README](https://github.com/seldas/LabelComp)).
+- The nearest concept is AI claim review for drug makers' promotional and medical content. Veeva Falcon MLR, for "marketing teams, MLR groups, and agencies", will "automatically cross-check complex data, charts, and claims against approved source references and labels" ([product page](https://www.veeva.com/products/veeva-falcon-mlr/), read 2026-12-06). Its page says nothing about storage numbers, which label version changed a number, or watching for label changes, and nothing about Confluence, Jira or help centres.
 - DailyMed MCP servers give an AI agent the label text and its version list (for example [this one](https://github.com/RowanErasmus/dailymed-mcp-server), MIT).
 - Perse reads a sentence in a Confluence page, or one an AI wrote, finds the label lines for the same form and condition, and says whether the sentence still agrees, which label version stopped agreeing with it, and whether the difference wastes medicine or risks patients. It then changes the page, as the person, when they confirm. We did not find a tool that does this for text someone else wrote.
 
@@ -88,6 +89,8 @@ Across both sets, 17 numbers in US charts are wrong for the current US label (la
 Most errors are stricter than the label, so good medicine is thrown away. Two are looser, which puts patients at risk.
 
 ## Checks
+
+- Dependencies: `npm audit` lists 13 advisories (5 moderate, 8 high), all through Atlassian's own Forge UI packages (`@forge/react`, `@forge/bridge` and the Atlaskit editor parts under them: `prosemirror-view` paste handling, `linkify-it`, `uuid`). Perse calls none of those editor or link-parsing paths itself. The newest `@forge/react` (12.6.0) still leaves 10, so we stay on 11.x until Forge ships fixed versions (checked 2026-12-06).
 
 - `npm test` runs 382 unit tests. The parser and label-history tests read 47 real FDA label files in `test/fixtures/labels/` and `test/fixtures/labels-gz/`; the app tests use fakes for Confluence and storage.
 - `test/index.test.js` runs the Forge entry points themselves (page event, queue worker, owner comment, byline, Rovo action, administrator-only controls, a DailyMed outage and its retries) with fake Confluence, storage and queue, and a fake DailyMed serving real label files.
