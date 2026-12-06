@@ -1,11 +1,11 @@
-# Label files used by test/crowd-probes.test.js and test/acme-sample.test.js
+# Label files used by test/real-label-probes.test.js and test/acme-sample.test.js
 
 Each file is an FDA label (SPL XML) from DailyMed, gzipped to keep the repo small.
 Source: National Library of Medicine, DailyMed (https://dailymed.nlm.nih.gov). The labels
 are submitted to the FDA by the companies that make the medicines.
 
 Current versions were read from `services/v2/spls/{set id}.xml` between 2026-11-25 and
-2026-12-04 (Mounjaro, judge round 6); the two older Prolia versions (177, 180) and Enbrel version 197 (2026-12-04) from DailyMed's archive
+2026-12-04 (Mounjaro, review); the two older Prolia versions (177, 180) and Enbrel version 197 (2026-12-04) from DailyMed's archive
 (`getFile.cfm?type=zip&setid=...&version=...`). The SHA-256 is of the unzipped XML.
 
 | File | Set id | Version | SHA-256 |

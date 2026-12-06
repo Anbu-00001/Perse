@@ -90,7 +90,7 @@ test('the audit page holds only pages the person can open, and later audits add 
   assert.equal(calls.filter((c) => c.path.startsWith('/wiki/api/v2/pages?private')).length, 1, 'no second page, and the first is private');
 });
 
-// Blind judge 5: one key per space let a second person's private audit page replace the first's.
+// Review: one key per space let a second person's private audit page replace the first's.
 test('each person keeps their own audit page in a space', async () => {
   const { h, m, calls } = setup(['10']);
   m.set('page:10', { ...enbrel, spaceId: '42' });
@@ -117,7 +117,7 @@ test('the space id is reduced to its digits', async () => {
   assert.equal(JSON.parse(calls.find((c) => c.path === '/wiki/api/v2/pages?private=true').init.body).spaceId, '42');
 });
 
-// Blind judge 5, bug 8: the audit page dates a label version by the day
+// Review, bug 8: the audit page dates a label version by the day
 // DailyMed published it (the byline's date), not the label file's own date.
 test('the audit dates each label version as the byline does', () => {
   const f = { ...enbrel.findings[0], labelDate: '2026-11-25' };

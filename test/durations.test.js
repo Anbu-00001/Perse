@@ -26,7 +26,7 @@ test('words that only look like numbers are not read', () => {
   assert.deepEqual(days('none days'), []);
 });
 
-// Blind judge 3 (2026-11-27): "14 d", "up to a month" and "PFS" were missed.
+// Review (2026-11-27): "14 d", "up to a month" and "PFS" were missed.
 test('chart shorthand "14 d", "up to a month", and "PFS" are read', async () => {
   const { findDurations } = await import('../src/resolver/durations.js');
   const { findForms } = await import('../src/resolver/forms.js');

@@ -107,7 +107,7 @@ test('the published date is shown when DailyMed gives one', () => {
   assert.equal(t.since.firstWrong.date, '2022-07-04');
 });
 
-// Found by blind judge 2 (2026-11-26): Toujeo went 28 -> 42 -> 56 days, and the
+// Found in review (2026-11-26): Toujeo went 28 -> 42 -> 56 days, and the
 // message said "changed to 56 days by version 6" above a version-6 quote of 42.
 test('the first changed version is described with its own number, and today\'s is added', () => {
   const v199 = readFileSync(new URL('./fixtures/labels/etanercept-v199.xml', import.meta.url), 'utf8');

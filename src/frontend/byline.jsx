@@ -36,7 +36,7 @@ function Finding({ f, send, busy }) {
   const fixed = changed ?? f.fixed;
   const look = LOOK[(f.verdict === 'right_for_another_line' && f.otherKind === 'condition' ? 'right_for_another_condition' : f.verdict)] ?? { label: f.verdict, appearance: 'default' };
   const choices = fixed || f.resolved ? [] : productChoices(f);
-  // One line first (blind judge round 1, F4a): the state, the number and what the
+  // One line first (review, F4a): the state, the number and what the
   // label says. The evidence is one click away, under "Why".
   return (
     <Box padding="space.100" xcss={{ borderColor: 'color.border', borderWidth: 'border.width', borderStyle: 'solid', borderRadius: 'border.radius' }}>

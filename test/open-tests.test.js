@@ -1,4 +1,4 @@
-// Open tests (blind judge round 1, T): T1 checks every saved FDA label against
+// Open tests (review, T): T1 checks every saved FDA label against
 // itself. A label agrees with itself, so a "wrong" verdict is Perse's miss.
 // The misses left are listed here by name, so a new one fails the suite.
 import { test } from 'node:test';

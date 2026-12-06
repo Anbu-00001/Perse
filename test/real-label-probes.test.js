@@ -1,4 +1,4 @@
-// The crowd check's probe lines (blind-judge round 1, 2026-12-01), run end to
+// Probe lines from a review (2026-12-01), run end to
 // end against real FDA label files: page text in, verdict out, through the
 // same label service the app uses. DailyMed is faked; it serves only the
 // label versions saved in test/fixtures (see labels-gz/SOURCES.md).
@@ -106,7 +106,7 @@ test('"contact medical information for stability data on file" has no number to 
   assert.deepEqual(await probe('Contact medical information for stability data on file.'), []);
 });
 
-// Blind judge round 1 (P2): the first check on a new site read each product's
+// Review (P2): the first check on a new site read each product's
 // label history one after another. Different products are now read at once,
 // at most LABEL_READERS at a time; two asks for one file share one fetch.
 test('a page with five products reads their labels at the same time, at most four at once', async () => {

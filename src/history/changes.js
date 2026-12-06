@@ -1,5 +1,5 @@
 // Every storage number the FDA label changed, for the products in Perse's
-// dated copy of DailyMed (crowd and critical-thinking judges, round 6).
+// dated copy of DailyMed (review, 2026-12-04).
 //
 // For each product, walk its versions oldest first. When a version's storage
 // lines differ from the one before, compare the two line by line: a form and

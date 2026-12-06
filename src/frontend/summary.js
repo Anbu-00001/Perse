@@ -9,7 +9,7 @@ export const isUnnamed = (f) => f.code === 'PRODUCT_UNKNOWN' && f.verdict === 'n
 export function splitUnnamed(findings = []) {
   return { cards: findings.filter((f) => !isUnnamed(f)), unnamed: findings.filter(isUnnamed) };
 }
-// Problems first (critical-thinking judge P4): wrong numbers, then those a
+// Problems first (review P4): wrong numbers, then those a
 // person must check, then the rest; right numbers are folded under one line.
 const RANK = { risk: 0, waste: 1, wrong: 2, hand: 3, beyond: 4, dismissed: 5, right: 6 };
 export function orderCards(cards = []) {
@@ -19,7 +19,7 @@ export function orderCards(cards = []) {
 export const rightLine = (n) => `${plural(n, 'number')} ${n === 1 ? 'matches' : 'match'} the label.`;
 export const unnamedLine = (n) => `${plural(n, 'number')} ${n === 1 ? 'names' : 'name'} no product Perse knows. To check one, name the medicine next to it.`;
 
-// Blind judge 5, bug 3: the page title, the byline and the overview said the
+// Review, bug 3: the page title, the byline and the overview said the
 // same counts in three ways. All three now use these two functions.
 /** How many numbers on a record are wrong, and how many of them are patient risk or waste. */
 export function wrongCounts(record) {
@@ -83,7 +83,7 @@ export function progressLine(p) {
 }
 
 // One vocabulary for the byline, the overview, the audit page, owner comments
-// and Rovo (blind judge round 1, F4b): the state first (STATE), then why (REASON).
+// and Rovo (review, F4b): the state first (STATE), then why (REASON).
 export const REASON = {
   current: 'matches the label',
   stale: 'out of date: an older label version gave it',
@@ -111,7 +111,7 @@ const firstSentence = (s) => {
 };
 
 // When the label changed more than once (Toujeo 28 -> 42 -> 56 days), the version that first
-// disagreed did not give today's number: say both (judge round 6, bug 1).
+// disagreed did not give today's number: say both (review, bug 1).
 const twice = (f) => { const d = f.since?.firstWrong?.days; return d != null && f.labelDays != null && d !== f.labelDays ? d : null; };
 const sinceWords = (f) => {
   const w = f.since?.firstWrong; if (!w) return '';
@@ -119,7 +119,7 @@ const sinceWords = (f) => {
   return d != null ? ` today; version ${w.version} (${w.date}) first changed it, to ${days(d)}` : ` since version ${w.version} (${w.date})`;
 };
 
-/** What to say when a page has no storage numbers: name a line Perse skipped, if any (post-mortem round 6). */
+/** What to say when a page has no storage numbers: name a line Perse skipped, if any (review). */
 // The same, when the page has other numbers: one line under the cards.
 export function seenNote(unread) {
   const u = unread ?? [];

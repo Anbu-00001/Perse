@@ -1,4 +1,4 @@
-// Blind judge round 1 (P2): Perse's dated copy of DailyMed. Old label versions
+// Review (P2): Perse's dated copy of DailyMed. Old label versions
 // come from the copy (DailyMed never changes an archived version); the current
 // label is read live, and the copy stands in only when DailyMed cannot be read.
 import { test } from 'node:test';

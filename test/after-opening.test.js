@@ -1,6 +1,6 @@
-// Post-mortem judge round 6 (2026-12-04): sentences that said "after opening"
+// Review (2026-12-04): sentences that said "after opening"
 // got no finding at all, though each gives more days than the label (patient
-// risk). Run end to end against real FDA label files, as in crowd-probes.
+// risk). Run end to end against real FDA label files, as in real-label-probes.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { labelService } from '../src/app/labels.js';
@@ -301,7 +301,7 @@ test('held-out set: "after first puncture" is a storage phrase', async () => {
   assert.equal(rec.unread.length, 0);
 });
 
-test('post-mortem fix 4: the byline title, summary and overview counter say "right", never "current"', async () => {
+test('the byline title, summary and overview counter say "right", never "current"', async () => {
   const { readFileSync } = await import('node:fs');
   const overview = readFileSync(new URL('../src/frontend/overview.jsx', import.meta.url), 'utf8');
   assert.match(overview, /<Strong>\{data\.current\}<\/Strong> right<\/Text>/);
@@ -310,7 +310,7 @@ test('post-mortem fix 4: the byline title, summary and overview counter say "rig
   assert.equal(summaryLine({ counts: { current: 4 }, findings: [] }), '4 right.');
 });
 
-test('post-mortem fix 3: the eight missing biologics are known, with their label history (Ajovy 24 hours -> 7 days, v10)', async () => {
+test('the eight missing biologics are known, with their label history (Ajovy 24 hours -> 7 days, v10)', async () => {
   const { readFileSync } = await import('node:fs');
   const cat = JSON.parse(readFileSync(new URL('../src/products/default-catalog.json', import.meta.url), 'utf8'));
   const copy = JSON.parse(readFileSync(new URL('../src/products/label-copy.json', import.meta.url), 'utf8'));
@@ -327,7 +327,7 @@ test('post-mortem fix 3: the eight missing biologics are known, with their label
   assert.equal(claims[0]?.product?.setId, want.AJOVY, 'a page naming Ajovy is now checked');
 });
 
-test('post-mortem fix 4: a page whose numbers are all right is titled "Perse: N right"', async () => {
+test('a page whose numbers are all right is titled "Perse: N right"', async () => {
   const { bylineTitle } = await import('../src/app/check.js');
   assert.equal(bylineTitle({ counts: { current: 3 }, findings: [] }), 'Perse: 3 right');
 });

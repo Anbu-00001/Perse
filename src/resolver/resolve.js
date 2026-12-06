@@ -292,7 +292,7 @@ export function resolveClaim(claim, label) {
           : !strengths.length && new Set(u.lines.map((l) => l.strengths.join(','))).size > 1
             ? `The page does not say which strength it means for ${u.form}, and the label gives different numbers: ${options.join('; ')}.`
             : new Set(u.lines.map((l) => l.forms.join(','))).size > 1
-              // "Mounjaro pen": the label's single-dose pen and KwikPen differ (judge round 6).
+              // "Mounjaro pen": the label's single-dose pen and KwikPen differ (review).
               ? `The page does not say which kind of ${u.form} it means, and the label gives different numbers: ${options.join('; ')}.`
               : `The page does not say enough about the condition for ${u.form}, and the label gives different numbers: ${options.join('; ')}.`;
     return { ...base, status: STATUS.NEEDS_MANUAL, code: u.code, message, condition: describeCondition(cond), forms: perForm, candidates: u.lines };

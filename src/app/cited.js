@@ -1,4 +1,4 @@
-// Diagnosis from the page's own citation (blind judge round 1, P4). A page that
+// Diagnosis from the page's own citation (review, P4). A page that
 // cites "Enbrel [Prescribing Information] ... 2021" and says 14 days was right
 // for the label it cites; the label changed after. Perse reads the versions in
 // force during the cited period and says which of them gave the page's number.

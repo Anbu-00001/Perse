@@ -1,4 +1,4 @@
-// Blind judge round 1 (P5): the five-page fictional "Acme" sample, its sealed
+// Review (P5): the five-page fictional "Acme" sample, its sealed
 // answer key (written from the labels, not from Perse) and the grader keyed by
 // row id. The pages run end to end against real FDA label files.
 import { test } from 'node:test';

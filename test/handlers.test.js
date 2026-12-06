@@ -210,7 +210,7 @@ test('dismiss never takes its page from the payload', async () => {
   assert.equal(m.get('page:99').dismissals, undefined);
 });
 
-// Blind judge round 1 (P2): the byline asked every 4 s and each ask queued
+// Review (P2): the byline asked every 4 s and each ask queued
 // another full check of the page. Now one check, with its progress shown.
 test('the first view queues one check, shows its progress, and queues again only if it went quiet', async () => {
   const { h, m, queued } = setup();
@@ -233,7 +233,7 @@ test('the first view queues one check, shows its progress, and queues again only
   assert.ok(c.record && !c.progress);
 });
 
-// Blind judge round 1, F4: "which is it?" The person names the product; the
+// Review, F4: "which is it?" The person names the product; the
 // outcome comes from what Perse read on that product's label, not from the click.
 test('choosing which product a page means settles the number from that product\'s label', async () => {
   const { h, m, queued } = setup();

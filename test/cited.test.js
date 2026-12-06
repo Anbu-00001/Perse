@@ -1,4 +1,4 @@
-// Blind judge round 1 (P4): a page that cites a dated label is told whether it
+// Review (P4): a page that cites a dated label is told whether it
 // was right for the label it cites. Run against the real Enbrel label
 // versions 198 (May 6, 2022), 199 (Jul 4, 2022) and 218; DailyMed also lists
 // 196 (Apr 19, 2021) and 197 (Dec 20, 2021), and 197 is not saved here.

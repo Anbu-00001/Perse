@@ -34,7 +34,7 @@ test('each number shows one of four states first: right, wrong (waste or patient
   assert.equal(stateOf({ verdict: 'dismissed' }), 'dismissed');
 });
 
-// Blind judge 5, bug 3: the overview header, the page title and the byline
+// Review, bug 3: the overview header, the page title and the byline
 // counted the same numbers in different words. One record, three screens, one phrase.
 test('the page title, the byline and the overview say the same counts in the same words', async () => {
   const { bylineTitle } = await import('../src/app/check.js');
@@ -66,13 +66,13 @@ test('while the first check runs, the byline says what it is doing', async () =>
   assert.equal(progressLine({ state: 'reading', done: 0, total: 1 }), 'Reading the FDA labels on DailyMed: 0 of 1 product done.');
 });
 
-// Blind judge round 1, F4a: each card opens with one line.
+// Review, F4a: each card opens with one line.
 test('every verdict has a one-line headline that says what the label says', async () => {
   const { headline, reasonOf, stateWords } = await import('../src/frontend/summary.js');
   const since = { firstWrong: { version: 199, date: 'Jul 4, 2022' } };
   assert.equal(headline({ raw: '14 days', verdict: 'stale', labelDays: 30, since }), '14 days → the label says 30 days since version 199 (Jul 4, 2022).');
   assert.equal(headline({ raw: '14 days', verdict: 'stale', labelDays: null, since }), '14 days: the label no longer gives it since version 199 (Jul 4, 2022).');
-  // Judge round 6, bug 1: a number that changed twice is not dated to the first change.
+  // Review, bug 1: a number that changed twice is not dated to the first change.
   const twiceSince = { firstWrong: { version: 6, date: 'Oct 6, 2015', days: 42 } };
   assert.equal(headline({ raw: '28 days', verdict: 'stale', labelDays: 56, since: twiceSince }), '28 days → the label says 56 days today; version 6 (Oct 6, 2015) first changed it, to 42 days.');
   assert.equal(headline({ raw: '28 days', verdict: 'stale', labelDays: 30, since: { firstWrong: { version: 199, date: 'Jul 4, 2022', days: 30 } } }), '28 days → the label says 30 days since version 199 (Jul 4, 2022).');
@@ -108,7 +108,7 @@ test('a line with one number for several products names them, not "product not i
   assert.equal(productName({}, 'an unidentified product'), 'an unidentified product');
 });
 
-// Judge round 6, bug 1: the overview's label-change line for a number that changed twice.
+// Review, bug 1: the overview's label-change line for a number that changed twice.
 test('label changes name the first change and today\'s number when they differ', async () => {
   const { labelChanges } = await import('../src/frontend/summary.js');
   const [x] = labelChanges([{ verdict: 'stale', raw: '28 days', labelDays: 56, pageId: 1, product: { name: 'Toujeo' }, since: { firstWrong: { version: 6, date: 'Oct 6, 2015', days: 42 } } }]);

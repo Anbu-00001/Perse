@@ -8,7 +8,7 @@ import defaultCatalog from '../src/products/default-catalog.json' with { type: '
 const catalog = buildCatalog(defaultCatalog);
 const raws = (title, body) => findClaims({ title, body }, catalog).map((c) => c.raw);
 
-test('an ordinary IT or HR page has no storage numbers (post-mortem, 2026-12-02)', () => {
+test('an ordinary IT or HR page has no storage numbers (review, 2026-12-02)', () => {
   const body = ['Application logs are stored for 30 days.', 'Backups are kept for 90 days.', 'Pull requests left open for more than 14 days are closed.', 'Your temporary password expires in 7 days.']
     .map((t) => `<p>${t}</p>`).join('');
   assert.deepEqual(raws('Team wiki', body), []);

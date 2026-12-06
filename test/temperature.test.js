@@ -66,7 +66,7 @@ test('chart shorthand for room temperature is read as room temperature', () => {
   assert.equal(detectCondition('Store in the refrigerator at 2°C to 8°C').temp, 'fridge');
 });
 
-// Found by blind judge 3 (2026-11-27): "Novolin R vial, opened: up to 86°F,
+// Found in review (2026-11-27): "Novolin R vial, opened: up to 86°F,
 // 42 days" came out current. The vial row says 77 °F; 86 °F is the FlexPen's.
 test('the matched line\'s own limit is used when it states one', () => {
   const NOVOLIN = { lines: [
@@ -115,7 +115,7 @@ test('too warm: the quote is a line about the page\'s own form, not the first wa
   assert.match(v.quote, /vial/);
 });
 
-// Found by the critical-thinking judge (2026-12-02): Apidra's own storage table,
+// Review (2026-12-02): Apidra's own storage table,
 // checked against Apidra's label, came out "too warm" because the vial cell also
 // gives the pump's 98.6 °F (for 48 hours), and the warmest limit in the row won.
 const APIDRA_TABLE = '<table><tbody><tr><th></th><th>Not in-use (unopened) Refrigerated (36°F-46°F [2°C-8°C])</th><th>Not in-use (unopened) Room Temperature (up to 77°F [25°C])</th><th>In-use (opened) (See temperature below)</th></tr>'

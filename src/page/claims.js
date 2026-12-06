@@ -271,7 +271,7 @@ export function findClaims(page, catalog) {
 /**
  * Lines that name a known product and a number of days but no storage words,
  * so findClaims skips them. Shown only when a page has no storage numbers at
- * all, so the reader learns what was skipped (post-mortem round 6).
+ * all, so the reader learns what was skipped (review).
  * @returns {{product:string, raw:string}[]}
  */
 export function unreadLines(page, catalog, limit = 3) {

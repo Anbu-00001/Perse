@@ -1,4 +1,4 @@
-// "Beyond the label (stated)" (critical-thinking judge, 2026-12-02): a number
+// "Beyond the label (stated)" (review, 2026-12-02): a number
 // the page itself says is not from the label is shown beside the label's,
 // never called wrong, and gets no fix.
 import { test } from 'node:test';

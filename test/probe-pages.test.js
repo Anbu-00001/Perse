@@ -1,5 +1,4 @@
-// Probe pages from the critical-thinking judge (2026-12-02, vault PONDER.md
-// appendix). Each line is "number@product" as findClaims reads it.
+// Probe pages from a review (2026-12-02). Each line is "number@product" as findClaims reads it.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { findClaims } from '../src/page/claims.js';
@@ -25,7 +24,7 @@ test('two products in one sentence before the number still go to a person', () =
   assert.deepEqual(read('Training', '<p>Humalog KwikPen and Levemir FlexPen: discard after 28 days.</p>'), ['28 days@-']);
 });
 
-test('pages the judge used as controls stay as they were', () => {
+test('control pages stay as they were', () => {
   assert.deepEqual(read('Biologics: dosing', '<table><tr><th>Product</th><th>Dose</th><th>Interval</th><th>Course</th></tr><tr><td>Humira</td><td>40 mg</td><td>every 14 days</td><td>16 weeks</td></tr></table>'), []);
   assert.deepEqual(read('Travelling with Enbrel', '<p>Pack Enbrel in a cooler. On a trip of more than 14 days, ask your pharmacy to ship to your destination.</p>'), []);
   assert.deepEqual(read('Expenses policy', '<p>Submit expenses within 30 days. Keep receipts for 7 years.</p>'), []);

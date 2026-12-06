@@ -1,5 +1,5 @@
 // Open tests anyone can rerun, with truth that does not come from Perse
-// (blind judge round 1, T).
+// (review, T).
 //
 // T1, a label checked against itself: each real FDA label saved in
 // test/fixtures becomes a Confluence-style page (headings, paragraphs,

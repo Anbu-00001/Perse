@@ -408,7 +408,7 @@ M = [
  ('PN3-rovo-no-family-names', 'src/app/rovo.js', "${productName(f, 'an unidentified product')}", "${f.product?.name ?? 'an unidentified product'}"),
  ('DP1-repeats-not-merged', 'src/app/rovo.js', "const key = paragraph(f, 1);", "const key = paragraph(f, 1) + groups.size;"),
  ('DP2-repeat-count-hidden', 'src/app/rovo.js', "n > 1 ? ` (written ${n} times)` : ''", "''"),
- ('CV1-checker-version-kept', 'src/app/check.js', "export const CHECKER_VERSION = 5;", "export const CHECKER_VERSION = 4;"),
+ ('CV1-checker-version-kept', 'src/app/check.js', "export const CHECKER_VERSION = 6;", "export const CHECKER_VERSION = 5;"),
  ('FB1-warm-reason-generic', 'src/app/check.js', "  warmer_than_label: 'the sentence would still allow a warmer room than the label does',\n", ""),
  ('FB2-reason-hidden-on-card', 'src/frontend/byline.jsx', "{f.fixBlocked && !mode ? <Text>{f.fixBlocked}</Text> : null}", "{null}"),
  ('AT1-deadline-ignored', 'src/app/labels.js', "if (deadline != null && now() > deadline) { outOfTime = true; return undefined; }", "if (false) { outOfTime = true; return undefined; }"),

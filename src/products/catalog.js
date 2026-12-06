@@ -18,7 +18,7 @@ function namePattern(name) {
 const pattern = (n) => new RegExp(`(?<![A-Za-z\\d])${namePattern(n)}(?![A-Za-z\\d])`, 'gi');
 
 // openFDA glues some brand names ("HumalogKwikPen", "NovolinR"): show them spaced,
-// match them as written (judge round 6).
+// match them as written (review).
 const DEVICE_STEMS = new Set(['ACT', 'Kwik', 'Flex', 'Solo', 'Ultra', 'Auto', 'Smart', 'Sure', 'Easy', 'Click', 'Touch', 'Inj']);
 export const tidyName = (n, generics = []) => generics
   .map((g) => g.match(/-([a-z]{4})$/)?.[1]).filter(Boolean)

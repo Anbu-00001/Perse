@@ -1,4 +1,4 @@
-// A page's own citation of a label, with its date (blind judge round 1, P4):
+// A page's own citation of a label, with its date (review, P4):
 //   Enbrel (etanercept) [Prescribing Information]. Thousand Oaks, CA: Immunex Corporation; 2021.
 //   Prolia Prescribing Information, revised 07/2022.
 //   Humira package insert (March 2023).

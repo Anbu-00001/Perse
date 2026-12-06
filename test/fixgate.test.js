@@ -1,4 +1,4 @@
-// The fix gate (critical-thinking judge, 2026-12-02): Perse offers "Use the
+// The fix gate (review, 2026-12-02): Perse offers "Use the
 // label's N days" only when the sentence, with N in its place, checks as right.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';

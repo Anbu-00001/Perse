@@ -1,4 +1,4 @@
-// The sample a judge or a new site can create in one click: five short pages
+// The sample a new site can create in one click: five short pages
 // of the kinds a medical-information or patient-support team writes, under one
 // parent page. The company, its programmes and its data are made up; the
 // medicines and their labels are real. drill/acme-key.json says, for every

@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 
-// Blind judge 5, bug 9: the README said 190 tests when there were 192. The
+// Review, bug 9: the README said 190 tests when there were 192. The
 // counts the docs give are checked here, so they cannot drift again.
 const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
 const testFiles = readdirSync(new URL('./', import.meta.url)).filter((f) => f.endsWith('.test.js'));

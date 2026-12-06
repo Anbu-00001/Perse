@@ -453,7 +453,7 @@ export function makeHandlers({ store, enqueue, asUser, asApp, readPage, pageHist
     return `${record.olderChecker ? `${OLDER_CHECKER}\n\n` : ''}Checked ${new Date(record.checkedAt).toISOString().slice(0, 16)} UTC against FDA labels on DailyMed.\n\n${describe(shown, { unread: record.unread })}`;
   }
 
-  // "What is out of date in this space?" (post-mortem fix 2): every number on the
+  // "What is out of date in this space?" (review): every number on the
   // pages in one space that this person can open and that does not match the
   // label, worst first, from Perse's last check of each page. Reads only.
   async function rovoSpaceFindings(payload) {

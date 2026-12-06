@@ -51,7 +51,7 @@ test('the page comment lists only flagged, undismissed numbers, escaped, with th
   assert.equal(commentBody({ findings: [rec.findings[2]] }), null);
 });
 
-// Blind judge 3 (2026-11-27): pasted text was called "the page", and the waste sentence came twice.
+// Review (2026-11-27): pasted text was called "the page", and the waste sentence came twice.
 test('pasted text is called "the text", and the effect is said once', async () => {
   const { describe } = await import('../src/app/rovo.js');
   const f = { raw: '14 days', product: { name: 'Enbrel' }, verdict: 'stale', direction: 'stricter_than_label', message: 'Out of date: the page matched label version 198. The page is stricter than the label (14 days vs 30 days): good medicine is thrown away.' };
@@ -65,7 +65,7 @@ test('pasted text is called "the text", and the effect is said once', async () =
   assert.doesNotMatch(out, /the page/i);
 });
 
-// Blind judge 3 (2026-11-27): a number right for another condition was called "right for another form".
+// Review (2026-11-27): a number right for another condition was called "right for another form".
 test('a number right only for another condition says so; one right for another form says that', async () => {
   const { resolveClaim } = await import('../src/resolver/resolve.js');
   const vial = { kind: 'vial', dose: null, device: null };

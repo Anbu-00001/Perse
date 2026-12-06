@@ -1,4 +1,4 @@
-// Numbers that name no product (critical-thinking judge, 2026-12-02): on a
+// Numbers that name no product (review, 2026-12-02): on a
 // medicine page they are one line, not a card each, and the overview counts them.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';

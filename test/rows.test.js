@@ -8,7 +8,7 @@ const catalog = buildCatalog(defaultCatalog);
 const table = (head, rows, heading = '') => `${heading ? `<h2>${heading}</h2>` : ''}<table><tbody><tr>${head.map((h) => `<th>${h}</th>`).join('')}</tr>${rows.map((r) => `<tr>${r.map((c) => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
 const raws = (page) => findClaims(page, catalog).map((c) => c.raw);
 
-// Blind judge 5 (2026-12-01): "Humira | 40 mg every other week | 16 weeks" came out "patient risk".
+// Review (2026-12-01): "Humira | 40 mg every other week | 16 weeks" came out "patient risk".
 test('a dosing table is not read as storage limits', () => {
   assert.deepEqual(raws({ title: 'Humira dosing', body: table(['Drug', 'Dose', 'Duration'], [['Humira', '40 mg every other week', '16 weeks'], ['Humira', '40 mg', 'every 14 days']]) }), []);
 });

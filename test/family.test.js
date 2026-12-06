@@ -1,4 +1,4 @@
-// P1a (crowd check, 2026-12-02): a page that names only "adalimumab" or
+// P1a (review, 2026-12-02): a page that names only "adalimumab" or
 // "ustekinumab" is told which products its number is right for and which it
 // is wrong for, and is never called a patient risk.
 import { test } from 'node:test';
@@ -70,7 +70,7 @@ test('past the limit, unchecked products keep it from being called current', asy
   assert.match(rec.findings[0].message, /2 more products carry this name and were not checked/);
 });
 
-// Blind judge round 1 (P2): the byline shows how many labels have been read.
+// Review (P2): the byline shows how many labels have been read.
 test('a check reports its progress: each product\'s label once, a family name counting each product', async () => {
   const seen = [];
   await checkPage(page('<p>Humira pen: room temperature for up to 14 days.</p><p>Adalimumab pen: room temperature for up to 30 days.</p><p>Humira pen: keep in the refrigerator.</p>'), { catalog: real, labels: labels(), store: store(), onProgress: async (p) => { seen.push(p); } });

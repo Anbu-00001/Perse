@@ -1,4 +1,4 @@
-// Perse answers a plain storage question from the label (post-mortem judge,
+// Perse answers a plain storage question from the label (review,
 // 2026-12-02, fix F2): the label's sentences word for word, a number only
 // where Perse's own check of that line agrees, never from memory.
 import { test } from 'node:test';

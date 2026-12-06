@@ -1,4 +1,4 @@
-// Post-mortem fix 2 (optional part): "What is out of date in this space?" as a
+// "What is out of date in this space?" as a
 // Rovo action. Reads Perse's last check of each page in the space that the
 // person can open; worst first; changes nothing.
 import { test } from 'node:test';

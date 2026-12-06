@@ -1,4 +1,4 @@
-// P1b (crowd check, 2026-12-02): some labels give different days for
+// P1b (review, 2026-12-02): some labels give different days for
 // strengths of one product. Hyrimoz v14 (DailyMed, effective 2025-10-17):
 // 21 days for the 40 mg/0.8 mL pen, 14 days for the 40 mg/0.4 mL pen.
 import { test } from 'node:test';

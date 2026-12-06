@@ -245,7 +245,7 @@ function App() {
       <Tabs id="perse-overview">
         <TabList>
           <Tab>{`Needs a person (${data.open.length + data.manual.length})`}</Tab>
-          <Tab>{`Label changes (${(data.changes ?? []).length})`}</Tab>
+          <Tab>{`Label changes (${(data.changes ?? []).length} on your pages)`}</Tab>
           <Tab>Tools</Tab>
         </TabList>
         <TabPanel>

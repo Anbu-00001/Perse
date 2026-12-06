@@ -144,7 +144,7 @@ test('a chart page is read once per row: the quoted label sentence is not a seco
   assert.deepEqual(claims.map((c) => c.raw.replace(/\D/g, '')), ['28', '30']);
 });
 
-// Blind judge 5, bug 8: one label version showed two dates. The chart now
+// Review, bug 8: one label version showed two dates. The chart now
 // dates each version as the byline does: the day DailyMed published it.
 test('a chart row dates its label version by the DailyMed publication date, as the byline does', async () => {
   const humulin = products.find((p) => p.name === 'Humulin R') ?? products[0];
