@@ -241,6 +241,15 @@ export function labelService({ store, fetch, now = () => Date.now(), copy = null
     // "not in label", so a failed read must not become a verdict.
     if (failed && lo < 0 && !outOfTime) throw new Error(`${failed} older label version${failed > 1 ? 's' : ''} could not be read`);
     const out = { ...traceClaim(claim, held), versionsRead: held.length, versionsTried: tries + 1 };
+    // Too few days and too warm a room: the days alone say waste, but the room
+    // is a risk to the patient, and risk is what the reader must see first.
+    if (out.direction === DIRECTION.STRICTER) {
+      const warm = checkTemperature(claim, cur.label);
+      if (warm) {
+        out.temperature = warm;
+        out.message = `${out.message} The page also allows up to ${warm.page}; the warmest the label allows is ${warm.label}: "${warm.quote}"`;
+      }
+    }
     if (outOfTime) {
       out.outOfTime = true;
       out.message = `${out.message} Perse stopped reading older label versions to answer in time; ask again and it reads further back.`;

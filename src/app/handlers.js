@@ -21,6 +21,17 @@ import { storageChanges } from '../history/changes.js';
 import { tidyName } from '../products/catalog.js';
 import { stateOf, STATE, headline, productName } from '../frontend/summary.js';
 
+// A page id from what an agent passes: the id itself, or a page link. A link's
+// own digits (site name, title, dates) must not be glued onto the id, so the
+// id is taken from "/pages/<id>" or "pageId=<id>", or from a lone number.
+export function pageIdOf(raw) {
+  const s = String(raw ?? '');
+  const m = s.match(/\/pages\/(\d+)/) ?? s.match(/[?&]pageId=(\d+)/);
+  if (m) return m[1];
+  const runs = s.match(/\d+/g) ?? [];
+  return runs.length === 1 ? runs[0] : '';
+}
+
 // A chart from chat reads its labels inside one Rovo action call.
 const ROVO_CHART_MAX = 3;
 // The catalog entry a typed product name means: a brand or generic name, any case and spacing.
@@ -437,8 +448,8 @@ export function makeHandlers({ store, enqueue, asUser, asApp, readPage, pageHist
 
   // A page record for an agent, only for a page the person can open; a string says why not.
   async function pageForAgent(payload) {
-    const pageId = String(payload?.pageId ?? payload?.context?.confluence?.contentId ?? '').replace(/\D/g, '');
-    if (!pageId) return 'Tell me which page: its numeric page id.';
+    const pageId = pageIdOf(payload?.pageId ?? payload?.context?.confluence?.contentId);
+    if (!pageId) return 'Tell me which page: its numeric page id or its link.';
     if (!(await visible([pageId])).has(pageId)) return 'You cannot see that page, or it does not exist.';
     const record = await store.get(`page:${pageId}`);
     if (!record) { await enqueue({ kind: 'check-page', pageId, reason: 'asked in Rovo' }); return 'Perse has not checked this page yet. It is being checked now; ask again in a minute.'; }

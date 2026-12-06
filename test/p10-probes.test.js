@@ -6,6 +6,9 @@
 // The rows below are Rovo's run-2 table, word for word. Offline label copy.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { describe } from '../src/app/rovo.js';
+import { ownerComment } from '../src/app/notify.js';
+import { stateOf } from '../src/frontend/summary.js';
 import { readFileSync } from 'node:fs';
 import { labelService } from '../src/app/labels.js';
 import { checkPage, stillWrong } from '../src/app/check.js';
@@ -39,6 +42,10 @@ test('Rovo run 2, word for word: the wrong numbers are wrong, the right ones rig
   assert.equal(by.RYSTIGGO.labelDays, 20);
   assert.equal(by.RYSTIGGO.fixBlocked, 'Change it by hand: with 20 days in its place, the sentence would still allow a warmer room than the label does.');
   assert.equal(by.PROLIA.fixBlocked, undefined, '14 days at 77°F becomes 30: the fix is offered');
+  // Too few days and too warm a room: the room is a risk to the patient, and risk wins over waste.
+  assert.equal(stateOf(by.RYSTIGGO), 'risk');
+  assert.match(by.RYSTIGGO.message, /The page also allows up to 86°F \(30°C\); the warmest the label allows is 77°F \(25°C\)/);
+  assert.equal(stateOf(by.PROLIA), 'waste', 'too few days at a room the label allows stays waste');
 });
 
 test('the reason a fix is not offered is in plain words for each case', () => {
@@ -53,4 +60,14 @@ test('the card shows the reason where the fix button would be, not only under Wh
   assert.ok(shown > 0, 'the reason is on the card');
   assert.ok(shown < byline.indexOf('{open ? ('), 'it comes before the Why block');
   assert.equal(byline.split('f.fixBlocked}</Text>').length, 2, 'and is said once');
+});
+
+test('Rovo and the owner note call too few days in too warm a room a risk, and still say the waste', async () => {
+  const f = (await check(table([row('Rystiggo unopened vial', '8 days, up to 30°C (86°F)')]))).filter((x) => x.product?.name?.toUpperCase() === 'RYSTIGGO');
+  assert.equal(f.length, 1);
+  const said = describe(f);
+  assert.match(said, /kept warmer than the label allows/, said);
+  const note = ownerComment(f);
+  assert.match(note, /patient risk: medicine kept warmer than the label allows/, note);
+  assert.match(note, /waste: good medicine thrown away early/, note);
 });

@@ -14,6 +14,7 @@ Truth is the current FDA label on DailyMed: Enbrel syringe 30 days (since versio
 
 - Rovo wrote 16 numbers in 18 slots: 7 current, 8 that an older label version gave, 1 that no label version gives.
 - Perse's byline flagged all 9 wrong numbers ("Wrong: waste", each dated to the label version that changed it, except Rystiggo's 8 days, which no version gave) and called the 7 current ones right. Misses: none.
+- Correction, same day (checker version 7): Rystiggo's run-2 line said "8 days, up to 30°C (86°F)". The label allows up to 25°C (77°F), so besides the too-few days the room is too warm. Perse showed it as "Wrong: waste" because its too-warm check then ran only on numbers whose days matched. A blind judge found this; from version 7 that card is "Wrong: patient risk" and says both. The other 8 stay "Wrong: waste".
 - Findings were on the page within seconds of publishing.
 - Each verdict above was read again through Perse's MCP tool (page-storage-findings) for all three page ids; the MCP text and the byline agree.
 - Both predictions logged before the run came true: Rovo writes at least one old number; Perse misses none.

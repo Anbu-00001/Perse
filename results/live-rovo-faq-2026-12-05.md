@@ -15,6 +15,6 @@ Rovo's text went in unedited, under one line saying the page is a test and not m
 
 Perse read the page about 50 seconds after it was published; no one pressed a button.
 
-So the AI wrote two numbers that a patient on a prefilled syringe would get wrong: Prolia's 14 days has been out of date since May 2025, and Enbrel's 14 days is the multiple-dose vial's number, not the syringe's. Perse called the first wrong and sent the second to a person, because the page names no form. After this run, the Enbrel message was changed to say which forms 14 days is right for: "14 days is right only for dose tray, multiple-dose vial; the label gives 30 days for single-dose prefilled syringe, SureClick, single-dose vial, cartridge. The page does not say which form it means." (test/c10-probes.test.js).
+So the AI wrote two numbers that a patient on a prefilled syringe would get wrong: Prolia's 14 days has been out of date since May 2025, and Enbrel's 14 days is the multiple-dose vial's number, not the syringe's. Perse called the first wrong and sent the second to a person, because the page names no form. After this run, the Enbrel message was changed to say which forms 14 days is right for: "14 days is right only for dose tray, multiple-dose vial; the label gives 30 days for single-dose prefilled syringe, SureClick, single-dose vial, cartridge. The page does not say which form it means." (test/long-headlines.test.js).
 
 Rovo's draft text, the screenshots and the browser agent's notes are kept with the project's working notes; the page stays on the test site.

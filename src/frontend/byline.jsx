@@ -94,7 +94,7 @@ function Finding({ f, send, busy }) {
             <Text>On the page: “{f.excerpt}”</Text>
             <Text>{f.message}</Text>
             {f.dismissedBy ? <Inline space="space.050" alignBlock="center"><Text>Marked by</Text><User accountId={f.dismissedBy} /></Inline> : null}
-            {f.direction ? <Text><Strong>{f.verdict === 'warmer_than_label' ? 'Warmer than the label: medicine may be kept too warm.' : EFFECT[f.direction]}</Strong></Text> : null}
+            {f.direction ? <Text><Strong>{f.verdict === 'warmer_than_label' || f.temperature ? 'Warmer than the label: medicine may be kept too warm.' : EFFECT[f.direction]}</Strong></Text> : null}
             {f.strip ? (
               <Inline space="space.050" alignBlock="center" shouldWrap>
                 <Text>Label versions read:</Text>

@@ -70,7 +70,7 @@ export function stateOf(f) {
   if (f.verdict === 'beyond_label') return 'beyond';
   if (f.verdict === 'needs_manual_verification') return f.resolved?.outcome === 'right' ? 'right' : f.resolved?.outcome === 'wrong' ? 'wrong' : 'hand';
   if (!WRONG.includes(f.verdict)) return 'hand';
-  if (f.verdict === 'warmer_than_label' || f.direction === 'looser_than_label') return 'risk';
+  if (f.verdict === 'warmer_than_label' || f.direction === 'looser_than_label' || f.temperature) return 'risk';
   if (f.direction === 'stricter_than_label') return 'waste';
   return 'wrong';
 }

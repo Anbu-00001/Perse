@@ -37,8 +37,8 @@ function paragraph(f, n) {
   if (f.message) parts.push(f.message);
   // The label message often states the effect already; say it once.
   const said = /thrown away|after it should be/.test(f.message ?? '');
-  if (f.verdict === 'warmer_than_label') parts.push(WARM_EFFECT);
-  else if (f.direction && EFFECT[f.direction] && !said) parts.push(EFFECT[f.direction]);
+  if (f.verdict === 'warmer_than_label' || f.temperature) parts.push(WARM_EFFECT);
+  if (f.verdict !== 'warmer_than_label' && f.direction && EFFECT[f.direction] && !said) parts.push(EFFECT[f.direction]);
   if (f.since) parts.push(`Last right in label version ${f.since.lastRight.version} (${f.since.lastRight.date}); changed in version ${f.since.firstWrong.version} (${f.since.firstWrong.date}).`);
   // The two label sentences, word for word, so the agent can quote them instead of paraphrasing.
   if (f.since?.lastRight?.quote) parts.push(`Version ${f.since.lastRight.version} said: "${f.since.lastRight.quote}"`);
