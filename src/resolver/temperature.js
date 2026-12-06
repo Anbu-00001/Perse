@@ -80,6 +80,10 @@ export function checkTemperature(claim, label, matched = []) {
   for (const q of matched) {
     for (const x of findCeilings(q)) if (!labelMax || x.c > labelMax.c) labelMax = { ...x, quote: q.trim().slice(0, 300), own: true };
   }
+  // A line that says only "ambient temperature": the label's own definition of it.
+  if (!labelMax && label.ambientText && matched.some((q) => /\bambient temperature\b/i.test(q))) {
+    for (const x of findCeilings(label.ambientText)) if (!labelMax || x.c > labelMax.c) labelMax = { ...x, quote: label.ambientText.trim().slice(0, 300), own: true };
+  }
   // Otherwise the warmest limit anywhere; among lines giving that limit, quote
   // one about the page's own form (and use), not the first one listed.
   if (!labelMax) {

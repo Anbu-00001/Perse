@@ -228,5 +228,8 @@ export function parseSpl(xml) {
   // Text that names the product's mixes and strengths ("MIX75/25", "U-100"):
   // the full title plus the How Supplied section.
   const nameText = [clean(textOf(first('title') ?? doc)), ...sentenceBlocks.filter((b) => b.section === 'S16').map((b) => b.text), ...tables.filter((t) => t.section === 'S16').flatMap((t) => t.grid.map((r) => r[0]))].join(' ');
-  return { ...meta, nameText, lines, inventory: [...inventory.values()] };
+  // "equilibrate to ambient temperature [15°C to 30°C]": a label that defines
+  // the word gives the limit for lines that only say "ambient temperature".
+  const ambientText = sentenceBlocks.flatMap((b) => b.text.split(/(?<=[.;])\s+/)).find((s) => /ambient temperature\s*[[(]\s*\d/i.test(s));
+  return { ...meta, nameText, lines, inventory: [...inventory.values()], ...(ambientText ? { ambientText: ambientText.slice(0, 400) } : {}) };
 }

@@ -23,6 +23,10 @@
    "sha256": "a44a593e2356dac53d508d21f87c27d0f69899a0f9807233ea21bdbec693526c"
   },
   {
+   "file": "labels-gz/darzalex-faspro-v34.xml.gz",
+   "sha256": "b5b21414c09800a885e7b9a1ea7aefbc957e0255490836e1e881772f3c2cf0d5"
+  },
+  {
    "file": "labels-gz/fiasp-v18.xml.gz",
    "sha256": "a80a8bf2253589229cc0e940f2e275895f9d4b5f635f2648e570f96f31b8d563"
   },
@@ -67,6 +71,10 @@
    "sha256": "cc9ecba8cce6eec215db9a0db28ef3c1c63dce3ba746aaf3caa5c3e9cd956626"
   },
   {
+   "file": "labels-gz/phesgo-v18.xml.gz",
+   "sha256": "3b0350308e429c713499ea241ba2adb30c472ff595f3bf5ffec988bdb766435e"
+  },
+  {
    "file": "labels-gz/pyzchiva-v17.xml.gz",
    "sha256": "08382d449953e4c5e128105590a472268ea1c9202a66d5c17492a89b02876225"
   },
@@ -89,6 +97,10 @@
   {
    "file": "labels-gz/steqeyma-v12.xml.gz",
    "sha256": "0c6808000a8210af617dd5a333ef15c4076111f163b8e88e0351c29288fe2a30"
+  },
+  {
+   "file": "labels-gz/taltz-v40.xml.gz",
+   "sha256": "b3c56cc76e110cb347639ac1896d5fb14f70c72fe44f923efd9ca7e7e39e3dea"
   },
   {
    "file": "labels-gz/toujeo-v25.xml.gz",
@@ -160,12 +172,12 @@
   }
  ],
  "counts": {
-  "labels": 39,
-  "numbers": 612,
-  "right": 350,
-  "manual": 253,
+  "labels": 42,
+  "numbers": 641,
+  "right": 374,
+  "manual": 259,
   "beyond": 0,
-  "wrong": 9
+  "wrong": 8
  },
  "misses": [
   {
@@ -239,15 +251,6 @@
    "verdict": "right_for_another_line",
    "heading": "17 PATIENT COUNSELING INFORMATION",
    "excerpt": "…ned to the refrigerator during the 35-day period or at the end of the 35-day period."
-  },
-  {
-   "file": "labels/etanercept-v218.xml",
-   "version": 218,
-   "raw": "30 days",
-   "product": "ENBREL",
-   "verdict": "right_for_another_line",
-   "heading": "17 PATIENT COUNSELING INFORMATION",
-   "excerpt": "…or. -Throw away Enbrel that has been stored at room temperature after 30 days. Do not store Enbrel in extreme heat or cold such as in your v…"
   }
  ]
 }

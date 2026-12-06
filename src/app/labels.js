@@ -11,6 +11,9 @@ import { currentLabelXml, versionHistory, archivedVersionXml } from '../dailymed
 import { slim, copyLookup } from './labelcopy.js';
 
 const DAY = 24 * 60 * 60 * 1000;
+// Raised when the label parser reads more (2: the label's own definition of
+// ambient temperature): a current label parsed by older code is read again.
+export const LABEL_PARSE = 2;
 // The most older versions read for one number. Galloping then bisecting
 // needs about 2 x log2(listed) reads: 12 covers 45 listed versions.
 export const MAX_VERSIONS_BACK = 12;
@@ -65,7 +68,7 @@ export function labelService({ store, fetch, now = () => Date.now(), copy = null
     const key = `label:${setId}`;
     if (!refresh && memo.has(key)) return memo.get(key);
     let rec = await store.get(key);
-    if (refresh || !rec || now() - rec.checkedAt > DAY) {
+    if (refresh || !rec || now() - rec.checkedAt > DAY || rec.parse !== LABEL_PARSE) {
       let xml;
       try { xml = await currentLabelXml(fetch, setId); } catch (e) {
         // DailyMed down and Perse holds a copy: check against the copy and say
@@ -84,7 +87,7 @@ export function labelService({ store, fetch, now = () => Date.now(), copy = null
       }
       const label = slim(parseSpl(xml));
       const listed = (await history(setId)).versions.find((v) => v.version === label.version);
-      rec = { checkedAt: now(), publishedDate: listed?.publishedDate ?? null, label };
+      rec = { checkedAt: now(), publishedDate: listed?.publishedDate ?? null, label, parse: LABEL_PARSE };
       await store.set(key, rec);
       await store.set(`ver:${setId}:${label.version}`, { label, publishedDate: rec.publishedDate });
     }

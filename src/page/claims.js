@@ -125,7 +125,15 @@ function treeSegments(storageXhtml) {
   const doc = new DOMParser({ onError: () => {} }).parseFromString(`<root>${storageXhtml}</root>`, 'text/html');
   const segments = [];
   let heading = '';
-  const walk = (node) => {
+  // A paragraph that is all bold ("**How long can these stay out of the fridge?**",
+  // as Rovo writes them) is a heading too.
+  const allBold = (p) => {
+    const ks = Array.from(p.childNodes ?? []).filter((k) => !((k.nodeType === 3 || k.nodeType === 4) && !k.nodeValue.trim()));
+    return ks.length > 0 && ks.every((k) => k.nodeType === 1 && ['strong', 'b'].includes(name(k)));
+  };
+  // parent: the text of the list item a nested list sits under ("Enbrel: up to 30
+  // days" above a quoted label line that does not repeat the name).
+  const walk = (node, parent = '', nested = parent) => {
     for (const c of kids(node)) {
       const n = name(c);
       if (/^h[1-6]$/.test(n)) {
@@ -134,9 +142,15 @@ function treeSegments(storageXhtml) {
         table(c);
       } else if (n === 'p' || (n === 'li' && !kids(c).some((k) => ['ul', 'ol', 'p'].includes(name(k))))) {
         const t = clean(textOf(c));
-        if (t) segments.push(withNodes({ kind: 'text', text: t, heading }, [c]));
+        if (n === 'p' && t && t.length <= 160 && allBold(c)) heading = t;
+        if (t) segments.push(withNodes({ kind: 'text', text: t, heading, ...(parent ? { parent } : {}) }, [c]));
+      } else if (n === 'li') {
+        const own = kids(c).filter((k) => name(k) === 'p').map((k) => clean(textOf(k))).join(' ');
+        walk(c, parent, own || parent);
+      } else if (n === 'ul' || n === 'ol') {
+        walk(c, nested);
       } else {
-        walk(c);
+        walk(c, parent, nested);
       }
     }
   };
@@ -207,6 +221,7 @@ export function findClaims(page, catalog) {
     if (seg.kind === 'row' ? !(STORAGE.test(seg.text) || STORAGE.test(seg.heading ?? '') || titleSaysStorage) : !(STORAGE.test(seg.text) || shortUnderStorage())) return;
     const products = findProducts(catalog, seg.text);
     const headingProducts = findProducts(catalog, seg.heading);
+    const parentProducts = seg.parent ? findProducts(catalog, seg.parent) : [];
     for (const d of findDurations(seg.text)) {
       const clause = clauseAround(seg.text, d.start, d.start + d.raw.length);
       // A long table cell is prose (a Medication Guide laid out as a table), not a chart row.
@@ -244,7 +259,9 @@ export function findClaims(page, catalog) {
         const key = (p) => p.setId ?? `generic:${p.name}`;
         const h = new Set(headingProducts.map(key));
         const t = new Set(titleProducts.map(key));
-        if (h.size === 1) { product = headingProducts[0]; from = 'heading'; }
+        const pp = new Set(parentProducts.map(key));
+        if (pp.size === 1) { product = parentProducts[0]; from = 'parent'; }
+        else if (h.size === 1) { product = headingProducts[0]; from = 'heading'; }
         else if (h.size === 0 && t.size === 1) { product = titleProducts[0]; from = 'title'; }
       }
       if (!product && !(pageSaysMedicine || saysMedicine(seg.text) || saysMedicine(seg.heading))) continue;

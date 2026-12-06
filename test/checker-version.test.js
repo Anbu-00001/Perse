@@ -10,7 +10,7 @@ import { readFileSync, existsSync } from 'node:fs';
 import { dirname, join, normalize } from 'node:path';
 import { CHECKER_VERSION } from '../src/app/check.js';
 
-const PINNED = { version: 7, fingerprint: '9ac013d4010b0a62' };
+const PINNED = { version: 8, fingerprint: 'dd955406fb0a512c' };
 
 export function checkerFiles(root = 'src/app/check.js') {
   const seen = new Set();
@@ -30,9 +30,14 @@ export function fingerprint(files = checkerFiles()) {
   return h.digest('hex').slice(0, 16);
 }
 
-test('the checker version is raised whenever the checking code changes', () => {
-  const now = fingerprint();
+test('the checker version is the pinned one', () => {
   assert.equal(CHECKER_VERSION, PINNED.version, 'CHECKER_VERSION and PINNED.version differ: set both');
+});
+
+// Under the mutant runner every mutant changes the fingerprint, so this test
+// would "kill" each one by itself and hide whether a real test catches it.
+test('the checker version is raised whenever the checking code changes', { skip: process.env.PERSE_MUTANT === '1' }, () => {
+  const now = fingerprint();
   assert.equal(now, PINNED.fingerprint, `The checking code changed (fingerprint ${now}). Raise CHECKER_VERSION in src/app/check.js by one, so pages are checked again, and set PINNED here to that version and this fingerprint.`);
 });
 

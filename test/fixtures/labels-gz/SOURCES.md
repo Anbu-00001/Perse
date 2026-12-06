@@ -39,3 +39,6 @@ Current versions were read from `services/v2/spls/{set id}.xml` between 2026-11-
 | yusimry-v16.xml.gz | 4cab600d-6950-409f-a6d8-d447da22cd95 | 16 | 56d21fa1a2e0fb7dd42f4757472500df26c8ea71180bffcaf1cb47a8ecc3d0fb |
 | mounjaro-v41.xml.gz | d2d7da5d-ad07-4228-955f-cf7e355c8cc0 | 41 | 4686bdfb52c2948f5275fba9a73cd62addf635d4b68b4ee00176e5decf95b52f |
 | etanercept-v197.xml.gz | a002b40c-097d-47a5-957f-7a7b1807af7f | 197 | ace6cae03f3e8577168d4f93041ff0f15ecd0cf5187867e5ffa25a9da18709e7 |
+| darzalex-faspro-v34.xml.gz | 4bb241af-4299-4373-8762-2d6709515db0 | 34 | b5b21414c09800a885e7b9a1ea7aefbc957e0255490836e1e881772f3c2cf0d5 |
+| taltz-v40.xml.gz | ac96658a-d7dc-4c7c-8928-2adcdf4318b2 | 40 | b3c56cc76e110cb347639ac1896d5fb14f70c72fe44f923efd9ca7e7e39e3dea |
+| phesgo-v18.xml.gz | 27dd5e6b-72cd-458d-a015-cf4dab5800da | 18 | 3b0350308e429c713499ea241ba2adb30c472ff595f3bf5ffec988bdb766435e |

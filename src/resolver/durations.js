@@ -26,9 +26,19 @@ const wordValue = (tens, unit, ones) => (tens ? TENS.indexOf(tens.toLowerCase())
 export function findDurations(text) {
   const found = [];
   for (const m of text.matchAll(DURATION)) {
-    const n = Number(m[2] ?? m[1]); // a range counts as its upper end ("up to")
+    let n = Number(m[2] ?? m[1]); // a range counts as its upper end ("up to")
     const unit = m[3].toLowerCase();
+    // "1/6 day (4 hours)": a fraction, not 6 days.
+    const fr = m[2] == null ? text.slice(0, m.index).match(/(\d+)\s*\/\s*$/) : null;
+    if (fr) {
+      if (n === 0) continue;
+      n = Number(fr[1]) / n;
+      found.push({ days: n * UNIT_DAYS[unit], raw: fr[0] + m[0], start: m.index - fr[0].length, end: m.index + m[0].length });
+      continue;
+    }
     // "3d. Throw away the used vials": a step in instructions for use, not 3 days.
+    // "Step 2d | Injecting TALTZ": a step, not 2 days.
+    if (m[3] === 'd' && /\bstep\s*$/i.test(text.slice(0, m.index))) continue;
     if (m[3] === 'd' && /(?:^|[.!?]\s*)$/.test(text.slice(0, m.index)) && /^\.?\s*[A-Z]/.test(text.slice(m.index + m[0].length))) continue;
     found.push({ days: n * UNIT_DAYS[unit], raw: m[0], start: m.index, end: m.index + m[0].length });
   }
