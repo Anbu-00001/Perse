@@ -1,6 +1,6 @@
 # Perse
 
-**Medicine storage numbers in Confluence pages and JSM knowledge-base articles, checked against the FDA label, with the label version that changed each wrong one.**
+**Medicine storage numbers in Confluence and JSM, checked against the FDA label.**
 
 | The verdict | The fix, after a confirm | The page history |
 |---|---|---|
