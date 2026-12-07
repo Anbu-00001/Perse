@@ -10,11 +10,12 @@ import { readFileSync, existsSync } from 'node:fs';
 import { dirname, join, normalize } from 'node:path';
 import { CHECKER_VERSION } from '../src/app/check.js';
 
-const PINNED = { version: 10, fingerprint: 'c11c6a2108576bb8' };
+const PINNED = { version: 11, fingerprint: '2d0fa9be6e2a5a2a' };
 
 export function checkerFiles(root = 'src/app/check.js') {
   const seen = new Set();
-  const todo = [root];
+  // labels.js turns a match into the verdict (too warm, read by a person); check.js is handed it.
+  const todo = [root, 'src/app/labels.js'];
   while (todo.length) {
     const f = normalize(todo.pop());
     if (seen.has(f) || !existsSync(f)) continue;
@@ -43,5 +44,5 @@ test('the checker version is raised whenever the checking code changes', { skip:
 
 test('the fingerprint covers the resolver, the claim finder and the catalog', () => {
   const files = checkerFiles();
-  for (const f of ['src/resolver/resolve.js', 'src/page/claims.js', 'src/products/catalog.js', 'src/products/default-catalog.json']) assert.ok(files.includes(f), f);
+  for (const f of ['src/resolver/resolve.js', 'src/page/claims.js', 'src/products/catalog.js', 'src/products/default-catalog.json', 'src/app/labels.js', 'src/resolver/temperature.js', 'src/resolver/reading.js']) assert.ok(files.includes(f), f);
 });

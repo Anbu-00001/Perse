@@ -14,8 +14,8 @@ const SPECIAL = new Set(['reconstituted', 'shipping']);
 const UNIT = String.raw`\s*(?:°|º|˚|degrees?|deg\.?)?\s*([CF])(?:elsius|ahrenheit)?\b`;
 // "68°F to 77°F", "8°C to 30°C", "46 - 86 F": the upper end is the limit.
 const RANGE = new RegExp(String.raw`(\d{2,3}(?:\.\d)?)\s*(?:(?:°|º|˚|degrees?|deg\.?)?\s*([CF])(?:elsius|ahrenheit)?\b)?\s*(?:to|-|–|and)\s*(\d{2,3}(?:\.\d)?)` + UNIT, 'g');
-// "up to 86 F", "below 25°C", "not above 30°C", "at or below 77°F".
-const CEILING = new RegExp(String.raw`(?:[≤<]=?|\b(?:up to|below|under|not above|not exceeding|not to exceed|no (?:warmer|higher) than|cooler than|at or below|maximum(?: of)?|max(?:imum)?\.?))\s*(\d{2,3}(?:\.\d)?)` + UNIT, 'gi');
+// "up to 86 F", "below 25°C", "not above 30°C", "at or below 77°F", "at 86°F".
+const CEILING = new RegExp(String.raw`(?:[≤<]=?|\b(?:up to|below|under|not above|not exceeding|not to exceed|no (?:warmer|higher) than|cooler than|at or below|at(?: about| around)?|maximum(?: of)?|max(?:imum)?\.?))\s*(\d{2,3}(?:\.\d)?)` + UNIT, 'gi');
 
 const toC = (n, unit) => (unit.toUpperCase() === 'F' ? ((n - 32) * 5) / 9 : n);
 // Fridge ranges (2-8 °C, 36-46 °F) are not room-temperature limits.
@@ -31,7 +31,8 @@ export function findCeilings(text) {
     if (c >= ROOM_MIN_C) out.push({ c, raw: m[0], at: m.index });
   }
   for (const m of text.matchAll(CEILING)) {
-    if (taken.some(([a, b]) => m.index >= a && m.index < b)) continue;
+    // "at 20°C to 25°C" starts before the range it belongs to.
+    if (taken.some(([a, b]) => m.index < b && m.index + m[0].length > a)) continue;
     const c = toC(Number(m[1]), m[2]);
     if (c >= ROOM_MIN_C) out.push({ c, raw: m[0], at: m.index });
   }

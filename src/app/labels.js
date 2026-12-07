@@ -7,6 +7,7 @@ import { parseSpl } from '../resolver/spl.js';
 import { resolveClaim, STATUS } from '../resolver/resolve.js';
 import { traceClaim, VERDICT, DIRECTION } from '../history/timeline.js';
 import { checkTemperature } from '../resolver/temperature.js';
+import { readsOtherwise } from '../resolver/reading.js';
 import { currentLabelXml, versionHistory, archivedVersionXml } from '../dailymed/client.js';
 import { slim, copyLookup } from './labelcopy.js';
 
@@ -146,8 +147,11 @@ export function labelService({ store, fetch, now = () => Date.now(), copy = null
     const formGone = ['FORM_NOT_IN_LABEL', 'NO_LINE'].includes(today.code);
     if (today.status === STATUS.CURRENT) {
       const t = traceClaim(claim, [toVersion(cur)]);
-      const temperature = checkTemperature(claim, cur.label, (t.current?.forms ?? []).flatMap((f) => f.lines.map((l) => l.quote)));
+      const matched = (t.current?.forms ?? []).flatMap((f) => f.lines.map((l) => l.quote));
+      const temperature = checkTemperature(claim, cur.label, matched);
       if (temperature) return { ...t, verdict: VERDICT.WARMER_THAN_LABEL, direction: DIRECTION.LOOSER, temperature, message: temperature.message, versionsRead: 1 };
+      const other = readsOtherwise(claim, matched);
+      if (other) return { ...t, verdict: VERDICT.NEEDS_MANUAL, current: { ...t.current, code: 'READS_OTHERWISE' }, message: `The number matches the label, but the sentence says "${other}", and the label does not. Read it by hand before anyone relies on it.`, versionsRead: 1 };
       return { ...t, versionsRead: 1 };
     }
     // One of several products a generic name could mean: today's label is
