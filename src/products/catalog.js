@@ -84,8 +84,11 @@ export function findProducts(catalog, text) {
   const covers = (g, b) => g.setId === b.setId || (g.candidates ?? []).some((c) => c.setId === b.setId);
   const bracketed = (a, b) => /^\s*\(\s*$/.test(text.slice(a.end, b.start));
   return hits.filter((h, i) => {
-    if (!GENERIC.has(h)) return true;
     const prev = hits[i - 1], next = hits[i + 1];
+    // "Simlandi (adalimumab-ryvk)": two names of one label, the second in
+    // brackets, are one product named once (sample page, 2026-12-07).
+    if (prev && h.setId && prev.setId === h.setId && bracketed(prev, h)) return false;
+    if (!GENERIC.has(h)) return true;
     const brand = (b) => b && !GENERIC.has(b) && b.setId && covers(h, b);
     return !((brand(prev) && bracketed(prev, h)) || (brand(next) && bracketed(h, next)));
   });

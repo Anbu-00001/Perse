@@ -470,8 +470,10 @@ M = [
  ('TA10-nested-list-no-parent', 'src/page/claims.js', "walk(c, parent, own || parent);", "walk(c, parent, parent);"),
  ('PL1-page-title-not-a-link', 'src/frontend/overview.jsx', "content: <PageLink id={f.pageId} title={f.pageTitle} /> },", "content: f.pageTitle },"),
  ('PL2-page-id-not-encoded', 'src/frontend/page-url.js', "pageId=${encodeURIComponent(String(id))}`;", "pageId=${String(id)}`;"),
- ('TW1-room-risk-not-named', 'src/frontend/summary.js', "  return `Too warm: the page allows up to ${t.page}; the label, up to ${t.label}. ${line}`;", "  return line;"),
- ('TW2-room-named-when-looser', 'src/frontend/summary.js', "if (!t || f.resolved || f.direction === 'looser_than_label' ||", "if (!t || f.resolved ||"),
+ ('TR1-room-risk-not-named', 'src/frontend/summary.js', "  return `Too warm: the page allows up to ${t.page}; the label, up to ${t.label}. ${line}`;", "  return line;"),
+ ('TR2-room-named-when-looser', 'src/frontend/summary.js', "if (!t || f.resolved || f.direction === 'looser_than_label' ||", "if (!t || f.resolved ||"),
+ ('BN1-bracketed-second-name-kept', 'src/products/catalog.js', "if (prev && h.setId && prev.setId === h.setId && bracketed(prev, h)) return false;", ""),
+ ('BN2-one-pages', 'src/frontend/overview.jsx', "{data.pages === 1 ? 'page' : 'pages'}", "pages"),
  ('LP1-old-parse-kept', 'src/app/labels.js', "|| rec.parse !== LABEL_PARSE) {", ") {"),
 ]
 survived = 0

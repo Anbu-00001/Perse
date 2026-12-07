@@ -84,3 +84,13 @@ test('a current label cached by older parsing code is read again, so the Darzale
   })).findings;
   assert.equal(f[0].verdict, 'current');
 });
+
+test('two names of one label, the second in brackets, are one product: "Simlandi (adalimumab-ryvk)"', () => {
+  const body = '<p>Simlandi (adalimumab-ryvk) prefilled syringes may be stored at room temperature up to 77°F (25°C) for up to 14 days. Throw away any Simlandi kept at room temperature for more than 14 days.</p>';
+  assert.deepEqual(findClaims({ title: 'KB', body }, catalog).map((c) => c.product.name), ['Simlandi', 'Simlandi']);
+});
+
+test('the overview says "1 page", not "1 pages"', () => {
+  const src = readFileSync(new URL('../src/frontend/overview.jsx', import.meta.url), 'utf8');
+  assert.match(src, /data\.pages === 1 \? 'page' : 'pages'/);
+});

@@ -231,7 +231,7 @@ function App() {
       <Heading as="h1">Perse</Heading>
       <Text>Storage and handling numbers in this site, checked against the FDA label version they came from.</Text>
       <Inline space="space.300">
-        <Text><Strong>{data.pages}</Strong> pages</Text>
+        <Text><Strong>{data.pages}</Strong> {data.pages === 1 ? 'page' : 'pages'}</Text>
         <Text><Strong>{data.numbers}</Strong> numbers</Text>
         <Text><Strong>{data.current}</Strong> right</Text>
         <Text><Strong>{data.open.length}</Strong> {matchPhrase(data.open.length, data)}{data.beyond ? `; ${data.beyond} beyond the label, as their pages say` : ''}</Text>
