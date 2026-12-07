@@ -235,7 +235,7 @@ function App() {
         <Text><Strong>{data.numbers}</Strong> numbers</Text>
         <Text><Strong>{data.current}</Strong> right</Text>
         <Text><Strong>{data.open.length}</Strong> {matchPhrase(data.open.length, data)}{data.beyond ? `; ${data.beyond} beyond the label, as their pages say` : ''}</Text>
-        <Text><Strong>{data.manual.length}</Strong> need manual verification{data.unnamed ? ` (and ${data.unnamed} name no product; see each page)` : ''}</Text>
+        <Text><Strong>{data.manual.length}</Strong> {data.manual.length === 1 ? 'needs' : 'need'} manual verification{data.unnamed ? ` (and ${data.unnamed} name no product; see each page)` : ''}</Text>
         <Text><Strong>{data.checkedByHand ?? 0}</Strong> checked by hand</Text>
       </Inline>
       <Inline space="space.100">

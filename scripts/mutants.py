@@ -474,6 +474,7 @@ M = [
  ('TR2-room-named-when-looser', 'src/frontend/summary.js', "if (!t || f.resolved || f.direction === 'looser_than_label' ||", "if (!t || f.resolved ||"),
  ('BN1-bracketed-second-name-kept', 'src/products/catalog.js', "if (prev && h.setId && prev.setId === h.setId && bracketed(prev, h)) return false;", ""),
  ('BN2-one-pages', 'src/frontend/overview.jsx', "{data.pages === 1 ? 'page' : 'pages'}", "pages"),
+ ('BN3-one-need', 'src/frontend/overview.jsx', "{data.manual.length === 1 ? 'needs' : 'need'}", "need"),
  ('LP1-old-parse-kept', 'src/app/labels.js', "|| rec.parse !== LABEL_PARSE) {", ") {"),
 ]
 survived = 0

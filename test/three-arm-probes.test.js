@@ -93,4 +93,5 @@ test('two names of one label, the second in brackets, are one product: "Simlandi
 test('the overview says "1 page", not "1 pages"', () => {
   const src = readFileSync(new URL('../src/frontend/overview.jsx', import.meta.url), 'utf8');
   assert.match(src, /data\.pages === 1 \? 'page' : 'pages'/);
+  assert.match(src, /data\.manual\.length === 1 \? 'needs' : 'need'/);
 });
