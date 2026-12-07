@@ -310,15 +310,20 @@ export function makeHandlers({ store, enqueue, asUser, asApp, readPage, pageHist
       if (!spaceId) return { error: 'Pick a space.' };
       const stamp = iso().slice(0, 16).replace('T', ' ');
       const make = (title, body, parentId) => asUser('/wiki/api/v2/pages', { method: 'POST', headers: JSON_HEADERS, body: JSON.stringify({ spaceId, status: 'current', title, ...(parentId ? { parentId } : {}), body: { representation: 'storage', value: body } }) });
-      const title = `${SAMPLE_TITLE} (${stamp})`;
-      const res = await make(title, sampleParentBody());
+      // Page titles are unique in a space: the first sample gets plain titles,
+      // and only a title that is taken (Confluence answers 400) gets the time.
+      const makeOnce = async (title, body, parentId) => {
+        const first = await make(title, body, parentId);
+        if (first.status !== 400) return { res: first, title };
+        return { res: await make(`${title} (${stamp})`, body, parentId), title: `${title} (${stamp})` };
+      };
+      const { res, title } = await makeOnce(SAMPLE_TITLE, sampleParentBody());
       log(`sample parent in space ${spaceId}: ${res.status}`);
       if (!res.ok) return { error: `Confluence returned ${res.status}. You may not be able to add pages in that space.` };
       const parent = await res.json();
-      // Page titles are unique in a space, so each child carries the same stamp.
       const made = [];
       for (const p of SAMPLE_PAGES) {
-        const r = await make(`${p.title} (${stamp})`, p.body, String(parent.id));
+        const { res: r } = await makeOnce(p.title, p.body, String(parent.id));
         if (!r.ok) { log(`sample page ${p.slug} failed: ${r.status}`); continue; }
         const child = await r.json();
         // The grader (scripts/sample-grade.js) reads this line.
