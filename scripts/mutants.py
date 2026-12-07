@@ -409,7 +409,7 @@ M = [
  ('PN3-rovo-no-family-names', 'src/app/rovo.js', "${productName(f, 'an unidentified product')}", "${f.product?.name ?? 'an unidentified product'}"),
  ('DP1-repeats-not-merged', 'src/app/rovo.js', "const key = paragraph(f, 1);", "const key = paragraph(f, 1) + groups.size;"),
  ('DP2-repeat-count-hidden', 'src/app/rovo.js', "n > 1 ? ` (written ${n} times)` : ''", "''"),
- ('CV1-checker-version-kept', 'src/app/check.js', "export const CHECKER_VERSION = 8;", "export const CHECKER_VERSION = 7;"),
+ ('CV1-checker-version-kept', 'src/app/check.js', "export const CHECKER_VERSION = 9;", "export const CHECKER_VERSION = 8;"),
  ('FB1-warm-reason-generic', 'src/app/check.js', "  warmer_than_label: 'the sentence would still allow a warmer room than the label does',\n", ""),
  ('FB2-reason-hidden-on-card', 'src/frontend/byline.jsx', "{f.fixBlocked && !mode ? <Text>{f.fixBlocked}</Text> : null}", "{null}"),
  ('AT1-deadline-ignored', 'src/app/labels.js', "if (deadline != null && now() > deadline) { outOfTime = true; return undefined; }", "if (false) { outOfTime = true; return undefined; }"),
@@ -470,6 +470,8 @@ M = [
  ('TA10-nested-list-no-parent', 'src/page/claims.js', "walk(c, parent, own || parent);", "walk(c, parent, parent);"),
  ('PL1-page-title-not-a-link', 'src/frontend/overview.jsx', "content: <PageLink id={f.pageId} title={f.pageTitle} /> },", "content: f.pageTitle },"),
  ('PL2-page-id-not-encoded', 'src/frontend/page-url.js', "pageId=${encodeURIComponent(String(id))}`;", "pageId=${String(id)}`;"),
+ ('TW1-room-risk-not-named', 'src/frontend/summary.js', "  return `Too warm: the page allows up to ${t.page}; the label, up to ${t.label}. ${line}`;", "  return line;"),
+ ('TW2-room-named-when-looser', 'src/frontend/summary.js', "if (!t || f.resolved || f.direction === 'looser_than_label' ||", "if (!t || f.resolved ||"),
  ('LP1-old-parse-kept', 'src/app/labels.js', "|| rec.parse !== LABEL_PARSE) {", ") {"),
 ]
 survived = 0

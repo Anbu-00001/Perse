@@ -8,7 +8,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { describe } from '../src/app/rovo.js';
 import { ownerComment } from '../src/app/notify.js';
-import { stateOf } from '../src/frontend/summary.js';
+import { stateOf, headline } from '../src/frontend/summary.js';
 import { readFileSync } from 'node:fs';
 import { labelService } from '../src/app/labels.js';
 import { checkPage, stillWrong } from '../src/app/check.js';
@@ -46,6 +46,9 @@ test('Rovo run 2, word for word: the wrong numbers are wrong, the right ones rig
   assert.equal(stateOf(by.RYSTIGGO), 'risk');
   assert.match(by.RYSTIGGO.message, /The page also allows up to 86°F \(30°C\); the warmest the label allows is 77°F \(25°C\)/);
   assert.equal(stateOf(by.PROLIA), 'waste', 'too few days at a room the label allows stays waste');
+  // The card names the danger first: the room, then the days.
+  assert.match(headline(by.RYSTIGGO), /^Too warm: the page allows up to 86°F \(30°C\); the label, up to 77°F \(25°C\)\. 8 days → the label says 20 days/);
+  assert.doesNotMatch(headline(by.PROLIA), /Too warm/, 'a room the label allows is not mentioned');
 });
 
 test('the reason a fix is not offered is in plain words for each case', () => {
@@ -70,4 +73,10 @@ test('Rovo and the owner note call too few days in too warm a room a risk, and s
   const note = ownerComment(f);
   assert.match(note, /patient risk: medicine kept warmer than the label allows/, note);
   assert.match(note, /waste: good medicine thrown away early/, note);
+});
+
+test('too many days is the risk itself: the card does not lead with the room', () => {
+  const temperature = { page: '86°F (30°C)', label: '77°F (25°C)' };
+  assert.equal(headline({ raw: '60 days', verdict: 'stale', labelDays: 30, direction: 'looser_than_label', temperature }), '60 days → the label says 30 days.');
+  assert.match(headline({ raw: '8 days', verdict: 'not_in_label', labelDays: 20, direction: 'stricter_than_label', temperature }), /^Too warm/);
 });

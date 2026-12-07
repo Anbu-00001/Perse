@@ -135,7 +135,17 @@ export function emptyNote(unread, what = 'this page') {
 }
 
 /** One line a reader takes in at a glance (F4a); the rest goes under "Why". */
+// When the risk is the room, not the days, the card says so first: "8 days ->
+// the label says 20" under "Wrong: patient risk" read as a bug (outside review
+// 2026-12-07, Rystiggo).
 export function headline(f) {
+  const line = headlineOf(f);
+  const t = f.temperature;
+  if (!t || f.resolved || f.direction === 'looser_than_label' || ['current', 'warmer_than_label', 'beyond_label', 'dismissed'].includes(f.verdict)) return line;
+  return `Too warm: the page allows up to ${t.page}; the label, up to ${t.label}. ${line}`;
+}
+
+function headlineOf(f) {
   const raw = f.raw ?? 'This number';
   if (f.resolved) return `${raw}: checked by a person, ${f.resolved.outcome}.`;
   const v = f.label?.version != null ? ` (label version ${f.label.version})` : '';
