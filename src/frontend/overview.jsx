@@ -1,13 +1,18 @@
 import React, { useEffect, useState } from 'react';
 import ForgeReconciler, { Button, DynamicTable, Heading, Inline, Lozenge, SectionMessage, Spinner, Stack, Strong, Text, Textfield, User, Select, Link, Toggle, Label, Tabs, TabList, Tab, TabPanel } from '@forge/react';
-import { invoke } from '@forge/bridge';
+import { invoke, view } from '@forge/bridge';
 import { matchPhrase, STATE, stateOf, headline, reasonOf, productName, changeRow } from './summary.js';
+import { pageUrl } from './page-url.js';
+
+// The site's address, read once when the screen loads (App), for links to pages.
+let site = '';
+const PageLink = ({ id, title }) => <Link href={pageUrl(site, id)} openNewTab>{title ?? `Page ${id}`}</Link>;
 
 // The same state names as the byline, the audit page and Rovo (summary.js).
 const rowsOf = (list) => list.map((f, i) => ({
   key: `${f.pageId}-${f.id}-${i}`,
   cells: [
-    { key: 'page', content: f.pageTitle },
+    { key: 'page', content: <PageLink id={f.pageId} title={f.pageTitle} /> },
     { key: 'product', content: productName(f, '—') },
     { key: 'number', content: f.raw },
     { key: 'state', content: <Lozenge appearance={STATE[stateOf(f)].appearance}>{STATE[stateOf(f)].label}</Lozenge> },
@@ -206,7 +211,7 @@ function LabelHistory() {
         head={{ cells: ['Product, form and condition', 'Change', 'Label version', 'Pages here still giving the old number', 'The label\'s words'].map((c) => ({ key: c, content: c })) }}
         rows={h.changes.map((c, i) => { const r = changeRow(c); return { key: `${c.setId}-${c.version}-${i}`, cells: [
           { key: 'w', content: r.what }, { key: 'c', content: r.change }, { key: 'v', content: r.version },
-          { key: 'p', content: c.pages.length ? c.pages.map((p) => p.title).join(', ') : 'none' }, { key: 'q', content: r.words },
+          { key: 'p', content: c.pages.length ? <Stack>{c.pages.map((p) => <PageLink key={p.pageId} id={p.pageId} title={p.title} />)}</Stack> : 'none' }, { key: 'q', content: r.words },
         ] }; })}
         rowsPerPage={10}
         emptyView="No changes found."
@@ -219,7 +224,7 @@ function App() {
   const [data, setData] = useState(null);
   const [note, setNote] = useState('');
   const load = () => invoke('overview').then(setData);
-  useEffect(() => { load(); }, []);
+  useEffect(() => { view.getContext().then((c) => { site = c.siteUrl ?? ''; }, () => {}).then(load); }, []);
   if (!data) return <Spinner label="Loading" />;
   return (
     <Stack space="space.200">
@@ -256,7 +261,7 @@ function App() {
             <Heading as="h2">Marked "not a drug number"</Heading>
             <DynamicTable
               head={{ cells: ['Page', 'Product', 'Number', 'Marked by', 'When', 'Reason'].map((c, i) => ({ key: `d${i}`, content: c })) }}
-              rows={(data.dismissed ?? []).map((d, i) => ({ key: `${d.pageId}-${d.id}-${i}`, cells: [{ key: 'p', content: d.pageTitle }, { key: 'pr', content: d.product?.name ?? '—' }, { key: 'n', content: d.raw ?? '—' }, { key: 'b', content: d.by ? <User accountId={d.by} /> : '—' }, { key: 'w', content: d.at?.slice(0, 10) ?? '' }, { key: 'r', content: d.reason ?? '—' }] }))}
+              rows={(data.dismissed ?? []).map((d, i) => ({ key: `${d.pageId}-${d.id}-${i}`, cells: [{ key: 'p', content: <PageLink id={d.pageId} title={d.pageTitle} /> }, { key: 'pr', content: d.product?.name ?? '—' }, { key: 'n', content: d.raw ?? '—' }, { key: 'b', content: d.by ? <User accountId={d.by} /> : '—' }, { key: 'w', content: d.at?.slice(0, 10) ?? '' }, { key: 'r', content: d.reason ?? '—' }] }))}
               emptyView="Nothing marked."
             />
           </Stack>

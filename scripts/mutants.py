@@ -468,6 +468,8 @@ M = [
  ('TA8-bold-not-heading', 'src/page/claims.js', "if (n === 'p' && t && t.length <= 160 && allBold(c)) heading = t;", ""),
  ('TA9-step-read-as-days', 'src/resolver/durations.js', "if (m[3] === 'd' && /\\bstep\\s*$/i.test(text.slice(0, m.index))) continue;", ""),
  ('TA10-nested-list-no-parent', 'src/page/claims.js', "walk(c, parent, own || parent);", "walk(c, parent, parent);"),
+ ('PL1-page-title-not-a-link', 'src/frontend/overview.jsx', "content: <PageLink id={f.pageId} title={f.pageTitle} /> },", "content: f.pageTitle },"),
+ ('PL2-page-id-not-encoded', 'src/frontend/page-url.js', "pageId=${encodeURIComponent(String(id))}`;", "pageId=${String(id)}`;"),
  ('LP1-old-parse-kept', 'src/app/labels.js', "|| rec.parse !== LABEL_PARSE) {", ") {"),
 ]
 survived = 0

@@ -2,6 +2,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { visibleTo, overviewOf } from '../src/app/overview.js';
 import { VERDICT } from '../src/history/timeline.js';
+import { readFileSync } from 'node:fs';
+import { pageUrl } from '../src/frontend/page-url.js';
 
 test('the overview shows only pages the person can open; a failed check hides, never shows', async () => {
   const calls = [];
@@ -60,4 +62,15 @@ test('the label changes behind out-of-date numbers are listed once each, with ho
     'Enbrel: label version 199 (Jul 4, 2022) changed 14 days to 30 days; 2 pages still say 14 days.',
     'Prolia: label version 180 (May 12, 2025) changed 14 days to 30 days; 1 page still says 14 days.',
   ]);
+});
+
+test('every page the Perse screen names is a link to that page', () => {
+  assert.equal(pageUrl('https://x.atlassian.net', '42'), 'https://x.atlassian.net/wiki/pages/viewpage.action?pageId=42');
+  assert.equal(pageUrl('https://x.atlassian.net/', 42), 'https://x.atlassian.net/wiki/pages/viewpage.action?pageId=42');
+  assert.equal(pageUrl(undefined, '42'), '/wiki/pages/viewpage.action?pageId=42');
+  assert.ok(pageUrl('https://x.atlassian.net', '4&x=1').endsWith('pageId=4%26x%3D1'), 'an id cannot add to the address');
+  const src = readFileSync(new URL('../src/frontend/overview.jsx', import.meta.url), 'utf8');
+  assert.equal(src.match(/<PageLink /g).length, 3, 'the findings table, the label changes and the dismissed list');
+  assert.doesNotMatch(src, /content: \w+\.pageTitle|p\.title\)\.join/, 'no page title as plain text in a table');
+  assert.match(src, /site = c\.siteUrl[^\n]*\.then\(load\)/, 'the address is known before the rows are drawn');
 });
