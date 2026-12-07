@@ -8,7 +8,7 @@ import { labelService } from '../src/app/labels.js';
 import { checkPage } from '../src/app/check.js';
 import { findClaims } from '../src/page/claims.js';
 import { findDurations } from '../src/resolver/durations.js';
-import { buildCatalog } from '../src/products/catalog.js';
+import { buildCatalog, findProducts } from '../src/products/catalog.js';
 import { fakeDailyMed, memoryStore } from './support/fixture-dailymed.js';
 import defaultCatalog from '../src/products/default-catalog.json' with { type: 'json' };
 
@@ -88,6 +88,24 @@ test('a current label cached by older parsing code is read again, so the Darzale
 test('two names of one label, the second in brackets, are one product: "Simlandi (adalimumab-ryvk)"', () => {
   const body = '<p>Simlandi (adalimumab-ryvk) prefilled syringes may be stored at room temperature up to 77°F (25°C) for up to 14 days. Throw away any Simlandi kept at room temperature for more than 14 days.</p>';
   assert.deepEqual(findClaims({ title: 'KB', body }, catalog).map((c) => c.product.name), ['Simlandi', 'Simlandi']);
+});
+
+// Blind judge, round 8 (2026-12-07): the Simlandi rule dropped the brand while
+// the older rule dropped the generic, so 120 pairs found no medicine at all.
+test('"generic (Brand)" and "Brand (generic)" both name the brand, for every pair that shares a label', () => {
+  const generics = catalog.names.filter((n) => n.generic && n.setId);
+  const lost = [];
+  let pairs = 0;
+  for (const g of generics) {
+    for (const b of catalog.names.filter((n) => !n.generic && n.setId === g.setId)) {
+      pairs += 1;
+      for (const line of [`${g.name} (${b.name}): 30 days`, `${b.name} (${g.name}): 30 days`]) {
+        if (!findProducts(catalog, line).some((h) => h.setId === b.setId)) lost.push(line);
+      }
+    }
+  }
+  assert.ok(pairs > 50, `only ${pairs} pairs: the catalogue shape changed`);
+  assert.deepEqual(lost, []);
 });
 
 test('the overview says "1 page", not "1 pages"', () => {

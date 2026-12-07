@@ -87,7 +87,8 @@ export function findProducts(catalog, text) {
     const prev = hits[i - 1], next = hits[i + 1];
     // "Simlandi (adalimumab-ryvk)": two names of one label, the second in
     // brackets, are one product named once (sample page, 2026-12-07).
-    if (prev && h.setId && prev.setId === h.setId && bracketed(prev, h)) return false;
+    // A brand after its generic stays: the rule below drops the generic.
+    if (prev && h.setId && prev.setId === h.setId && bracketed(prev, h) && !(GENERIC.has(prev) && !GENERIC.has(h))) return false;
     if (!GENERIC.has(h)) return true;
     const brand = (b) => b && !GENERIC.has(b) && b.setId && covers(h, b);
     return !((brand(prev) && bracketed(prev, h)) || (brand(next) && bracketed(h, next)));
