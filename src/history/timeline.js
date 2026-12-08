@@ -100,16 +100,21 @@ export function traceClaim(claim, versions) {
 
   if (last >= 0) {
     const was = runs[last], next = runs[last + 1];
+    // Today's storage section gives no number for this form at all, so it says
+    // neither right nor wrong: the form may be off the market, or only gone from
+    // this section (Humulin R U-500 vial: 40 days, which the leaflet still says;
+    // critical judge, round 8, 2026-12-08). A person looks, with the version named.
+    if (formGone) {
+      return { ...base, verdict: VERDICT.NEEDS_MANUAL, direction: null, message: `The page matched label version ${was.version} (${was.date}). By version ${next.version} (${next.date}) the label's storage section no longer gives a number for this form, so read the rest of the label, or ask whether the form is still sold.` };
+    }
     // The number the first changed version gave, which need not be today's
     // (Toujeo went 28 -> 42 -> 56 days): say both when they differ.
     const nextDays = directionOf(claim.days, next.result).labelDays;
-    const what = formGone
-      ? `the label no longer gives this number for this form by version ${next.version} (${next.date})`
-      : nextDays != null && nextDays !== labelDays
-        ? `the label changed to ${showDays(nextDays)} by version ${next.version} (${next.date}) and gives ${showDays(labelDays)} today`
-        : nextDays == null && labelDays != null
-          ? `the label changed by version ${next.version} (${next.date}) and gives ${showDays(labelDays)} today`
-          : `the label changed to ${showDays(labelDays)} by version ${next.version} (${next.date})`;
+    const what = nextDays != null && nextDays !== labelDays
+      ? `the label changed to ${showDays(nextDays)} by version ${next.version} (${next.date}) and gives ${showDays(labelDays)} today`
+      : nextDays == null && labelDays != null
+        ? `the label changed by version ${next.version} (${next.date}) and gives ${showDays(labelDays)} today`
+        : `the label changed to ${showDays(labelDays)} by version ${next.version} (${next.date})`;
     // An older label published again (Enbrel 198, May 2022, dated April 2021,
     // came after 197 had already said 30 days): say so, or "since 199" reads
     // as the first change.

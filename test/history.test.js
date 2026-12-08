@@ -46,12 +46,11 @@ test('Enbrel with no form named stays Needs Manual Verification, even with histo
   assert.equal(t.verdict, VERDICT.NEEDS_MANUAL);
 });
 
-test('a form the label dropped: out of date since the version that dropped it', () => {
+test('a form the label dropped goes to a person, with the version that dropped it; never called wrong', () => {
   const t = traceClaim({ text: 'Humalog Mix50/50 vial | opened | room temperature 28 days', days: 28 }, mix5050);
-  assert.equal(t.verdict, VERDICT.STALE);
-  assert.equal(t.since.lastRight.version, 36);
-  assert.equal(t.since.firstWrong.version, 55);
-  assert.match(t.message, /no longer gives this number/);
+  assert.equal(t.verdict, VERDICT.NEEDS_MANUAL);
+  assert.match(t.message, /matched label version 36 .* By version 55 .* no longer gives a number for this form/);
+  assert.ok(!t.labelDays && !t.direction, 'nothing to fix it to');
 });
 
 test('a form that was never in the label stays Needs Manual Verification', () => {

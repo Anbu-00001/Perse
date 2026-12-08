@@ -38,7 +38,7 @@ test('Enbrel syringes at room temperature: one item, 30 days, both label sentenc
 });
 
 test('no medicine named: Perse asks for it instead of answering', async () => {
-  assert.match(await ask('How long does an opened insulin pen last?'), /could not tell which medicine/);
+  assert.match(await ask('How long does an opened pen last?'), /could not tell which medicine/);
   assert.match(await ask(''), /Ask about one medicine/);
 });
 

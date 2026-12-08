@@ -8,10 +8,10 @@
 // filled syringe ... up to 4 hours") is a prepared dose, not a prefilled syringe.
 const RECON = /reconstitut|after (?:mixing|dilution)|\bdiluted\b|\bmixed\b|infusion bags?|prepared with|\bdoses?\s+prepared\b|\bprepared\s+(?:from|doses?)\b|admixture|\bpump\b|reservoir|infusion set|\btubing\b|(?<!pre-)\bfilled\s+syringe|\bfilling\b.{0,40}\binto\s+(?:a|the)\s+syringe|\bdrawn\s+(?:up\s+)?into\s+(?:a|the)\s+syringe/i;
 const UNOPENED = /not\s+in[- ]?use|\bunopened|\bun-opened|prior[- ](?:to )?(?:first |1st )?use|before (?:first |1st )?use|\bunused|not (?:yet )?opened|before opening|\bsealed/gi;
-const IN_USE = /\bin[- ]?use\b|\bopened\b|\bopen\b|after (?:the )?(?:first|1st) (?:use|dose|injection|puncture)|once (?:in use|punctured|opened)|after opening|\bpunctured|(?:first|1st) use|\bstarted\b/i;
+const IN_USE = /\bin[- ]?use\b|\bopened\b|\bopen\b|after (?:the )?(?:first|1st|initial) (?:use|dose|injection|puncture|entry)|once (?:in use|punctured|opened)|(?:after|of|from|since|upon|on) opening|\bpunctured|(?:first|1st) use|\bstarted\b/i;
 
 // Phrases that mention the refrigerator but mean room temperature.
-const OUT_OF_FRIDGE = /(?:do not|don't|never)\s+(?:return|put)\s+(?:it|them|the \w+\s*)?\s*(?:back\s+)?(?:in|into|to)\s+(?:the\s+)?(?:refrigerat\w*|fridge)|do not refrigerate|not refrigerated|unrefrigerated|without refrigeration|out of (?:the )?(?:refrigerat\w*|fridge)|remov(?:e|ed|ing|al) from (?:the )?(?:refrigerat\w*|fridge)|outside (?:of )?(?:the )?(?:refrigerat\w*|fridge)|taken out of (?:the )?(?:refrigerat\w*|fridge)/gi;
+const OUT_OF_FRIDGE = /(?:do not|don't|never)\s+(?:return|put)\s+(?:it|them|the \w+\s*)?\s*(?:back\s+)?(?:in|into|to)\s+(?:the\s+)?(?:refrigerat\w*|fridge)|do not refrigerate|not refrigerated|unrefrigerated|without refrigeration|out of (?:the )?(?:refrigerat\w*|fridge)|remov(?:e|ed|ing|al)(?: (?:of )?(?:the |your |it|them)?(?:\w+ ){0,3}?)? ?from (?:the )?(?:refrigerat\w*|fridge)|outside (?:of )?(?:the )?(?:refrigerat\w*|fridge)|taken out of (?:the )?(?:refrigerat\w*|fridge)/gi;
 const RT = /room temperature|\bambient\b|\bCRT\b|\broom[- ]temp\b|(?<![\d.])(?:25|27|30|77|80|86)\s*(?:°|º|˚|degrees?|deg\.?)?\s*[CF]\b|\bRT\b|(?:up to|below|not above|not exceeding|under|≤|<)\s*(?:25|27|30|77|80|86)\s*°|(?:15|20|59|68)\s*°?\s*[CF]?\s*(?:to|-|–)\s*(?:25|27|30|77|80|86)\s*°/i;
 const FRIDGE = /refrigerat|\bfridge|\brefrig\b|(?:2|36)\s*(?:°|º|˚|degrees?|deg\.?)?\s*[CF]?\s*(?:to|-|–)\s*(?:8|46)\s*(?:°|º|˚|degrees?|deg\.?|[CF]\b)/i;
 

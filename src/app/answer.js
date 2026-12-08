@@ -8,6 +8,7 @@ import { findProducts } from '../products/catalog.js';
 import { findForms, describeForm } from '../resolver/forms.js';
 import { detectCondition, describeCondition } from '../resolver/conditions.js';
 import { showDays } from '../resolver/durations.js';
+import { silentAxes } from '../resolver/resolve.js';
 import { rowMatchesLabel } from './chart.js';
 
 const MAX_PRODUCTS = 3;
@@ -33,17 +34,29 @@ export function linesFor(question, label) {
   return { lines: byForm.length ? byForm : plain.length ? plain : lines, narrowed: false };
 }
 
-const PRODUCT_HELP = (catalog) => `Perse could not tell which medicine the question is about. Name it (brand or generic), for example "How long can an opened ${catalog.names?.[0]?.name ?? 'Lantus'} pen stay at room temperature?"`;
+const EXAMPLE = '"How long can an opened Lantus pen stay at room temperature?"';
+const productHelp = (q) => (/\binsulins?\b/i.test(q)
+  ? `Insulins keep for different times (an opened Lantus pen and an opened Toujeo pen are both insulin glargine, and their labels differ), so Perse needs the brand. Ask again with it, for example ${EXAMPLE}`
+  : `Perse could not tell which medicine the question is about. Name it (brand or generic), for example ${EXAMPLE}`);
+
+// What was asked that the label never speaks of: then none of its numbers answers it
+// ("How long can Epogen stay at room temperature?" is not its "21 days after initial
+// entry", kept in the fridge; post-mortem, round 8, 2026-12-07).
+function silentOn(q, label) {
+  const s = silentAxes(detectCondition(q), label);
+  const what = [s.use && 'this medicine once opened', s.temp && 'keeping it at room temperature'].filter(Boolean).join(' or ');
+  return what ? `The label's storage text says nothing about ${what}, so Perse gives no number for that and none of the sentences below answers it. Read the label, or ask a pharmacist:` : null;
+}
 
 /**
  * @returns {Promise<string>} plain text an agent can repeat
  */
 export async function answerStorage(question, { catalog, labels, at = new Date().toISOString() }) {
   const q = String(question ?? '').trim().slice(0, 1000);
-  if (!q) return 'Ask about one medicine, for example "How long can an opened Lantus pen stay at room temperature?"';
+  if (!q) return `Ask about one medicine, for example ${EXAMPLE}`;
   const seen = new Set();
   const products = findProducts(catalog, q).filter((p) => { const k = p.setId ?? `generic:${p.name}`; if (seen.has(k)) return false; seen.add(k); return true; });
-  if (!products.length) return PRODUCT_HELP(catalog);
+  if (!products.length) return productHelp(q);
   const out = [];
   for (const p of products.slice(0, MAX_PRODUCTS)) {
     if (!p.setId) {
@@ -59,6 +72,7 @@ export async function answerStorage(question, { catalog, labels, at = new Date()
     const when = cur.publishedDate ?? label.effectiveDate;
     const head = `${p.name}, from the current FDA label on DailyMed (label version ${label.version}${when ? `, ${when}` : ''}${cur.stale ? `; DailyMed could not be read just now, so this is Perse's copy read on ${new Date(cur.stale.readAt).toISOString().slice(0, 10)}` : ''}):`;
     const { lines, narrowed } = linesFor(q, label);
+    const silent = silentOn(q, label);
     if (!lines.length) { out.push(`${head}\nThe label gives no storage line with a number of days that Perse can read. Read the label's section 16 (How Supplied/Storage and Handling).`); continue; }
     // Two sentences giving the same form, condition and days are one item that quotes both.
     const groups = new Map();
@@ -72,14 +86,14 @@ export async function answerStorage(question, { catalog, labels, at = new Date()
     const items = [];
     for (const g of [...groups.values()].slice(0, MAX_LINES)) {
       let says = '';
-      if (g.values.length === 1) {
+      if (g.values.length === 1 && !silent) {
         const r = { product: p.name, form: g.form === 'form not named in the sentence' ? '' : g.form, condition: g.how, days: g.values[0] };
         if (await rowMatchesLabel(r, p.setId, { catalog, labels, at })) says = `up to ${showDays(g.values[0])}. `;
       }
-      items.push(`- ${g.form}, ${g.how}: ${says}The label says: ${g.quotes.slice(0, 2).map((x) => `"${x}"`).join(' and ')}`);
+      items.push(`- ${g.form}, ${g.how === 'any condition' ? 'condition not named in the sentence' : g.how}: ${says}The label says: ${g.quotes.slice(0, 2).map((x) => `"${x}"`).join(' and ')}`);
     }
     if (groups.size > MAX_LINES) items.push(`- ${groups.size - MAX_LINES} more storage lines in the label.`);
-    out.push([head, narrowed ? null : 'The label has no line for exactly what was asked, so these are all its storage lines for this product:', ...items].filter(Boolean).join('\n'));
+    out.push([head, silent ?? (narrowed ? null : 'The label has no line for exactly what was asked, so these are all its storage lines for this product:'), ...items].filter(Boolean).join('\n'));
   }
   if (products.length > MAX_PRODUCTS) out.push(`Ask about the other ${products.length - MAX_PRODUCTS} medicines separately.`);
   out.push('These are the label\'s own words for the US label. A number is given only where Perse\'s check of that line agrees; otherwise read the quoted sentence. This is not medical advice.');

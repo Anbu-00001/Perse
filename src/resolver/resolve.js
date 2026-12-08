@@ -7,6 +7,7 @@ import { findDurations, sameDays, showDays } from './durations.js';
 import { findForms, compatible, describeForm, formKey } from './forms.js';
 import { detectCondition, fillCondition, conditionFits, describeCondition } from './conditions.js';
 import { findStrengths } from './strengths.js';
+import { findCeilings } from './temperature.js';
 
 export const STATUS = {
   CURRENT: 'current',
@@ -147,8 +148,36 @@ function findNumber(text, days) {
 }
 
 /** Lines that apply to one form under the page's condition. Lines naming the form beat lines naming none. */
-function linesFor(form, cond, label) {
-  const fit = label.lines.filter((l) => conditionFits(cond, l.condition));
+// A label line that does not say opened or unopened, fridge or room, counts for
+// a page that says one only when the label speaks of it somewhere. "Xgeva vial:
+// once opened, up to 30 days" is not the label's 30 days out of the fridge (a
+// single-dose vial), and "Forteo pen: 28 days at room temperature" is not its
+// "throw away 28 days after first use" (kept in the fridge throughout). Post-mortem,
+// round 8, 2026-12-07: both were called right, and so were lines for at least 20 more medicines.
+// The label speaks of a condition in a storage line, or in a sentence of its
+// How Supplied text with no day count ("After first use, BYETTA can be kept at
+// a temperature not to exceed 77°F").
+export function silentAxes(cond, label) {
+  // "Minimize the time out of the refrigerator" (Forteo) is not leave to keep it
+  // at room temperature: a sentence of that text counts for room temperature
+  // only with a limit (77°F) or the words themselves.
+  const sentence = (t) => {
+    const c = detectCondition(t);
+    return ['rt', 'any'].includes(c.temp) && !findCeilings(t).length && !/room temperature|\bambient\b/i.test(t) ? { ...c, temp: null } : c;
+  };
+  const told = [...label.lines.map((l) => l.condition ?? {}), ...String(label.nameText || '').split(/(?<=[.;•])\s+/).map(sentence)];
+  const says = (axis, vals) => told.some((c) => vals.includes(c?.[axis]));
+  return {
+    use: cond.use === 'in_use' && !says('use', ['in_use', 'any']),
+    temp: cond.temp === 'rt' && !says('temp', ['rt', 'any']),
+  };
+}
+
+// Only words in the number's own sentence make an axis silent: "Opened Toujeo
+// pen: 8 weeks. Prolia: up to 14 days" does not make Prolia's line about opening.
+function linesFor(form, cond, label, own = cond) {
+  const silent = silentAxes({ use: ['in_use'].includes(own.use) ? cond.use : null, temp: ['rt'].includes(own.temp) ? cond.temp : null }, label);
+  const fit = label.lines.filter((l) => conditionFits(cond, l.condition) && !(silent.use && l.condition?.use == null) && !(silent.temp && l.condition?.temp == null));
   const named = form ? fit.filter((l) => l.forms.some((f) => compatible(form, f))) : [];
   // A page that names a device ("FlexTouch") is about the lines for that device,
   // not also the label's lines for pens in general (Wegovy: single-dose pens
@@ -191,6 +220,13 @@ function formSplit(lines, days) {
   return `${head} The page does not say which form it means.`;
 }
 
+function silentNote(cond, label) {
+  const s = silentAxes(cond, label);
+  if (s.use) return ' It never speaks of the medicine once opened, so its own numbers are not offered in place of this one.';
+  if (s.temp) return ' It never allows room temperature, so its own numbers are not offered in place of this one.';
+  return '';
+}
+
 export function resolveClaim(claim, label) {
   const { text, days } = claim;
   const at = claim.at ?? findNumber(text, days);
@@ -230,6 +266,7 @@ export function resolveClaim(claim, label) {
   }
 
   const cond = pageCondition(text, at);
+  const own = detectCondition(text.slice(...sentenceAround(text, at)));
   const strengths = pageStrengths(text, at);
   // One target per distinct form the page names; none named means "whichever form", resolved together.
   const targets = forms.length
@@ -237,7 +274,7 @@ export function resolveClaim(claim, label) {
     : [null];
 
   const perForm = targets.map((form) => {
-    const lines = forStrength(linesFor(form, cond, label), strengths);
+    const lines = forStrength(linesFor(form, cond, label, own), strengths);
     const values = [...new Set(lines.flatMap((l) => l.values))];
     const name = `${form ? describeForm(form) : 'any form'}${strengths.length ? ` ${strengths.join(', ')}` : ''}`;
     if (lines.length === 0) {
@@ -284,7 +321,7 @@ export function resolveClaim(claim, label) {
       .filter((v, i, a) => a.indexOf(v) === i);
     const message =
       u.code === 'NO_LINE'
-        ? `The label gives no number for ${u.form} ${describeCondition(cond)}.`
+        ? `The label gives no number for ${u.form} ${describeCondition(cond)}.${silentNote({ use: own.use === 'in_use' ? cond.use : null, temp: own.temp === 'rt' ? cond.temp : null }, label)}`
         : u.code === 'FORM_UNCLEAR' && u.lines.every((l) => l.forms.length === 0)
           ? `The label gives more than one number here (${describeCondition(cond)}), and the page does not say which one it means: ${options.join('; ')}.`
           : u.code === 'FORM_UNCLEAR'
