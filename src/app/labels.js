@@ -13,8 +13,9 @@ import { slim, copyLookup } from './labelcopy.js';
 
 const DAY = 24 * 60 * 60 * 1000;
 // Raised when the label parser reads more (2: the label's own definition of
-// ambient temperature): a current label parsed by older code is read again.
-export const LABEL_PARSE = 2;
+// ambient temperature; 3: single use, the patient leaflet, "after initial entry"):
+// a current label parsed by older code is read again.
+export const LABEL_PARSE = 3;
 // The most older versions read for one number. Galloping then bisecting
 // needs about 2 x log2(listed) reads: 12 covers 45 listed versions.
 export const MAX_VERSIONS_BACK = 12;

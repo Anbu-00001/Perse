@@ -18,6 +18,8 @@ export const slim = (label) => ({
   lines: label.lines,
   inventory: label.inventory,
   ...(label.ambientText ? { ambientText: label.ambientText } : {}),
+  ...(label.singleUse ? { singleUse: label.singleUse } : {}),
+  ...(label.leaflet ? { leaflet: label.leaflet } : {}),
 });
 
 // Two versions whose storage lines are the same are kept once.

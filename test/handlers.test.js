@@ -272,3 +272,17 @@ test('choosing which product a page means settles the number from that product\'
   ro.m.set('page:10', record([fam]));
   assert.ok((await ro.h.ui.resolveManual({ payload: { findingId: 'g', product: 'Lantus' }, context: ctx('10') })).error, 'readers who cannot edit cannot choose');
 });
+
+test('choosing which pen a page means settles the number from what the label gives that pen', async () => {
+  const { h, m, queued } = setup();
+  const f = { id: 'k', raw: '21 days', verdict: VERDICT.NEEDS_MANUAL, code: 'CONDITION_UNCLEAR', kinds: { right: ['single-dose pen'], wrong: [{ name: 'KwikPen', labelDays: 30 }] }, label: { version: 42 } };
+  m.set('page:10', record([f]));
+  await h.ui.resolveManual({ payload: { findingId: 'k', product: 'KwikPen', outcome: 'right' }, context: ctx('10') });
+  const res = m.get('page:10').resolutions.k;
+  assert.deepEqual([res.outcome, res.means, res.labelVersion, res.labelDays], ['wrong', 'KwikPen', 42, 30], 'the outcome sent by the browser is ignored');
+  assert.match(res.note, /The page means the KwikPen; the label says 30 days\./);
+  assert.equal(queued.at(-1).kind, 'check-page');
+  await h.ui.resolveManual({ payload: { findingId: 'k', product: 'single-dose pen' }, context: ctx('10') });
+  assert.equal(m.get('page:10').resolutions.k.outcome, 'right');
+  assert.match((await h.ui.resolveManual({ payload: { findingId: 'k', product: 'vial' }, context: ctx('10') })).error, /did not settle/);
+});

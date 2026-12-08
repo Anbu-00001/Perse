@@ -7,6 +7,8 @@
 //       count the versions only (one history request per product)
 //   node scripts/build-label-copy.js [--only key,key] [--pause-ms 300]
 //       fetch and parse; resumable: versions already in the copy are kept
+//   node scripts/build-label-copy.js --refresh-current
+//       also read each current version again, after the label parser has changed
 //
 // Output: src/products/label-copy.json and src/products/label-copy.sha256.
 // Source: National Library of Medicine, DailyMed. Labels are submitted to the
@@ -19,7 +21,7 @@ import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { versionHistory, archivedVersionXml, currentLabelXml } from '../src/dailymed/client.js';
 import { parseSpl } from '../src/resolver/spl.js';
-import { copyEntry, COPY_FORMAT } from '../src/app/labelcopy.js';
+import { copyEntry, copyLookup, COPY_FORMAT } from '../src/app/labelcopy.js';
 import defaultCatalog from '../src/products/default-catalog.json' with { type: 'json' };
 
 const args = process.argv.slice(2);
@@ -61,6 +63,12 @@ for (const e of products) {
   const have = copy.products[e.setId] ?? { key: e.key, versions: [] };
   const known = new Map(have.versions.map((v) => [v.version, v]));
   const top = Math.max(...listed.map((v) => v.version));
+  if (flag('--refresh-current') && known.has(top)) {
+    // Older versions that shared the current version's lines keep their own copy of them.
+    const kept = copyLookup(copy);
+    for (const v of have.versions) if (v.sameAs === top) known.set(v.version, { version: v.version, publishedDate: v.publishedDate, label: kept.version(e.setId, v.version).label });
+    known.delete(top);
+  }
   const parsed = [];
   for (const v of listed) {
     if (known.has(v.version)) { parsed.push({ ...known.get(v.version), publishedDate: v.publishedDate }); continue; }

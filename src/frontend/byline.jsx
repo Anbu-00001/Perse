@@ -55,7 +55,7 @@ function Finding({ f, send, busy }) {
         {fixed ? <Text><Strong>Changed “{fixed.from}” to {fixed.to} on the page.</Strong> Perse is checking the page again; this card updates in a few seconds.</Text> : null}
         {choices.length && !mode ? (
           <Stack space="space.050">
-            <Text>Which product does this page mean? Perse already knows what each label says.</Text>
+            <Text>{f.kinds ? `Which ${f.product?.name ?? 'one'} does this page mean? Perse already knows what the label says for each.` : 'Which product does this page mean? Perse already knows what each label says.'}</Text>
             <Inline space="space.100" shouldWrap>
               {choices.map((c) => <Button key={c.name} appearance="subtle" isDisabled={busy} onClick={() => submit('resolveManual', { findingId: f.id, product: c.name })}>{c.text}</Button>)}
             </Inline>

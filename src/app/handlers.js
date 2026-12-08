@@ -172,7 +172,14 @@ export function makeHandlers({ store, enqueue, asUser, asApp, readPage, pageHist
       if (!(await canEdit(pageId))) return { ok: false, error: EDITORS_ONLY };
       const res = { ...(record.resolutions ?? {}) };
       if (payload.undo) delete res[f.id];
-      else if (payload.product != null && f.code === 'PRODUCT_AMBIGUOUS' && f.family) {
+      else if (payload.product != null && f.kinds) {
+        // "Which pen is it?": the label's number for each kind is already known.
+        const name = String(payload.product);
+        const wrong = f.kinds.wrong.find((w) => w.name === name);
+        const outcome = f.kinds.right.includes(name) ? 'right' : wrong ? 'wrong' : null;
+        if (!outcome) return { ok: false, error: 'Perse did not settle that one; check it by hand.' };
+        res[f.id] = { by: context?.accountId ?? null, at: iso(), outcome, means: name, labelDays: wrong?.labelDays ?? null, note: `The page means the ${name}${wrong ? `; the label says ${wrong.labelDays} days` : ''}.`, labelVersion: f.label?.version ?? null };
+      } else if (payload.product != null && f.code === 'PRODUCT_AMBIGUOUS' && f.family) {
         // "Which is it?": the person names the product; Perse already knows
         // what that product's label says, so the outcome is not theirs to type.
         const name = String(payload.product);

@@ -20,6 +20,8 @@ const WARMUP = /\bminutes?\b/i;
 // (dosing schedules such as "every 6 months" are not).
 const STORAGE = /\bstor(?:e|ed|age|ing)\b|refrigerat|room temperature|\bdiscard|freez|frozen|thaw|expir|(?:use|used|using) within|protect\w* from light|\bkeep\b|\bkept\b|in[- ]?use|unopened|\bopened\b|first use|reconstitut|\bdiluted\b|\bstable\b|temperature/i;
 
+const ONE_USE = /\bone[- ]time use\b|\bfor single use only\b|\b(?:discard|throw away) (?:any |the )?(?:unused|remaining|leftover)\b/i;
+
 const kids = (n) => Array.from(n.childNodes ?? []).filter((c) => c.nodeType === 1);
 const child = (n, name) => kids(n).find((c) => c.localName === name);
 
@@ -231,5 +233,14 @@ export function parseSpl(xml) {
   // "equilibrate to ambient temperature [15°C to 30°C]": a label that defines
   // the word gives the limit for lines that only say "ambient temperature".
   const ambientText = sentenceBlocks.flatMap((b) => b.text.split(/(?<=[.;])\s+/)).find((s) => /ambient temperature\s*[[(]\s*\d/i.test(s));
-  return { ...meta, nameText, lines, inventory: [...inventory.values()], ...(ambientText ? { ambientText: ambientText.slice(0, 400) } : {}) };
+  // "Each vial is for one-time use only." is the label's answer to "how long once opened?".
+  const all = sentenceBlocks.flatMap((b) => sentences(b.text).map((text) => ({ section: b.section, text })));
+  const singleUse = all.filter((s) => s.section !== 'PPI').find((s) => ONE_USE.test(s.text))?.text;
+  // Storage sentences of the patient leaflet: never a verdict, but quoted when the
+  // storage section has dropped a form the leaflet still lists (Humulin R U-500 vial).
+  const leaflet = lines.some((l) => l.section !== 'PPI')
+    ? all.filter((s) => s.section === 'PPI' && STORAGE.test(s.text) && findDurations(s.text).length)
+      .map((s) => ({ quote: s.text.slice(0, 300), values: [...new Set(findDurations(s.text).map((d) => d.days))], kinds: [...new Set(findForms(s.text).map((f) => f.kind))] })).slice(0, 12)
+    : [];
+  return { ...meta, nameText, lines, inventory: [...inventory.values()], ...(ambientText ? { ambientText: ambientText.slice(0, 400) } : {}), ...(singleUse ? { singleUse: singleUse.slice(0, 300) } : {}), ...(leaflet.length ? { leaflet } : {}) };
 }

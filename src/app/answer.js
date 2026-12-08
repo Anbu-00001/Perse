@@ -45,6 +45,7 @@ const productHelp = (q) => (/\binsulins?\b/i.test(q)
 function silentOn(q, label) {
   const s = silentAxes(detectCondition(q), label);
   const what = [s.use && 'this medicine once opened', s.temp && 'keeping it at room temperature'].filter(Boolean).join(' or ');
+  if (s.use && !s.temp && label.singleUse) return `The label says: "${label.singleUse}" It gives no number of days once opened, and none of the sentences below is one:`;
   return what ? `The label's storage text says nothing about ${what}, so Perse gives no number for that and none of the sentences below answers it. Read the label, or ask a pharmacist:` : null;
 }
 

@@ -220,6 +220,36 @@ function formSplit(lines, days) {
   return `${head} The page does not say which form it means.`;
 }
 
+// What the label gives each kind the page could mean: "Zepbound pen: 21 days" is
+// right for the single-dose pen and 30 for the KwikPen. Null unless every kind has
+// one number and no two kinds overlap ("pen" could be the FlexTouch pen).
+function kindSplit(lines, days, form) {
+  if (lines.some((l) => !l.forms.length || l.strengths?.length)) return null;
+  const by = new Map();
+  for (const l of lines) {
+    for (const f of l.forms.filter((x) => !form || compatible(form, x))) {
+      const k = by.get(describeForm(f)) ?? { form: f, values: new Set() };
+      l.values.forEach((v) => k.values.add(v));
+      by.set(describeForm(f), k);
+    }
+  }
+  const all = [...by].map(([name, k]) => ({ name, ...k }));
+  if (all.length < 2 || all.some((k) => k.values.size !== 1)) return null;
+  if (all.some((a, i) => all.slice(i + 1).some((b) => compatible(a.form, b.form)))) return null;
+  const kinds = all.map((k) => ({ name: k.name, labelDays: [...k.values][0] }));
+  return { right: kinds.filter((k) => sameDays(k.labelDays, days)).map((k) => k.name), wrong: kinds.filter((k) => !sameDays(k.labelDays, days)) };
+}
+
+// "30 days for KwikPen; 14 days for vial"
+function kindsGive(wrong) {
+  const by = new Map();
+  for (const k of wrong) by.set(showDays(k.labelDays), [...(by.get(showDays(k.labelDays)) ?? []), k.name]);
+  return [...by].map(([v, names]) => `${v} for ${names.join(', ')}`).join('; ');
+}
+
+// The patient leaflet's sentence with the page's number, for a form the storage section gives none for.
+const leafletLine = (label, days, forms) => (label.leaflet ?? []).find((l) => l.values.some((v) => sameDays(v, days)) && (!l.kinds.length || !forms.length || forms.some((f) => l.kinds.includes(f.kind))))?.quote ?? null;
+
 function silentNote(cond, label) {
   const s = silentAxes(cond, label);
   if (s.use) return ' It never speaks of the medicine once opened, so its own numbers are not offered in place of this one.';
@@ -260,6 +290,7 @@ export function resolveClaim(claim, label) {
       status: STATUS.NEEDS_MANUAL,
       code: 'FORM_NOT_IN_LABEL',
       message: `The page names ${[...new Set(unknown.map((f) => f.text))].join(', ')}, which this label does not list.`,
+      leaflet: leafletLine(label, days, forms),
       forms: [],
       candidates: [],
     };
@@ -273,7 +304,7 @@ export function resolveClaim(claim, label) {
     ? [...new Map(forms.map((f) => [formKey(f), f])).values()]
     : [null];
 
-  const perForm = targets.map((form) => {
+  const perForm = targets.flatMap((form) => {
     const lines = forStrength(linesFor(form, cond, label, own), strengths);
     const values = [...new Set(lines.flatMap((l) => l.values))];
     const name = `${form ? describeForm(form) : 'any form'}${strengths.length ? ` ${strengths.join(', ')}` : ''}`;
@@ -281,7 +312,14 @@ export function resolveClaim(claim, label) {
       return { form: name, status: STATUS.NEEDS_MANUAL, code: 'NO_LINE', lines: [] };
     }
     if (values.length > 1) {
-      return { form: name, status: STATUS.NEEDS_MANUAL, code: form ? 'CONDITION_UNCLEAR' : 'FORM_UNCLEAR', lines: lines.map(lineView) };
+      const kinds = kindSplit(lines, days, form);
+      // Too long for every kind, or too short for every kind: wrong whichever is meant.
+      // Only when the sentence names a form or a condition: a trial's "1 and 2 months"
+      // in Enbrel's own label names neither.
+      if (kinds && !kinds.right.length && (form || own.use || own.temp) && new Set(kinds.wrong.map((k) => days > k.labelDays)).size === 1) {
+        return kinds.wrong.map((k) => ({ form: k.name, status: STATUS.MISMATCH, value: k.labelDays, lines: lines.filter((l) => l.forms.some((f) => describeForm(f) === k.name)).map(lineView) }));
+      }
+      return { form: name, status: STATUS.NEEDS_MANUAL, code: form ? 'CONDITION_UNCLEAR' : 'FORM_UNCLEAR', lines: lines.map(lineView), ...(kinds?.right.length ? { kinds } : {}) };
     }
     const value = values[0];
     if (sameDays(value, days)) return { form: name, status: STATUS.CURRENT, value, lines: lines.map(lineView) };
@@ -320,10 +358,15 @@ export function resolveClaim(claim, label) {
       .map((l) => `${l.forms.join(', ') || 'all forms'}${strengthNote(l)} (${describeCondition(l.condition)}): ${l.values.map(showDays).join(' / ')}`)
       .filter((v, i, a) => a.indexOf(v) === i);
     const message =
-      u.code === 'NO_LINE'
+      u.code === 'NO_LINE' && label.singleUse && silentAxes({ use: own.use === 'in_use' ? cond.use : null, temp: null }, label).use
+        // The label's answer to "how long once opened?".
+        ? `The label says: "${label.singleUse}" It gives no number of days once opened.`
+        : u.code === 'NO_LINE'
         ? `The label gives no number for ${u.form} ${describeCondition(cond)}.${silentNote({ use: own.use === 'in_use' ? cond.use : null, temp: own.temp === 'rt' ? cond.temp : null }, label)}`
         : u.code === 'FORM_UNCLEAR' && u.lines.every((l) => l.forms.length === 0)
           ? `The label gives more than one number here (${describeCondition(cond)}), and the page does not say which one it means: ${options.join('; ')}.`
+          : u.kinds
+          ? `${showDays(days)} is right only for ${u.kinds.right.join(', ')}; the label gives ${kindsGive(u.kinds.wrong)}. The page does not say which ${forms.length ? 'kind' : 'form'} it means.`
           : u.code === 'FORM_UNCLEAR'
           ? formSplit(u.lines, days) ?? `The page does not say which form it means, and the label gives different numbers: ${options.join('; ')}.`
           : !strengths.length && new Set(u.lines.map((l) => l.strengths.join(','))).size > 1
@@ -332,7 +375,7 @@ export function resolveClaim(claim, label) {
               // "Mounjaro pen": the label's single-dose pen and KwikPen differ (review).
               ? `The page does not say which kind of ${u.form} it means, and the label gives different numbers: ${options.join('; ')}.`
               : `The page does not say enough about the condition for ${u.form}, and the label gives different numbers: ${options.join('; ')}.`;
-    return { ...base, status: STATUS.NEEDS_MANUAL, code: u.code, message, condition: describeCondition(cond), forms: perForm, candidates: u.lines };
+    return { ...base, ...(u.code === 'NO_LINE' ? { leaflet: leafletLine(label, days, forms) } : {}), status: STATUS.NEEDS_MANUAL, code: u.code, message, condition: describeCondition(cond), forms: perForm, candidates: u.lines, ...(unclear.length === 1 && perForm.length === 1 && u.kinds ? { kinds: u.kinds } : {}) };
   }
 
   return {

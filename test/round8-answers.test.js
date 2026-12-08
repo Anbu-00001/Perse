@@ -24,7 +24,7 @@ test('a question about something the label never speaks of gets no number, and s
   for (const [q, what] of [
     ['How long can Epogen stay at room temperature?', /says nothing about keeping it at room temperature/],
     ['How long can a Forteo pen stay at room temperature?', /says nothing about keeping it at room temperature/],
-    ['How long does an opened Rystiggo vial last?', /says nothing about this medicine once opened/],
+    ['How long does an opened Rystiggo vial last?', /for one-time use only/],
   ]) {
     const a = await ask(q);
     assert.match(a, what, q);

@@ -58,7 +58,7 @@ export const STATE = {
   waste: { label: 'Wrong: waste', appearance: 'removed' },
   risk: { label: 'Wrong: patient risk', appearance: 'removed' },
   wrong: { label: 'Wrong', appearance: 'removed' },
-  // Anbu's wording (from his father's work, 2026-11-26), used on every screen.
+  // The wording used on every screen.
   hand: { label: 'Needs Manual Verification', appearance: 'inprogress' },
   beyond: { label: 'Beyond the label (stated)', appearance: 'new' },
   dismissed: { label: 'Not a drug number', appearance: 'default' },
@@ -96,7 +96,7 @@ export const REASON = {
   dismissed: 'marked "not a drug number" by a person',
 };
 export const reasonKey = (f) => (f.verdict === 'right_for_another_line' && f.otherKind === 'condition' ? 'right_for_another_condition' : f.verdict);
-export const reasonOf = (f) => (f.code === 'WRONG_FOR_EVERY_LABEL' ? 'wrong for every label with this name' : f.code === 'WRONG_FOR_EVERY_PRODUCT' ? 'wrong for each product named' : f.code === 'SEVERAL_PRODUCTS' ? 'one number for several products' : REASON[reasonKey(f)] ?? String(f.verdict ?? '').replace(/_/g, ' '));
+export const reasonOf = (f) => (f.kinds ? 'right for one kind, not another' : f.code === 'WRONG_FOR_EVERY_LABEL' ? 'wrong for every label with this name' : f.code === 'WRONG_FOR_EVERY_PRODUCT' ? 'wrong for each product named' : f.code === 'SEVERAL_PRODUCTS' ? 'one number for several products' : REASON[reasonKey(f)] ?? String(f.verdict ?? '').replace(/_/g, ' '));
 /** "Wrong: waste (out of date: an older label version gave it)". */
 export const stateWords = (f) => `${STATE[stateOf(f)].label} (${reasonOf(f)})`;
 
@@ -157,7 +157,7 @@ function headlineOf(f) {
       : `${raw}: the label no longer gives it${f.since?.firstWrong ? ` since version ${f.since.firstWrong.version} (${f.since.firstWrong.date})` : ''}.`;
     case 'right_for_another_line': return f.labelDays != null ? `${raw} → the label says ${days(f.labelDays)}; ${raw} is for another form.` : `${raw} is the label's number for another form.`;
     case 'right_for_another_condition': return f.labelDays != null ? `${raw} → the label says ${days(f.labelDays)}; ${raw} is for another condition.` : `${raw} is the label's number for another condition.`;
-    case 'not_in_label': return f.labelDays != null ? `${raw} → the label says ${days(f.labelDays)}.` : `${raw}: the label gives no such number for this form.`;
+    case 'not_in_label': return f.labelRange ? `${raw} → the label says ${f.labelRange[0]} to ${days(f.labelRange[1])}, depending on the form.` : f.labelDays != null ? `${raw} → the label says ${days(f.labelDays)}.` : `${raw}: the label gives no such number for this form.`;
     case 'warmer_than_label': return `${raw}: the days match, but the page allows warmer than the label.`;
     case 'beyond_label': return `${raw} is beyond the label${f.labelDays != null ? ` (it says ${days(f.labelDays)})` : ''}, as the page itself says.`;
     case 'dismissed': return `${raw}: marked "not a drug number".`;
@@ -180,6 +180,12 @@ function headlineOf(f) {
  * with what choosing it means for the number (F4, optional choice).
  */
 export function productChoices(f) {
+  if (f.kinds && !f.resolved) {
+    return [
+      ...f.kinds.right.map((name) => ({ name, outcome: 'right', text: `${name}: ${f.raw} is right` })),
+      ...f.kinds.wrong.map((w) => ({ name: w.name, outcome: 'wrong', text: `${w.name}: label says ${days(w.labelDays)}` })),
+    ];
+  }
   if (f.code !== 'PRODUCT_AMBIGUOUS' || !f.family || f.resolved) return [];
   return [
     ...f.family.right.map((name) => ({ name, outcome: 'right', text: `${name}: ${f.raw} is right` })),

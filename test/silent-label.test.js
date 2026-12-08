@@ -30,7 +30,7 @@ test('a number the label gives only for another condition is never called right,
     ['Forteo pen: up to 28 days at room temperature.', /never allows room temperature/],
     ['Bonsity pen: up to 28 days at room temperature.', /never allows room temperature/],
     ['Xgeva vial: once opened, up to 30 days at room temperature.', /never speaks of the medicine once opened/],
-    ['Rystiggo vial: use within 1 day of opening.', /never speaks of the medicine once opened/],
+    ['Rystiggo vial: use within 1 day of opening.', /for one-time use only/],
   ]) {
     const f = await check(line);
     assert.equal(f.length, 1, line);

@@ -98,7 +98,7 @@ test('Mounjaro KwikPen 30 days after first use: right', async () => {
 test('Mounjaro "pen" alone: a person checks, and the message asks which kind of pen', async () => {
   const f = await one('Mounjaro pen: may be kept unrefrigerated for up to 21 days.');
   assert.equal(f.verdict, VERDICT.NEEDS_MANUAL, f.message);
-  assert.match(f.message, /does not say which kind of pen it means/);
+  assert.match(f.message, /21 days is right only for single-dose pen; the label gives 30 days for KwikPen\. The page does not say which kind it means/);
 });
 
 test('F6: glued brand names are shown spaced and still matched as written', async () => {

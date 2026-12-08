@@ -37,9 +37,13 @@ const withQuote = (v) => ({ ...at(v), quote: quoteOf(v.result) });
 function directionOf(days, result) {
   const mismatch = result.forms?.find((f) => f.status === STATUS.MISMATCH && typeof f.value === 'number');
   if (!mismatch) return { direction: null, labelDays: null };
+  // Several forms with different numbers: no one number to put in the page, and
+  // too long for any of them is a risk.
+  const values = new Set(result.forms.filter((f) => f.status === STATUS.MISMATCH && typeof f.value === 'number').map((f) => f.value));
   return {
-    direction: days > mismatch.value ? DIRECTION.LOOSER : DIRECTION.STRICTER,
-    labelDays: mismatch.value,
+    direction: [...values].some((v) => days > v) ? DIRECTION.LOOSER : DIRECTION.STRICTER,
+    labelDays: values.size === 1 ? mismatch.value : null,
+    ...(values.size > 1 ? { labelRange: [Math.min(...values), Math.max(...values)] } : {}),
   };
 }
 
@@ -91,11 +95,13 @@ export function traceClaim(claim, versions) {
     return { ...base, verdict: VERDICT.NEEDS_MANUAL, message: current.result.message, direction: null };
   }
 
-  const { direction, labelDays } = directionOf(claim.days, current.result);
+  const { direction, labelDays, labelRange } = directionOf(claim.days, current.result);
+  if (labelRange) base.labelRange = labelRange;
+  const versus = labelRange ? ` (${showDays(claim.days)}; the label gives ${showDays(labelRange[0])} to ${showDays(labelRange[1])}, depending on the form)` : labelDays == null ? '' : ` (${showDays(claim.days)} vs ${showDays(labelDays)})`;
   const effect = direction === DIRECTION.LOOSER
-    ? ` The page allows longer than the label (${showDays(claim.days)} vs ${showDays(labelDays)}): medicine may be used after it should be thrown away.`
+    ? ` The page allows longer than the label${versus}: medicine may be used after it should be thrown away.`
     : direction === DIRECTION.STRICTER
-      ? ` The page is stricter than the label (${showDays(claim.days)} vs ${showDays(labelDays)}): good medicine is thrown away.`
+      ? ` The page is stricter than the label${versus}: good medicine is thrown away.`
       : '';
 
   if (last >= 0) {
@@ -105,12 +111,14 @@ export function traceClaim(claim, versions) {
     // this section (Humulin R U-500 vial: 40 days, which the leaflet still says;
     // critical judge, round 8, 2026-12-08). A person looks, with the version named.
     if (formGone) {
-      return { ...base, verdict: VERDICT.NEEDS_MANUAL, direction: null, message: `The page matched label version ${was.version} (${was.date}). By version ${next.version} (${next.date}) the label's storage section no longer gives a number for this form, so read the rest of the label, or ask whether the form is still sold.` };
+      return { ...base, verdict: VERDICT.NEEDS_MANUAL, direction: null, message: `${current.result.leaflet ? `The patient leaflet in the label still says ${showDays(claim.days)} ("${current.result.leaflet}"). ` : ''}The page matched label version ${was.version} (${was.date}). By version ${next.version} (${next.date}) the label's storage section no longer gives a number for this form, so read the rest of the label, or ask whether the form is still sold.` };
     }
     // The number the first changed version gave, which need not be today's
     // (Toujeo went 28 -> 42 -> 56 days): say both when they differ.
     const nextDays = directionOf(claim.days, next.result).labelDays;
-    const what = nextDays != null && nextDays !== labelDays
+    const what = labelDays == null
+      ? `the label changed by version ${next.version} (${next.date})`
+      : nextDays != null && nextDays !== labelDays
       ? `the label changed to ${showDays(nextDays)} by version ${next.version} (${next.date}) and gives ${showDays(labelDays)} today`
       : nextDays == null && labelDays != null
         ? `the label changed by version ${next.version} (${next.date}) and gives ${showDays(labelDays)} today`
