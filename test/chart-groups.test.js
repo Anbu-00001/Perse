@@ -45,3 +45,22 @@ test('NPH and Regular spell out Humulin N and R, Novolin N and R', () => {
 test('a form row without a dash still belongs to the medicine above it', () => {
   assert.deepEqual(read([['Enbrel', ''], ['Prefilled syringe', '14 days'], ['Vial', '14 days']]).map((x) => x[1]), ['ENBREL', 'ENBREL']);
 });
+
+test('a chart\'s generic and brand columns name one medicine, not two', () => {
+  const body = '<table><tbody><tr><th>Generic</th><th>Brand</th><th>Storage Opened</th></tr>'
+    + '<tr><td>Semaglutide</td><td>Ozempic</td><td>56 days - Room temperature</td></tr>'
+    + '<tr><td>Liraglutide</td><td>Victoza</td><td>30 days - Room temperature</td></tr></tbody></table>';
+  assert.deepEqual(findClaims({ title: 'GLP-1 Agonist Storage Chart', body }, catalog).map((c) => [c.raw, c.product?.name ?? null, c.named ?? null]), [
+    ['56 days', 'Ozempic', null], ['30 days', 'Victoza', null],
+  ]);
+  // Two brands of one generic stay two.
+  const two = findClaims({ title: 'Storage chart', body: '<p>Semaglutide (Ozempic, Wegovy) pens: 28 days at room temperature.</p>' }, catalog);
+  assert.equal(two[0].product, null);
+  assert.equal(two[0].named?.length, 2);
+});
+
+test('in one cell, a generic beside its brand still names more than the brand', () => {
+  const body = '<table><tbody><tr><th>Product</th><th>Room temperature</th></tr><tr><td>Prolia and other denosumab products</td><td>up to 30 days</td></tr></tbody></table>';
+  const c = findClaims({ title: 'Storage chart', body }, catalog);
+  assert.equal(c[0].product, null);
+});

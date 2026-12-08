@@ -10,7 +10,7 @@ import { readFileSync, existsSync } from 'node:fs';
 import { dirname, join, normalize } from 'node:path';
 import { CHECKER_VERSION } from '../src/app/check.js';
 
-const PINNED = { version: 19, fingerprint: 'dcd4b7aa58e62ded' };
+const PINNED = { version: 20, fingerprint: '64df28b3371abe50' };
 
 export function checkerFiles(root = 'src/app/check.js') {
   const seen = new Set();

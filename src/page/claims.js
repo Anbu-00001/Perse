@@ -25,6 +25,9 @@ const name = (n) => (n.localName || n.nodeName || '').toLowerCase().replace(/^.*
 function textOf(node) {
   if (node.nodeType === 3 || node.nodeType === 4) return node.nodeValue;
   if (node.nodeType !== 1) return '';
+  // A line break separates, as ";" does: "Pens – 14 days<br/>Vials – 31 days"
+  // in one cell is two statements (sweep 2026-12-09: a pharmacy's chart).
+  if (name(node) === 'br') return ' ; ';
   const inner = Array.from(node.childNodes).map(textOf).join('');
   return BLOCKS.has(name(node)) ? ` ${inner} ` : inner;
 }
@@ -241,7 +244,8 @@ export function findClaims(page, catalog) {
       && (seg.heading ? STORAGE.test(seg.heading) : titleSaysStorage)
       && (findProducts(catalog, seg.text).length > 0 || (seg.heading && ASKS.test(seg.heading) && BARE_ANSWER.test(seg.text) && findProducts(catalog, seg.heading).length > 0));
     if (seg.kind === 'row' ? !(STORAGE.test(seg.text) || STORAGE.test(seg.heading ?? '') || titleSaysStorage) : !(STORAGE.test(seg.text) || shortUnderStorage())) return;
-    const products = findProducts(catalog, seg.text);
+    const found = notAnotherBrands(findProducts(catalog, seg.text), seg.text);
+    const products = seg.kind === 'row' ? sameDrugOnce(found, seg.text) : found;
     const headingProducts = findProducts(catalog, seg.heading);
     const parentProducts = seg.parent ? findProducts(catalog, seg.parent) : [];
     for (const d of findDurations(seg.text)) {
@@ -293,7 +297,14 @@ export function findClaims(page, catalog) {
       }
       if (!product && !(pageSaysMedicine || saysMedicine(seg.text) || saysMedicine(seg.heading))) continue;
       // The resolver reads the product name too (mixes, strengths), so give it the context.
-      const prefix = product && from !== 'row' && from !== 'sentence' ? `${product.text} | ` : '';
+      // "EXPIRATION OF INSULIN VIALS" above a table, then "...PENS" above the
+      // next: the rows take the one form their heading names (a form the row
+      // names itself is read first, so it still wins)
+      // (sweep 2026-12-09: a health system's chart; without this a right vial
+      // row was read against the pen's number and called patient risk).
+      const headingForms = seg.heading ? findForms(seg.heading) : [];
+      const formPrefix = new Set(headingForms.map((f) => f.kind)).size === 1 ? `${headingForms[0].text} | ` : '';
+      const prefix = (product && from !== 'row' && from !== 'sentence' ? `${product.text} | ` : '') + formPrefix;
       claims.push({
         index,
         text: prefix + seg.text,
@@ -310,6 +321,28 @@ export function findClaims(page, catalog) {
     }
   });
   return claims;
+}
+
+// "Bydureon (exenatide)": a brand Perse does not know, with its generic name in
+// brackets. The generic belongs to that brand, not to the one brand Perse holds
+// for it (Byetta), so it names no product Perse can check (sweep 2026-12-09:
+// a pharmacy's chart had Bydureon's 28 days called wrong against Byetta's 30).
+const BRAND_BEFORE = /\b([A-Z][A-Za-z0-9-]{2,}(?:[ -][A-Za-z0-9/-]+){0,2})\s*\(\s*$/;
+function notAnotherBrands(products, text) {
+  return products.filter((p) => {
+    if (p.name !== p.name.toLowerCase()) return true; // a brand, not a generic name
+    // A brand Perse knows before the brackets names the product itself.
+    return !BRAND_BEFORE.test(text.slice(0, p.start));
+  });
+}
+
+// "Semaglutide | Ozempic": a chart's generic and brand columns name one
+// medicine. The generic name is dropped when a brand it covers is named too
+// (sweep 2026-12-09: a pharmacist's GLP-1 chart lost 4 of its 13 numbers).
+// Only across cells: "Prolia and other denosumab products" in one cell names more than Prolia.
+function sameDrugOnce(products, text) {
+  const cellOf = (p) => text.slice(0, p.start).split(' | ').length;
+  return products.filter((p) => p.setId || !products.some((b) => b.setId && cellOf(b) !== cellOf(p) && (p.candidates ?? []).some((c) => (c?.setId ?? c) === b.setId)));
 }
 
 /**
