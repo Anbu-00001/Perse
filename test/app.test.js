@@ -292,3 +292,28 @@ test('currentOnly judges a wrong number on today\'s label and reads no history',
   const full = await labels.verdict(c, ENBREL);
   assert.equal(full.verdict, VERDICT.STALE, 'without the option the change is still dated');
 });
+
+test('a real check, then a quiet daily watch: the byline line says the label is unchanged, and stays silent when a label was never read', async () => {
+  const { freshness, freshLine } = await import('../src/app/fresh.js');
+  const checked = () => Date.parse('2026-12-08T10:00:00Z');
+  const watched = () => Date.parse('2027-01-12T03:00:00Z');
+  const store = memoryStore();
+  const dm = fakeDailyMed();
+  const labels = labelService({ store, fetch: dm.fetch });
+  const rec = await checkPage(page('<p>Enbrel prefilled syringe: room temperature, 30 days.</p>'), { catalog, labels, store, now: checked });
+  assert.equal(rec.findings[0].verdict, VERDICT.CURRENT);
+  const log = await runWatch({ store, labels, listKeys: store.list, enqueue: async () => {}, fetchHistory: async () => [{ version: 218 }], now: watched });
+  assert.equal(log.changed.length, 0);
+  assert.equal(freshLine(freshness(rec, log)), 'Labels unchanged as of 2027-01-12: the daily check found no newer FDA label version (still version 218).');
+
+  // Two products, one label unreadable: no "unchanged" claim for the page.
+  const HUMIRA = 'humira-set-id';
+  const two = buildCatalog([{ key: 'enbrel', setId: ENBREL, names: ['Enbrel'] }, { key: 'humira', setId: HUMIRA, names: ['Humira'] }]);
+  const store2 = memoryStore();
+  const fetch = async (url) => (url.includes(HUMIRA) ? { ok: false, status: 404, text: async () => '', json: async () => ({}) } : dm.fetch(url));
+  const labels2 = labelService({ store: store2, fetch });
+  const rec2 = await checkPage(page('<p>Enbrel prefilled syringe: room temperature, 30 days.</p><p>Humira pen: room temperature, 14 days.</p>'), { catalog: two, labels: labels2, store: store2, now: checked });
+  assert.ok(rec2.products.includes(HUMIRA), 'the unread label is one of the page\'s products');
+  const log2 = await runWatch({ store: store2, labels: labels2, listKeys: store2.list, enqueue: async () => {}, fetchHistory: async () => [{ version: 218 }], now: watched });
+  assert.equal(freshness(rec2, log2), null);
+});

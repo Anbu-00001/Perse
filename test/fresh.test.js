@@ -2,7 +2,13 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { freshness, freshLine } from '../src/app/fresh.js';
 
-const page = (used, checkedAt = '2026-12-08T10:00:00.000Z') => ({ checkedAt, findings: [{ labelsUsed: used }] });
+// The stored shapes: one product's own label (product.setId + label.version),
+// or every label a generic name was checked against (labelsUsed).
+const page = (used, checkedAt = '2026-12-08T10:00:00.000Z') => ({
+  checkedAt,
+  products: used.map((u) => u.setId),
+  findings: used.map((u) => ({ product: { setId: u.setId }, label: { version: u.version } })),
+});
 const enbrel = { setId: 'enbrel', version: 199 };
 
 test('a page checked before the last daily watch says its label is unchanged, with the version', () => {
@@ -12,6 +18,8 @@ test('a page checked before the last daily watch says its label is unchanged, wi
 });
 
 test('several labels: no single version is named', () => {
+  const generic = { checkedAt: '2026-12-08T10:00:00.000Z', products: ['a', 'b'], findings: [{ product: { name: 'adalimumab' }, labelsUsed: [{ setId: 'a', version: 8 }, { setId: 'b', version: 12 }] }] };
+  assert.deepEqual(freshness(generic, { at: '2027-01-12T03:00:00.000Z' }).versions, [8, 12]);
   const fr = freshness(page([enbrel, { setId: 'humira', version: 12 }]), { at: '2027-01-12T03:00:00.000Z' });
   assert.equal(freshLine(fr), 'Labels unchanged as of 2027-01-12: the daily check found no newer FDA label version.');
 });

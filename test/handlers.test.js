@@ -289,7 +289,7 @@ test('choosing which pen a page means settles the number from what the label giv
 
 test('the byline says the labels are unchanged as of the last daily watch, after the page check', async () => {
   const { h, m } = setup({ canSee: ['10'] });
-  m.set('page:10', record([{ id: 'a', verdict: VERDICT.CURRENT, raw: '30 days', labelsUsed: [{ setId: 'enbrel', version: 199 }], product: { name: 'Enbrel' } }]));
+  m.set('page:10', { ...record([{ id: 'a', verdict: VERDICT.CURRENT, raw: '30 days', label: { version: 199 }, product: { name: 'Enbrel', setId: 'enbrel' } }]), products: ['enbrel'] });
   assert.equal((await h.ui.getPage({ context: ctx('10') })).fresh, null, 'no watch yet');
   m.set('watch:last', { at: '2027-01-12T03:00:00.000Z', labelsChecked: 1, changed: [], errors: [] });
   assert.equal((await h.ui.getPage({ context: ctx('10') })).fresh, 'Labels unchanged as of 2027-01-12: the daily check found no newer FDA label version (still version 199).');

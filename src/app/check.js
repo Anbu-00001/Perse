@@ -71,7 +71,7 @@ export async function fixGate(c, t, labels) {
 
 // Raise by one whenever the checker's logic changes: a page record made by an
 // older checker is shown with a note and checked again the next time it is read.
-export const CHECKER_VERSION = 18;
+export const CHECKER_VERSION = 19;
 
 export const MAX_STORED = 120;
 // Bytes of findings per stored page record; Forge allows 240 KiB per value, and the rest of the record needs room.
@@ -244,15 +244,26 @@ export async function checkPage(page, { catalog, labels, store, now = () => Date
   // Which pages use which label: the daily watch reopens only these.
   // Each use records the label version the page was checked against, so the
   // watch can tell a page is behind even if another check refreshed the label.
-  const versionOf = new Map();
-  const note = (setId, v) => versionOf.set(setId, Math.max(versionOf.get(setId) ?? -1, v));
-  for (const f of findings) {
-    if (f.product?.setId && f.label?.version != null) note(f.product.setId, f.label.version);
-    for (const u of f.labelsUsed ?? []) note(u.setId, u.version);
-  }
+  const versionOf = labelVersions(findings);
   for (const setId of products) await store.set(`use:${setId}:${page.pageId}`, { pageId: page.pageId, at: record.checkedAt, labelVersion: versionOf.get(setId) ?? null });
   for (const setId of previous?.products ?? []) if (!products.has(setId)) await store.delete(`use:${setId}:${page.pageId}`);
   return record;
+}
+
+/**
+ * The label version each product on a page was checked against (setId ->
+ * highest version): one product's own label, or every label a generic name
+ * was checked against. The daily watch and the byline's "unchanged" line
+ * both read pages through this.
+ */
+export function labelVersions(findings) {
+  const versionOf = new Map();
+  const note = (setId, v) => versionOf.set(setId, Math.max(versionOf.get(setId) ?? -1, v));
+  for (const f of findings ?? []) {
+    if (f.product?.setId && f.label?.version != null) note(f.product.setId, f.label.version);
+    for (const u of f.labelsUsed ?? []) note(u.setId, u.version);
+  }
+  return versionOf;
 }
 
 // Most labels one generic name is checked against. Adalimumab has 11
