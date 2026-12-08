@@ -14,6 +14,7 @@ import { announce } from './notify.js';
 import { fixedBody } from '../page/fix.js';
 import { findClaims } from '../page/claims.js';
 import { labelName } from './labelname.js';
+import { freshness, freshLine } from './fresh.js';
 import { auditBody, AUDIT_TITLE } from './audit.js';
 import { writeChart, CHART_TITLE, MAX_CHART_PRODUCTS } from './chart.js';
 import { showDays } from '../resolver/durations.js';
@@ -129,7 +130,7 @@ export function makeHandlers({ store, enqueue, asUser, asApp, readPage, pageHist
       const pageId = contentId(context);
       if (!pageId) return { error: 'No page in context.' };
       const record = await store.get(`page:${pageId}`);
-      if (record) return { pageId, record, title: bylineTitle(record), ...((await recheckIfOld(pageId, record)) ? { rechecking: true } : {}) };
+      if (record) return { pageId, record, title: bylineTitle(record), fresh: freshLine(freshness(record, await store.get('watch:last'))), ...((await recheckIfOld(pageId, record)) ? { rechecking: true } : {}) };
       // First view. The byline asks every few seconds: queue one check, not one
       // per ask, unless the last one has gone quiet (a worker that died).
       let progress = (await store.get(`progress:${pageId}`)) ?? null;
