@@ -536,7 +536,7 @@ export function makeHandlers({ store, enqueue, asUser, asApp, readPage, pageHist
     });
     const ready = wrong.filter((f) => !f.fixBlocked && Number.isInteger(f.labelDays)).length;
     const how = ready
-      ? 'To apply them, say so and I will change them as you, after you confirm; or open the page, click Perse in the byline, press "Use the label\'s ... days" on that row, then "Change it". Either way Perse checks the changed sentence against the label again first and saves the page as you, with the label version in the page history.'
+      ? 'To apply them, ask the Perse agent in Rovo chat to apply them: it changes them as you, after you confirm. Or open the page, click Perse in the byline, press "Use the label\'s ... days" on that row, then "Change it". Either way Perse checks the changed sentence against the label again first and saves the page as you, with the label version in the page history.'
       : 'None of these can be changed from the byline; change them by hand.';
     if (record.olderChecker) return 'This page was last checked by an older version of Perse. It is being checked again now; ask again in a minute for the changes to make.';
     return `Prepared from Perse's check of ${new Date(record.checkedAt).toISOString().slice(0, 16)} UTC. Nothing was changed.\n\n${lines.join('\n')}\n\n${how}`;

@@ -191,7 +191,7 @@ test('the agent applies the prepared fixes as the person, through the same gate'
   const realCalls = calls;
   const prepared = await h.rovoPrepareFix({ pageId: '10' });
   assert.match(prepared, new RegExp(`\\(Perse id ${id}\\)`));
-  assert.match(prepared, /say so and I will change them as you, after you confirm/);
+  assert.match(prepared, /ask the Perse agent in Rovo chat to apply them: it changes them as you, after you confirm/);
   const out = await h.rovoApplyFix({ pageId: '10' }, 'acct-7');
   assert.match(out, /Changed on "Chart", as you\./);
   assert.match(out, /"14 days" -> "30 days" for ENBREL, per label version 219/);

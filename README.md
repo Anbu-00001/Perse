@@ -1,12 +1,12 @@
 # Perse
 
-**Medicine storage numbers in Confluence and JSM, checked against the FDA label.**
+**Medicine storage numbers in Confluence pages and JSM knowledge-base articles, checked against the FDA label.**
 
 | The verdict | The fix, after a confirm | The page history |
 |---|---|---|
 | ![Perse on a page: Enbrel 14 days is Wrong: waste; the label says 30 since version 199 (Jul 2022)](docs/img/verdicts.png) | ![Use the label's 30 days, then Change it](docs/img/fix.png) | ![The new page version's note names FDA label version 219](docs/img/history.png) |
 
-In Atlassian a page is not only read: Rovo writes new ones from memory, and Rovo and the customer service AI agent repeat them to whoever asks. Perse keeps the medicine numbers in them on the FDA label at three moments:
+In Atlassian a page is not only read: Rovo writes new ones from memory, and AI agents answer people from them. Perse keeps the medicine numbers in them on the FDA label at three moments:
 
 - **When someone writes.** Asked in the Confluence editor for a patient FAQ on six medicines, Rovo wrote 16 storage numbers. 9 were not the current label's; the old ones were 1.5 to 4.4 years out of date. Perse flagged all 9 and called the other 7 right ([results/p10-rovo-drafts-2026-12-06.md](results/p10-rovo-drafts-2026-12-06.md), a test written down before it ran). That site also held our sample pages, which carry 6 of the 9 wrong numbers (Enbrel and Prolia, three times each), so we re-ran it cleanly, from a plan written down first ([plan](results/three-arm-plan-2026-12-06.md), [results](results/three-arm-run-2026-12-06.md)): on 24 medicines no page on the site named, Rovo gave no number in 20 of 48 places and wrote 28 numbers, 3 of them wrong (PYZCHIVA 30 days twice, which is STELARA's number; its label says 35). Perse flagged both PYZCHIVA numbers, sent the third to a person, and raised two false alarms (Darzalex Faspro, in both drafts), fixed the same night with a test on the real label. The Perse agent, and a Rovo Studio agent given Perse's tools, wrote all 6 of the first test's numbers right, quoting the label.
 - **When a page is published or edited.** Each number gets a state, **Right**, **Wrong: waste**, **Wrong: patient risk**, **Which one?**, **See the label** or **Needs Manual Verification**, with the label sentences and the label version that changed it. After a confirm, one click changes the number as that person, and the page history names the label version.
@@ -98,8 +98,8 @@ The pre-registered run failed its own bar. Its real miss was the Apidra chart ab
 
 ## Checks
 
-- `npm test`: 429 tests. Parser and label-history tests read 50 real FDA label files, including 15 probe lines from an outside review run end to end (`test/real-label-probes.test.js`); the Forge entry points run against fake Confluence, storage, queue and DailyMed.
-- `npm run mutants`: breaks each of 524 rules in a copy of the code ("a vial's number is not a pen's") and confirms a test fails every time. A flaw that counted every rule as caught was fixed on 2026-12-05; the full run that day left eight rules that no test caught; on 2026-12-06 each got a test (one found a real gap) or was removed, and every rule is now caught (see DETAILS).
+- `npm test`: 435 tests. Parser and label-history tests read 50 real FDA label files, including 15 probe lines from an outside review run end to end (`test/real-label-probes.test.js`); the Forge entry points run against fake Confluence, storage, queue and DailyMed.
+- `npm run mutants`: breaks each of 533 rules in a copy of the code ("a vial's number is not a pen's") and confirms a test fails every time. A flaw that counted every rule as caught was fixed on 2026-12-05; the full run that day left eight rules that no test caught; on 2026-12-06 each got a test (one found a real gap) or was removed, and every rule is now caught (see DETAILS).
 - `npm run open-tests`: each of the 42 FDA labels saved in the repo becomes a page and is checked against itself, so any "wrong" is a miss. 8 wrong of 641 numbers on 2026-12-06 (all one Pyzchiva sentence), all listed in [results/open-tests/T1.json](results/open-tests/T1.json). T2: 31 ordinary public wiki pages with numbers like "messages are kept for 7 days": nothing flagged on them; placed on a page titled for a medicine, 4 of 28 such sentences still flagged as Needs Manual Verification, none wrong ([results/open-tests/T2.json](results/open-tests/T2.json)). Live on a demo Confluence site: 18 ordinary IT, HR and legal pages, 0 flagged ([results/open-tests/F3c-live.md](results/open-tests/F3c-live.md)). T3: 14 drug makers' own public pages for health professionals against the live label: 2 wrong at first, both Perse's misreading of a correct sentence, now 0 wrong of 37 numbers ([results/open-tests/T3.json](results/open-tests/T3.json)).
 - Self-checks over 681 real FDA labels: 2,748 label numbers, 12,850 shorthand rewrites ("28d", "4 wks") and 9,678 temperature rewrites, with the bugs they found (now fixed and tested).
 

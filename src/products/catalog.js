@@ -12,7 +12,13 @@ function namePattern(name) {
   // split into letter, digit and punctuation runs, allow optional spaces/hyphens between them
   // a case change is a word break too: "NovolinR" matches "Novolin R"
   const parts = name.trim().replace(/([a-z])([A-Z])/g, '$1 $2').match(/[A-Za-z]+|\d+|[^A-Za-z\d\s]/g) ?? [];
-  return parts.map(escape).join('[\\s-]?');
+  const plain = parts.map(escape).join('[\\s-]?');
+  // Charts spell the human insulins out: "NPH Humulin", "Humulin NPH",
+  // "Novolin Regular" (a diabetes educator's chart, 2026-12-08).
+  const human = name.trim().match(/^(Humulin|Novolin)\s?([NR])$/i);
+  if (!human) return plain;
+  const word = human[2].toUpperCase() === 'N' ? 'NPH' : 'Regular';
+  return `(?:${plain}|${human[1]}[\\s-]${word}|${word}[\\s-]${human[1]})`;
 }
 
 const pattern = (n) => new RegExp(`(?<![A-Za-z\\d])${namePattern(n)}(?![A-Za-z\\d])`, 'gi');

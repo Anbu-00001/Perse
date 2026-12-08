@@ -120,6 +120,8 @@ export function pageSegments(storageXhtml) {
 }
 
 const QUOTE_COLUMN = /^(?:the )?(?:fda )?label says$/i;
+// A row that lists a form of the medicine above it: "-Vial", "• KwikPen", "Pen".
+const FORM_ROW = /^\s*[-–•·]|^(?:(?:pre-?filled|single-dose|multiple-dose|multi-dose|junior|solostar|tempo|max|\d+ ?ml|u-?\d{3}) ){0,2}(?:vials?|pens?|cartridges?|syringes?|autoinjectors?|pumps?|flexpen|flextouch|kwikpen|solostar|penfill)\b/i;
 
 function treeSegments(storageXhtml) {
   const doc = new DOMParser({ onError: () => {} }).parseFromString(`<root>${storageXhtml}</root>`, 'text/html');
@@ -162,14 +164,27 @@ function treeSegments(storageXhtml) {
     const collect = (n) => kids(n).forEach((c) => (name(c) === 'tr' ? rows.push(c) : name(c) !== 'table' && collect(c)));
     collect(t);
     let header = null;
+    // A chart that names the medicine on a row of its own and lists the forms
+    // under it ("NPH Humulin" then "-Vial | 42 Days", "-Pen | 14 Days"): each
+    // form row is about the medicine above it (a diabetes educator's insulin
+    // chart, 2026-12-08). The group ends at the next row that is not a form row.
+    let group = null;
     for (const tr of rows) {
       const cells = kids(tr).filter((c) => ['td', 'th'].includes(name(c)));
       const texts = cells.map((c) => clean(textOf(c)));
       const isHeader = cells.length && cells.every((c) => name(c) === 'th');
       if (isHeader || (!header && !texts.some((x) => findDurations(x).length))) {
         header = texts;
+        group = null;
         continue;
       }
+      const numbered = texts.some((x) => findDurations(x).length);
+      const named = (texts[0] ?? '').match(/^(.+?)\s+[-–•]\s*\S/);
+      if (!numbered && texts[0] && texts.slice(1).every((x) => !x)) group = texts[0];
+      // "Novolin Regular -Vial | 42 Days", then "-Flex Pen | 28 Days".
+      else if (named && !FORM_ROW.test(texts[0])) group = named[1];
+      else if (!FORM_ROW.test(texts[0] ?? '')) group = null;
+      const parent = numbered && group && FORM_ROW.test(texts[0] ?? '') ? group : null;
       // A column headed "The label says" quotes the label (Perse's own chart
       // writes one); its numbers are the label's, not the page's, so the row is
       // checked once, from its own cells.
@@ -179,7 +194,7 @@ function treeSegments(storageXhtml) {
       const unitOf = (h) => { const u = String(h ?? '').match(/\b(days?|weeks?|months?)\b/gi); return u && new Set(u.map((x) => x.toLowerCase().replace(/s$/, ''))).size === 1 ? `${u[0].toLowerCase().replace(/s$/, '')}s` : null; };
       const withUnit = (x, i) => (i > 0 && /^\d{1,3}$/.test(x) && unitOf(header?.[i]) ? `${x} ${unitOf(header[i])}` : x);
       const parts = texts.map((x, i) => (header?.[i] && i > 0 ? `${header[i]}: ${withUnit(x, i)}` : x)).filter((x, i) => x && keep(i));
-      if (parts.length) segments.push(withNodes({ kind: 'row', text: parts.join(' | '), heading }, cells.filter((_, i) => keep(i))));
+      if (parts.length) segments.push(withNodes({ kind: 'row', text: parts.join(' | '), heading, ...(parent ? { parent } : {}) }, cells.filter((_, i) => keep(i))));
     }
   };
   walk(doc.documentElement);
