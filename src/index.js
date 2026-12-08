@@ -252,6 +252,11 @@ export async function rovoPrepareFix(payload) {
   return handlers.rovoPrepareFix(payload);
 }
 
+export async function rovoApplyFix(payload, context) {
+  console.log('rovo apply-fix');
+  return handlers.rovoApplyFix(payload, context?.principal?.accountId ?? null);
+}
+
 export async function rovoWriteChart(payload) {
   console.log('rovo write-chart');
   return handlers.rovoWriteChart(payload);

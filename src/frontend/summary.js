@@ -140,9 +140,18 @@ export function seenNote(unread) {
   return `Seen, not checked: ${list}, in ${u.length === 1 ? 'a line' : 'lines'} with no storage words, so Perse did not check ${u.length === 1 ? 'it' : 'them'}. Add the storage words (for example "at room temperature for 14 days") to have it checked.`;
 }
 
-export function emptyNote(unread, what = 'this page') {
+/** "Not read: 2 pictures and 1 file; numbers in them were not checked." */
+export function hiddenNote(hidden) {
+  const parts = Object.entries(hidden ?? {}).map(([k, n]) => plural(n, k));
+  if (!parts.length) return '';
+  const list = parts.length > 1 ? `${parts.slice(0, -1).join(', ')} and ${parts.at(-1)}` : parts[0];
+  return `Not read: ${list}. Numbers in them were not checked.`;
+}
+
+export function emptyNote(unread, what = 'this page', hidden = null) {
   const u = (unread ?? [])[0];
-  const base = `No storage numbers were found on ${what}.`;
+  const h = hiddenNote(hidden);
+  const base = h ? `No storage numbers were found in the text of ${what}. ${h}` : `No storage numbers were found on ${what}.`;
   return u ? `${base} Perse saw ${u.product} and ${u.raw} in a line with no storage words (such as "stored", "room temperature", "discard" or "after opening"), so it did not check that line.` : base;
 }
 

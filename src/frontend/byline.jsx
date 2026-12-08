@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import ForgeReconciler, { Box, Button, DatePicker, Heading, Inline, Lozenge, SectionMessage, Spinner, Stack, Strong, Text, Textfield, User } from '@forge/react';
 import { invoke, rovo } from '@forge/bridge';
-import { emptyNote, seenNote, orderCards, rightLine, summaryLine, badge, splitUnnamed, unnamedLine, progressLine, headline, reasonOf, productChoices, productName } from './summary.js';
+import { emptyNote, hiddenNote, seenNote, orderCards, rightLine, summaryLine, badge, splitUnnamed, unnamedLine, progressLine, headline, reasonOf, productChoices, productName } from './summary.js';
 
 // The Perse agent in Rovo chat, opened from the byline with a question about
 // this page. Shown only where Rovo is turned on (rovo.isEnabled).
@@ -202,7 +202,8 @@ function App() {
           <Text><Strong>{summaryLine(rec)}</Strong></Text>
           {rovoOn ? <AskAgent /> : null}
           <Text>Checked {new Date(rec.checkedAt).toLocaleString()} against the FDA labels on DailyMed. Every verdict quotes the label line it relies on.</Text>
-          {rec.findings.length === 0 ? <Text>{emptyNote(rec.unread)}</Text> : (rec.unread ?? []).length ? <Text>{seenNote(rec.unread)}</Text> : null}
+          {rec.findings.length === 0 ? <Text>{emptyNote(rec.unread, 'this page', rec.hidden)}</Text> : (rec.unread ?? []).length ? <Text>{seenNote(rec.unread)}</Text> : null}
+          {rec.findings.length && hiddenNote(rec.hidden) ? <Text>{hiddenNote(rec.hidden)}</Text> : null}
           {(() => {
             const send = async (name, payload) => { let r; await act(async () => { r = await invoke(name, payload); }); return r; };
             const { cards, unnamed } = splitUnnamed(rec.findings);

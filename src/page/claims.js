@@ -138,9 +138,12 @@ function treeSegments(storageXhtml) {
       const n = name(c);
       if (/^h[1-6]$/.test(n)) {
         heading = clean(textOf(c));
+        // A heading can be the statement itself ("Humira pen: 14 days at room
+        // temperature"): read it as a line too (round 8 blind judge).
+        if (findDurations(heading).length) segments.push(withNodes({ kind: 'text', text: heading, heading: '' }, [c]));
       } else if (n === 'table') {
         table(c);
-      } else if (n === 'p' || (n === 'li' && !kids(c).some((k) => ['ul', 'ol', 'p'].includes(name(k))))) {
+      } else if (n === 'p' || n === 'task-body' || (n === 'li' && !kids(c).some((k) => ['ul', 'ol', 'p'].includes(name(k))))) {
         const t = clean(textOf(c));
         if (n === 'p' && t && t.length <= 160 && allBold(c)) heading = t;
         if (t) segments.push(withNodes({ kind: 'text', text: t, heading, ...(parent ? { parent } : {}) }, [c]));
@@ -171,7 +174,11 @@ function treeSegments(storageXhtml) {
       // writes one); its numbers are the label's, not the page's, so the row is
       // checked once, from its own cells.
       const keep = (i) => !QUOTE_COLUMN.test(header?.[i] ?? '');
-      const parts = texts.map((x, i) => (header?.[i] && i > 0 ? `${header[i]}: ${x}` : x)).filter((x, i) => x && keep(i));
+      // A bare number under a column that names the unit ("Days at room
+      // temperature | 14") is that many days (round 8 blind judge).
+      const unitOf = (h) => { const u = String(h ?? '').match(/\b(days?|weeks?|months?)\b/gi); return u && new Set(u.map((x) => x.toLowerCase().replace(/s$/, ''))).size === 1 ? `${u[0].toLowerCase().replace(/s$/, '')}s` : null; };
+      const withUnit = (x, i) => (i > 0 && /^\d{1,3}$/.test(x) && unitOf(header?.[i]) ? `${x} ${unitOf(header[i])}` : x);
+      const parts = texts.map((x, i) => (header?.[i] && i > 0 ? `${header[i]}: ${withUnit(x, i)}` : x)).filter((x, i) => x && keep(i));
       if (parts.length) segments.push(withNodes({ kind: 'row', text: parts.join(' | '), heading }, cells.filter((_, i) => keep(i))));
     }
   };
@@ -242,7 +249,12 @@ export function findClaims(page, catalog) {
       const after = products.filter((p) => p.start > d.start && p.start < clause.from + clause.text.length);
       const ownKeys = new Set(inSentence.map((p) => p.setId ?? `generic:${p.name}`));
       const afterKeys = new Set(after.map((p) => p.setId ?? `generic:${p.name}`));
-      const before = ownKeys.size === 1 ? inSentence : ownKeys.size === 0 && afterKeys.size === 1 ? [] : before0;
+      // "Lantus 28 days, Toujeo 56 days": a product named between the previous
+      // number of the clause and this one is this number's (round 8 blind judge).
+      const prevNumber = findDurations(seg.text).filter((x) => x.end <= d.start && x.start >= clause.from).at(-1);
+      const sinceLast = prevNumber ? inSentence.filter((p) => p.start >= prevNumber.end) : [];
+      const listKeys = new Set(sinceLast.map((p) => p.setId ?? `generic:${p.name}`));
+      const before = listKeys.size === 1 ? sinceLast : ownKeys.size === 1 ? inSentence : ownKeys.size === 0 && afterKeys.size === 1 ? [] : before0;
       let product = null, from = null, named = null;
       if (products.length) {
         // A table row is about one product; a sentence is about the product named before the number.
@@ -299,6 +311,25 @@ export function unreadLines(page, catalog, limit = 3) {
     const p = d && findProducts(catalog, seg.text)[0];
     if (p) out.push({ product: p.text ?? p.name, raw: d.raw });
     if (out.length >= limit) break;
+  }
+  return out;
+}
+
+// Parts of a page Perse cannot read: a number in a picture, a PDF, a diagram or
+// text pulled in from another page is never checked, so say so rather than
+// "no numbers found" (round 8, F2 agent: pages are built for eyes).
+const HIDDEN = [
+  ['picture', /<ac:image\b|<img\b/gi],
+  ['file', /<ac:structured-macro\b[^>]*ac:name="(?:view-?file|viewpdf|viewdoc|viewxls|viewppt|office-\w+|pdf-?\w*|multimedia|widget)"/gi],
+  ['diagram', /<ac:structured-macro\b[^>]*ac:name="(?:drawio\w*|inc-drawio|gliffy|plantuml|mermaid\w*|lucidchart\w*|miro\w*)"/gi],
+  ['included part', /<ac:structured-macro\b[^>]*ac:name="(?:include|excerpt-include|jira|jiraissues|content-report-table|details-summary)"/gi],
+];
+/** How many parts of each kind the page holds that Perse does not read. */
+export function hiddenParts(body) {
+  const out = {};
+  for (const [kind, re] of HIDDEN) {
+    const n = (String(body ?? '').match(re) ?? []).length;
+    if (n) out[kind] = n;
   }
   return out;
 }

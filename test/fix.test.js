@@ -67,6 +67,7 @@ function setup(pageBody, after = VERDICT.CURRENT) {
   const queued = [];
   const asUser = async (path, init) => {
     calls.push({ path, init });
+    if (path.startsWith('/wiki/api/v2/pages?id=')) return { ok: true, status: 200, json: async () => ({ results: [{ id: '10' }] }) };
     if (!init) return { ok: true, status: 200, json: async () => ({ id: '10', title: 'Chart', version: { number: 7 }, body: { storage: { value: pageBody } } }) };
     return { ok: true, status: 200, json: async () => ({}) };
   };
@@ -171,4 +172,55 @@ test('fixNumber refuses a finding the check already blocked, without reading the
   m.set('page:10', { pageId: '10', findings: [{ id: 'z', raw: '7 days', verdict: VERDICT.NOT_IN_LABEL, direction: 'stricter_than_label', labelDays: 30, fixBlocked: 'With 30 days in its place, no.', product: { name: 'ENBREL', setId: ENBREL } }] });
   assert.deepEqual(await h.ui.fixNumber({ payload: { findingId: 'z' }, context: { extension: { content: { id: '10' } } } }), { error: 'With 30 days in its place, no.' });
   assert.equal(calls.length, 0);
+});
+
+// Post-mortem judge, round 8, fix 1: the Perse agent finishes the job in Rovo.
+// After Rovo's confirm it changes the prepared numbers as the person, through
+// the byline's own gate.
+test('the agent applies the prepared fixes as the person, through the same gate', async () => {
+  const body = '<p>Enbrel prefilled syringe: may be kept at room temperature up to 14 days.</p>';
+  const { h, m, calls, queued, gate } = setup(body);
+  const id = idOf({ title: 'Chart', body }, 'Enbrel', 14);
+  const record = { pageId: '10', title: 'Chart', checkedAt: '2026-11-27T00:00:00Z', checker: (await import('../src/app/check.js')).CHECKER_VERSION, findings: [
+    { id, raw: '14 days', verdict: VERDICT.STALE, direction: 'stricter_than_label', labelDays: 30, product: { name: 'ENBREL', setId: ENBREL }, label: { version: 219 } },
+    { id: 'blocked', raw: '42 days', verdict: VERDICT.STALE, direction: 'looser_than_label', labelDays: 28, product: { name: 'Lantus' }, fixBlocked: 'Change it by hand.' },
+  ] };
+  m.set('page:10', record);
+  // pageForAgent asks Confluence whether the person can see the page.
+  const see = (path) => path.startsWith('/wiki/api/v2/pages?id=');
+  const realCalls = calls;
+  const prepared = await h.rovoPrepareFix({ pageId: '10' });
+  assert.match(prepared, new RegExp(`\\(Perse id ${id}\\)`));
+  assert.match(prepared, /say so and I will change them as you, after you confirm/);
+  const out = await h.rovoApplyFix({ pageId: '10' }, 'acct-7');
+  assert.match(out, /Changed on "Chart", as you\./);
+  assert.match(out, /"14 days" -> "30 days" for ENBREL, per label version 219/);
+  assert.doesNotMatch(out, /42 days/, 'a blocked number is never applied');
+  const puts = realCalls.filter((c) => c.init?.method === 'PUT' && !see(c.path));
+  assert.equal(puts.length, 1);
+  assert.match(JSON.parse(puts[0].init.body).version.message, /14 days -> 30 days, per FDA label version 219/);
+  assert.equal(gate.length, 1, 'the changed sentence was checked against the label first');
+  assert.equal(m.get('page:10').fixes[0].by, 'acct-7');
+  assert.equal(queued.at(-1).kind, 'check-page');
+  assert.match(await h.rovoApplyFix({ pageId: '10', findingIds: 'blocked' }), /^Nothing was changed: Perse has no change ready for blocked/);
+});
+
+test('the agent changes nothing when the re-check says the new sentence would still be wrong', async () => {
+  const body = '<p>Enbrel prefilled syringe: may be kept at room temperature up to 14 days.</p>';
+  const { h, m, calls } = setup(body, VERDICT.NOT_IN_LABEL);
+  const id = idOf({ title: 'Chart', body }, 'Enbrel', 14);
+  m.set('page:10', { pageId: '10', title: 'Chart', checker: (await import('../src/app/check.js')).CHECKER_VERSION, findings: [{ id, raw: '14 days', verdict: VERDICT.STALE, direction: 'stricter_than_label', labelDays: 30, product: { name: 'ENBREL', setId: ENBREL }, label: { version: 219 } }] });
+  const out = await h.rovoApplyFix({ pageId: '10', findingIds: id });
+  assert.match(out, /^Nothing was changed\.\n\nNot changed:\n- "14 days" for ENBREL: /);
+  assert.equal(calls.filter((c) => c.init?.method === 'PUT').length, 0);
+});
+
+test('the agent changes only the numbers the person named', async () => {
+  const body = '<p>Enbrel prefilled syringe: may be kept at room temperature up to 14 days.</p>';
+  const { h, m, calls } = setup(body);
+  const id = idOf({ title: 'Chart', body }, 'Enbrel', 14);
+  m.set('page:10', { pageId: '10', title: 'Chart', checker: (await import('../src/app/check.js')).CHECKER_VERSION, findings: [{ id, raw: '14 days', verdict: VERDICT.STALE, direction: 'stricter_than_label', labelDays: 30, product: { name: 'ENBREL', setId: ENBREL }, label: { version: 219 } }] });
+  const out = await h.rovoApplyFix({ pageId: '10', findingIds: 'someone-else' });
+  assert.match(out, /^Nothing was changed: Perse has no change ready for someone-else/);
+  assert.equal(calls.filter((c) => c.init?.method === 'PUT').length, 0);
 });

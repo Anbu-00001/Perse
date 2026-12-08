@@ -2,7 +2,7 @@
 // and store the result for the byline and the overview.
 
 import { citedLabel, citedSentence } from './cited.js';
-import { findClaims, unreadLines } from '../page/claims.js';
+import { findClaims, unreadLines, hiddenParts } from '../page/claims.js';
 import { VERDICT, versionStrip } from '../history/timeline.js';
 
 const excerpt = (text, at, width = 140) => {
@@ -71,7 +71,7 @@ export async function fixGate(c, t, labels) {
 
 // Raise by one whenever the checker's logic changes: a page record made by an
 // older checker is shown with a note and checked again the next time it is read.
-export const CHECKER_VERSION = 15;
+export const CHECKER_VERSION = 17;
 
 export const MAX_STORED = 120;
 // Bytes of findings per stored page record; Forge allows 240 KiB per value, and the rest of the record needs room.
@@ -230,6 +230,7 @@ export async function checkPage(page, { catalog, labels, store, now = () => Date
     // Lines that name a known product and a duration but no storage words:
     // said on every page, so a named medicine is never passed over in silence.
     unread: unreadLines({ title: page.title, body: page.body }, catalog),
+    hidden: hiddenParts(page.body),
     notShown: findings.length - kept.length,
     counts,
     unknownProducts: findings.filter((f) => f.code === 'PRODUCT_UNKNOWN' && !f.resolved).length,

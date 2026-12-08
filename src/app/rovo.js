@@ -3,16 +3,16 @@
 
 import { checkPage } from './check.js';
 import { VERDICT } from '../history/timeline.js';
-import { stateWords, productName, emptyNote, seenNote } from '../frontend/summary.js';
+import { stateWords, productName, emptyNote, seenNote, hiddenNote } from '../frontend/summary.js';
 
 // A too-warm number has the right days; its risk is heat, not time.
 const WARM_EFFECT = 'The medicine may be kept warmer than the label allows.';
 const EFFECT = { stricter_than_label: 'Good medicine is thrown away early.', looser_than_label: 'The medicine may be kept past its limit.' };
 const esc = (s) => String(s).replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]);
 
-export function describe(findings, { limit = 12, unread = [] } = {}) {
-  if (!findings.length) return unread.length ? emptyNote(unread, 'it') : 'No storage or handling numbers with a known product were found.';
-  const seen = seenNote(unread);
+export function describe(findings, { limit = 12, unread = [], hidden = null } = {}) {
+  if (!findings.length) return unread.length || hiddenNote(hidden) ? emptyNote(unread, 'it', hidden) : 'No storage or handling numbers with a known product were found.';
+  const seen = [seenNote(unread), hiddenNote(hidden)].filter(Boolean).join(' ');
   // The same number for the same product with the same verdict, said twice on
   // a page ("up to 10 days ... discard after 10 days"), is one finding to read.
   const groups = new Map();

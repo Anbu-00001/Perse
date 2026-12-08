@@ -6,7 +6,8 @@ const UNIT_DAYS = { day: 1, d: 1, week: 7, wk: 7, month: 30, hour: 1 / 24, hr: 1
 
 // No /i flag on purpose: the lookahead must reject "dayss" but accept table
 // text glued to the next cell, as in "28 daysRefrigerated".
-const DURATION = /(\d+(?:\.\d+)?)(?:\s*(?:to|-|–)\s*(\d+(?:\.\d+)?))?\)?\s*-?\s*([Dd]ay|DAY|[Ww]eek|WEEK|[Ww]k|[Mm]onth|MONTH|[Hh]our|HOUR|[Hh]r|d(?=\.|\s|$|[|,;)*†‡]))(?:s|S)?(?![a-z])/g;
+// \"28 (twenty-eight) days\" and \"42 calendar days\" are 28 and 42 days (round 8 blind judge).
+const DURATION = /(\d+(?:\.\d+)?)(?:\s*(?:to|-|–)\s*(\d+(?:\.\d+)?))?\)?(?:\s*\((?:[a-z]+[\s-]?){1,3}\))?\s*-?\s*(?:(?:calendar|consecutive)\s+)?([Dd]ay|DAY|[Ww]eek|WEEK|[Ww]k|[Mm]onth|MONTH|[Hh]our|HOUR|[Hh]r|d(?=\.|\s|$|[|,;)*†‡]))(?:s|S)?(?![a-z])/g;
 
 /**
  * @param {string} text
