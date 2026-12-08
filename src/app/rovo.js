@@ -3,7 +3,7 @@
 
 import { checkPage } from './check.js';
 import { VERDICT } from '../history/timeline.js';
-import { stateWords, productName, emptyNote, seenNote, hiddenNote } from '../frontend/summary.js';
+import { stateWords, stateOf, productName, emptyNote, seenNote, hiddenNote } from '../frontend/summary.js';
 
 // A too-warm number has the right days; its risk is heat, not time.
 const WARM_EFFECT = 'The medicine may be kept warmer than the label allows.';
@@ -27,6 +27,25 @@ export function describe(findings, { limit = 12, unread = [], hidden = null } = 
   return out.join('\n\n');
 }
 
+const day = (iso) => (iso ? new Date(`${String(iso).slice(0, 10)}T00:00:00Z`).toLocaleDateString('en-US', { month: 'short', day: '2-digit', year: 'numeric', timeZone: 'UTC' }) : null);
+
+/**
+ * What an agent may do with the number, said first: an agent about to repeat
+ * a page's number needs a yes or no before the reasons (F3 research,
+ * 2026-12-08: "Ship with confidence" applied to what agents repeat).
+ */
+export function relay(f) {
+  const s = stateOf(f);
+  const d = f.labelDate ?? day(f.label?.effectiveDate);
+  const per = f.label?.version ? ` (label version ${f.label.version}${d ? `, ${d}` : ''})` : '';
+  if (s === 'right') return `You may repeat it${per}.`;
+  if (s === 'hand') return 'Do not repeat it until a person checks.';
+  if (s === 'beyond' || s === 'dismissed') return null;
+  if (f.verdict === 'warmer_than_label' || f.temperature) return `Do not repeat it: the label allows a lower room temperature${per}.`;
+  if (Number.isInteger(f.labelDays)) return `Do not repeat it: the label says ${f.labelDays} days${per}.`;
+  return `Do not repeat it${per}.`;
+}
+
 /** One finding as a paragraph; n > 1 says how often the page repeats it. */
 function paragraph(f, n) {
   // A generic name on several labels: older versions may give the number, so
@@ -34,6 +53,7 @@ function paragraph(f, n) {
   // The state names every screen uses (Right, Wrong: waste, Needs Manual Verification ...), then why.
   const head = stateWords(f);
   const parts = [`"${f.raw}" for ${productName(f, 'an unidentified product')}${n > 1 ? ` (written ${n} times)` : ''}: ${head}.`];
+  if (relay(f)) parts.push(relay(f));
   if (f.message) parts.push(f.message);
   // The label message often states the effect already; say it once.
   const said = /thrown away|after it should be/.test(f.message ?? '');
@@ -58,5 +78,12 @@ export async function checkText(text, { catalog, labels, now = Date.now }) {
   const rec = await checkPage({ pageId: 'rovo', title: '', body: clean.split(/\n+/).map((l) => `<p>${esc(l)}</p>`).join('') }, { catalog, labels, store: scratch, now });
   // Pasted text is not a page: say "the text" in the label messages.
   const asText = (msg) => (msg ? msg.replace(/\b([Tt])he page\b/g, (_, t) => `${t}he text`) : msg);
-  return describe(rec.findings.map((f) => ({ ...f, message: asText(f.message) })), { unread: rec.unread });
+  // Answer in the order the numbers were given, so an agent can match them up.
+  const at = (f) => {
+    const e = String(f.excerpt ?? '').replace(/^…|…$/g, '');
+    const i = clean.indexOf(e.slice(0, 40));
+    return i < 0 ? Infinity : i + Math.max(0, e.indexOf(f.raw));
+  };
+  const inOrder = [...rec.findings].sort((x, y) => at(x) - at(y));
+  return describe(inOrder.map((f) => ({ ...f, message: asText(f.message) })), { unread: rec.unread });
 }

@@ -120,3 +120,20 @@ test('the agent names the products of a several-product line', () => {
   const f = { raw: '28 days', product: null, verdict: VERDICT.NEEDS_MANUAL, code: 'SEVERAL_PRODUCTS', message: 'Give each product its own number.', family: { right: ['Lantus'], wrong: [{ name: 'TOUJEO', labelDays: 56 }], unsure: [] } };
   assert.match(describe([f]), /^"28 days" for Lantus, TOUJEO:/);
 });
+
+test('each answer first says whether an agent may repeat the number, with the label version', () => {
+  const said = (f) => describe([{ raw: '14 days', product: { name: 'Enbrel' }, label: { version: 219 }, labelDate: 'Nov 25, 2026', ...f }]);
+  assert.match(said({ verdict: VERDICT.CURRENT }), /: Right \(matches the label\)\. You may repeat it \(label version 219, Nov 25, 2026\)\./);
+  assert.match(said({ verdict: VERDICT.STALE, direction: 'stricter_than_label', labelDays: 30 }), /\. Do not repeat it: the label says 30 days \(label version 219, Nov 25, 2026\)\./);
+  assert.match(said({ verdict: VERDICT.WARMER_THAN_LABEL, direction: 'looser_than_label', labelDays: 14 }), /Do not repeat it: the label allows a lower room temperature/);
+  assert.match(said({ verdict: VERDICT.NEEDS_MANUAL }), /Do not repeat it until a person checks\./);
+  assert.match(describe([{ raw: '14 days', product: { name: 'Enbrel' }, verdict: VERDICT.CURRENT, label: { version: 219, effectiveDate: '2024-10-31' } }]), /You may repeat it \(label version 219, Oct 31, 2024\)/);
+  assert.doesNotMatch(said({ verdict: 'beyond_label' }), /repeat it/);
+});
+
+test('pasted numbers are answered in the order they were given', async () => {
+  const cat = buildCatalog([{ key: 'enbrel', setId: 'ENB', names: ['Enbrel'] }, { key: 'humira', setId: 'HUM', names: ['Humira'] }]);
+  const labels = { verdict: async ({ setId }) => (setId === 'ENB' ? { verdict: VERDICT.STALE, direction: 'stricter_than_label', current: { label: { version: 218 } } } : { verdict: VERDICT.CURRENT, current: { label: { version: 5 } } }) };
+  const out = await checkText('Humira pen: room temperature up to 14 days.\nEnbrel prefilled syringe: room temperature up to 14 days.', { catalog: cat, labels });
+  assert.ok(out.indexOf('for Humira') < out.indexOf('for Enbrel'), out);
+});
