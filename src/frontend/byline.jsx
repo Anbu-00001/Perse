@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import ForgeReconciler, { Box, Button, DatePicker, Heading, Inline, Lozenge, SectionMessage, Spinner, Stack, Strong, Text, Textfield, User } from '@forge/react';
 import { invoke, rovo } from '@forge/bridge';
-import { emptyNote, seenNote, orderCards, rightLine, summaryLine, stateOf, STATE, splitUnnamed, unnamedLine, progressLine, headline, reasonOf, productChoices, productName } from './summary.js';
+import { emptyNote, seenNote, orderCards, rightLine, summaryLine, badge, splitUnnamed, unnamedLine, progressLine, headline, reasonOf, productChoices, productName } from './summary.js';
 
 // The Perse agent in Rovo chat, opened from the byline with a question about
 // this page. Shown only where Rovo is turned on (rovo.isEnabled).
@@ -42,7 +42,7 @@ function Finding({ f, send, busy }) {
     <Box padding="space.100" xcss={{ borderColor: 'color.border', borderWidth: 'border.width', borderStyle: 'solid', borderRadius: 'border.radius' }}>
       <Stack space="space.050">
         <Inline space="space.100" alignBlock="center" shouldWrap>
-          <Lozenge appearance={STATE[stateOf(f)].appearance}>{STATE[stateOf(f)].label}</Lozenge>
+          <Lozenge appearance={badge(f).appearance}>{badge(f).label}</Lozenge>
           <Strong>{headline(f)}</Strong>
           <Text>{productName(f)}</Text>
         </Inline>

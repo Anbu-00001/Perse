@@ -75,6 +75,18 @@ export function stateOf(f) {
   return 'wrong';
 }
 
+/**
+ * The badge a person sees. A number that waits for a person says what it waits
+ * for: a choice Perse offers, or a label sentence Perse quotes (Anbu, 2026-12-08:
+ * "Needs Manual Verification" above an answer reads as giving up).
+ */
+export function badge(f) {
+  const s = stateOf(f);
+  if (s !== 'hand') return STATE[s];
+  if (f.kinds || (f.code === 'PRODUCT_AMBIGUOUS' && f.family && f.family.right.length + f.family.wrong.length)) return { ...STATE.hand, label: 'Which one?' };
+  return f.labelSays ? { ...STATE.hand, label: 'See the label' } : STATE.hand;
+}
+
 // The byline's first view, while the check runs: never a silent spinner.
 export function progressLine(p) {
   if (!p || p.state === 'queued') return 'Waiting for the check to start.';
@@ -96,9 +108,9 @@ export const REASON = {
   dismissed: 'marked "not a drug number" by a person',
 };
 export const reasonKey = (f) => (f.verdict === 'right_for_another_line' && f.otherKind === 'condition' ? 'right_for_another_condition' : f.verdict);
-export const reasonOf = (f) => (f.kinds ? 'right for one kind, not another' : f.code === 'WRONG_FOR_EVERY_LABEL' ? 'wrong for every label with this name' : f.code === 'WRONG_FOR_EVERY_PRODUCT' ? 'wrong for each product named' : f.code === 'SEVERAL_PRODUCTS' ? 'one number for several products' : REASON[reasonKey(f)] ?? String(f.verdict ?? '').replace(/_/g, ' '));
+export const reasonOf = (f) => (f.kinds ? 'right for one kind, not another' : f.labelSays ? 'the label answers in words' : f.code === 'WRONG_FOR_EVERY_LABEL' ? 'wrong for every label with this name' : f.code === 'WRONG_FOR_EVERY_PRODUCT' ? 'wrong for each product named' : f.code === 'SEVERAL_PRODUCTS' ? 'one number for several products' : REASON[reasonKey(f)] ?? String(f.verdict ?? '').replace(/_/g, ' '));
 /** "Wrong: waste (out of date: an older label version gave it)". */
-export const stateWords = (f) => `${STATE[stateOf(f)].label} (${reasonOf(f)})`;
+export const stateWords = (f) => `${badge(f).label} (${reasonOf(f)})`;
 
 const days = (n) => `${n} ${n === 1 ? 'day' : 'days'}`;
 // A long first sentence is cut at a clause or word, never mid-word (C10, 2026-12-05).

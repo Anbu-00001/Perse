@@ -4,7 +4,7 @@
 // person made, with who and when. Each run adds a page version, so the page
 // history keeps every earlier audit. Storage-format HTML.
 
-import { stateOf, STATE } from '../frontend/summary.js';
+import { stateOf, badge } from '../frontend/summary.js';
 
 export const AUDIT_TITLE = 'Medicine storage audit (Perse)';
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
@@ -41,7 +41,7 @@ export function auditBody(records, at) {
       const since = f.since ? `since label version ${esc(f.since.firstWrong.version)} (${esc(f.since.firstWrong.date)})` : '';
       numberRows.push(row([
         pageLink(p), esc(f.product?.name ?? 'not identified'), esc(f.raw),
-        `<strong>${esc(STATE[s].label)}</strong>${since ? `, ${since}` : ''}`,
+        `<strong>${esc(badge(f).label)}</strong>${since ? `, ${since}` : ''}`,
         version(f.label, f.labelDate), quote ? `“${esc(String(quote).slice(0, 240))}”` : '', esc(day(p.checkedAt)),
       ]));
     }

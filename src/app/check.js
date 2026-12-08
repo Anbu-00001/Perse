@@ -71,7 +71,7 @@ export async function fixGate(c, t, labels) {
 
 // Raise by one whenever the checker's logic changes: a page record made by an
 // older checker is shown with a note and checked again the next time it is read.
-export const CHECKER_VERSION = 14;
+export const CHECKER_VERSION = 15;
 
 export const MAX_STORED = 120;
 // Bytes of findings per stored page record; Forge allows 240 KiB per value, and the rest of the record needs room.
@@ -148,6 +148,7 @@ export async function checkPage(page, { catalog, labels, store, now = () => Date
         ...(t.versionsFailed ? { versionsFailed: t.versionsFailed } : {}),
         ...(t.labelStale ? { labelStale: t.labelStale } : {}),
         temperature: t.temperature ?? null,
+        ...(t.verdict === VERDICT.NEEDS_MANUAL && (t.current?.labelSays || t.current?.leaflet) ? { labelSays: true } : {}),
         ...(t.labelRange ? { labelRange: t.labelRange } : {}),
         ...(t.verdict === VERDICT.NEEDS_MANUAL && t.current?.kinds ? { kinds: t.current.kinds } : {}),
         ...(t.labelVerdict ? { labelVerdict: t.labelVerdict, statedBeyond: c.statedBeyond } : {}),

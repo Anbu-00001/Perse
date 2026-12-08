@@ -19,7 +19,7 @@ import { writeChart, CHART_TITLE, MAX_CHART_PRODUCTS } from './chart.js';
 import { showDays } from '../resolver/durations.js';
 import { storageChanges } from '../history/changes.js';
 import { tidyName } from '../products/catalog.js';
-import { stateOf, STATE, headline, productName } from '../frontend/summary.js';
+import { stateOf, badge, headline, productName } from '../frontend/summary.js';
 
 // A page id from what an agent passes: the id itself, or a page link. A link's
 // own digits (site name, title, dates) must not be glued onto the id, so the
@@ -496,7 +496,7 @@ export function makeHandlers({ store, enqueue, asUser, asApp, readPage, pageHist
       for (const f of p.findings ?? []) {
         const st = stateOf(f);
         if (dismissed.has(f.id) || f.fixed || !(st in RANK)) continue;
-        rows.push({ st, line: `"${p.title ?? p.pageId}" (page ${p.pageId}): ${productName(f, 'a product not named')}, ${STATE[st].label}. ${headline(f)}` });
+        rows.push({ st, line: `"${p.title ?? p.pageId}" (page ${p.pageId}): ${productName(f, 'a product not named')}, ${badge(f).label}. ${headline(f)}` });
       }
     }
     const right = pages.reduce((n, p) => n + (p.findings ?? []).filter((f) => stateOf(f) === 'right').length, 0);

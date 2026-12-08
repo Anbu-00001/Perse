@@ -90,9 +90,10 @@ export function traceClaim(claim, versions) {
   // The page names something the label cannot settle today (no form named,
   // two forms with different limits ...) and it never matched before either:
   // a person has to look.
+  const leafletSays = current.result.leaflet ? `The patient leaflet in the label says ${showDays(claim.days)} ("${current.result.leaflet}"). ` : '';
   const formGone = ['FORM_NOT_IN_LABEL', 'NO_LINE'].includes(current.result.code);
   if (current.result.status === STATUS.NEEDS_MANUAL && !(formGone && last >= 0)) {
-    return { ...base, verdict: VERDICT.NEEDS_MANUAL, message: current.result.message, direction: null };
+    return { ...base, verdict: VERDICT.NEEDS_MANUAL, message: `${leafletSays}${current.result.message}`, direction: null };
   }
 
   const { direction, labelDays, labelRange } = directionOf(claim.days, current.result);
@@ -111,7 +112,7 @@ export function traceClaim(claim, versions) {
     // this section (Humulin R U-500 vial: 40 days, which the leaflet still says;
     // critical judge, round 8, 2026-12-08). A person looks, with the version named.
     if (formGone) {
-      return { ...base, verdict: VERDICT.NEEDS_MANUAL, direction: null, message: `${current.result.leaflet ? `The patient leaflet in the label still says ${showDays(claim.days)} ("${current.result.leaflet}"). ` : ''}The page matched label version ${was.version} (${was.date}). By version ${next.version} (${next.date}) the label's storage section no longer gives a number for this form, so read the rest of the label, or ask whether the form is still sold.` };
+      return { ...base, verdict: VERDICT.NEEDS_MANUAL, direction: null, message: `${leafletSays}The page matched label version ${was.version} (${was.date}). By version ${next.version} (${next.date}) the label's storage section no longer gives a number for this form, so read the rest of the label, or ask whether the form is still sold.` };
     }
     // The number the first changed version gave, which need not be today's
     // (Toujeo went 28 -> 42 -> 56 days): say both when they differ.

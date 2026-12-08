@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import ForgeReconciler, { Button, DynamicTable, Heading, Inline, Lozenge, SectionMessage, Spinner, Stack, Strong, Text, Textfield, User, Select, Link, Toggle, Label, Tabs, TabList, Tab, TabPanel } from '@forge/react';
 import { invoke, view } from '@forge/bridge';
-import { matchPhrase, STATE, stateOf, headline, reasonOf, productName, changeRow } from './summary.js';
+import { matchPhrase, badge, headline, reasonOf, productName, changeRow } from './summary.js';
 import { pageUrl } from './page-url.js';
 
 // The site's address, read once when the screen loads (App), for links to pages.
@@ -15,7 +15,7 @@ const rowsOf = (list) => list.map((f, i) => ({
     { key: 'page', content: <PageLink id={f.pageId} title={f.pageTitle} /> },
     { key: 'product', content: productName(f, '—') },
     { key: 'number', content: f.raw },
-    { key: 'state', content: <Lozenge appearance={STATE[stateOf(f)].appearance}>{STATE[stateOf(f)].label}</Lozenge> },
+    { key: 'state', content: <Lozenge appearance={badge(f).appearance}>{badge(f).label}</Lozenge> },
     { key: 'what', content: `${headline(f)} Why: ${reasonOf(f)}.${f.written ? ` ${f.written.message}` : ''}` },
   ],
 }));
@@ -169,7 +169,7 @@ export const NO_ANSWER = 'Perse did not answer in time. Try again.';
 
 export const STARTERS = [
   { label: 'A drug page', text: 'Simlandi pens may be kept at room temperature for up to 14 days.', expect: 'Wrong: waste, changed in label version 10 (Jul 03, 2024)' },
-  { label: 'A health plan chart', text: 'Enbrel: may store at room temperature (up to 77°F) for up to 14 days.', expect: 'Needs Manual Verification: right only for the multiple-dose vial and dose tray' },
+  { label: 'A health plan chart', text: 'Enbrel: may store at room temperature (up to 77°F) for up to 14 days.', expect: 'Which one? Right only for the multiple-dose vial and dose tray' },
   { label: 'A nurse handout', text: 'NovoLog vials can be used for 42 days after opening.', expect: 'Wrong: patient risk (the label says 28 days)' },
   { label: 'Not a medicine', text: 'Backups of the shared drive are retained for 30 days.', expect: 'Nothing to check' },
 ];

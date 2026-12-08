@@ -357,8 +357,9 @@ export function resolveClaim(claim, label) {
     const options = u.lines
       .map((l) => `${l.forms.join(', ') || 'all forms'}${strengthNote(l)} (${describeCondition(l.condition)}): ${l.values.map(showDays).join(' / ')}`)
       .filter((v, i, a) => a.indexOf(v) === i);
+    const oneUse = u.code === 'NO_LINE' && label.singleUse && silentAxes({ use: own.use === 'in_use' ? cond.use : null, temp: null }, label).use;
     const message =
-      u.code === 'NO_LINE' && label.singleUse && silentAxes({ use: own.use === 'in_use' ? cond.use : null, temp: null }, label).use
+      oneUse
         // The label's answer to "how long once opened?".
         ? `The label says: "${label.singleUse}" It gives no number of days once opened.`
         : u.code === 'NO_LINE'
@@ -375,7 +376,7 @@ export function resolveClaim(claim, label) {
               // "Mounjaro pen": the label's single-dose pen and KwikPen differ (review).
               ? `The page does not say which kind of ${u.form} it means, and the label gives different numbers: ${options.join('; ')}.`
               : `The page does not say enough about the condition for ${u.form}, and the label gives different numbers: ${options.join('; ')}.`;
-    return { ...base, ...(u.code === 'NO_LINE' ? { leaflet: leafletLine(label, days, forms) } : {}), status: STATUS.NEEDS_MANUAL, code: u.code, message, condition: describeCondition(cond), forms: perForm, candidates: u.lines, ...(unclear.length === 1 && perForm.length === 1 && u.kinds ? { kinds: u.kinds } : {}) };
+    return { ...base, ...(oneUse ? { labelSays: true } : {}), ...(u.code === 'NO_LINE' ? { leaflet: leafletLine(label, days, forms) } : {}), status: STATUS.NEEDS_MANUAL, code: u.code, message, condition: describeCondition(cond), forms: perForm, candidates: u.lines, ...(unclear.length === 1 && perForm.length === 1 && u.kinds ? { kinds: u.kinds } : {}) };
   }
 
   return {
