@@ -247,6 +247,23 @@ function kindsGive(wrong) {
   return [...by].map(([v, names]) => `${v} for ${names.join(', ')}`).join('; ');
 }
 
+// "Humulin N: refrigerated, in use, 31 days": 31 is the vial's number; the label
+// gives the KwikPen an in-use time only at room temperature (its row says "Do not
+// refrigerate"). With no form named, the number is not right for every form
+// (found 2026-12-09 in a published insulin chart).
+function formsLeftOut(lines, cond, label) {
+  if (!cond.use || cond.use === 'any' || !cond.temp || cond.temp === 'any') return [];
+  if (!lines.length || lines.some((l) => !l.forms.length)) return [];
+  const covered = lines.flatMap((l) => l.forms);
+  const by = new Map();
+  for (const l of label.lines) {
+    const c = l.condition ?? {};
+    if (c.use !== cond.use || !c.temp || c.temp === 'any' || c.temp === cond.temp) continue;
+    for (const f of l.forms) if (!covered.some((g) => compatible(f, g)) && !by.has(describeForm(f))) by.set(describeForm(f), l);
+  }
+  return [...by].map(([name, l]) => ({ name, line: l }));
+}
+
 // The patient leaflet's sentence with the page's number, for a form the storage section gives none for.
 const leafletLine = (label, days, forms) => (label.leaflet ?? []).find((l) => l.values.some((v) => sameDays(v, days)) && (!l.kinds.length || !forms.length || forms.some((f) => l.kinds.includes(f.kind))))?.quote ?? null;
 
@@ -321,6 +338,10 @@ export function resolveClaim(claim, label) {
       }
       return { form: name, status: STATUS.NEEDS_MANUAL, code: form ? 'CONDITION_UNCLEAR' : 'FORM_UNCLEAR', lines: lines.map(lineView), ...(kinds?.right.length ? { kinds } : {}) };
     }
+    const left = form ? [] : formsLeftOut(lines, cond, label);
+    if (left.length) {
+      return { form: name, status: STATUS.NEEDS_MANUAL, code: 'FORM_UNCLEAR', lines: [...lines, ...left.map((k) => k.line)].map(lineView), leftOut: { right: lines.flatMap((l) => l.forms.map(describeForm)), value: values[0], others: left } };
+    }
     const value = values[0];
     if (sameDays(value, days)) return { form: name, status: STATUS.CURRENT, value, lines: lines.map(lineView) };
     return { form: name, status: STATUS.MISMATCH, value, lines: lines.map(lineView) };
@@ -366,6 +387,8 @@ export function resolveClaim(claim, label) {
         ? `The label gives no number for ${u.form} ${describeCondition(cond)}.${silentNote({ use: own.use === 'in_use' ? cond.use : null, temp: own.temp === 'rt' ? cond.temp : null }, label)}`
         : u.code === 'FORM_UNCLEAR' && u.lines.every((l) => l.forms.length === 0)
           ? `The label gives more than one number here (${describeCondition(cond)}), and the page does not say which one it means: ${options.join('; ')}.`
+          : u.leftOut
+          ? `${sameDays(u.leftOut.value, days) ? `${showDays(days)} is right only for ${[...new Set(u.leftOut.right)].join(', ')}` : `The label gives ${showDays(u.leftOut.value)} for ${[...new Set(u.leftOut.right)].join(', ')}, not ${showDays(days)}`}; the label gives ${u.leftOut.others.map((k) => k.name).join(", ")} a time only ${describeCondition(u.leftOut.others[0].line.condition)}: "${u.leftOut.others[0].line.quote}". The page does not say which form it means.`
           : u.kinds
           ? `${showDays(days)} is right only for ${u.kinds.right.join(', ')}; the label gives ${kindsGive(u.kinds.wrong)}. The page does not say which ${forms.length ? 'kind' : 'form'} it means.`
           : u.code === 'FORM_UNCLEAR'

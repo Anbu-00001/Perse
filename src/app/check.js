@@ -71,7 +71,7 @@ export async function fixGate(c, t, labels) {
 
 // Raise by one whenever the checker's logic changes: a page record made by an
 // older checker is shown with a note and checked again the next time it is read.
-export const CHECKER_VERSION = 20;
+export const CHECKER_VERSION = 21;
 
 export const MAX_STORED = 120;
 // Bytes of findings per stored page record; Forge allows 240 KiB per value, and the rest of the record needs room.

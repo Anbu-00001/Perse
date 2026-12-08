@@ -31,9 +31,10 @@ test('rows under a vials heading are read as vials, rows under a pens heading as
 
 test('a heading naming two forms gives the rows neither', async () => {
   const f = await check(`<h2>Insulin pens and vials</h2>${table([['Humulin N', '31 days', '31 days', '31 days']])}`);
-  // The two room-temperature 31s are the vial's (the KwikPen's is 14): they stay with a person.
+  // All three 31s are the vial's: the KwikPen's room-temperature time is 14 days, and
+  // in use it may not be refrigerated at all. They stay with a person.
   assert.equal(f.length, 3);
-  assert.equal(f.filter((x) => stateOf(x) === 'hand').length, 2, JSON.stringify(f.map((x) => x.message?.slice(0, 90))));
+  assert.equal(f.filter((x) => stateOf(x) === 'hand').length, 3, JSON.stringify(f.map((x) => x.message?.slice(0, 90))));
 });
 
 // A pharmacy's chart (sweep 2026-12-09): one cell lists two forms on two lines.
