@@ -195,15 +195,30 @@ export function silentAxes(cond, label) {
 function linesFor(form, cond, label, own = cond) {
   const silent = silentAxes({ use: ['in_use'].includes(own.use) ? cond.use : null, temp: ['rt'].includes(own.temp) ? cond.temp : null }, label);
   const fit = label.lines.filter((l) => conditionFits(cond, l.condition) && !(silent.use && l.condition?.use == null) && !(silent.temp && l.condition?.temp == null));
+  // "Once you start using a pen ... 28 days": among the lines for the page's form,
+  // one that says in use beats one that names no use ("store at room temperature
+  // for up to three months"); Gonal-f RFF Redi-ject, a hospital's fertility page,
+  // 2026-12-09. Per form: Levemir's vial line must not hide its pen's line.
+  // The lines set aside are remembered, so "any form" is not claimed for them.
+  const prefer = (ls) => {
+    if (!(own.use && own.use !== 'any' && ls.some((l) => l.condition?.use === own.use))) return ls;
+    // Only a line whose forms the use-specific lines cover: Mounjaro's single-dose
+    // vial line (no use named) is not covered by its multi-dose vial's "unopened" line.
+    const said = ls.filter((l) => l.condition?.use === own.use).flatMap((l) => l.forms);
+    const covered = (l) => !l.forms.length || l.forms.every((f) => said.some((g) => compatible(f, g)));
+    const kept = ls.filter((l) => l.condition?.use != null || !covered(l));
+    if (kept.length < ls.length) kept.setAside = true;
+    return kept;
+  };
   const named = form ? fit.filter((l) => l.forms.some((f) => compatible(form, f))) : [];
   // A page that names a device ("FlexTouch") is about the lines for that device,
   // not also the label's lines for pens in general (Wegovy: single-dose pens
   // 28 days, FlexTouch 56; found 2026-12-05 when the answer gave no number).
   const sameDevice = form?.device ? named.filter((l) => l.forms.some((f) => f.device === form.device)) : [];
-  if (sameDevice.length) return sameDevice;
-  if (named.length) return named;
-  if (!form) return fit; // page names no form: every line for the condition counts
-  return fit.filter((l) => l.forms.length === 0);
+  if (sameDevice.length) return prefer(sameDevice);
+  if (named.length) return prefer(named);
+  if (!form) return prefer(fit); // page names no form: every line for the condition counts
+  return prefer(fit.filter((l) => l.forms.length === 0));
 }
 
 const lineView = (l) => ({ id: l.id, section: l.section, quote: l.quote, values: l.values, condition: l.condition, forms: l.forms.map(describeForm), strengths: l.strengths ?? [] });
@@ -345,7 +360,8 @@ export function resolveClaim(claim, label) {
   const perForm = targets.flatMap((form) => {
     const lines = forStrength(linesFor(form, cond, label, own), strengths);
     const values = [...new Set(lines.flatMap((l) => l.values))];
-    const name = `${form ? describeForm(form) : 'any form'}${strengths.length ? ` ${strengths.join(', ')}` : ''}`;
+    const keptForms = !form && lines.setAside ? [...new Set(lines.flatMap((l) => l.forms.map(describeForm)))].join(', ') || null : null;
+    const name = `${form ? describeForm(form) : keptForms ?? 'any form'}${strengths.length ? ` ${strengths.join(', ')}` : ''}`;
     if (lines.length === 0) {
       return { form: name, status: STATUS.NEEDS_MANUAL, code: 'NO_LINE', lines: [] };
     }

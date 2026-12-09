@@ -84,3 +84,24 @@ test('with medicines as column headers, each number is read for its own column',
   const f = await check('<table><tbody><tr><th></th><th>Victoza</th><th>Trulicity</th></tr><tr><td>Storage:</td><td>In-use store at room temperature</td><td>-Not in-use store in refrigerator -Can be left at room temperature &lt;86°F for 14 days.</td></tr><tr><td>Discard:</td><td>after 30 days</td><td></td></tr></tbody></table>');
   assert.deepEqual(f.map((x) => [x.product?.name, stateOf(x)]).sort(), [['Trulicity', 'right'], ['Victoza', 'right']], show(f));
 });
+
+// A hospital's fertility page (sweep 2026-12-09).
+test('"once you start using a pen" is in use, and the in-use line wins over a line naming no use', async () => {
+  const f = await check('<p>Gonal-f RFF Redi-ject storage: once you start using a pen, it must be used within 28 days.</p>');
+  assert.deepEqual(f.map(stateOf), ['right'], show(f));
+  const { detectCondition } = await import('../src/resolver/conditions.js');
+  assert.equal(detectCondition('Before you start using the pen, keep it in the refrigerator.').use, 'unopened');
+  assert.equal(detectCondition('After you begin to use the vial, store it for 28 days.').use, 'in_use');
+});
+
+test('a line set aside is not claimed as "any form"; a line for another form is not set aside', async () => {
+  // Symlin: a general 30-day line names no form; its in-use lines name the pen.
+  const g = await check('<p>Symlin storage: once opened, keep at room temperature for up to 30 days.</p>');
+  assert.equal(stateOf(g[0]), 'right', show(g));
+  assert.match(g[0].message, /for pen \(in use/);
+  // Ozempic's prefilled syringe line names no use but is its own form: it stays in play.
+  const f = await check(row('Semaglutide (Ozempic)', 'Once open store at room temp for up to 56 days'));
+  assert.equal(stateOf(f[0]), 'hand', show(f));
+  const lev = await check(row('LEVEMIR FlexPen', '42 days - Room Temp. Do not refrigerate'));
+  assert.deepEqual(lev.map(stateOf), ['right'], 'the vial in-use line does not hide the pen line');
+});
