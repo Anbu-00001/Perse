@@ -294,8 +294,14 @@ export function findClaims(page, catalog) {
         if (pp.size === 1) { product = parentProducts[0]; from = 'parent'; }
         else if (h.size === 1) { product = headingProducts[0]; from = 'heading'; }
         else if (h.size === 0 && t.size === 1) { product = titleProducts[0]; from = 'title'; }
+        // "Denosumab (Prolia; Xgeva)" over "May be stored at RT ... 14 days": one number
+        // for the products the heading names. Before, the number was dropped unread
+        // (a health plan's 2020 chart, found 2026-12-09; Prolia's label is now 30 days).
+        // Only a line that speaks of storage itself: a bare "Up to 30 days." under
+        // "Prolia or Xgeva?" does not say which (SL4).
+        else if (h.size > 1 && pp.size === 0 && STORAGE.test(seg.text)) named = [...new Map(headingProducts.filter((p) => p.setId).map((p) => [p.setId, { setId: p.setId, name: p.name }])).values()];
       }
-      if (!product && !(pageSaysMedicine || saysMedicine(seg.text) || saysMedicine(seg.heading))) continue;
+      if (!product && !(named?.length > 1) && !(pageSaysMedicine || saysMedicine(seg.text) || saysMedicine(seg.heading))) continue;
       // The resolver reads the product name too (mixes, strengths), so give it the context.
       // "EXPIRATION OF INSULIN VIALS" above a table, then "...PENS" above the
       // next: the rows take the one form their heading names (a form the row
