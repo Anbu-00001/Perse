@@ -1,0 +1,57 @@
+// A clinical-trial site's injectable diabetes chart (2022; sweep 2026-12-09), typed
+// as a product | storage table. Uses Perse's dated copy of DailyMed, offline.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { labelService } from '../src/app/labels.js';
+import { checkPage } from '../src/app/check.js';
+import { buildCatalog } from '../src/products/catalog.js';
+import { memoryStore } from './support/fixture-dailymed.js';
+import defaultCatalog from '../src/products/default-catalog.json' with { type: 'json' };
+import copy from '../src/products/label-copy.json' with { type: 'json' };
+import { stateOf } from '../src/frontend/summary.js';
+
+const catalog = buildCatalog(defaultCatalog);
+const offline = () => labelService({ store: memoryStore(), fetch: async () => { throw new Error('offline'); }, copy });
+const row = (a, b) => `<table><tbody><tr><th>Insulin</th><th>Expiration Guidelines</th></tr><tr><td>${a}</td><td>${b}</td></tr></tbody></table>`;
+const check = async (body) => (await checkPage({ pageId: 'p', title: 'Injectable diabetes medications', body }, { catalog, labels: offline(), store: memoryStore(), now: () => Date.parse('2026-12-09T12:00:00Z') })).findings;
+const show = (f) => JSON.stringify(f.map((x) => [stateOf(x), x.raw, x.message?.slice(0, 120)]));
+
+test('"28 days Vials & 14 days Pen" gives each number its own form', async () => {
+  const f = await check(row('NovoLog Mix 70/30', 'FlexPen 3 ml Pen, 10 ml vial, 28 days Vials & 14 days Pen once open keep at room temp'));
+  assert.deepEqual(f.map(stateOf), ['right', 'right'], show(f));
+});
+
+test('one number for both forms is not split', async () => {
+  const f = await check(row('NovoLog Mix 70/30', 'Pens & vials 28 days once open keep at room temp'));
+  assert.equal(f.length, 1);
+  assert.notEqual(stateOf(f[0]), 'right', show(f));
+});
+
+test('a pen kept longer than its label allows is patient risk', async () => {
+  const f = await check(row('Humalog Mix 75/25', 'KwikPen 3 ml Pen, Expires 14 days for Pens once opened at room temp'));
+  assert.deepEqual(f.map(stateOf), ['risk'], show(f));
+});
+
+test('a pen device the label never names is not read against another line', async () => {
+  const f = await check(row('Aspart (Fiasp) U-100', 'FlexPen 3 ml Pen = 300 units, 10 ml vial, Expires 28 days once open keep at room temp'));
+  assert.equal(f.length, 1);
+  assert.equal(f[0].code, 'FORM_NOT_IN_LABEL', show(f));
+  assert.doesNotMatch(f[0].message, /1 days/);
+});
+
+test('a generic before a brand Perse does not know names no product', async () => {
+  const f = await check(row('Exenatide LAR (Bydureon BCise)', 'Room temp for up to 28 days'));
+  assert.equal(f.length, 1);
+  assert.equal(f[0].product ?? null, null, show(f));
+  assert.equal(stateOf(f[0]), 'hand');
+});
+
+test('a generic before a brand Perse knows keeps the brand', async () => {
+  const f = await check(row('Liraglutide (Victoza)', 'Once open store at room temp for up to 30 days'));
+  assert.deepEqual(f.map(stateOf), ['right'], show(f));
+});
+
+test('a generic before "(Generic)" still names its product', async () => {
+  const f = await check(row('Exenatide (Generic)', 'Room temp for up to 30 days'));
+  assert.deepEqual(f.map(stateOf), ['right'], show(f));
+});

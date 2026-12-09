@@ -96,19 +96,36 @@ const strengthNote = (l) => ((l.strengths ?? []).length ? ` ${l.strengths.join('
 // `listed`: forms found only by widening past the number's own segment are kept
 // only if this label lists them, so "Enbrel prefilled syringe ... Xgeva: 14 days"
 // in one paragraph does not lend Enbrel's syringe to Xgeva (P10 dry run, 2026-12-05).
+// The clause around a number: split at commas, colons and "or". A clause with two
+// numbers joined by "&" or "and" is split there too, so "28 days Vials & 14 days Pen"
+// gives each number its own form (DCRI chart, sweep 2026-12-09: the vial's 28 was
+// read against the pen). "Pens & vials 28 days" (one number) stays whole.
+function clauseAt(seg, local) {
+  let start = 0;
+  for (const m of [...seg.matchAll(/,|:|\bor\b/g), { index: seg.length, 0: '' }]) {
+    const c = seg.slice(start, m.index);
+    if (local >= start && local <= m.index) {
+      const parts = [];
+      let from = 0;
+      for (const j of [...c.matchAll(/&|\band\b/g), { index: c.length, 0: '' }]) { parts.push([from, j.index]); from = j.index + j[0].length; }
+      const split = parts.length > 1 && parts.every(([a, b]) => /\d/.test(c.slice(a, b)));
+      const hit = split ? parts.find(([a, b]) => local - start >= a && local - start <= b) : null;
+      return hit ? c.slice(...hit) : c;
+    }
+    start = m.index + m[0].length;
+  }
+  return null;
+}
+
 function pageForms(text, at, listed = () => true) {
   const segs = segmentsOf(text);
   const i = Math.max(0, segs.findIndex(([a, b]) => at >= a && at <= b));
   const [s, e] = segs[i];
   const seg = text.slice(s, e);
-  let pos = 0;
-  for (const c of seg.split(/,|:|\bor\b/)) {
-    if (at - s >= pos && at - s <= pos + c.length) {
-      const f = findForms(c);
-      if (f.length) return f;
-      break;
-    }
-    pos += c.length + 1;
+  const own = clauseAt(seg, at - s);
+  if (own != null) {
+    const f = findForms(own);
+    if (f.length) return f;
   }
   const f = findForms(seg);
   if (f.length) return f;
@@ -300,7 +317,11 @@ export function resolveClaim(claim, label) {
   }
 
   const forms = pageForms(text, at, (f) => label.inventory.some((g) => compatible(f, g)));
-  const unknown = forms.filter((f) => !label.inventory.some((g) => compatible(f, g)));
+  // "Fiasp FlexPen": the label names its pen (FlexTouch) and a bare "pen" in its prose;
+  // a device the label never names is not in it (DCRI chart, sweep 2026-12-09: the
+  // number was read against the label's IV-bag line, "1 day").
+  const otherDevice = (f) => f.device && label.inventory.some((g) => g.kind === f.kind && g.device) && !label.inventory.some((g) => g.kind === f.kind && g.device === f.device);
+  const unknown = forms.filter((f) => otherDevice(f) || !label.inventory.some((g) => compatible(f, g)));
   if (unknown.length) {
     return {
       ...base,

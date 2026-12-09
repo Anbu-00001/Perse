@@ -327,12 +327,20 @@ export function findClaims(page, catalog) {
 // brackets. The generic belongs to that brand, not to the one brand Perse holds
 // for it (Byetta), so it names no product Perse can check (sweep 2026-12-09:
 // a pharmacy's chart had Bydureon's 28 days called wrong against Byetta's 30).
+const BRAND_AFTER = /^(?:\s+[A-Z]{2,4})?\s*\(\s*([A-Z][A-Za-z0-9-]{2,})/;
+const NOT_BRAND = /^(?:Generic|USP|OTC|IV|SC|SQ|IM|U-\d+)$/;
 const BRAND_BEFORE = /\b([A-Z][A-Za-z0-9-]{2,}(?:[ -][A-Za-z0-9/-]+){0,2})\s*\(\s*$/;
 function notAnotherBrands(products, text) {
   return products.filter((p) => {
     if (p.name !== p.name.toLowerCase()) return true; // a brand, not a generic name
     // A brand Perse knows before the brackets names the product itself.
-    return !BRAND_BEFORE.test(text.slice(0, p.start));
+    if (BRAND_BEFORE.test(text.slice(0, p.start))) return false;
+    // "Exenatide LAR (Bydureon BCise)": a brand in brackets after the generic names
+    // the product. A brand Perse knows is found by itself; one it does not know is
+    // not the brand the generic is lent to (DCRI chart, sweep 2026-12-09: Bydureon's
+    // 28 days read against Byetta).
+    const after = BRAND_AFTER.exec(text.slice(p.end));
+    return !after || NOT_BRAND.test(after[1]);
   });
 }
 
