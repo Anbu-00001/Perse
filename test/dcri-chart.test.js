@@ -65,3 +65,16 @@ test('a number under a heading naming two medicines is read for both, not droppe
   const brands = (await checkPage({ pageId: 'p', title: 'Chart', body: '<h3>Prolia; Xgeva</h3><ul><li>May be stored at RT (up to 77°F [25°C]) for up to 14 days.</li></ul>' }, { catalog, labels: offline(), store: memoryStore(), now: () => Date.parse('2026-12-09T12:00:00Z') })).findings;
   assert.equal(brands.length, 1, 'brand names alone still say it is a medicine');
 });
+
+// MedEd101's insulin chart (sweep 2026-12-09): an infusion's limit is not the pen's.
+test('an infusion line does not compete with the in-use lines', async () => {
+  const f = await check(row('Lyumjev', '28 days - Room temp once opened'));
+  assert.deepEqual(f.map(stateOf), ['right'], show(f));
+});
+
+test('infusion-fluid and "same solution" lines are prepared use', async () => {
+  const { detectCondition } = await import('../src/resolver/conditions.js');
+  assert.equal(detectCondition('FIASP is stable at room temperature for 24 hours in 0.9% sodium chloride or 5% dextrose infusion fluids.').use, 'reconstituted');
+  assert.equal(detectCondition('The same solution may be stored up to 12 hours at room temperature.').use, 'reconstituted');
+  assert.equal(detectCondition('Store in-use pens at room temperature for up to 28 days.').use, 'in_use');
+});

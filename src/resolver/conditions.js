@@ -4,9 +4,12 @@
 
 // Prepared or pump use (reconstituted, diluted, infusion bags, pump reservoirs)
 // has its own limits, kept apart from storage of the product as sold.
+// An infusion's own limits ("stable ... for 24 hours in 0.9% sodium chloride or 5%
+// dextrose infusion fluids"; "The same solution may be stored up to 12 hours") are
+// not the pen's or vial's (sweep 2026-12-09: Fiasp, Lyumjev).
 // A syringe filled from a vial ("After filling STARJEMZA into the syringe ... the
 // filled syringe ... up to 4 hours") is a prepared dose, not a prefilled syringe.
-const RECON = /reconstitut|after (?:mixing|dilution)|\bdiluted\b|\bmixed\b|infusion bags?|prepared with|\bdoses?\s+prepared\b|\bprepared\s+(?:from|doses?)\b|admixture|\bpump\b|reservoir|infusion set|\btubing\b|(?<!pre-)\bfilled\s+syringe|\bfilling\b.{0,40}\binto\s+(?:a|the)\s+syringe|\bdrawn\s+(?:up\s+)?into\s+(?:a|the)\s+syringe/i;
+const RECON = /reconstitut|after (?:mixing|dilution)|\bdiluted\b|\bmixed\b|infusion bags?|infusion fluids?|the same solution|prepared with|\bdoses?\s+prepared\b|\bprepared\s+(?:from|doses?)\b|admixture|\bpump\b|reservoir|infusion set|\btubing\b|(?<!pre-)\bfilled\s+syringe|\bfilling\b.{0,40}\binto\s+(?:a|the)\s+syringe|\bdrawn\s+(?:up\s+)?into\s+(?:a|the)\s+syringe/i;
 const UNOPENED = /not\s+in[- ]?use|\bunopened|\bun-opened|prior[- ](?:to )?(?:first |1st )?use|before (?:first |1st )?use|\bunused|not (?:yet )?opened|before opening|\bsealed/gi;
 const IN_USE = /\bin[- ]?use\b|\bopened\b|\bopen\b|after (?:the )?(?:first|1st|initial) (?:use|dose|injection|puncture|entry)|once (?:in use|punctured|opened)|(?:after|of|from|since|upon|on) opening|\bpunctured|(?:first|1st) use|\bstarted\b/i;
 
