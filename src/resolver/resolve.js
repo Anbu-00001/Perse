@@ -100,6 +100,8 @@ const strengthNote = (l) => ((l.strengths ?? []).length ? ` ${l.strengths.join('
 // numbers joined by "&" or "and" is split there too, so "28 days Vials & 14 days Pen"
 // gives each number its own form (DCRI chart, sweep 2026-12-09: the vial's 28 was
 // read against the pen). "Pens & vials 28 days" (one number) stays whole.
+// A "/" not between digits splits the same way: "vials - 42 days / pen - 28 days"
+// (PharMerica 2023 sheet, sweep 2026-12-09); "70/30" and "Pens/vials 28 days" stay whole.
 function clauseAt(seg, local) {
   let start = 0;
   for (const m of [...seg.matchAll(/,|:|\bor\b/g), { index: seg.length, 0: '' }]) {
@@ -107,7 +109,7 @@ function clauseAt(seg, local) {
     if (local >= start && local <= m.index) {
       const parts = [];
       let from = 0;
-      for (const j of [...c.matchAll(/&|\band\b/g), { index: c.length, 0: '' }]) { parts.push([from, j.index]); from = j.index + j[0].length; }
+      for (const j of [...c.matchAll(/&|\band\b|(?<!\d\s*)\/(?!\s*\d)/g), { index: c.length, 0: '' }]) { parts.push([from, j.index]); from = j.index + j[0].length; }
       const split = parts.length > 1 && parts.every(([a, b]) => /\d/.test(c.slice(a, b)));
       const hit = split ? parts.find(([a, b]) => local - start >= a && local - start <= b) : null;
       return hit ? c.slice(...hit) : c;

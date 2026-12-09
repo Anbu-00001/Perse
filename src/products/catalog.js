@@ -74,7 +74,19 @@ export function findProducts(catalog, text) {
       if (hits.some((h) => s < h.end && e > h.start)) continue;
       // "Humalog" followed by "Mix 50/50" or "U-500" is a different product
       // whose name we do not hold: do not settle for the shorter name.
-      if (VARIANT_NEXT.test(text.slice(e, e + 16)) && !VARIANT_IN.test(n.name)) continue;
+      // Charts shorten the mixes ("Novolog 70/30", "Humalog 75/25"): the brand's own
+      // mix with that ratio is the one named, shown by its shortest name (names run
+      // longest first). PharMerica 2023 sheet, sweep 2026-12-09.
+      if (VARIANT_NEXT.test(text.slice(e, e + 16)) && !VARIANT_IN.test(n.name)) {
+        const mix = !n.generic && text.slice(e, e + 16).match(/^[\s-]*(?:mix\s*)?(\d{2})\s*\/\s*(\d{2})(?!\d)/i);
+        const base = n.name.toLowerCase();
+        const own = mix && catalog.names.findLast((o) => !o.generic && o.name.toLowerCase().startsWith(base) && o.name.includes(`${mix[1]}/${mix[2]}`));
+        if (!own) continue;
+        const end = e + mix[0].length;
+        if (hits.some((h) => s < h.end && end > h.start)) continue;
+        hits.push({ setId: own.setId, name: own.name, text: text.slice(s, end), start: s, end });
+        continue;
+      }
       // "etanercept-szzs" is a biosimilar, not the product named "etanercept"
       if (n.generic && /^-[a-z]{4}\b/i.test(text.slice(e, e + 6))) continue;
       const hit = { setId: n.setId, name: n.name, text: m[0], start: s, end: e, ...(n.candidates ? { candidates: n.candidates } : {}) };
