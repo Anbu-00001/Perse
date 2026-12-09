@@ -78,3 +78,9 @@ test('infusion-fluid and "same solution" lines are prepared use', async () => {
   assert.equal(detectCondition('The same solution may be stored up to 12 hours at room temperature.').use, 'reconstituted');
   assert.equal(detectCondition('Store in-use pens at room temperature for up to 28 days.').use, 'in_use');
 });
+
+// A clinic's GLP-1 chart (sweep 2026-12-09): the medicines are the column headers.
+test('with medicines as column headers, each number is read for its own column', async () => {
+  const f = await check('<table><tbody><tr><th></th><th>Victoza</th><th>Trulicity</th></tr><tr><td>Storage:</td><td>In-use store at room temperature</td><td>-Not in-use store in refrigerator -Can be left at room temperature &lt;86°F for 14 days.</td></tr><tr><td>Discard:</td><td>after 30 days</td><td></td></tr></tbody></table>');
+  assert.deepEqual(f.map((x) => [x.product?.name, stateOf(x)]).sort(), [['Trulicity', 'right'], ['Victoza', 'right']], show(f));
+});

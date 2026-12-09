@@ -275,12 +275,18 @@ export function findClaims(page, catalog) {
       const listKeys = new Set(sinceLast.map((p) => p.setId ?? `generic:${p.name}`));
       const before = listKeys.size === 1 ? sinceLast : ownKeys.size === 1 ? inSentence : ownKeys.size === 0 && afterKeys.size === 1 ? [] : before0;
       let product = null, from = null, named = null;
+      // "Discard: | Victoza: after 30 days | Ozempic: after 56 days": a chart with the
+      // medicines as column headers puts each one in its number's own cell
+      // (sweep 2026-12-09: a clinic's GLP-1 chart; every number was read against all three).
+      const cellFrom = seg.text.lastIndexOf(' | ', d.start), cellTo = seg.text.indexOf(' | ', d.start);
+      const inCell = seg.kind === 'row' ? products.filter((p) => p.start > cellFrom && (cellTo < 0 || p.start < cellTo)) : [];
+      const ownCell = new Set(inCell.map((p) => p.setId ?? `generic:${p.name}`)).size === 1;
       if (products.length) {
         // A table row is about one product; a sentence is about the product named before the number.
-        const pool = seg.kind === 'row' ? products : before.length ? before : after;
+        const pool = seg.kind === 'row' ? (ownCell ? inCell : products) : before.length ? before : after;
         const distinct = [...new Map(pool.map((p) => [p.setId ?? `generic:${p.name}`, p])).values()];
         if (distinct.length === 1) {
-          product = seg.kind === 'row' ? products[0] : before.length ? before.at(-1) : after[0];
+          product = seg.kind === 'row' ? pool[0] : before.length ? before.at(-1) : after[0];
           from = seg.kind === 'row' ? 'row' : 'sentence';
         } else if (distinct.length > 1) {
           // "Lantus and Toujeo pens: 28 days": one number for several products.
