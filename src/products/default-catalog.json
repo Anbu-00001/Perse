@@ -136,6 +136,16 @@
   ]
  },
  {
+  "key": "aplisol",
+  "setId": "1e91a67c-1694-4523-9548-58f7a8871134",
+  "names": [
+   "Aplisol"
+  ],
+  "generics": [
+   "tuberculin purified protein derivative"
+  ]
+ },
+ {
   "key": "avtozma",
   "setId": "581c288f-8015-40ef-a4c3-683c96db193d",
   "names": [
@@ -1587,6 +1597,16 @@
   "generics": [
    "olezarsen sodium",
    "olezarsen"
+  ]
+ },
+ {
+  "key": "tubersol",
+  "setId": "a4a732e9-b8ee-4e6d-8b9a-6a9d2c36bfcd",
+  "names": [
+   "Tubersol"
+  ],
+  "generics": [
+   "tuberculin purified protein derivative"
   ]
  },
  {
