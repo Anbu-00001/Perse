@@ -140,3 +140,9 @@ test('a row starting with another word before "vials" is not a form row of the g
   const f = await check('<table><tbody><tr><th>Product</th><th>Room temperature</th></tr><tr><td>Lantus</td><td></td></tr><tr><td>Pens</td><td>28 days</td></tr><tr><td>Other vials</td><td>42 days</td></tr></tbody></table>', 'Insulin storage');
   assert.deepEqual(f.filter((x) => x.product?.name === 'Lantus').map((x) => [stateOf(x), x.raw]), [['right', '28 days']], show(f));
 });
+
+test('a room-temperature clause after a semicolon is not the fridge clause before it: Epogen 1 week at room temperature goes to a person (chart audit T)', async () => {
+  const f = await check('<p>Epogen multidose vial: 21 days after initial opening in refrig; 1 week at room temp.</p>', 'Clinic storage notes');
+  assert.deepEqual(f.map((x) => [stateOf(x), x.raw]).sort(), [['hand', '1 week'], ['right', '21 days']], show(f));
+  assert.match(f.find((x) => x.raw === '1 week').message, /never allows room temperature/, show(f));
+});

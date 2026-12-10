@@ -53,7 +53,7 @@ function pageConditionOf(text, at, cellOnly = false) {
   const [s, e] = segs[i];
   const seg = text.slice(s, e);
   const local = at - s;
-  const clauses = seg.split(/,|:|\bor\b/);
+  const clauses = seg.split(/,|;|:|\bor\b/);
   let pos = 0;
   let clause = seg;
   for (const c of clauses) {
@@ -212,7 +212,7 @@ export function silentAxes(cond, label) {
 // Only words in the number's own sentence make an axis silent: "Opened Toujeo
 // pen: 8 weeks. Prolia: up to 14 days" does not make Prolia's line about opening.
 function linesFor(form, cond, label, own = cond) {
-  const silent = silentAxes({ use: ['in_use'].includes(own.use) ? cond.use : null, temp: ['rt'].includes(own.temp) ? cond.temp : null }, label);
+  const silent = silentAxes({ use: ['in_use'].includes(own.use) ? cond.use : null, temp: ['rt', 'any'].includes(own.temp) ? cond.temp : null }, label);
   const fit = label.lines.filter((l) => conditionFits(cond, l.condition) && !(silent.use && l.condition?.use == null) && !(silent.temp && l.condition?.temp == null));
   // "Once you start using a pen ... 28 days": among the lines for the page's form,
   // one that says in use beats one that names no use ("store at room temperature
@@ -440,7 +440,7 @@ export function resolveClaim(claim, label) {
         // The label's answer to "how long once opened?".
         ? `The label says: "${label.singleUse}" It gives no number of days once opened.`
         : u.code === 'NO_LINE'
-        ? `The label gives no number for ${u.form} ${describeCondition(cond)}.${silentNote({ use: own.use === 'in_use' ? cond.use : null, temp: own.temp === 'rt' ? cond.temp : null }, label)}`
+        ? `The label gives no number for ${u.form} ${describeCondition(cond)}.${silentNote({ use: own.use === 'in_use' ? cond.use : null, temp: ['rt', 'any'].includes(own.temp) ? cond.temp : null }, label)}`
         : u.code === 'FORM_UNCLEAR' && u.lines.every((l) => l.forms.length === 0)
           ? `The label gives more than one number here (${describeCondition(cond)}), and the page does not say which one it means: ${options.join('; ')}.`
           : u.leftOut
