@@ -34,5 +34,6 @@ test('Symbicort 3 months and Breo Ellipta 6 weeks agree with their labels', asyn
 test('Ventolin HFA "12 months after the pouch": the label dropped that rule in 2020', async () => {
   const f = await check(row('Ventolin HFA', '12 months after removal from foil pouch or when counter reads 0.'));
   assert.deepEqual(f.map(stateOf), ['hand'], show(f));
-  assert.match(f[0].message, /version 23 \(Oct 20, 2020\)/, show(f));
+  assert.match(f[0].message, /Since version 23 \(Oct 20, 2020\) the label gives no number of days/, show(f));
+  assert.doesNotMatch(f[0].message, /still sold/, show(f));
 });

@@ -73,6 +73,8 @@ export function traceClaim(claim, versions) {
     // the label file's own effective date can be months earlier.
     .map((v) => ({ version: v.version, date: v.publishedDate ?? v.effectiveDate, eff: v.effectiveDate ?? v.label?.effectiveDate ?? null, result: resolveClaim(claim, v.label) }));
   const current = runs.at(-1);
+  // Today's label gives no number of days anywhere in its storage lines.
+  const noDaysToday = !(versions.reduce((a, b) => (b.version > a.version ? b : a)).label?.lines ?? []).some((l) => (l.values ?? []).length);
   const history = runs.map((r) => ({ version: r.version, date: r.date, status: r.result.status, code: r.result.code }));
   const held = `the ${runs.length} label version${runs.length > 1 ? 's' : ''} we hold (${runs[0].date} to ${current.date})`;
   const base = { days: claim.days, current: current.result, history };
@@ -111,6 +113,13 @@ export function traceClaim(claim, versions) {
     // neither right nor wrong: the form may be off the market, or only gone from
     // this section (Humulin R U-500 vial: 40 days, which the leaflet still says;
     // critical judge, round 8, 2026-12-08). A person looks, with the version named.
+    // When today's label gives no number of days at all, the form is not the
+    // question: the limit itself left the label (Ventolin HFA: "12 months after
+    // removal from the foil pouch" until version 22, then only "discard when the
+    // counter reads 000"; a pharmacy's 2023 list still had it, 2026-12-10).
+    if (formGone && noDaysToday) {
+      return { ...base, verdict: VERDICT.NEEDS_MANUAL, direction: null, message: `${leafletSays}The page matched label version ${was.version} (${was.date}). Since version ${next.version} (${next.date}) the label gives no number of days for keeping it, so this limit no longer comes from the label: read the label's current storage section.` };
+    }
     if (formGone) {
       return { ...base, verdict: VERDICT.NEEDS_MANUAL, direction: null, message: `${leafletSays}The page matched label version ${was.version} (${was.date}). By version ${next.version} (${next.date}) the label's storage section no longer gives a number for this form, so read the rest of the label, or ask whether the form is still sold.` };
     }
