@@ -74,6 +74,16 @@
   ]
  },
  {
+  "key": "advairdiskus",
+  "setId": "4eeb5f6a-593f-4a9e-9692-adefa2caf8fc",
+  "names": [
+   "Advair Diskus"
+  ],
+  "generics": [
+   "fluticasone propionate and salmeterol"
+  ]
+ },
+ {
   "key": "aimovig",
   "setId": "b998ed05-94b0-47fd-b28f-cddd1e128fd8",
   "names": [
@@ -215,6 +225,16 @@
   ],
   "generics": [
    "teriparatide"
+  ]
+ },
+ {
+  "key": "breo_ellipta",
+  "setId": "96428df1-ea05-431a-98d3-1ec2c4b63878",
+  "names": [
+   "Breo Ellipta"
+  ],
+  "generics": [
+   "fluticasone furoate and vilanterol trifenatate"
   ]
  },
  {
@@ -1466,6 +1486,16 @@
   ]
  },
  {
+  "key": "symbicort",
+  "setId": "fafa4cf1-99c2-43d5-73ad-51f256de3be0",
+  "names": [
+   "Symbicort"
+  ],
+  "generics": [
+   "budesonide and formoterol fumarate dihydrate"
+  ]
+ },
+ {
   "key": "symlin",
   "setId": "4aea30ff-eb0d-45c1-b114-3127966328ff",
   "names": [
@@ -1617,6 +1647,17 @@
   ],
   "generics": [
    "abaloparatide"
+  ]
+ },
+ {
+  "key": "ventolinhfa",
+  "setId": "d92c5d6b-ff10-4087-36a2-1cfc464cb967",
+  "names": [
+   "Ventolin HFA",
+   "Ventolin"
+  ],
+  "generics": [
+   "albuterol sulfate"
   ]
  },
  {
