@@ -4,7 +4,7 @@ The problem Perse works on also shows up in AI answers. Asked on 2026-12-01 how 
 
 ## The Rovo agent (`rovo:agent`)
 
-One agent, "Perse", with six actions:
+One agent, "Perse", with seven actions:
 
 | Action | What it does |
 |---|---|
@@ -12,16 +12,18 @@ One agent, "Perse", with six actions:
 | `check-storage-text` | Checks every storage number in a piece of text (a sentence, a draft answer, another assistant's reply) against the label and its past versions: right, which version it came from, and when it changed. |
 | `page-storage-findings` | Lists what Perse found on a Confluence page and whether each number still matches. |
 | `space-storage-findings` | "What is out of date in this space?": every number on the space's pages that the person can open and that does not match the label or needs a person, worst first (patient risk, then waste), each with its page and label version, from Perse's last check of each page. At most 20 lines; the rest are counted. Rovo only, not an MCP tool. |
-| `prepare-storage-fix` | Asked to fix the numbers on a page, it prepares each change (the wrong number, the label's number, the label version and sentence) and changes nothing. It tells the person to apply each change in the Perse byline, where the changed sentence is checked against the label again and the page is saved as that person. Numbers the byline would not change are listed as "change it by hand", with the reason. |
+| `prepare-storage-fix` | Asked to fix the numbers on a page, it prepares each change (the wrong number, the label's number, the label version and sentence) and changes nothing. It tells the person to apply each change in the Perse byline, or to ask the Perse agent in Rovo chat to apply them (`apply-storage-fix`); either way the changed sentence is checked against the label again and the page is saved as that person. Numbers the byline would not change are listed as "change it by hand", with the reason. |
+| `apply-storage-fix` | Applies the changes `prepare-storage-fix` listed (all of them, or the ones the person picks by their Perse ids), after Rovo asks the person to confirm. Each change is checked against the label again first; the page is saved as that person, and the new page version's note names the label version. Rovo only, not an MCP tool. |
 | `write-storage-chart` | Writes a new Confluence page with a storage chart for up to 3 products, each row checked against the label before it is written. Rovo asks the user to confirm first. |
 
 Live runs:
 - 2026-11-29: asked "Which label version is 'Enbrel syringe, room temp, 14 days' from?", the agent answered: out of date, last right in version 198 (May 6, 2022), changed to 30 days in version 199 (Jul 4, 2022), with both label sentences ([results/live-run-2026-11-29.md](../results/live-run-2026-11-29.md)).
 - 2026-12-01: "Make a storage chart for Enbrel, Lantus and Ozempic". Rovo showed its confirm card, and about 20 s later linked the new page: 12 rows, each with its label version and quote ([results/live-clicks-2026-12-01.md](../results/live-clicks-2026-12-01.md)).
+- 2026-12-08: on a test page saying an Enbrel syringe keeps 14 days at room temperature, the byline said Wrong: waste (the label has said 30 days since version 199). Asked to apply the fix, the agent showed Rovo's confirm card ("Apply storage fix", with the Perse id); after Confirm the page said 30 days, and its version 2 note read "Perse: ENBREL 14 days → 30 days, per FDA label version 219 (Nov 25, 2026) on DailyMed" ([results/live-rovo-apply-2026-12-08.md](../results/live-rovo-apply-2026-12-08.md)).
 
 ## Outside agents (`rovo:mcp`)
 
-Four actions (all but the space list and the chart writer) are exposed through the Atlassian MCP server, so an agent outside Atlassian can check a number before repeating it. Outside agents can read, not write. [`skills/perse-label-check/SKILL.md`](../skills/perse-label-check/SKILL.md) is an open skill file that any agent can load: it tells the agent to call `answer-storage-question` instead of answering from memory, to call `check-storage-text` before repeating a number it already has, to quote the label word for word, and never to guess. How to turn the tools on is in the README (step 7).
+Four actions (all but the space list, the fix applier and the chart writer) are exposed through the Atlassian MCP server, so an agent outside Atlassian can check a number before repeating it. Outside agents can read, not write. [`skills/perse-label-check/SKILL.md`](../skills/perse-label-check/SKILL.md) is an open skill file that any agent can load: it tells the agent to call `answer-storage-question` instead of answering from memory, to call `check-storage-text` before repeating a number it already has, to quote the label word for word, and never to guess. How to turn the tools on is in the README (step 7).
 
 Live runs, each by Claude Code as the outside agent:
 - 2026-12-05, on the production install: a site administrator turned the tools on, and `check-storage-text` on a Prolia "14 days" line returned out of date: matched version 178, changed to 30 days by version 180 (May 12, 2025), with both label sentences ([results/live-production-2026-12-05.md](../results/live-production-2026-12-05.md)). The Perse agent in Rovo answered the Enbrel 14-day question on the same install.
@@ -35,10 +37,10 @@ Earlier, on the development site:
 
 ## What an agent gets back
 
-Every answer is in the words the app uses everywhere (Right, Wrong: waste, Wrong: patient risk, Needs Manual Verification, Beyond the label (stated)), with the label sentence quoted and its version. When Perse cannot tell (a number that names no product, two products on one line, a form the label does not list), it says Needs Manual Verification instead of guessing.
+Every answer is in the words the app uses everywhere (Right, Wrong: waste, Wrong: patient risk, Which one?, See the label, Needs Manual Verification, Beyond the label (stated)), with the label sentence quoted and its version. When Perse cannot tell (a number that names no product, two products on one line, a form the label does not list), it says Needs Manual Verification instead of guessing.
 
 ## Limits
 
 - Rovo must be on for the site; the MCP tools are off until a site or organisation admin turns them on.
 - The agent and the tools read DailyMed (US labels only) and send it only a label's id and version number. Page text is not sent outside Atlassian, unless an administrator turns on the MCP tools: then an outside agent a person connects receives Perse's findings, which quote the page, for pages that person can open.
-- The chart writer runs only inside Rovo, after the user confirms. No action edits an existing page: a fix is applied only by a person, in the byline.
+- The chart writer and the fix applier run only inside Rovo, after the person confirms. The applier changes only numbers that `prepare-storage-fix` listed, as that person, and only after checking each changed sentence against the label again. Outside agents cannot change pages.
