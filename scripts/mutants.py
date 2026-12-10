@@ -590,8 +590,12 @@ M = [
 ]
 survived = 0
 only = sys.argv[2:]
-for name, f, old, new in M:
+# MUTANT_SHARD="i/n" runs every n-th rule from the i-th (0-based), so CI can split the run.
+shard = os.environ.get('MUTANT_SHARD')
+si, sn = (int(x) for x in shard.split('/')) if shard else (0, 1)
+for k, (name, f, old, new) in enumerate(M):
     if only and not any(name.startswith(o) for o in only): continue
+    if k % sn != si: continue
     shutil.rmtree(work, ignore_errors=True); shutil.copytree(repo, work, ignore=shutil.ignore_patterns('.git', 'node_modules', 'graphify-out')); os.symlink(os.path.abspath(os.path.join(repo, 'node_modules')), os.path.join(work, 'node_modules'))
     p = os.path.join(work, f); s = open(p).read()
     old = old.replace('\\n', '\n')

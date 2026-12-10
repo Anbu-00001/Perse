@@ -1,0 +1,30 @@
+# The full mutation check (npm run mutants), split into 12 parts that run at once.
+# Started by hand: it takes several runner-hours.
+name: mutants
+on:
+  workflow_dispatch:
+jobs:
+  mutants:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - name: mutants, part ${{ matrix.shard }} of 12
+        run: python3 scripts/mutants.py . | tee mutants-${{ matrix.shard }}.log
+        env:
+          MUTANT_SHARD: ${{ matrix.shard }}/12
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mutants-${{ matrix.shard }}
+          path: mutants-${{ matrix.shard }}.log
