@@ -43,7 +43,7 @@ const SHORT_LINE = 160;
 const ASKS = /\?\s*$/;
 const BARE_ANSWER = /^\s*(?:(?:for\s+)?up to|about|around|no (?:more|longer) than|at most|a maximum of)?\s*\d+(?:\.\d+)?\s*(?:days?|weeks?|months?|hours?)\b/i;
 const DOSE_LINE = /\b\d+(?:\.\d+)?\s*(?:mg|mcg|micrograms?|milligrams?|units?|IU)\b|\b(?:weekly|daily|monthly|every|once|twice|times a)\b|\b(?:doses?|dosing|injections? per)\b/i;
-const STORAGE = /\bstor(?:e|ed|age|ing)\b|refrigerat|fridge|room temp|\bRT\b|discard|throw away|expir|use within|used within|in[- ]?use|unopened|opened|opening|open\b(?![- ]label)|first use|\bpunctur(?:e|ed|ing)\b|stable(?! (?:doses?|dosing|disease|regimen))|temperature|°|\bkeep\b(?! (?:all|your|track|taking|using|appointments))|\bkept\b|beyond[- ]use|BUD\b|\bambient\b|\bCRT\b|excursion/i;
+const STORAGE = /\bstor(?:e|ed|age|ing)\b|refrigerat|fridge|room temp|\bRT\b|discard|throw away|expir|use within|used within|in[- ]?use|unopened|opened|opening|open\b(?![- ]label)|first use|\bpunctur(?:e|ed|ing)\b|stable(?! (?:doses?|dosing|disease|regimen))|temperature|°|\bkeep\b(?! (?:all|your|track|taking|using|appointments))|\bkept\b|beyond[- ]use|BUD\b|\bambient\b|\bCRT\b|excursion|reconstitut|after (?:mixing|dilution)/i;
 
 // Words that say a text is about medicines. A number whose product Perse
 // cannot tell is kept only when its row, sentence, heading or page title says

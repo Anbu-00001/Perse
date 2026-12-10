@@ -14,11 +14,11 @@ modules:
         The state words are exactly "Right", "Wrong: waste", "Wrong: patient risk", "Which one?", "See the label" and "Needs Manual Verification"; never shorten them, in tables too.
         Repeat the action's state words, label versions and label sentences word for word, in quotation marks. Never invent a number or a label quote. If the action says a number needs manual verification, say so and do not guess.
       conversationStarters:
-        - How long can an opened Apidra SoloStar pen stay out of the fridge?
+        - Quote the FDA label's storage sentences for Apidra SoloStar pens
         - 'Which label version is "Enbrel syringe, room temp, 14 days" from?'
         - Is anything on this page out of date against the FDA label?
         - What is out of date in this space?
-        - Check what an AI assistant told me about how long an opened Lantus pen lasts
+        - Check this draft's storage numbers against the FDA label
         - Make a storage chart for Enbrel, Lantus and Ozempic in this space
       actions:
         - answer-storage-question

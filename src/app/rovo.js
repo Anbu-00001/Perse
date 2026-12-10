@@ -1,3 +1,4 @@
+import { findDurations } from '../resolver/durations.js';
 // Rovo actions: answer in plain text an agent can quote. Each line names the
 // number, the verdict, and the label sentence (with version) it rests on.
 
@@ -85,5 +86,12 @@ export async function checkText(text, { catalog, labels, now = Date.now }) {
     return i < 0 ? Infinity : i + Math.max(0, e.indexOf(f.raw));
   };
   const inOrder = [...rec.findings].sort((x, y) => at(x) - at(y));
+  // A number with no medicine Perse holds: say so, and point to the question
+  // path, which looks a name up on DailyMed (free-play pass: "Aranesp can be
+  // left out for 7 days" got only "no ... known product").
+  if (!inOrder.length) {
+    const n = findDurations(clean)[0];
+    if (n) return `Perse found a storage number ("${n.raw}") but no medicine it holds in this text, so nothing was checked. To check a medicine Perse does not hold, ask how long it keeps (for example "How long can it stay at room temperature?" with its name): Perse then looks the name up on DailyMed.`;
+  }
   return describe(inOrder.map((f) => ({ ...f, message: asText(f.message) })), { unread: rec.unread });
 }

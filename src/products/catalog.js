@@ -127,7 +127,9 @@ export function findProducts(catalog, text) {
   // (P10 dry run, 2026-12-05: denosumab is seven products, and the pair was
   // read as two products and left unchecked).
   const covers = (g, b) => g.setId === b.setId || (g.candidates ?? []).some((c) => c.setId === b.setId);
-  const bracketed = (a, b) => /^\s*\(\s*$/.test(text.slice(a.end, b.start));
+  // Anywhere in the bracket that opens right after the name: "Humalog Mix 75/25
+  // (insulin lispro protamine + insulin lispro)" (Corum chart, 2026-12-10).
+  const bracketed = (a, b) => /^\s*\([^()|]*$/.test(text.slice(a.end, b.start));
   // A table's generic column restates the brand in the cell before it: "Novolin R
   // vial | Generic: Insulin human (regular)" (chart audit 2026-12-10).
   // The name right before the bracket ("Granix™ Injection (", "Bydureon BCise ("),
@@ -135,7 +137,7 @@ export function findProducts(catalog, text) {
   const BRAND_WORD = /^(?!(?:Insulin|Injection|Generic|Brand|Medication|Medicine|Product|Name|Store|Keep|Discard|Once|After|Before|Unopened|Opened|Room|Refrigerate|Refrigerated|Use|Each|Vials?|Pens?|Solution|Tablets?)\b)[A-Z][A-Za-z]{3,}/;
   const describesUnknown = (h) => {
     const before = text.slice(Math.max(0, h.start - 120), h.start);
-    const open = before.match(/([A-Za-z®™]+(?:\s+(?:[A-Z][A-Za-z®™]*|injection))?)[®™]?\s*\(([^()]*)$/);
+    const open = before.match(/([A-Za-z®™]+(?:\s+(?:[A-Z][A-Za-z®™]*|injection))?)[®™]?(?:\s+\d+\/\d+)?\s*\(([^()]*)$/); // "Ryzodeg 70/30 (insulin aspart + degludec)"
     const cell = !open && text.slice(0, h.start).match(/^([^|]*)\|\s*(?:[^|:]{0,60}:\s*)?$/);
     if (open) {
       const at = h.start - open[0].length;
@@ -163,7 +165,9 @@ export function findProducts(catalog, text) {
     // "Bydureon BCise | Generic: Exenatide" row neither (chart audit 2026-12-10).
     if (describesUnknown(h)) return false;
     const brand = (b) => b && !GENERIC.has(b) && b.setId && covers(h, b);
-    return !((brand(prev) && bracketed(prev, h)) || (brand(next) && (bracketed(h, next) || nextCell(h, next))) || firstCellBrand(h));
+    // The brand may be further back in the same bracket, past another generic.
+    const lastBrand = hits.slice(0, i).findLast((b) => !GENERIC.has(b));
+    return !((brand(lastBrand) && bracketed(lastBrand, h)) || (brand(next) && (bracketed(h, next) || nextCell(h, next))) || firstCellBrand(h));
   });
 }
 const GENERIC = new WeakSet();

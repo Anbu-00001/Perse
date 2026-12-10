@@ -2,19 +2,21 @@
 
 **Medicine storage numbers in Confluence pages and JSM knowledge-base articles, checked against the FDA label.**
 
-The same 48 storage questions in Rovo Chat, same day: plain Rovo 31 right, 3 wrong; with the Perse agent 46 right, 0 wrong ([how it was run](results/arm-e-2026-12-10.md)). That is with Rovo's default, web results off; with web results on, plain Rovo also got all 24 numbers right on 12 biosimilars ([that run](results/arm-f-2026-12-10.md)).
-
-A custom Rovo agent can ask Perse first. One built in Rovo Studio, given Perse's tools, called Perse four times before it wrote four numbers, and wrote the label's PYZCHIVA 35 and STOBOCLO 63 days, the two that plain Rovo got wrong with web results off ([the run](results/studio-agent-2026-12-10.md)).
-
-**Codegeist 2026 category:** Apps for Specialized Industries (healthcare). **Bonus prize entered:** Best Agents (Rovo): the Perse agent has seven actions, one of which applies a fix after the person confirms; four of them are also tools on the Atlassian MCP server and in Rovo Studio, where any custom agent can be given them.
-
-| A custom Rovo agent writes the label's numbers | Its tool calls: Perse, four times |
-|---|---|
-| ![A custom Rovo Studio agent's patient FAQ: PYZCHIVA 35 days (label v17), Stoboclo 63 days (v7), Toujeo SoloStar opened 56 days (v25), Enbrel prefilled syringe 30 days (v219), each with the label sentence](docs/img/studio-answer.png) | ![Rovo's Debug response for the agent "Patient FAQ writer (test)": four calls to Perse's Answer storage question, 10 Rovo credits](docs/img/studio-debug.png) |
+Perse reads the storage numbers people have already written (charts, help-centre articles, AI drafts), checks each against the current FDA label and its past versions, and quotes the label to the people who write and review those pages. It gives no medical advice: a person confirms every change.
 
 | The verdict | The fix, after a confirm | The page history |
 |---|---|---|
 | ![Perse on a page: Enbrel 14 days is Wrong: waste; the label says 30 since version 199 (Jul 2022)](docs/img/verdicts.png) | ![Use the label's 30 days, then Change it](docs/img/fix.png) | ![The new page version's note names FDA label version 219](docs/img/history.png) |
+
+**Codegeist 2026 category:** Apps for Specialized Industries (healthcare). **Bonus prize entered:** Best Agents (Rovo): the Perse agent has seven actions, one of which applies a fix after the person confirms; four of them are also tools on the Atlassian MCP server and in Rovo Studio, where any custom agent can be given them.
+
+**With Rovo.** The same 48 storage questions in Rovo Chat, same day: plain Rovo 31 right, 3 wrong; with the Perse agent 46 right, 0 wrong ([how it was run](results/arm-e-2026-12-10.md)). That is with Rovo's default, web results off; with web results on, plain Rovo also got all 24 numbers right on 12 biosimilars ([that run](results/arm-f-2026-12-10.md)).
+
+A custom Rovo agent can ask Perse first. One built in Rovo Studio, given Perse's tools, called Perse four times before it wrote four numbers, and wrote the label's PYZCHIVA 35 and STOBOCLO 63 days, the two that plain Rovo got wrong with web results off ([the run](results/studio-agent-2026-12-10.md)). (Its test name says "patient FAQ"; Atlassian's Acceptable Use Policy bars using Rovo for medical advice, so Perse's own agent is aimed at the people who write and review pages.)
+
+| A custom Rovo agent writes the label's numbers | Its tool calls: Perse, four times |
+|---|---|
+| ![A custom Rovo Studio agent's patient FAQ: PYZCHIVA 35 days (label v17), Stoboclo 63 days (v7), Toujeo SoloStar opened 56 days (v25), Enbrel prefilled syringe 30 days (v219), each with the label sentence](docs/img/studio-answer.png) | ![Rovo's Debug response for the agent "Patient FAQ writer (test)": four calls to Perse's Answer storage question, 10 Rovo credits](docs/img/studio-debug.png) |
 
 In Atlassian a page is not only read: Rovo writes new ones from memory, and AI agents answer people from them. Perse keeps the medicine numbers in them on the FDA label at three moments:
 
@@ -108,8 +110,8 @@ The pre-registered run failed its own bar. Its real miss was the Apidra chart ab
 
 ## Checks
 
-- `npm test`: 515 tests. Parser and label-history tests read 50 real FDA label files, including 15 probe lines from an outside review run end to end (`test/real-label-probes.test.js`); the Forge entry points run against fake Confluence, storage, queue and DailyMed.
-- `npm run mutants`: breaks each of 604 rules in a copy of the code ("a vial's number is not a pen's") and checks that a test fails each time. The last full run (GitHub Actions, 2026-12-10) ran 533 of the 582 rules then in the code; one of its 12 parts did not run. 524 were caught and 9 were not. Eight of the 9 now have tests; the ninth changes a message line that no test, chart or held-out sentence reaches, so it stays listed as not caught (see DETAILS).
+- `npm test`: 520 tests. Parser and label-history tests read 50 real FDA label files, including 15 probe lines from an outside review run end to end (`test/real-label-probes.test.js`); the Forge entry points run against fake Confluence, storage, queue and DailyMed.
+- `npm run mutants`: breaks each of 610 rules in a copy of the code ("a vial's number is not a pen's") and checks that a test fails each time. The last full run (GitHub Actions, 2026-12-10) ran 533 of the 582 rules then in the code; one of its 12 parts did not run. 524 were caught and 9 were not. Eight of the 9 now have tests; the ninth changes a message line that no test, chart or held-out sentence reaches, so it stays listed as not caught (see DETAILS).
 - `npm run open-tests`: each of the 42 FDA labels saved in the repo becomes a page and is checked against itself, so any "wrong" is a miss. 8 wrong of 641 numbers on 2026-12-06 (all one Pyzchiva sentence), all listed in [results/open-tests/T1.json](results/open-tests/T1.json). T2: 31 ordinary public wiki pages with numbers like "messages are kept for 7 days": nothing flagged on them; placed on a page titled for a medicine, 4 of 28 such sentences still flagged as Needs Manual Verification, none wrong ([results/open-tests/T2.json](results/open-tests/T2.json)). Live on a demo Confluence site: 18 ordinary IT, HR and legal pages, 0 flagged ([results/open-tests/F3c-live.md](results/open-tests/F3c-live.md)). T3: 14 drug makers' own public pages for health professionals against the live label: 2 wrong at first, both Perse's misreading of a correct sentence, now 0 wrong of 37 numbers ([results/open-tests/T3.json](results/open-tests/T3.json)).
 - Self-checks over 681 real FDA labels: 2,748 label numbers, 12,850 shorthand rewrites ("28d", "4 wks") and 9,678 temperature rewrites, with the bugs they found (now fixed and tested).
 

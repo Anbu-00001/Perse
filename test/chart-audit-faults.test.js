@@ -105,3 +105,33 @@ test('"Refrigerate until first use then store at room temperature for 30 days" i
   assert.match(f[0].message, /in use/, show(f));
   assert.match(f[0].message, /at room temperature/, show(f));
 });
+
+test('a generic deep inside the bracket after a brand is that brand: "Humalog Mix 75/25 (insulin lispro protamine + insulin lispro)"', () => {
+  assert.deepEqual(named('Humalog Mix 75/25 (insulin lispro protamine + insulin lispro) | Pens – 10 days'), ['Humalog Mix75/25']);
+});
+
+test('an unknown brand with a ratio before its bracket: "Ryzodeg 70/30 (insulin aspart + degludec)" names no product Perse holds', () => {
+  assert.deepEqual(named('Ryzodeg 70/30 (insulin aspart + degludec) | 28 days'), []);
+  assert.deepEqual(named('Novolog 70/30 (insulin aspart) | 28 days').length, 1);
+});
+
+test('"for a month" is a number: "Enbrel prefilled syringes can stay at room temperature for a month" is checked', async () => {
+  const { findDurations } = await import('../src/resolver/durations.js');
+  assert.deepEqual(findDurations('can stay at room temperature for a month').map((d) => d.days), [30]);
+  assert.deepEqual(findDurations('inject once a week').map((d) => d.days), []);
+  const f = await check('<p>Enbrel prefilled syringes can stay at room temperature for a month.</p>', 'Storage notes');
+  assert.deepEqual(f.map((x) => [stateOf(x), x.product?.name]), [['right', 'ENBREL']], show(f));
+});
+
+test('"Enbrel multi-dose vials: 14 days after reconstitution" is a storage number and is checked', async () => {
+  const f = await check('<p>Enbrel multi-dose vials: 14 days after reconstitution.</p>', 'Clinic storage notes');
+  assert.deepEqual(f.map((x) => [stateOf(x), x.product?.name]), [['right', 'ENBREL']], show(f));
+});
+
+test('checked text with a number but no medicine Perse holds says so and points to the DailyMed lookup', async () => {
+  const { checkText } = await import('../src/app/rovo.js');
+  const out = await checkText('Aranesp can be left out for 7 days.', { catalog, labels: labels(), now: () => Date.parse('2026-12-10T12:00:00Z') });
+  assert.match(out, /no medicine it holds/);
+  assert.match(out, /"7 days"/);
+  assert.match(out, /DailyMed/);
+});

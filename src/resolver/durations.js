@@ -17,7 +17,7 @@ const DURATION = /(\d+(?:\.\d+)?)(?:\s*(?:to|-|–)\s*(\d+(?:\.\d+)?))?\)?(?:\s*
 const ONES = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen'];
 const TENS = ['', '', 'twenty', 'thirty', 'forty', 'fifty', 'sixty', 'seventy', 'eighty', 'ninety'];
 const WORD = new RegExp(String.raw`\b(?:(${TENS.slice(2).join('|')})(?:[\s-](${ONES.slice(1, 10).join('|')}))?|(${ONES.slice(1).join('|')}))[\s-]+(day|week|month|hour)s?(?![a-zA-Z])`, 'gi');
-const A_UNIT = /\b(?:up to|within|no (?:more|longer) than|not (?:more|longer) than|maximum of)\s+(a)\s+(week|month)(?![a-zA-Z])/gi;
+const A_UNIT = /\b(?:up to|within|for|no (?:more|longer) than|not (?:more|longer) than|maximum of)\s+(a)\s+(week|month)(?![a-zA-Z])/gi;
 const wordValue = (tens, unit, ones) => (tens ? TENS.indexOf(tens.toLowerCase()) * 10 + (unit ? ONES.indexOf(unit.toLowerCase()) : 0) : ONES.indexOf(ones.toLowerCase()));
 
 /**
@@ -43,7 +43,8 @@ export function findDurations(text) {
     if (m[3] === 'd' && /(?:^|[.!?]\s*)$/.test(text.slice(0, m.index)) && /^\.?\s*[A-Z]/.test(text.slice(m.index + m[0].length))) continue;
     found.push({ days: n * UNIT_DAYS[unit], raw: m[0], start: m.index, end: m.index + m[0].length });
   }
-  // "up to a month": only after a limit word, so "once a week" (dosing) is not read.
+  // "up to a month", "for a month": only after a limit word or "for", so "once a
+  // week" (dosing) is not read (free-play pass, critical judge round 9).
   for (const m of text.matchAll(A_UNIT)) {
     const start = m.index + m[0].length - m[1].length - m[2].length - 1;
     found.push({ days: UNIT_DAYS[m[2].toLowerCase()], raw: `${m[1]} ${m[2]}`, start, end: m.index + m[0].length });
