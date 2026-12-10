@@ -23,3 +23,19 @@ test('the byline\'s "Ask the Perse agent" opens the agent the manifest declares,
   assert.match(byline, /\{rovoOn \? <AskAgent \/> : null\}/);
   assert.match(byline, /if \(!data \|\| rovoOn === null\) return <Spinner/, 'the popup waits for the Rovo check, so nothing moves after it is drawn');
 });
+
+test('a card\'s headline sits in its own Text, so a long one wraps inside the panel', () => {
+  // 2026-12-10: as a bare item of the Lozenge row, RYSTIGGO's "Too warm: ...
+  // up to 77°F (25°C). 8 days -> the label says 20 days." ran past the edge.
+  const byline = readFileSync(new URL('../src/frontend/byline.jsx', import.meta.url), 'utf8');
+  assert.match(byline, /<Text><Strong>\{headline\(f\)\}<\/Strong><\/Text>/);
+  assert.doesNotMatch(byline, /<\/Lozenge>\s*<Strong>\{headline\(f\)\}/);
+});
+
+test('every row in the byline popup may wrap, so nothing pushes the popup wider than its frame', () => {
+  // 2026-12-10: the popup still showed a sideways scrollbar after the headline fix.
+  const byline = readFileSync(new URL('../src/frontend/byline.jsx', import.meta.url), 'utf8');
+  const rows = byline.match(/<Inline\b[^>]*>/g);
+  assert.ok(rows.length >= 10);
+  for (const r of rows) assert.match(r, /shouldWrap/, r);
+});

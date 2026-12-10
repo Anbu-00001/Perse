@@ -71,6 +71,9 @@
   ],
   "generics": [
    "insulin lispro"
+  ],
+  "strengths": [
+   "U-100"
   ]
  },
  {
@@ -143,6 +146,9 @@
   ],
   "generics": [
    "insulin glulisine"
+  ],
+  "strengths": [
+   "U-100"
   ]
  },
  {
@@ -175,6 +181,9 @@
   ],
   "generics": [
    "insulin glargine"
+  ],
+  "strengths": [
+   "U-100"
   ]
  },
  {
@@ -451,6 +460,9 @@
   "generics": [
    "insulin aspart injection",
    "insulin aspart"
+  ],
+  "strengths": [
+   "U-100"
   ]
  },
  {
@@ -492,6 +504,9 @@
   ],
   "generics": [
    "insulin aspart-fsan"
+  ],
+  "strengths": [
+   "U-100"
   ]
  },
  {
@@ -566,6 +581,10 @@
   ],
   "generics": [
    "insulin lispro"
+  ],
+  "strengths": [
+   "U-100",
+   "U-200"
   ]
  },
  {
@@ -577,6 +596,9 @@
   ],
   "generics": [
    "insulin lispro"
+  ],
+  "strengths": [
+   "U-100"
   ]
  },
  {
@@ -588,6 +610,9 @@
   ],
   "generics": [
    "insulin lispro"
+  ],
+  "strengths": [
+   "U-100"
   ]
  },
  {
@@ -619,6 +644,9 @@
   ],
   "generics": [
    "insulin human"
+  ],
+  "strengths": [
+   "U-100"
   ]
  },
  {
@@ -629,6 +657,9 @@
   ],
   "generics": [
    "insulin human"
+  ],
+  "strengths": [
+   "U-100"
   ]
  },
  {
@@ -639,6 +670,9 @@
   ],
   "generics": [
    "insulin human"
+  ],
+  "strengths": [
+   "U-100"
   ]
  },
  {
@@ -650,6 +684,9 @@
   ],
   "generics": [
    "insulin human"
+  ],
+  "strengths": [
+   "U-500"
   ]
  },
  {
@@ -763,6 +800,9 @@
   ],
   "generics": [
    "insulin glargine-aldy"
+  ],
+  "strengths": [
+   "U-100"
   ]
  },
  {
@@ -774,6 +814,9 @@
   ],
   "generics": [
    "insulin glargine"
+  ],
+  "strengths": [
+   "U-100"
   ]
  },
  {
@@ -829,6 +872,10 @@
   ],
   "generics": [
    "insulin lispro-aabc"
+  ],
+  "strengths": [
+   "U-100",
+   "U-200"
   ]
  },
  {
@@ -839,6 +886,9 @@
   ],
   "generics": [
    "insulin aspart-szjj"
+  ],
+  "strengths": [
+   "U-100"
   ]
  },
  {
@@ -910,6 +960,9 @@
   ],
   "generics": [
    "human insulin"
+  ],
+  "strengths": [
+   "U-100"
   ]
  },
  {
@@ -920,6 +973,9 @@
   ],
   "generics": [
    "human insulin"
+  ],
+  "strengths": [
+   "U-100"
   ]
  },
  {
@@ -930,6 +986,9 @@
   ],
   "generics": [
    "human insulin"
+  ],
+  "strengths": [
+   "U-100"
   ]
  },
  {
@@ -940,6 +999,9 @@
   ],
   "generics": [
    "insulin aspart"
+  ],
+  "strengths": [
+   "U-100"
   ]
  },
  {
@@ -950,6 +1012,9 @@
   ],
   "generics": [
    "insulin aspart"
+  ],
+  "strengths": [
+   "U-100"
   ]
  },
  {
@@ -1021,6 +1086,9 @@
   ],
   "generics": [
    "insulin efsitora alfa-gobe"
+  ],
+  "strengths": [
+   "U-500"
   ]
  },
  {
@@ -1257,6 +1325,9 @@
   ],
   "generics": [
    "insulin glargine-aglr"
+  ],
+  "strengths": [
+   "U-100"
   ]
  },
  {
@@ -1338,6 +1409,9 @@
   ],
   "generics": [
    "insulin glargine-yfgn"
+  ],
+  "strengths": [
+   "U-100"
   ]
  },
  {
@@ -1400,6 +1474,9 @@
   ],
   "generics": [
    "insulin glargine and lixisenatide"
+  ],
+  "strengths": [
+   "U-100"
   ]
  },
  {
@@ -1576,6 +1653,9 @@
   ],
   "generics": [
    "insulin glargine"
+  ],
+  "strengths": [
+   "U-300"
   ]
  },
  {
@@ -1596,6 +1676,10 @@
   ],
   "generics": [
    "insulin degludec"
+  ],
+  "strengths": [
+   "U-100",
+   "U-200"
   ]
  },
  {
@@ -1762,6 +1846,9 @@
   ],
   "generics": [
    "insulin degludec and liraglutide"
+  ],
+  "strengths": [
+   "U-100"
   ]
  },
  {

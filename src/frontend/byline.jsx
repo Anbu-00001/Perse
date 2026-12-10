@@ -43,11 +43,12 @@ function Finding({ f, send, busy }) {
       <Stack space="space.050">
         <Inline space="space.100" alignBlock="center" shouldWrap>
           <Lozenge appearance={badge(f).appearance}>{badge(f).label}</Lozenge>
-          <Strong>{headline(f)}</Strong>
           <Text>{productName(f)}</Text>
         </Inline>
+        {/* In its own Text so a long headline wraps; as a bare Inline item it ran past the panel's edge (screenshot 2026-12-10). */}
+        <Text><Strong>{headline(f)}</Strong></Text>
         {f.resolved ? (
-          <Inline space="space.050" alignBlock="center">
+          <Inline space="space.050" alignBlock="center" shouldWrap>
             <Text><Strong>Checked by a person: {f.resolved.outcome}</Strong>{f.resolved.note ? ` (“${f.resolved.note}”)` : ''}, {f.resolved.at?.slice(0, 10)}, by</Text>
             {f.resolved.by ? <User accountId={f.resolved.by} /> : null}
           </Inline>
@@ -62,13 +63,13 @@ function Finding({ f, send, busy }) {
           </Stack>
         ) : null}
         {fixed ? null : mode === 'fix' ? (
-          <Inline space="space.100" alignBlock="center">
+          <Inline space="space.100" alignBlock="center" shouldWrap>
             <Text>Change “{f.raw}” to {f.labelDays} days on this page, as you? The page history keeps the old version.</Text>
             <Button appearance="primary" isDisabled={busy} onClick={() => submit('fixNumber', { findingId: f.id })}>Change it</Button>
             <Button appearance="subtle" onClick={() => { setMode(null); setErr(''); }}>Cancel</Button>
           </Inline>
         ) : mode ? (
-          <Inline space="space.100" alignBlock="center">
+          <Inline space="space.100" alignBlock="center" shouldWrap>
             <Textfield name="words" placeholder={mode === 'dismiss' ? 'Why is this not a drug number?' : 'Note (what you checked)'} value={words} onChange={(e) => setWords(e.target.value)} />
             <Button isDisabled={busy} onClick={() => (mode === 'dismiss' ? submit('dismiss', { findingId: f.id, reason: words }) : submit('resolveManual', { findingId: f.id, outcome: mode, note: words }))}>Save</Button>
             <Button appearance="subtle" onClick={() => { setMode(null); setErr(''); }}>Cancel</Button>
@@ -93,7 +94,7 @@ function Finding({ f, send, busy }) {
             <Text><Strong>Why:</Strong> {reasonOf(f)} ({look.label}).</Text>
             <Text>On the page: “{f.excerpt}”</Text>
             <Text>{f.message}</Text>
-            {f.dismissedBy ? <Inline space="space.050" alignBlock="center"><Text>Marked by</Text><User accountId={f.dismissedBy} /></Inline> : null}
+            {f.dismissedBy ? <Inline space="space.050" alignBlock="center" shouldWrap><Text>Marked by</Text><User accountId={f.dismissedBy} /></Inline> : null}
             {f.direction ? <Text><Strong>{f.verdict === 'warmer_than_label' || f.temperature ? 'Warmer than the label: medicine may be kept too warm.' : EFFECT[f.direction]}</Strong></Text> : null}
             {f.strip ? (
               <Inline space="space.050" alignBlock="center" shouldWrap>
@@ -132,7 +133,7 @@ function AsOf() {
     <Stack space="space.100">
       <Heading as="h4">Was this page right on a past date?</Heading>
       <Text>Reads the page as it stood on that date, and each label as it stood on that date.</Text>
-      <Inline space="space.100" alignBlock="center">
+      <Inline space="space.100" alignBlock="center" shouldWrap>
         <DatePicker value={date} onChange={setDate} placeholder="Pick a date" />
         <Button isDisabled={!date || busy} onClick={run}>Check that date</Button>
       </Inline>
@@ -142,7 +143,7 @@ function AsOf() {
       {out?.pageVersion ? <Text>Page version {out.pageVersion} ({out.pageVersionAt?.slice(0, 10)}): {out.findings.length} numbers.</Text> : null}
       {(out?.findings ?? []).map((f, i) => (
         <Stack key={i} space="space.025">
-          <Inline space="space.100" alignBlock="center"><Lozenge appearance={THEN[f.verdict]?.appearance ?? 'default'}>{THEN[f.verdict]?.label ?? f.verdict}</Lozenge><Strong>{f.raw}</Strong><Text>{f.product ?? 'product not identified'}</Text></Inline>
+          <Inline space="space.100" alignBlock="center" shouldWrap><Lozenge appearance={THEN[f.verdict]?.appearance ?? 'default'}>{THEN[f.verdict]?.label ?? f.verdict}</Lozenge><Strong>{f.raw}</Strong><Text>{f.product ?? 'product not identified'}</Text></Inline>
           <Text>{f.message}</Text>
           {f.quote ? <Text>Label then: “{f.quote}”</Text> : null}
         </Stack>
@@ -190,7 +191,7 @@ function App() {
           {tries >= WAIT_TRIES ? null : <Spinner label="Checking this page against the FDA labels" />}
           <Text>{progressLine(data.progress)}</Text>
           {tries >= WAIT_TRIES ? (
-            <Inline space="space.100" alignBlock="center">
+            <Inline space="space.100" alignBlock="center" shouldWrap>
               <Text>Still working after three minutes: DailyMed may be slow today. The result appears here when it is done.</Text>
               <Button onClick={() => { setTries(0); load(); }}>Refresh</Button>
             </Inline>
@@ -213,7 +214,7 @@ function App() {
                 {orderCards(cards).problems.map((f) => <Finding key={f.id} f={f} busy={busy} send={send} />)}
                 {orderCards(cards).right.length ? (
                   <Stack space="space.050">
-                    <Inline space="space.100" alignBlock="center">
+                    <Inline space="space.100" alignBlock="center" shouldWrap>
                       <Text>{rightLine(orderCards(cards).right.length)}</Text>
                       <Button appearance="subtle" onClick={() => setShowRight(!showRight)}>{showRight ? 'Hide them' : 'Show them'}</Button>
                     </Inline>
@@ -222,7 +223,7 @@ function App() {
                 ) : null}
                 {unnamed.length ? (
                   <Stack space="space.050">
-                    <Inline space="space.100" alignBlock="center">
+                    <Inline space="space.100" alignBlock="center" shouldWrap>
                       <Text>{unnamedLine(unnamed.length)}</Text>
                       <Button appearance="subtle" onClick={() => setShowUnnamed(!showUnnamed)}>{showUnnamed ? 'Hide them' : 'Show them'}</Button>
                     </Inline>
@@ -237,7 +238,7 @@ function App() {
             <Stack space="space.050">
               <Text><Strong>Numbers changed to the label's</Strong> (each is a page version with the label version in its note):</Text>
               {rec.fixes.slice(-5).reverse().map((x, i) => (
-                <Inline key={i} space="space.050" alignBlock="center">
+                <Inline key={i} space="space.050" alignBlock="center" shouldWrap>
                   <Text>{x.at?.slice(0, 10)}: {x.product ?? ''} {x.from} → {x.to}{x.labelVersion != null ? `, label version ${x.labelVersion}` : ''}, by</Text>
                   {x.by ? <User accountId={x.by} /> : <Text>someone</Text>}
                 </Inline>
@@ -246,7 +247,7 @@ function App() {
           ) : null}
         </>
       )}
-      <Inline space="space.100">
+      <Inline space="space.100" shouldWrap>
         <Button isDisabled={busy} onClick={() => act(() => invoke('checkNow'))}>Check again</Button>
         <Button appearance="subtle" onClick={() => setTools(!tools)}>{tools ? 'Fewer tools' : 'More tools'}</Button>
         {tools && rec?.findings?.some((f) => FLAGGED.includes(f.verdict)) ? (

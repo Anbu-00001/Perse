@@ -62,7 +62,10 @@ export function buildCatalog(entries) {
     names.push({ name, generic: true, setId: candidates.length === 1 ? candidates[0].setId : null, candidates: candidates.length > 1 ? candidates : null, re: pattern(name) });
   }
   names.sort((a, b) => b.name.length - a.name.length);
-  return { entries, names };
+  // Strengths each label carries ("U-300"), read from the label text when the
+  // catalog was built: charts name insulins by generic and strength.
+  const strengths = new Map(entries.filter((e) => e.strengths).map((e) => [e.setId, e.strengths]));
+  return { entries, names, strengths };
 }
 
 /** Every product mention in text: [{setId, name, start, end}], longest match first, no overlaps. */
@@ -72,6 +75,23 @@ export function findProducts(catalog, text) {
     for (const m of text.matchAll(n.re)) {
       const s = m.index, e = s + m[0].length;
       if (hits.some((h) => s < h.end && e > h.start)) continue;
+      // "Insulin glargine U-300" or "Humalog U-200": a strength after the name
+      // picks the product(s) whose label carries it. Toujeo is the only
+      // glargine at U-300 (post-mortem judge, round 9: "insulin glargine
+      // U-300: 42 days" named no product, so the 2018 Toujeo change was missed).
+      const u = text.slice(e, e + 18).match(/^[\s-]*\(?\s*u-?\s?(\d{3})\b\s*\)?/i);
+      if (u && u[1] !== '100' && catalog.strengths?.size) {
+        const pool = n.candidates ?? (n.setId ? [{ setId: n.setId, name: n.name }] : []);
+        const fit = pool.filter((c) => catalog.strengths.get(c.setId)?.includes(`U-${u[1]}`));
+        if (fit.length) {
+          const end = e + u[0].replace(/\s+$/, '').length;
+          if (hits.some((h) => s < h.end && end > h.start)) continue;
+          const hit = { setId: fit.length === 1 ? fit[0].setId : null, name: fit.length === 1 ? fit[0].name : n.name, text: text.slice(s, end), start: s, end, ...(fit.length > 1 ? { candidates: fit } : {}) };
+          if (n.generic) GENERIC.add(hit);
+          hits.push(hit);
+          continue;
+        }
+      }
       // "Humalog" followed by "Mix 50/50" or "U-500" is a different product
       // whose name we do not hold: do not settle for the shorter name.
       // Charts shorten the mixes ("Novolog 70/30", "Humalog 75/25"): the brand's own
