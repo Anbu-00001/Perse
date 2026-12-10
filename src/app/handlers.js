@@ -255,8 +255,16 @@ export function makeHandlers({ store, enqueue, asUser, asApp, readPage, pageHist
 
     // "Tell page owners": off until someone turns it on; records who and when.
     async getSettings() {
-      return { notify: (await store.get('settings:notify')) ?? { on: false }, canAdmin: await isSiteAdmin(), removed: (await store.get('products:removed')) ?? [] };
+      return { notify: (await store.get('settings:notify')) ?? { on: false }, lookup: (await store.get('settings:lookup')) ?? { on: true }, canAdmin: await isSiteAdmin(), removed: (await store.get('products:removed')) ?? [] };
     },
+
+    // "Look up medicines Perse does not hold": on until an administrator turns it off.
+    setLookup: adminOnly(async ({ payload = {}, context }) => {
+      const value = { on: payload.on === true, by: context?.accountId ?? null, at: iso() };
+      await store.set('settings:lookup', value);
+      log(`DailyMed name lookup: ${value.on ? 'on' : 'off'}`);
+      return { lookup: value };
+    }),
 
     setNotify: adminOnly(async ({ payload = {}, context }) => {
       const value = { on: payload.on === true, by: context?.accountId ?? null, at: iso() };
@@ -427,7 +435,7 @@ export function makeHandlers({ store, enqueue, asUser, asApp, readPage, pageHist
   }
 
   async function rovoAnswerQuestion(payload) {
-    return answerStorage(payload?.question, { catalog: await catalog(), labels: answerLabels(), lookup, at: iso() });
+    return answerStorage(payload?.question, { catalog: await catalog(), labels: answerLabels(), lookup: (await store.get('settings:lookup'))?.on === false ? null : lookup, at: iso() });
   }
 
   // One wrong number changed to the label's number, as the person asking, with the

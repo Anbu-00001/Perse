@@ -55,3 +55,26 @@ test('question words are never searched for: "How long can it stay out of the fr
   await ask('How long can it stay out of the fridge once opened?', async (w) => { asked.push(w); return []; });
   assert.deepEqual(asked, []);
 });
+
+test('a word that reads as a person is never sent to DailyMed (WIN-3, 2026-12-11)', async () => {
+  const { lookupWords } = await import('../src/app/answer.js');
+  assert.deepEqual(lookupWords('Maria asked how long her Ryzodeg pen lasts out of the fridge'), ['Ryzodeg']);
+  assert.ok(!lookupWords("Is Maria's Tresiba pen still good after 6 weeks?").includes('Maria'));
+  assert.equal(lookupWords('How long can Tresiba stay at room temperature?')[0], 'Tresiba');
+  const asked = [];
+  await ask('John says his Tresiba pen was left out. How long can it stay at room temperature?', async (w) => { asked.push(w); return []; });
+  assert.ok(!asked.includes('John'), JSON.stringify(asked));
+});
+
+test('with the lookup turned off, the Rovo answer action sends nothing to DailyMed', async () => {
+  const { makeHandlers } = await import('../src/app/handlers.js');
+  const m = new Map([['settings:lookup', { on: false }]]);
+  const store = { get: async (k) => m.get(k), set: async (k, v) => { m.set(k, v); }, list: async () => [] };
+  const asked = [];
+  const h = makeHandlers({ store, enqueue: async () => {}, asUser: async () => ({}), asApp: async () => ({}), readPage: async () => ({}), pageHistory: () => ({}), catalog: async () => withoutTresiba, labels: labels, lookup: async (w) => { asked.push(w); return []; } });
+  await h.rovoAnswerQuestion({ question: 'How long can Tresiba stay at room temperature?' });
+  assert.deepEqual(asked, []);
+  m.set('settings:lookup', { on: true });
+  await h.rovoAnswerQuestion({ question: 'How long can Tresiba stay at room temperature?' });
+  assert.deepEqual(asked, ['Tresiba']);
+});

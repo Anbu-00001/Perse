@@ -66,6 +66,28 @@ function Products({ count }) {
   );
 }
 
+function LookUp() {
+  const [n, setN] = useState(null);
+  const [admin, setAdmin] = useState(false);
+  const [err, setErr] = useState('');
+  useEffect(() => { invoke('getSettings').then((r) => { setN(r.lookup ?? { on: true }); setAdmin(r.canAdmin === true); }); }, []);
+  if (!n) return null;
+  const flip = async () => { const r = await invoke('setLookup', { on: !n.on }); if (r.error) setErr(r.error); else setN(r.lookup); };
+  return (
+    <Stack space="space.100">
+      <Heading as="h2">Look up medicines Perse does not hold</Heading>
+      <Inline space="space.100" alignBlock="center">
+        <Toggle id="look-up" isChecked={n.on} isDisabled={!admin} onChange={flip} />
+        <Label labelFor="look-up">When a question names a medicine Perse does not hold, search DailyMed for that name</Label>
+      </Inline>
+      {admin ? null : <Text>Only a Confluence administrator can turn this on or off.</Text>}
+      {err ? <SectionMessage appearance="warning"><Text>{err}</Text></SectionMessage> : null}
+      <Text>On by default. Perse sends DailyMed at most two words of the question, never question words or a word that reads as a person ("Maria asked", "Maria's"). Off: such questions get "Perse could not tell which medicine".</Text>
+      {n.at ? <Text>Turned {n.on ? 'on' : 'off'} by {n.by ? <User accountId={n.by} /> : 'someone'} on {n.at.slice(0, 10)}.</Text> : null}
+    </Stack>
+  );
+}
+
 function TellOwners() {
   const [n, setN] = useState(null);
   const [admin, setAdmin] = useState(false);
@@ -289,6 +311,7 @@ function App() {
             <Audit />
             <Products count={data.productCount} />
             <TellOwners />
+            <LookUp />
           </Stack>
         </TabPanel>
       </Tabs>

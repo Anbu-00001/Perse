@@ -128,3 +128,10 @@ test('the overview lists every "not a drug number" mark with who and why', () =>
   assert.equal(o.dismissed.length, 1, 'only pages the person can see');
   assert.deepEqual({ ...o.dismissed[0] }, { pageId: '10', pageTitle: 'Fridge', id: 'b', raw: '7 days', product: null, by: 'acct-2', at: '2026-11-26T01:00:00Z', reason: 'a lot number' });
 });
+
+test('the DailyMed name lookup is on until an administrator turns it off, and records who', async () => {
+  const { h } = setup();
+  assert.equal((await h.ui.getSettings()).lookup.on, true);
+  await h.ui.setLookup({ payload: { on: false }, context: { accountId: 'acct-9' } });
+  assert.deepEqual((await h.ui.getSettings()).lookup, { on: false, by: 'acct-9', at: '2026-11-27T00:00:00.000Z' });
+});

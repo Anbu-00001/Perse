@@ -44,9 +44,26 @@ const productHelp = (q) => (/\binsulins?\b/i.test(q)
 // that label only when every label found under the name is the same product, so
 // "Ozempic" (an injection and a tablet are both listed under it) is never guessed.
 const ASK_WORDS = new Set(['how', 'long', 'can', 'could', 'does', 'stay', 'kept', 'keep', 'room', 'temperature', 'fridge', 'refrigerator', 'refrigerated', 'unrefrigerated', 'once', 'opened', 'open', 'after', 'first', 'days', 'hours', 'weeks', 'months', 'what', 'which', 'when', 'where', 'with', 'from', 'into', 'out', 'the', 'and', 'for', 'this', 'that', 'there', 'their', 'medicine', 'medication', 'drug', 'label', 'labels', 'store', 'stored', 'storage', 'stay', 'pen', 'pens', 'vial', 'vials', 'syringe', 'syringes', 'prefilled', 'autoinjector', 'injection', 'cartridge', 'safe', 'still', 'good', 'left', 'leave', 'warm', 'cold', 'frozen', 'freeze', 'use', 'used', 'using', 'take', 'taken', 'should', 'would', 'many', 'much', 'time', 'times', 'about', 'tell', 'please', 'patient', 'patients', 'faq', 'fda', 'dailymed', 'current']);
+// A word that reads as a person, not a medicine, is never sent to DailyMed:
+// "Maria asked how long her Ryzodeg pen lasts" sends "Ryzodeg" only (WIN-3, 2026-12-11).
+const PERSON_NEXT = /^(?:asked|asks|said|says|told|tells|wants|wanted|wrote|writes|called|calls|needs|wonders|wondered|has|had|is|was|and|from)$/i;
+const FORM_NEXT = /^(?:pens?|vials?|syringes?|cartridges?|autoinjectors?|kwikpens?|flextouch|solostar|injections?|inhalers?|tablets?|bottles?|drops|cream|solution)$/i;
+const OWNED = /^(?:my|her|his|their|your|our|a|an|the|of|about|for)$/i;
+export function lookupWords(q) {
+  const toks = [...String(q).matchAll(/[A-Za-z][A-Za-z'’]*/g)].map((m) => m[0]);
+  const score = new Map();
+  toks.forEach((t, i) => {
+    const w = t.replace(/['’]s?$/, '');
+    if (w.length < 4 || ASK_WORDS.has(w.toLowerCase())) return;
+    if (/['’]s?$/.test(t) || PERSON_NEXT.test(toks[i + 1] ?? '')) { score.set(w, -1); return; }
+    if (score.get(w) === -1) return;
+    const v = (FORM_NEXT.test(toks[i + 1] ?? '') ? 2 : 0) + (OWNED.test(toks[i - 1] ?? '') ? 1 : 0) + (/^[A-Z]/.test(w) ? 0.5 : 0);
+    score.set(w, Math.max(score.get(w) ?? 0, v));
+  });
+  return [...score].filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]).map(([w]) => w);
+}
 export async function findOnDailyMed(q, lookup) {
-  const words = [...new Set(q.match(/[A-Za-z][A-Za-z]{3,}/g) ?? [])].filter((w) => !ASK_WORDS.has(w.toLowerCase()));
-  words.sort((a, b) => (/^[A-Z]/.test(b) ? 1 : 0) - (/^[A-Z]/.test(a) ? 1 : 0));
+  const words = lookupWords(q);
   for (const w of words.slice(0, 2)) {
     let found;
     try { found = await lookup(w); } catch { return null; }
