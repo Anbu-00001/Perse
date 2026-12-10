@@ -632,7 +632,7 @@ for k, (name, f, old, new) in enumerate(M):
     # A mutant can make the code loop forever: give up after 15 minutes and say so;
     # a timeout is not counted as caught (CI run 48547630350 lost a whole part to one).
     try:
-        out = subprocess.run(['node', '--test', '--experimental-test-module-mocks', 'test/*.test.js'], cwd=work, capture_output=True, text=True, env={**os.environ, 'PERSE_MUTANT': '1'}, timeout=900).stdout
+        out = subprocess.run(['node', '--test', '--test-timeout=120000', '--experimental-test-module-mocks', 'test/*.test.js'], cwd=work, capture_output=True, text=True, env={**os.environ, 'PERSE_MUTANT': '1'}, timeout=900).stdout
     except subprocess.TimeoutExpired:
         print(f'{name} -> timeout (no result)', flush=True); survived = 1; continue
     fails = re.search(r'^# fail (\d+)', out, re.M).group(1)

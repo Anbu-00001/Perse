@@ -94,3 +94,10 @@ test("no sentence of the saved FDA labels that gives days is read as turned roun
   assert.ok(read > 250, `only ${read} label numbers read`);
   assert.deepEqual(odd, []);
 });
+
+test('"do not freeze" in the number\'s own sentence is not a freezer claim; "freeze it" is (RO4, CI run 2026-12-10)', async () => {
+  const { readsOtherwise } = await import('../src/resolver/reading.js');
+  const c = (t) => ({ text: t, at: t.indexOf('28') });
+  assert.equal(readsOtherwise(c('Do not freeze and keep at room temperature for up to 28 days.'), []), null);
+  assert.ok(readsOtherwise(c('Freeze it and keep it for up to 28 days.'), []));
+});

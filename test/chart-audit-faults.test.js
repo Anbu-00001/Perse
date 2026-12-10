@@ -135,3 +135,8 @@ test('checked text with a number but no medicine Perse holds says so and points 
   assert.match(out, /"7 days"/);
   assert.match(out, /DailyMed/);
 });
+
+test('a row starting with another word before "vials" is not a form row of the group above (GR6, CI run 2026-12-10)', async () => {
+  const f = await check('<table><tbody><tr><th>Product</th><th>Room temperature</th></tr><tr><td>Lantus</td><td></td></tr><tr><td>Pens</td><td>28 days</td></tr><tr><td>Other vials</td><td>42 days</td></tr></tbody></table>', 'Insulin storage');
+  assert.deepEqual(f.filter((x) => x.product?.name === 'Lantus').map((x) => [stateOf(x), x.raw]), [['right', '28 days']], show(f));
+});
