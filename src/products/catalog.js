@@ -13,10 +13,12 @@ function namePattern(name) {
   // a case change is a word break too: "NovolinR" matches "Novolin R"
   const parts = name.trim().replace(/([a-z])([A-Z])/g, '$1 $2').match(/[A-Za-z]+|\d+|[^A-Za-z\d\s]/g) ?? [];
   const plain = parts.map(escape).join('[\\s-]?');
+  // "Insulin glargine + lixisenatide" is the two-ingredient generic "insulin glargine and lixisenatide".
+  const joined = plain.replace(/\[\\s-\]\?and\[\\s-\]\?/gi, '(?:[\\s-]?and[\\s-]?|\\s*[+&]\\s*)');
   // Charts spell the human insulins out: "NPH Humulin", "Humulin NPH",
   // "Novolin Regular" (a diabetes educator's chart, 2026-12-08).
   const human = name.trim().match(/^(Humulin|Novolin)\s?([NR])$/i);
-  if (!human) return plain;
+  if (!human) return joined;
   const word = human[2].toUpperCase() === 'N' ? 'NPH' : 'Regular';
   return `(?:${plain}|${human[1]}[\\s-]${word}|${word}[\\s-]${human[1]})`;
 }
@@ -44,7 +46,10 @@ export function buildCatalog(entries) {
   for (const e of entries) {
     for (const n of e.names) {
       if (n.trim().length < 3) continue;
-      names.push({ name: tidyName(n, e.generics), setId: e.setId, re: pattern(n) });
+      const tidy = tidyName(n, e.generics);
+      names.push({ name: tidy, setId: e.setId, re: pattern(n) });
+      // openFDA's glued "NYPOZItxid" is written "NYPOZI" on pages: match that too.
+      if (tidy.replace(/\s+/g, '').toLowerCase() !== n.replace(/\s+/g, '').toLowerCase()) names.push({ name: tidy, setId: e.setId, re: pattern(tidy) });
     }
   }
   const brands = new Set(names.map((n) => n.name.toLowerCase()));
@@ -109,6 +114,8 @@ export function findProducts(catalog, text) {
       }
       // "etanercept-szzs" is a biosimilar, not the product named "etanercept"
       if (n.generic && /^-[a-z]{4}\b/i.test(text.slice(e, e + 6))) continue;
+      // "tbo-filgrastim" (Granix) is not "filgrastim" (Neupogen): chart audit 2026-12-10.
+      if (n.generic && /\b[a-z]{2,4}-$/i.test(text.slice(Math.max(0, s - 5), s))) continue;
       const hit = { setId: n.setId, name: n.name, text: m[0], start: s, end: e, ...(n.candidates ? { candidates: n.candidates } : {}) };
       if (n.generic) GENERIC.add(hit);
       hits.push(hit);
@@ -121,6 +128,28 @@ export function findProducts(catalog, text) {
   // read as two products and left unchecked).
   const covers = (g, b) => g.setId === b.setId || (g.candidates ?? []).some((c) => c.setId === b.setId);
   const bracketed = (a, b) => /^\s*\(\s*$/.test(text.slice(a.end, b.start));
+  // A table's generic column restates the brand in the cell before it: "Novolin R
+  // vial | Generic: Insulin human (regular)" (chart audit 2026-12-10).
+  // The name right before the bracket ("Granix™ Injection (", "Bydureon BCise ("),
+  // or the whole first cell of a table row.
+  const BRAND_WORD = /^(?!(?:Insulin|Injection|Generic|Brand|Medication|Medicine|Product|Name|Store|Keep|Discard|Once|After|Before|Unopened|Opened|Room|Refrigerate|Refrigerated|Use|Each|Vials?|Pens?|Solution|Tablets?)\b)[A-Z][A-Za-z]{3,}/;
+  const describesUnknown = (h) => {
+    const before = text.slice(Math.max(0, h.start - 120), h.start);
+    const open = before.match(/([A-Za-z®™]+(?:\s+(?:[A-Z][A-Za-z®™]*|injection))?)[®™]?\s*\(([^()]*)$/);
+    const cell = !open && text.slice(0, h.start).match(/^([^|]*)\|\s*(?:[^|:]{0,60}:\s*)?$/);
+    if (open) {
+      const at = h.start - open[0].length;
+      return BRAND_WORD.test(open[1]) && !hits.some((x) => x !== h && !GENERIC.has(x) && x.end <= h.start && x.end >= at - 2);
+    }
+    if (cell) return cell[1].trim().split(/\s+/).some((w) => BRAND_WORD.test(w)) && !hits.some((x) => x !== h && x.end <= cell[1].length);
+    return false;
+  };
+  // The brand named in a row's first cell, for a generic in a later cell.
+  const firstCellBrand = (h) => {
+    const cell = text.slice(0, h.start).match(/^([^|]*)\|/);
+    return cell && hits.some((b) => b !== h && !GENERIC.has(b) && b.setId && b.end <= cell[1].length && covers(h, b));
+  };
+  const nextCell = (a, b) => /^[^|]{0,40}\|\s*(?:[^|:]{0,60}:\s*)?$/.test(text.slice(a.end, b.start));
   return hits.filter((h, i) => {
     const prev = hits[i - 1], next = hits[i + 1];
     // "Simlandi (adalimumab-ryvk)": two names of one label, the second in
@@ -128,8 +157,13 @@ export function findProducts(catalog, text) {
     // A brand after its generic stays: the rule below drops the generic.
     if (prev && h.setId && prev.setId === h.setId && bracketed(prev, h) && !(GENERIC.has(prev) && !GENERIC.has(h))) return false;
     if (!GENERIC.has(h)) return true;
+    // A generic that describes a brand Perse does not hold names that brand, not
+    // one Perse holds: "Bydureon BCise (exenatide ...)" is not Byetta, "DuoNeb
+    // (ipratropium bromide and albuterol sulfate)" is not Ventolin, and a
+    // "Bydureon BCise | Generic: Exenatide" row neither (chart audit 2026-12-10).
+    if (describesUnknown(h)) return false;
     const brand = (b) => b && !GENERIC.has(b) && b.setId && covers(h, b);
-    return !((brand(prev) && bracketed(prev, h)) || (brand(next) && bracketed(h, next)));
+    return !((brand(prev) && bracketed(prev, h)) || (brand(next) && (bracketed(h, next) || nextCell(h, next))) || firstCellBrand(h));
   });
 }
 const GENERIC = new WeakSet();

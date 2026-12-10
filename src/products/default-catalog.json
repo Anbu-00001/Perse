@@ -643,7 +643,8 @@
    "Humulin 70/30 KwikPen"
   ],
   "generics": [
-   "insulin human"
+   "insulin human",
+   "human insulin"
   ],
   "strengths": [
    "U-100"
@@ -656,7 +657,8 @@
    "Humulin N"
   ],
   "generics": [
-   "insulin human"
+   "insulin human",
+   "human insulin"
   ],
   "strengths": [
    "U-100"
@@ -669,7 +671,8 @@
    "Humulin R"
   ],
   "generics": [
-   "insulin human"
+   "insulin human",
+   "human insulin"
   ],
   "strengths": [
    "U-100"
@@ -683,7 +686,8 @@
    "HumulinR U-500 KwikPen"
   ],
   "generics": [
-   "insulin human"
+   "insulin human",
+   "human insulin"
   ],
   "strengths": [
    "U-500"
@@ -959,7 +963,8 @@
    "Novolin70/30"
   ],
   "generics": [
-   "human insulin"
+   "human insulin",
+   "insulin human"
   ],
   "strengths": [
    "U-100"
@@ -972,7 +977,8 @@
    "NovolinN"
   ],
   "generics": [
-   "human insulin"
+   "human insulin",
+   "insulin human"
   ],
   "strengths": [
    "U-100"
@@ -985,7 +991,8 @@
    "NovolinR"
   ],
   "generics": [
-   "human insulin"
+   "human insulin",
+   "insulin human"
   ],
   "strengths": [
    "U-100"

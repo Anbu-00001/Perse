@@ -18,7 +18,11 @@ const SPACED = new Set(['paragraph', 'br', 'td', 'th', 'tr', 'item', 'caption', 
 const WARMUP = /\bminutes?\b/i;
 // A number only counts as a storage limit when the text is about storage
 // (dosing schedules such as "every 6 months" are not).
-const STORAGE = /\bstor(?:e|ed|age|ing)\b|refrigerat|room temperature|\bdiscard|freez|frozen|thaw|expir|(?:use|used|using) within|protect\w* from light|\bkeep\b|\bkept\b|in[- ]?use|unopened|\bopened\b|first use|reconstitut|\bdiluted\b|\bstable\b|temperature/i;
+const STORAGE_WORDS = /\bstor(?:e|ed|age|ing)\b|refrigerat|room temperature|\bdiscard|freez|frozen|thaw|expir|(?:use|used|using) within|protect\w* from light|\bkeep\b|\bkept\b|in[- ]?use|unopened|\bopened\b|first use|reconstitut|\bdiluted\b|\bstable\b|temperature/i;
+// "If symptoms improve and are stable for 4 weeks, may resume normal visit
+// schedule" is a dosing table row, not storage (Pegasys v47; chart audit P).
+const CLINICAL_STABLE = /\b(?:symptoms?|patients?|disease|condition|levels?|counts?|values?)\b[^.|]{0,40}?\bstable\b/gi;
+const STORAGE = { test: (t) => STORAGE_WORDS.test(t.replace(CLINICAL_STABLE, ' ')) };
 
 const ONE_USE = /\bone[- ]time use\b|\bfor single use only\b|\b(?:discard|throw away) (?:any |the )?(?:unused|remaining|leftover)\b/i;
 

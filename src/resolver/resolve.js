@@ -31,7 +31,23 @@ const segmentsOf = (text) => {
  * around the number first, then widen (its cell, the cell before, the whole
  * text) only for what is still unsaid.
  */
+// "Refrig. until open; discard after 6 wks": the refrigerator is for before
+// opening, and the number after it counts from opening (chart audit S, Xalatan).
+const UNTIL_OPEN = /\b(?:store\s+|keep\s+)?(?:refrig(?:erate|erated)?\.?|in\s+(?:the\s+)?(?:refrigerator|fridge))\s+until\s+(?:first\s+)?(?:open(?:ed|ing)?|used?|ready\s+to\s+use)\b/gi;
+
 function pageCondition(text, at) {
+  let untilOpen = false;
+  text = text.replace(UNTIL_OPEN, (m) => {
+    untilOpen = true;
+    return 'opened'.padEnd(m.length); // what follows counts from opening
+  });
+  const own = untilOpen ? pageConditionOf(text, at, true) : null;
+  const cond = pageConditionOf(text, at);
+  // Wider text ("REFRIGERATE? YES") cannot put the opened product back in the fridge.
+  return own ? { use: cond.use, temp: own.temp } : cond;
+}
+
+function pageConditionOf(text, at, cellOnly = false) {
   const segs = segmentsOf(text);
   const i = Math.max(0, segs.findIndex(([s, e]) => at >= s && at <= e));
   const [s, e] = segs[i];
@@ -54,6 +70,7 @@ function pageCondition(text, at) {
   // label gives as its unopened room-temperature line (open tests, T3).
   if (cond.use === 'in_use' && before.use === 'unopened' && /\bbegin(?:s|ning)?\s+(?:the\s+)?in[- ]use\b/i.test(clause)) cond = { ...cond, use: 'unopened' };
   cond = fillCondition(cond, detectCondition(seg));
+  if (cellOnly) return cond;
   // Wider text lends its use (unopened / in use) only when it is about the
   // same temperature: in "Prior to use refrigerate. May be kept at room
   // temperature for up to 30 days" the room-temperature days are not "unopened".

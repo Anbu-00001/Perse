@@ -124,6 +124,8 @@ export function pageSegments(storageXhtml) {
 
 const QUOTE_COLUMN = /^(?:the )?(?:fda )?label says$/i;
 // A row that lists a form of the medicine above it: "-Vial", "• KwikPen", "Pen".
+const TEMP_IN = /\d{2,3}\s*°\s*[FC]\b/i;
+const TEMP_GROUP = /[(\[]?\s*(?:[≤<>≥]|up to|below|under|not above)?\s*\d{2,3}\s*°\s*[FC](?:\s*[\[(]\s*\d{2,3}\s*°\s*[FC]\s*[\])])?\s*[)\]]?/gi;
 const FORM_ROW = /^\s*[-–•·]|^(?:(?:pre-?filled|single-dose|multiple-dose|multi-dose|junior|solostar|tempo|max|\d+ ?ml|u-?\d{3}) ){0,2}(?:vials?|pens?|cartridges?|syringes?|autoinjectors?|pumps?|flexpen|flextouch|kwikpen|solostar|penfill)\b/i;
 
 function treeSegments(storageXhtml) {
@@ -196,7 +198,11 @@ function treeSegments(storageXhtml) {
       // temperature | 14") is that many days (round 8 blind judge).
       const unitOf = (h) => { const u = String(h ?? '').match(/\b(days?|weeks?|months?)\b/gi); return u && new Set(u.map((x) => x.toLowerCase().replace(/s$/, ''))).size === 1 ? `${u[0].toLowerCase().replace(/s$/, '')}s` : null; };
       const withUnit = (x, i) => (i > 0 && /^\d{1,3}$/.test(x) && unitOf(header?.[i]) ? `${x} ${unitOf(header[i])}` : x);
-      const parts = texts.map((x, i) => (header?.[i] && i > 0 ? `${header[i]}: ${withUnit(x, i)}` : x)).filter((x, i) => x && keep(i));
+      // A cell that gives its own temperature ("28 days (≤77° F [25° C])") is not
+      // under its heading's ("Days Good at Room Temp (≤86° F[30°C])"): chart
+      // audit 2026-12-10, five false "too warm" findings on one insulin guide.
+      const head = (i) => (TEMP_IN.test(texts[i]) ? header[i].replace(TEMP_GROUP, ' ').replace(/\s{2,}/g, ' ').trim() : header[i]);
+      const parts = texts.map((x, i) => (header?.[i] && i > 0 ? `${head(i)}: ${withUnit(x, i)}` : x)).filter((x, i) => x && keep(i));
       if (parts.length) segments.push(withNodes({ kind: 'row', text: parts.join(' | '), heading, ...(parent ? { parent } : {}) }, cells.filter((_, i) => keep(i))));
     }
   };

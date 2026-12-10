@@ -39,6 +39,29 @@ const productHelp = (q) => (/\binsulins?\b/i.test(q)
   ? `Insulins keep for different times (an opened Lantus pen and an opened Toujeo pen are both insulin glargine, and their labels differ), so Perse needs the brand. Ask again with it, for example ${EXAMPLE}`
   : `Perse could not tell which medicine the question is about. Name it (brand or generic), for example ${EXAMPLE}`);
 
+// A medicine Perse does not hold: look its name up on DailyMed (post-mortem judge,
+// round 9: a judge's own medicine got "could not tell which medicine"). Answer from
+// that label only when every label found under the name is the same product, so
+// "Ozempic" (an injection and a tablet are both listed under it) is never guessed.
+const ASK_WORDS = new Set(['how', 'long', 'can', 'could', 'does', 'stay', 'kept', 'keep', 'room', 'temperature', 'fridge', 'refrigerator', 'refrigerated', 'unrefrigerated', 'once', 'opened', 'open', 'after', 'first', 'days', 'hours', 'weeks', 'months', 'what', 'which', 'when', 'where', 'with', 'from', 'into', 'out', 'the', 'and', 'for', 'this', 'that', 'there', 'their', 'medicine', 'medication', 'drug', 'label', 'labels', 'store', 'stored', 'storage', 'stay', 'pen', 'pens', 'vial', 'vials', 'syringe', 'syringes', 'prefilled', 'autoinjector', 'injection', 'cartridge', 'safe', 'still', 'good', 'left', 'leave', 'warm', 'cold', 'frozen', 'freeze', 'use', 'used', 'using', 'take', 'taken', 'should', 'would', 'many', 'much', 'time', 'times', 'about', 'tell', 'please', 'patient', 'patients', 'faq', 'fda', 'dailymed', 'current']);
+export async function findOnDailyMed(q, lookup) {
+  const words = [...new Set(q.match(/[A-Za-z][A-Za-z]{3,}/g) ?? [])].filter((w) => !ASK_WORDS.has(w.toLowerCase()));
+  words.sort((a, b) => (/^[A-Z]/.test(b) ? 1 : 0) - (/^[A-Z]/.test(a) ? 1 : 0));
+  for (const w of words.slice(0, 2)) {
+    let found;
+    try { found = await lookup(w); } catch { return null; }
+    const mine = (found ?? []).filter((d) => (String(d.title).match(/^[A-Za-z]+/)?.[0] ?? '').toLowerCase() === w.toLowerCase());
+    if (!mine.length) continue;
+    const what = (d) => String(d.title).replace(/\s*\[[^\]]*\]\s*$/, '').trim();
+    const kinds = [...new Set(mine.map(what))];
+    if (kinds.length > 1) return { choices: `"${w}" is not one of the products Perse holds, and DailyMed lists more than one product under that name: ${kinds.slice(0, 4).join('; ')}. Perse does not guess which one is meant: ask again with the form named, or a site administrator can add the right label in Apps → Perse.` };
+    const best = mine.reduce((a, b) => (b.version > a.version ? b : a));
+    const brand = String(best.title).match(/^[A-Za-z]+/)[0].toUpperCase();
+    return { product: { setId: best.setId, name: brand }, note: `${brand} is not one of the products Perse holds, so Perse looked the name up on DailyMed and read this label: ${best.title} (set id ${best.setId}). Check that it is the product you mean.` };
+  }
+  return null;
+}
+
 // What was asked that the label never speaks of: then none of its numbers answers it
 // ("How long can Epogen stay at room temperature?" is not its "21 days after initial
 // entry", kept in the fridge; post-mortem, round 8, 2026-12-07).
@@ -52,13 +75,18 @@ function silentOn(q, label) {
 /**
  * @returns {Promise<string>} plain text an agent can repeat
  */
-export async function answerStorage(question, { catalog, labels, at = new Date().toISOString() }) {
+export async function answerStorage(question, { catalog, labels, lookup = null, at = new Date().toISOString() }) {
   const q = String(question ?? '').trim().slice(0, 1000);
   if (!q) return `Ask about one medicine, for example ${EXAMPLE}`;
   const seen = new Set();
-  const products = findProducts(catalog, q).filter((p) => { const k = p.setId ?? `generic:${p.name}`; if (seen.has(k)) return false; seen.add(k); return true; });
-  if (!products.length) return productHelp(q);
+  let products = findProducts(catalog, q).filter((p) => { const k = p.setId ?? `generic:${p.name}`; if (seen.has(k)) return false; seen.add(k); return true; });
   const out = [];
+  if (!products.length && lookup) {
+    const found = await findOnDailyMed(q, lookup);
+    if (found?.choices) return found.choices;
+    if (found) { products = [found.product]; out.push(found.note); }
+  }
+  if (!products.length) return productHelp(q);
   for (const p of products.slice(0, MAX_PRODUCTS)) {
     if (!p.setId) {
       out.push(`"${p.name}" is the generic name on ${p.candidates?.length ?? 'several'} labels Perse holds (${(p.candidates ?? []).map((c) => c.name).join(', ')}), and their storage numbers can differ. Ask again with the brand name.`);

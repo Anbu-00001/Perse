@@ -16,7 +16,7 @@ import { afterCheckRetry, dailyRetries } from './app/retry.js';
 import { searchProducts, addProduct, removeProduct, listProducts } from './app/products.js';
 import { runWatch } from './app/watch.js';
 import { makeHandlers, contentId, PROGRESS_QUIET_MS } from './app/handlers.js';
-import { versionHistory } from './dailymed/client.js';
+import { versionHistory, searchLabels } from './dailymed/client.js';
 
 // In ESM the bundler hands over the CommonJS exports object, not its default.
 const api = apiModule.default ?? apiModule;
@@ -189,6 +189,7 @@ const handlers = makeHandlers({
   pageHistory,
   catalog,
   labels: (opts = {}) => labelService({ store, fetch, copy: labelCopy, ...opts }),
+  lookup: (name) => searchLabels(fetch, name),
   copy: labelCopy,
   log: (s) => console.log(s),
 });

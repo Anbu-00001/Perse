@@ -9,6 +9,8 @@
 //       fetch and parse; resumable: versions already in the copy are kept
 //   node scripts/build-label-copy.js --refresh-current
 //       also read each current version again, after the label parser has changed
+//   node scripts/build-label-copy.js --only key --refresh-all
+//       read every version of those products again (a parser change that reaches old versions)
 //
 // Output: src/products/label-copy.json and src/products/label-copy.sha256.
 // Source: National Library of Medicine, DailyMed. Labels are submitted to the
@@ -69,6 +71,7 @@ for (const e of products) {
     for (const v of have.versions) if (v.sameAs === top) known.set(v.version, { version: v.version, publishedDate: v.publishedDate, label: kept.version(e.setId, v.version).label });
     known.delete(top);
   }
+  if (flag('--refresh-all')) known.clear();
   const parsed = [];
   for (const v of listed) {
     if (known.has(v.version)) { parsed.push({ ...known.get(v.version), publishedDate: v.publishedDate }); continue; }

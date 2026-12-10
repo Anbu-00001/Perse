@@ -1,0 +1,107 @@
+// Faults found by the audit of 18 public storage charts (2026-12-10), as table
+// rows and sentences the charts print.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { labelService } from '../src/app/labels.js';
+import { checkPage } from '../src/app/check.js';
+import { buildCatalog, findProducts } from '../src/products/catalog.js';
+import { memoryStore } from './support/fixture-dailymed.js';
+import defaultCatalog from '../src/products/default-catalog.json' with { type: 'json' };
+import copy from '../src/products/label-copy.json' with { type: 'json' };
+import { stateOf } from '../src/frontend/summary.js';
+
+const catalog = buildCatalog(defaultCatalog);
+const labels = () => labelService({ store: memoryStore(), fetch: async () => { throw new Error('offline'); }, copy });
+const check = async (body, title = 'Insulin / GLP-1 Expiration Guide') => (await checkPage({ pageId: 'p', title, body }, { catalog, labels: labels(), store: memoryStore(), now: () => Date.parse('2026-12-10T12:00:00Z') })).findings;
+const show = (f) => JSON.stringify(f.map((x) => [stateOf(x), x.product?.name, x.raw, x.message?.slice(0, 140)]));
+const H = '<tr><th>Brand</th><th>Generic</th><th>Days Good at Room Temp (≤86° F[30°C]) When In-Use</th></tr>';
+const table = (...rows) => `<table><tbody>${H}${rows.map((r) => `<tr>${r.map((c) => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+const named = (t) => findProducts(catalog, t).map((h) => h.name);
+
+test('a row that gives its own 77°F is not under its heading\'s 86°F: Apidra vial 28 days is right', async () => {
+  const f = await check(table(['Apidra vial', 'Insulin glulisine', '28 days (≤77° F [25° C])']));
+  assert.deepEqual(f.map((x) => [stateOf(x), x.product?.name]), [['right', 'Apidra']], show(f));
+});
+
+test('the heading\'s temperature still counts for a row that gives none', async () => {
+  const f = await check('<table><tbody><tr><th>Brand</th><th>Days at room temperature (up to 86°F)</th></tr><tr><td>Apidra vial</td><td>28 days</td></tr></tbody></table>');
+  assert.deepEqual(f.map(stateOf), ['risk'], show(f));
+});
+
+test('a generic column restates the brand before it: Novolin R with "Insulin human (regular)" is Novolin R', async () => {
+  const f = await check(table(['Novolin R vial', 'Insulin human (regular)', '42 days (≤77° F [25° C])']));
+  assert.deepEqual(f.map((x) => [stateOf(x), x.product?.name]), [['right', 'Novolin R']], show(f));
+});
+
+test('two-ingredient generics written with "+" are one product: Soliqua and Xultophy rows are right', async () => {
+  const f = await check(table(['Soliqua 100/33 pen', 'Insulin glargine + lixisenatide', '28 days (≤77° F [25° C])'], ['Xultophy 100/3.6 pen', 'Insulin degludec + liraglutide', '21 days']));
+  assert.deepEqual(f.map((x) => [stateOf(x), x.product?.name]), [['right', 'Soliqua 100/33'], ['right', 'Xultophy 100/3.6']], show(f));
+});
+
+test('an unknown brand\'s generic does not name a product Perse holds', () => {
+  for (const t of ['Bydureon BCise (exenatide extended-release): 28 days', 'Bydureon BCise | Generic: Exenatide | Days: 28 days', 'Granix™ Injection (tbo-filgrastim): up to 72 hours', 'DuoNeb (ipratropium bromide and albuterol sulfate): 7 days', 'Rocklatan (netarsudil and latanoprost): 6 weeks', 'Combivent Respimat (ipratropium bromide and albuterol): 3 months']) assert.deepEqual(named(t), [], t);
+});
+
+test('a known brand with its generic, in brackets or the next cell, is the brand once', () => {
+  assert.deepEqual(named('Byetta (exenatide): 30 days'), ['Byetta']);
+  assert.deepEqual(named('Humira (adalimumab) | Generic: adalimumab | 14 days'), ['Humira']);
+  assert.deepEqual(named('Lantus | Generic: Insulin glargine | 28 days'), ['Lantus']);
+  assert.deepEqual(named('Epoetin alfa injection | EPOGEN | 21 days'), ['EPOGEN']);
+});
+
+test('an ordinary word before a bracket is not a brand: "Store vials (epoetin alfa)" still names epoetin alfa', () => {
+  assert.deepEqual(named('Store vials (epoetin alfa) in the fridge; discard 21 days after first use'), ['epoetin alfa']);
+  assert.deepEqual(named('Keep pens (exenatide) in the fridge'), ['exenatide']);
+});
+
+test('a brand FDA writes glued to its suffix ("NYPOZItxid") is found as pages write it', () => {
+  assert.deepEqual(named('Nypozi: 30 days'), ['NYPOZI']);
+});
+
+test('a prefixed biosimilar generic ("tbo-filgrastim") is not the plain generic, even alone', () => {
+  assert.deepEqual(named('tbo-filgrastim: discard after 72 hours at room temperature'), []);
+});
+
+test('an instruction word in a row\'s first cell is not an unknown brand: "Once opened | exenatide"', () => {
+  assert.deepEqual(named('Once opened | Generic: exenatide | 30 days'), ['exenatide']);
+});
+
+const XH = '<tr><th>GENERIC NAME</th><th>BRAND NAME</th><th>REFRIGERATE?</th><th>NOTES / SPECIAL STORAGE &amp; EXPIRATION DATES</th></tr>';
+const xrow = (notes) => `<table><tbody>${XH}<tr><td>Latanoprost</td><td>XALATAN</td><td>YES</td><td>${notes}</td></tr></tbody></table>`;
+
+test('"Refrig. until open; discard after 6 wks": the 6 weeks count from opening, not in the fridge (Xalatan is right)', async () => {
+  const f = await check(xrow('Refrig. until open; discard after 6 wks'), 'Most Common Products with Special Expiration Date');
+  assert.deepEqual(f.map((x) => [stateOf(x), x.product?.name]), [['right', 'XALATAN']], show(f));
+});
+
+test('without "until open" the Refrigerate column still counts: "discard after 6 wks" is not settled', async () => {
+  const f = await check(xrow('discard after 6 wks'), 'Most Common Products with Special Expiration Date');
+  assert.notEqual(stateOf(f[0]), 'right', show(f));
+});
+
+const spl = (rows) => `<document xmlns="urn:hl7-org:v3"><title>X</title><component><structuredBody><component><section><code code="34068-7"/><title>2 DOSAGE</title><text><table><tbody>${rows.map((r) => `<tr>${r.map((c) => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></text></section></component></structuredBody></component></document>`;
+
+test('a dosing-table row about symptoms being stable is not a storage limit (Pegasys v47 "stable for 4 weeks")', async () => {
+  const { parseSpl } = await import('../src/resolver/spl.js');
+  const clinical = parseSpl(spl([['Depression', 'Action'], ['Moderate', 'If symptoms improve and are stable for 4 weeks, may resume normal visit schedule.']]));
+  assert.deepEqual(clinical.lines.map((l) => l.values), []);
+  const storage = parseSpl(spl([['Form', 'Storage'], ['Vial', 'Stable for 28 days at room temperature.']]));
+  assert.deepEqual(storage.lines.map((l) => l.values), [[28]]);
+});
+
+test('Pegasys: "left out of the refrigerator for more than 24 hours" is right, with no 28-day line from the dosing table', async () => {
+  const f = await check('<p>Pegasys: discard if the product has been left out of the refrigerator for more than 24 hours.</p>', 'Refrigerated medicines');
+  assert.deepEqual(f.map((x) => [stateOf(x), x.product?.name]), [['right', 'Pegasys']], show(f));
+});
+
+test('"Refrigerate until opened, then discard after 6 weeks" in one clause: the fridge is for before opening', async () => {
+  const f = await check('<p>Xalatan: refrigerate until opened, then discard after 6 weeks.</p>', 'Eye drops');
+  assert.deepEqual(f.map((x) => [stateOf(x), x.product?.name]), [['right', 'XALATAN']], show(f));
+});
+
+test('"Refrigerate until first use then store at room temperature for 30 days" is about the pen in use, at room temperature', async () => {
+  const f = await check('<p>Victoza pen storage: Refrigerate until first use then store at room temperature for 30 days</p>', 'Pens');
+  assert.deepEqual(f.map((x) => [stateOf(x), x.product?.name]), [['right', 'Victoza']], show(f));
+  assert.match(f[0].message, /in use/, show(f));
+  assert.match(f[0].message, /at room temperature/, show(f));
+});

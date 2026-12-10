@@ -21,6 +21,10 @@ Live runs:
 - 2026-12-01: "Make a storage chart for Enbrel, Lantus and Ozempic". Rovo showed its confirm card, and about 20 s later linked the new page: 12 rows, each with its label version and quote ([results/live-clicks-2026-12-01.md](../results/live-clicks-2026-12-01.md)).
 - 2026-12-08: on a test page saying an Enbrel syringe keeps 14 days at room temperature, the byline said Wrong: waste (the label has said 30 days since version 199). Asked to apply the fix, the agent showed Rovo's confirm card ("Apply storage fix", with the Perse id); after Confirm the page said 30 days, and its version 2 note read "Perse: ENBREL 14 days → 30 days, per FDA label version 219 (Nov 25, 2026) on DailyMed" ([results/live-rovo-apply-2026-12-08.md](../results/live-rovo-apply-2026-12-08.md)).
 
+## Custom agents in Rovo Studio
+
+Rovo Studio offers Perse's four MCP tools (answer storage question, check storage text, page storage findings, prepare storage fix) under **Tools** when someone builds their own agent; Studio's custom **Skills** are "coming soon". On 2026-12-10 a draft agent given three of them (not the fix tool) and the instruction to call Answer storage question before any storage number called it four times for a four-medicine FAQ and wrote each label's number with its version ([results/studio-agent-2026-12-10.md](../results/studio-agent-2026-12-10.md)). Studio refused one longer instruction text under its Acceptable Use Policy check; the shorter one in that file saved.
+
 ## Outside agents (`rovo:mcp`)
 
 Four actions (all but the space list, the fix applier and the chart writer) are exposed through the Atlassian MCP server, so an agent outside Atlassian can check a number before repeating it. Outside agents can read, not write. [`skills/perse-label-check/SKILL.md`](../skills/perse-label-check/SKILL.md) is an open skill file that any agent can load: it tells the agent to call `answer-storage-question` instead of answering from memory, to call `check-storage-text` before repeating a number it already has, to quote the label word for word, and never to guess. How to turn the tools on is in the README (step 7).

@@ -77,7 +77,7 @@ export const ANSWER_WITHIN_MS = 15000;
 // Lines in a space answer; the rest are counted and left to the Perse page.
 export const SPACE_ROWS_MAX = 20;
 
-export function makeHandlers({ store, enqueue, asUser, asApp, readPage, pageHistory, catalog, labels, copy = null, now = Date.now, log = () => {} }) {
+export function makeHandlers({ store, enqueue, asUser, asApp, readPage, pageHistory, catalog, labels, lookup = null, copy = null, now = Date.now, log = () => {} }) {
   let changesCache = null;
   const iso = () => new Date(now()).toISOString();
   // A person is waiting and Forge stops the function at 25 seconds: stop
@@ -427,7 +427,7 @@ export function makeHandlers({ store, enqueue, asUser, asApp, readPage, pageHist
   }
 
   async function rovoAnswerQuestion(payload) {
-    return answerStorage(payload?.question, { catalog: await catalog(), labels: answerLabels(), at: iso() });
+    return answerStorage(payload?.question, { catalog: await catalog(), labels: answerLabels(), lookup, at: iso() });
   }
 
   // One wrong number changed to the label's number, as the person asking, with the
