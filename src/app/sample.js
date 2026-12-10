@@ -9,7 +9,13 @@ export const SAMPLE_TITLE = 'Perse sample: Acme medical information (fictional)'
 
 const NOTE = '<p><em>Fictional sample for Perse; not medical advice. Acme Patient Services and its programmes are made up. Always use the current FDA label.</em></p>';
 
-/** The six pages, in the order they are created. `slug` is the page's id in the answer key. */
+/** The seven pages, in the order they are created. `slug` is the page's id in the answer key. */
+const REAL_ROWS = [
+  ['Admelog (insulin lispro) PEN &amp; VIAL', '28 days'], ['Apidra (insulin glulisine) PEN &amp; VIAL', '28 days'], ['Basaglar (insulin glargine) PEN', '28 days'], ['Fiasp (insulin aspart) PEN &amp; VIAL', '28 days'], ['Humalog (insulin lispro) PEN &amp; VIAL', '28 days'],
+  ['Humalog Mix 50/50', 'Pens – 10 days<br/>Vials – 28 days'], ['Humalog Mix 75/25 (insulin lispro protamine + insulin lispro)', 'Pens – 10 days<br/>Vials – 28 days'], ['Humulin N (insulin NPH)', 'Pens – 14 days<br/>Vials – 31 days'], ['Humulin R &amp; U-500 (insulin regular) VIAL', '31 days'], ['Humulin 70/30 (NPH / regular)', 'Pens – 10 days<br/>Vials – 31 days'],
+  ['Lantus (insulin glargine) PEN &amp; VIAL', '28 days'], ['Levemir (insulin detemir) PEN &amp; VIAL', '42 days'], ['Novolin 70/30 (NPH / regular) VIAL', '42 days'], ['Novolin N VIAL', '28 days'], ['Novolin R VIAL', '42 days'], ['Novolog (insulin aspart) PEN &amp; VIAL', '28 days'], ['Novolog Mix 70/30', 'Pens – 14 days<br/>Vials – 28 days'], ['Ryzodeg 70/30 (insulin aspart + degludec)', '28 days'], ['Toujeo (insulin glargine) PEN', '42 days'], ['Tresiba (insulin degludec)', '56 days'],
+];
+
 export const SAMPLE_PAGES = [
   {
     slug: 'standard-response-enbrel',
@@ -80,6 +86,20 @@ export const SAMPLE_PAGES = [
       '<p>For current US instructions, see the DailyMed labels for Enbrel, Prolia, Xgeva, Toujeo, Sublocade, and Rystiggo.</p>',
     ].join(''),
   },
+  {
+    // A real chart, not planted: the insulin section of a pharmacy's public
+    // sheet (2020, still online 2026-12-10), typed as printed. Checked live on
+    // 2026-12-11: Toujeo 42 days out of date since label version 10 (2018),
+    // Novolin N vial 28 days (the vial's label says 42). The publisher is not
+    // named here, for the reasons given above SOURCES.
+    slug: 'real-pharmacy-chart',
+    title: 'A real pharmacy chart, typed as printed: insulin at room temperature',
+    body: [
+      '<p><em>Not fictional: the insulin rows of a pharmacy\'s public storage chart (2020, still online in December 2026), typed into Confluence as printed. Not medical advice; always use the current FDA label.</em></p>',
+      '<h2>Stability of Refrigerated Diabetes Medications at ROOM TEMPERATURE</h2>',
+      `<table><tbody><tr><th>BRAND (GENERIC)</th><th>STABILITY</th></tr>${REAL_ROWS.map(([a, b]) => `<tr><td>${a}</td><td>${b}</td></tr>`).join('')}</tbody></table>`,
+    ].join(''),
+  },
 ];
 
 // Which real, public mistake each planted error copies. Sources are described,
@@ -90,5 +110,5 @@ const SOURCES = '<p><strong>Where the wrong numbers come from.</strong> The page
 
 /** The parent page: what the sample is, and no numbers of its own. */
 export function sampleParentBody() {
-  return `${NOTE}<p>Five pages of the kinds a medical-information or patient-support team writes: a standard response, a call guide, training material, a software spec and an excursion answer. A sixth is a patient FAQ that Rovo, Confluence\'s AI, wrote; it is kept word for word. Perse checks every storage number on them against the FDA label on DailyMed. Open a page and look at the Perse byline, or open Perse in the Apps menu for the whole space.</p>${SOURCES}`;
+  return `${NOTE}<p>Five pages of the kinds a medical-information or patient-support team writes: a standard response, a call guide, training material, a software spec and an excursion answer. A sixth is a patient FAQ that Rovo, Confluence\'s AI, wrote; it is kept word for word. A seventh is not made up: a pharmacy\'s real insulin chart, typed as printed. Perse checks every storage number on them against the FDA label on DailyMed. Open a page and look at the Perse byline, or open Perse in the Apps menu for the whole space.</p>${SOURCES}`;
 }

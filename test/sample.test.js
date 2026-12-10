@@ -30,13 +30,13 @@ async function check(page, pageId) {
 const namesOf = (f) => (f.product ? [f.product.name] : (f.named ?? []).map((x) => x.name));
 let checked = null;
 const checkAll = async () => {
-  checked ??= await Promise.all(SAMPLE_PAGES.filter((p) => p.slug !== 'rovo-draft-faq').map(async (p, i) => ({ slug: p.slug, rec: await check(p, String(100 + i)) })));
+  checked ??= await Promise.all(SAMPLE_PAGES.filter((p) => !['rovo-draft-faq', 'real-pharmacy-chart'].includes(p.slug)).map(async (p, i) => ({ slug: p.slug, rec: await check(p, String(100 + i)) })));
   return checked;
 };
 
 test('every sample page says it is fictional and not medical advice, and none is framed as a clinic', () => {
-  assert.equal(SAMPLE_PAGES.length, 6);
-  for (const body of [sampleParentBody(), ...SAMPLE_PAGES.map((p) => p.body)]) {
+  assert.equal(SAMPLE_PAGES.length, 7);
+  for (const body of [sampleParentBody(), ...SAMPLE_PAGES.filter((p) => p.slug !== 'real-pharmacy-chart').map((p) => p.body)]) {
     assert.match(body, /Fictional sample for Perse; not medical advice/);
     assert.doesNotMatch(body, /clinic/i);
   }

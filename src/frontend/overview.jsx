@@ -172,7 +172,7 @@ function Sample() {
   return (
     <Stack space="space.100">
       <Heading as="h2">Try it on a sample</Heading>
-      <Text>Creates seven pages, as you: five made-up medical-information and patient-support pages (a standard response, a call guide, training, an app spec, an excursion answer) and a patient FAQ that Rovo wrote, kept word for word, under one parent page. The company is fictional; the medicines and their labels are real.</Text>
+      <Text>Creates eight pages, as you: five made-up medical-information and patient-support pages (a standard response, a call guide, training, an app spec, an excursion answer), a patient FAQ that Rovo wrote, kept word for word, and a real pharmacy's insulin chart typed as printed, under one parent page. The company is fictional; the medicines and their labels are real.</Text>
       <Inline space="space.100" alignBlock="center">
         <Select placeholder="Space" options={spaces.map((sp) => ({ label: sp.name, value: sp.id }))} onChange={(o) => { setSpace(o?.value ?? null); setOut(null); }} />
         <Button isDisabled={!space || busy} onClick={create}>Create the sample</Button>

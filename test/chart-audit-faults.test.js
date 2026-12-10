@@ -146,3 +146,16 @@ test('a room-temperature clause after a semicolon is not the fridge clause befor
   assert.deepEqual(f.map((x) => [stateOf(x), x.raw]).sort(), [['hand', '1 week'], ['right', '21 days']], show(f));
   assert.match(f.find((x) => x.raw === '1 week').message, /never allows room temperature/, show(f));
 });
+
+test('the real pharmacy chart in the sample says it is real and grades as checked live on 2026-12-11', async () => {
+  const { SAMPLE_PAGES, sampleParentBody } = await import('../src/app/sample.js');
+  const page = SAMPLE_PAGES.find((p) => p.slug === 'real-pharmacy-chart');
+  assert.match(page.body, /Not fictional: .*typed into Confluence as printed\. Not medical advice/);
+  assert.doesNotMatch(page.body, /clinic/i);
+  assert.match(sampleParentBody(), /A seventh is not made up/);
+  const f = await check(page.body, page.title);
+  const n = (st) => f.filter((x) => stateOf(x) === st).map((x) => `${x.product?.name ?? '-'} ${x.raw}`).sort();
+  assert.equal(n('right').length, 20, show(f));
+  assert.deepEqual(n('waste'), ['Novolin N 28 days', 'TOUJEO 42 days'], show(f));
+  assert.equal(n('hand').length, 3, show(f));
+});

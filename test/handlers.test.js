@@ -81,9 +81,9 @@ test('a second sample in the same space: only a title that is taken gets the tim
   const { h, calls } = setup({ pageStatuses: [400, 200, 200, 400] });
   const out = await h.ui.createSample({ payload: { spaceId: '42' } });
   assert.equal(out.ok, true);
-  assert.equal(out.pages, 6);
+  assert.equal(out.pages, 7);
   const titles = calls.filter((c) => c.path === '/wiki/api/v2/pages').map((c) => JSON.parse(c.init.body).title);
-  assert.equal(titles.length, 9);
+  assert.equal(titles.length, 10);
   const stamped = / \(\d{4}-\d{2}-\d{2} \d{2}:\d{2}\)$/;
   assert.ok(!stamped.test(titles[0]) && stamped.test(titles[1]), 'the parent is tried plain, then with the time');
   assert.equal(titles[1].replace(stamped, ''), titles[0]);
@@ -98,21 +98,21 @@ test('a second sample in the same space: only a title that is taken gets the tim
   assert.equal(refused.calls.filter((c) => c.path === '/wiki/api/v2/pages').length, 1);
 });
 
-test('the sample goes to the chosen space only: a parent page and six pages under it, each checked straight away', async () => {
+test('the sample goes to the chosen space only: a parent page and seven pages under it, each checked straight away', async () => {
   const { h, calls, queued } = setup();
   assert.match((await h.ui.createSample({ payload: { spaceId: 'abc' } })).error, /Pick a space/);
   const out = await h.ui.createSample({ payload: { spaceId: '42"; drop' } });
   assert.equal(out.ok, true);
-  assert.equal(out.pages, 6);
+  assert.equal(out.pages, 7);
   assert.equal(out.url, 'https://x/wiki/p/77', 'the link opens the parent page');
   const posts = calls.filter((c) => c.path === '/wiki/api/v2/pages').map((c) => JSON.parse(c.init.body));
-  assert.equal(posts.length, 7);
+  assert.equal(posts.length, 8);
   assert.ok(posts.every((p) => p.spaceId === '42'));
   assert.equal(posts[0].parentId, undefined);
-  assert.ok(posts.slice(1).every((p) => p.parentId === '77'), 'the six pages sit under the parent');
-  assert.equal(new Set(posts.map((p) => p.title)).size, 7, 'titles are unique in the space');
+  assert.ok(posts.slice(1).every((p) => p.parentId === '77'), 'the seven pages sit under the parent');
+  assert.equal(new Set(posts.map((p) => p.title)).size, 8, 'titles are unique in the space');
   assert.ok(posts.every((p) => !/\d{4}-\d{2}-\d{2}/.test(p.title)), 'the first sample has plain titles');
-  assert.deepEqual(queued.map((q) => q.pageId), ['78', '79', '80', '81', '82', '83']);
+  assert.deepEqual(queued.map((q) => q.pageId), ['78', '79', '80', '81', '82', '83', '84']);
   assert.ok(queued.every((q) => q.kind === 'check-page' && q.reason === 'sample page'));
   // Opening a new page does not queue its check a second time.
   const n = queued.length;
@@ -126,9 +126,9 @@ test('the sample goes to the chosen space only: a parent page and six pages unde
   const partial = setup({ pageStatuses: [200, 200, 500] });
   const p = await partial.h.ui.createSample({ payload: { spaceId: '42' } });
   assert.equal(p.ok, true);
-  assert.equal(p.pages, 5);
-  assert.match(p.error, /1 of 6 sample pages could not be added/);
-  assert.equal(partial.queued.length, 5);
+  assert.equal(p.pages, 6);
+  assert.match(p.error, /1 of 7 sample pages could not be added/);
+  assert.equal(partial.queued.length, 6);
 });
 
 test('Rovo page findings: only for a page the person can open; dismissed numbers are left out', async () => {
