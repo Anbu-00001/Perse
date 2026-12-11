@@ -44,7 +44,7 @@ test('Rovo run 2, word for word: the wrong numbers are wrong, the right ones rig
   assert.equal(by.PROLIA.fixBlocked, undefined, '14 days at 77°F becomes 30: the fix is offered');
   // Too few days and too warm a room: the room is a risk to the patient, and risk wins over waste.
   assert.equal(stateOf(by.RYSTIGGO), 'risk');
-  assert.match(by.RYSTIGGO.message, /The page also allows up to 86°F \(30°C\); the warmest the label allows is 77°F \(25°C\)/);
+  assert.match(by.RYSTIGGO.message, /The page also allows up to 86°F \(30°C\); the label line for this form allows up to 77°F \(25°C\)/);
   assert.equal(stateOf(by.PROLIA), 'waste', 'too few days at a room the label allows stays waste');
   // The card names the danger first: the room, then the days.
   assert.match(headline(by.RYSTIGGO), /^Too warm: the page allows up to 86°F \(30°C\); the label, up to 77°F \(25°C\)\. 8 days → the label says 20 days/);

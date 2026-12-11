@@ -316,6 +316,7 @@ function App() {
             {(data.changes ?? []).length ? data.changes.map((c) => <Text key={`${c.product}-${c.version}-${c.from}`}>{c.text}</Text>) : <Text>No page you can open still gives a number an older label version gave.</Text>}
             <LabelHistory />
             <Heading as="h2">Label watch</Heading>
+            <Text>A page that was right when it was written turns wrong when the FDA label changes, and nothing on the page changes with it: not its edit date, not its Verified tick. Each day Perse reads new versions of the labels your pages use and checks those pages again.</Text>
             <Text>{data.watch ? `Last run ${new Date(data.watch.at).toLocaleString()}: ${data.watch.labelsChecked} labels checked, ${data.watch.changed.length} changed.` : 'The daily label watch has not run yet.'}</Text>
             {(data.watch?.changed ?? []).map((c) => <Text key={c.setId}>{c.title}: version {c.from} → {c.to}, {c.pages} pages re-checked.</Text>)}
             <DynamicTable

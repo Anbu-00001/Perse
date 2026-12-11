@@ -41,13 +41,23 @@ export function storageChanges(copy, nameOf = (s) => s) {
   const rows = [];
   for (const [setId, p] of Object.entries(copy?.products ?? {})) {
     const byVersion = new Map(p.versions.map((v) => [v.version, v]));
-    const labelOf = (v) => (v.label ? v.label : byVersion.get(v.sameAs)?.label ?? null);
+    const byLabel = new Map(p.versions.filter((v) => v.label).map((v) => [v.version, v]));
+    // Follow a pointer to the version holding the lines; a pointer to a pointer
+    // happens when the copy was built over several runs.
+    const labelOf = (v) => {
+      const seen = new Set();
+      for (let id = v.sameAs; !v.label && id != null && !seen.has(id); id = byVersion.get(id)?.sameAs) {
+        seen.add(id);
+        if (byLabel.has(id)) return byLabel.get(id).label;
+      }
+      return v.label ?? null;
+    };
     let prev = null; // {version, date, id, label}
     let gap = false;
     for (const v of [...p.versions].sort((a, b) => a.version - b.version)) {
       const label = v.missing ? null : labelOf(v);
       if (!label) { if (prev) gap = true; continue; }
-      const id = v.label ? v.version : v.sameAs;
+      const id = label; // versions that share their lines share this object
       if (prev && id !== prev.id) {
         const was = numbersOf(prev.label), now = numbersOf(label);
         for (const [k, a] of was) {

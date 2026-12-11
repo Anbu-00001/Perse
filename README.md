@@ -6,6 +6,21 @@ Atlassian's help names the most common reason AI answers go wrong: "the source i
 
 On that chart, typed into Confluence as printed, Perse found 20 numbers right, 2 wrong and 3 for a person. It dated the Toujeo change; after one confirm it changed only that cell, and the page history names the label version ([results](results/real-chart-live-2026-12-11.md)). Perse gives no medical advice: a person confirms every change.
 
+## Why Atlassian's own tools don't do this
+
+Each line below was read on Atlassian's own pages on 2026-12-11.
+
+| What Atlassian has | What it does | Why it misses an old number |
+|---|---|---|
+| A Rovo agent in an automation rule ([Atlassian](https://support.atlassian.com/rovo/docs/agents-in-automations/)) | Reviews a page when it is published, or on a timer ("every 2 days at 8am") | It runs when the page changes or the clock says so. Nothing tells it that an FDA label changed, which is when a right page becomes wrong |
+| Rovo's ready-made agents ([Atlassian](https://support.atlassian.com/rovo/docs/atlassian-agents/)) | The nearest, Content Reviewer, helps "improve clarity, grammar, tone, and readability" | None checks a page against an outside source |
+| Content manager ([Atlassian](https://support.atlassian.com/confluence-cloud/docs/manage-your-content-tree/)) | "Last active" shows pages nobody has viewed, updated or commented on | A chart people read every day is "active" and can still be wrong |
+| Verified pages | A person's tick that someone looked | The tick stays when the label changes |
+| [ROVO-730](https://jira.atlassian.com/browse/ROVO-730), "Knowledge Source Freshness Monitoring for Rovo Agents" | A customer's request, "Gathering Interest" since April 2026 | Not built, and about page age. Its own words: "Freshness is not correctness." |
+| The Atlassian Marketplace, searched for "FDA", "DailyMed" and "medication" | Document control, validation and backup apps | No app reads an FDA label or the numbers on a page |
+
+**What only Perse does.** It knows which FDA label each number on a page comes from. When DailyMed publishes a new version of that label, Perse re-checks only the pages that use it. It says which label version changed the number and when, offers a one-number fix that a person confirms, and writes the label version into the page history. In 2026 alone, 4 storage numbers changed in the 180 labels Perse reads ([results](results/label-churn-2026-12-12.md)). A page that copied one of them was right the day it was written, and nothing in Confluence would say when it stopped being right.
+
 | The Perse agent reviews the real chart | After one confirm, the fix and its history note |
 |---|---|
 | ![Rovo Chat with the Perse agent on a page holding a pharmacy's insulin chart: Toujeo 42 days is Wrong: waste, the label says 56 days since version 10 (2018); Novolin N vial 28 days is Wrong: waste, the label says 42](docs/img/real-chart-agent.png) | ![Version history: Toujeo 42 days changed to 56, note "Perse: TOUJEO 42 days -> 56 days, per FDA label version 25 (Jun 12, 2025) on DailyMed"](docs/img/real-chart-history.png) |
@@ -114,8 +129,8 @@ The pre-registered run failed its own bar. Its real miss was the Apidra chart ab
 
 ## Checks
 
-- `npm test`: 538 tests. Parser and label-history tests read 50 real FDA label files, including 15 probe lines from an outside review run end to end (`test/real-label-probes.test.js`); the Forge entry points run against fake Confluence, storage, queue and DailyMed.
-- `npm run mutants`: breaks each of 632 rules in a copy of the code ("a vial's number is not a pen's") and checks that a test fails each time. The last full run (GitHub Actions, 2026-12-11) ran all 587 rules then in the code: 583 were caught and 4 were not. Three of the 4 now have tests and are caught; the fourth changes a message line that no test, chart or held-out sentence reaches, so it stays listed as not caught (see DETAILS).
+- `npm test`: 543 tests. Parser and label-history tests read 50 real FDA label files, including 15 probe lines from an outside review run end to end (`test/real-label-probes.test.js`); the Forge entry points run against fake Confluence, storage, queue and DailyMed.
+- `npm run mutants`: breaks each of 634 rules in a copy of the code ("a vial's number is not a pen's") and checks that a test fails each time. The last full run (GitHub Actions, 2026-12-11) ran all 587 rules then in the code: 583 were caught and 4 were not. Three of the 4 now have tests and are caught; the fourth changes a message line that no test, chart or held-out sentence reaches, so it stays listed as not caught (see DETAILS).
 - `npm run open-tests`: each of the 42 FDA labels saved in the repo becomes a page and is checked against itself, so any "wrong" is a miss. 8 wrong of 641 numbers on 2026-12-06 (all one Pyzchiva sentence), all listed in [results/open-tests/T1.json](results/open-tests/T1.json). T2: 31 ordinary public wiki pages with numbers like "messages are kept for 7 days": nothing flagged on them; placed on a page titled for a medicine, 4 of 28 such sentences still flagged as Needs Manual Verification, none wrong ([results/open-tests/T2.json](results/open-tests/T2.json)). Live on a demo Confluence site: 18 ordinary IT, HR and legal pages, 0 flagged ([results/open-tests/F3c-live.md](results/open-tests/F3c-live.md)). T3: 14 drug makers' own public pages for health professionals against the live label: 2 wrong at first, both Perse's misreading of a correct sentence, now 0 wrong of 37 numbers ([results/open-tests/T3.json](results/open-tests/T3.json)).
 - Self-checks over 681 real FDA labels: 2,748 label numbers, 12,850 shorthand rewrites ("28d", "4 wks") and 9,678 temperature rewrites, with the bugs they found (now fixed and tested).
 

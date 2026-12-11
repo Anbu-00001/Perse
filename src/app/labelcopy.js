@@ -62,7 +62,15 @@ export function copyLookup(copy) {
       const x = find(setId, v);
       if (!x || x.missing) return null;
       if (x.label) return { version: v, publishedDate: x.publishedDate, label: x.label };
-      const base = find(setId, x.sameAs);
+      // A pointer can lead to another pointer (built over several runs): follow
+      // it to the version that holds the lines, and stop on a loop.
+      const seen = new Set();
+      let base = null;
+      for (let id = x.sameAs; id != null && !seen.has(id); id = find(setId, id)?.sameAs) {
+        seen.add(id);
+        base = entry(setId).find((y) => y.version === id && y.label) ?? null;
+        if (base) break;
+      }
       return base?.label ? { version: v, publishedDate: x.publishedDate, label: { ...base.label, version: v, effectiveDate: x.effectiveDate ?? null } } : null;
     },
     /** The newest version the copy holds. */

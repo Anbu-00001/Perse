@@ -252,10 +252,12 @@ export function labelService({ store, fetch, now = () => Date.now(), copy = null
     // Too few days and too warm a room: the days alone say waste, but the room
     // is a risk to the patient, and risk is what the reader must see first.
     if (out.direction === DIRECTION.STRICTER) {
-      const warm = checkTemperature(claim, cur.label);
+      // The current label's line for this form comes first: Steqeyma's syringe
+      // allows 77°F though its vial allows 86°F (CHALLENGE-10, 2026-12-11).
+      const warm = checkTemperature(claim, cur.label, (out.current?.forms ?? []).flatMap((f) => f.lines.map((l) => l.quote)));
       if (warm) {
         out.temperature = warm;
-        out.message = `${out.message} The page also allows up to ${warm.page}; the warmest the label allows is ${warm.label}: "${warm.quote}"`;
+        out.message = `${out.message} The page also allows up to ${warm.page}; ${warm.own ? 'the label line for this form allows up to' : 'the warmest the label allows is'} ${warm.label}: "${warm.quote}"`;
       }
     }
     if (outOfTime) {

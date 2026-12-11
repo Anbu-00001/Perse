@@ -105,6 +105,7 @@ export function checkTemperature(claim, label, matched = []) {
     label: show(labelMax.c),
     pageWords: pageMax.raw,
     quote: labelMax.quote,
+    own: Boolean(labelMax.own),
     message: `The days match the label, but the page allows up to ${show(pageMax.c)}; ${labelMax.own ? 'the label line for this form allows up to' : 'the warmest the label allows anywhere is'} ${show(labelMax.c)}: "${labelMax.quote}"`,
   };
 }
