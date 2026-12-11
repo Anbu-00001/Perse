@@ -20,6 +20,7 @@ import { writeChart, CHART_TITLE, MAX_CHART_PRODUCTS } from './chart.js';
 import { showDays } from '../resolver/durations.js';
 import { storageChanges } from '../history/changes.js';
 import { tidyName } from '../products/catalog.js';
+import { genericNamer, mapStrings } from './generic.js';
 import { stateOf, badge, headline, productName } from '../frontend/summary.js';
 
 // A page id from what an agent passes: the id itself, or a page link. A link's
@@ -84,6 +85,12 @@ export function makeHandlers({ store, enqueue, asUser, asApp, readPage, pageHist
   // reading older label versions after this, and say so (live run 2026-12-05:
   // NovoLog's history took 75 s and the "Check any text" spinner never ended).
   const answerLabels = () => labels({ deadline: now() + ANSWER_WITHIN_MS });
+  // "Show medicines by generic name": off until an administrator turns it on.
+  // Then what Perse shows, says in Rovo, comments and notes in page history names
+  // no brand. Pages Perse writes keep the label's names, so it can check them again.
+  const namer = async () => ((await store.get('settings:names'))?.generic === true ? genericNamer(await catalog()) : null);
+  const shown = async (value) => { const n = await namer(); return n ? mapStrings(value, n) : value; };
+  const named = async (text) => { const n = await namer(); return n ? n(text) : text; };
 
   const listVisible = async (batch) => {
     const res = await asUser(`/wiki/api/v2/pages?id=${batch.map(enc).join(',')}&limit=250`);
@@ -255,7 +262,7 @@ export function makeHandlers({ store, enqueue, asUser, asApp, readPage, pageHist
 
     // "Tell page owners": off until someone turns it on; records who and when.
     async getSettings() {
-      return { notify: (await store.get('settings:notify')) ?? { on: false }, lookup: (await store.get('settings:lookup')) ?? { on: true }, canAdmin: await isSiteAdmin(), removed: (await store.get('products:removed')) ?? [] };
+      return { notify: (await store.get('settings:notify')) ?? { on: false }, lookup: (await store.get('settings:lookup')) ?? { on: true }, names: (await store.get('settings:names')) ?? { generic: false }, canAdmin: await isSiteAdmin(), removed: (await store.get('products:removed')) ?? [] };
     },
 
     // "Look up medicines Perse does not hold": on until an administrator turns it off.
@@ -264,6 +271,13 @@ export function makeHandlers({ store, enqueue, asUser, asApp, readPage, pageHist
       await store.set('settings:lookup', value);
       log(`DailyMed name lookup: ${value.on ? 'on' : 'off'}`);
       return { lookup: value };
+    }),
+
+    setNames: adminOnly(async ({ payload = {}, context }) => {
+      const value = { generic: payload.generic === true, by: context?.accountId ?? null, at: iso() };
+      await store.set('settings:names', value);
+      log(`generic names: ${value.generic ? 'on' : 'off'}`);
+      return { names: value };
     }),
 
     setNotify: adminOnly(async ({ payload = {}, context }) => {
@@ -401,7 +415,7 @@ export function makeHandlers({ store, enqueue, asUser, asApp, readPage, pageHist
     async postComment({ context }) {
       const pageId = contentId(context);
       if (!pageId) return { error: 'No page in context.' };
-      const body = commentBody(await store.get(`page:${pageId}`));
+      const body = await named(commentBody(await store.get(`page:${pageId}`)));
       if (!body) return { error: 'Nothing on this page is out of date.' };
       const res = await asUser('/wiki/api/v2/footer-comments', { method: 'POST', headers: JSON_HEADERS, body: JSON.stringify({ pageId, body: { representation: 'storage', value: body } }) });
       log(`comment on page ${pageId}: ${res.status}`);
@@ -416,7 +430,8 @@ export function makeHandlers({ store, enqueue, asUser, asApp, readPage, pageHist
    */
   async function afterCheck({ previous, record, page, reason = '' }) {
     const settings = await store.get('settings:notify');
-    const post = async (body) => {
+    const post = async (text) => {
+      const body = await named(text);
       const res = await asApp('/wiki/api/v2/footer-comments', { method: 'POST', headers: JSON_HEADERS, body: JSON.stringify({ pageId: String(record.pageId), body: { representation: 'storage', value: body } }) });
       log(`owner comment on page ${record.pageId}: ${res.status}`);
       if (!res.ok) throw new Error(`comment ${res.status}`);
@@ -465,7 +480,7 @@ export function makeHandlers({ store, enqueue, asUser, asApp, readPage, pageHist
     }
     // Dates are DailyMed publication dates; the label file's own date is named as such.
     const v = f.label?.version != null ? `FDA label version ${f.label.version}${f.labelDate ? ` (${f.labelDate})` : f.label.effectiveDate ? ` (label dated ${f.label.effectiveDate})` : ''}` : 'the current FDA label';
-    const message = `Perse: ${f.product?.name ?? 'storage number'} ${out.from} -> ${out.to}, per ${v} on DailyMed`.slice(0, 250);
+    const message = (await named(`Perse: ${f.product?.name ?? 'storage number'} ${out.from} -> ${out.to}, per ${v} on DailyMed`)).slice(0, 250);
     const put = await asUser(`/wiki/api/v2/pages/${enc(pageId)}`, { method: 'PUT', headers: JSON_HEADERS, body: JSON.stringify({ id: pageId, status: 'current', title: p.title, body: { representation: 'storage', value: out.body }, version: { number: (p.version?.number ?? 0) + 1, message } }) });
     log(`fix on page ${pageId}: ${put.status}`);
     if (!put.ok) return { error: `Confluence returned ${put.status}. The page was not changed.` };
@@ -611,5 +626,8 @@ export function makeHandlers({ store, enqueue, asUser, asApp, readPage, pageHist
       unknown.length ? `Not known to Perse: ${unknown.join(', ')}.` : '', out.failed.length ? `DailyMed did not answer for: ${out.failed.join(', ')}.` : ''].filter(Boolean).join('\n');
   }
 
-  return { ui, afterCheck, rovoCheckText, rovoAnswerQuestion, rovoPageFindings, rovoSpaceFindings, rovoPrepareFix, rovoApplyFix, rovoWriteChart, visible, adminOnly, isSiteAdmin };
+  // Everything a person reads passes the generic-name setting on the way out.
+  const out = (fn) => async (...a) => shown(await fn(...a));
+  for (const k of Object.keys(ui)) ui[k] = out(ui[k]);
+  return { ui, afterCheck, rovoCheckText: out(rovoCheckText), rovoAnswerQuestion: out(rovoAnswerQuestion), rovoPageFindings: out(rovoPageFindings), rovoSpaceFindings: out(rovoSpaceFindings), rovoPrepareFix: out(rovoPrepareFix), rovoApplyFix: out(rovoApplyFix), rovoWriteChart: out(rovoWriteChart), visible, adminOnly, isSiteAdmin };
 }

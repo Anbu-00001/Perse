@@ -88,6 +88,28 @@ function LookUp() {
   );
 }
 
+function GenericNames() {
+  const [n, setN] = useState(null);
+  const [admin, setAdmin] = useState(false);
+  const [err, setErr] = useState('');
+  useEffect(() => { invoke('getSettings').then((r) => { setN(r.names ?? { generic: false }); setAdmin(r.canAdmin === true); }); }, []);
+  if (!n) return null;
+  const flip = async () => { const r = await invoke('setNames', { generic: !n.generic }); if (r.error) setErr(r.error); else setN(r.names); };
+  return (
+    <Stack space="space.100">
+      <Heading as="h2">Show medicines by generic name</Heading>
+      <Inline space="space.100" alignBlock="center">
+        <Toggle id="generic-names" isChecked={n.generic} isDisabled={!admin} onChange={flip} />
+        <Label labelFor="generic-names">Name medicines by generic name and strength, never by brand</Label>
+      </Inline>
+      {admin ? null : <Text>Only a Confluence administrator can turn this on or off.</Text>}
+      {err ? <SectionMessage appearance="warning"><Text>{err}</Text></SectionMessage> : null}
+      <Text>Off by default. On: what Perse shows, its answers in Rovo, its comments and its page-history notes say "insulin glargine U-300 pen", not the brand. For teams whose pages may not name another company's brand. Two labels with the same generic name and strength are told apart by the start of their DailyMed set id. Pages Perse writes keep the label's names, so it can check them again.</Text>
+      {n.at ? <Text>Turned {n.generic ? 'on' : 'off'} by {n.by ? <User accountId={n.by} /> : 'someone'} on {n.at.slice(0, 10)}.</Text> : null}
+    </Stack>
+  );
+}
+
 function TellOwners() {
   const [n, setN] = useState(null);
   const [admin, setAdmin] = useState(false);
@@ -312,6 +334,7 @@ function App() {
             <Products count={data.productCount} />
             <TellOwners />
             <LookUp />
+            <GenericNames />
           </Stack>
         </TabPanel>
       </Tabs>
