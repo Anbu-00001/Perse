@@ -201,7 +201,7 @@ function Sample() {
         {busy ? <Spinner label="Writing the pages" /> : null}
       </Inline>
       {out?.error ? <SectionMessage appearance="warning"><Text>{out.error}</Text></SectionMessage> : null}
-      {out?.ok ? <Text>Created “{out.title}” and {out.pages} pages under it. {out.url ? <Link href={out.url}>Open it</Link> : null} Each page's byline shows its result within a few minutes.</Text> : null}
+      {out?.ok ? <Text>Created “{out.title}” and {out.pages} pages under it. {out.start?.url ? 'Start with ' : null}{out.start?.url ? <Link href={out.start.url}>{out.start.title}</Link> : null}{out.start?.url ? ' and click Perse under its title. ' : null}{out.url ? <Link href={out.url}>Open the parent page</Link> : null}{out.url ? '.' : null} Each page's byline shows its result within a few minutes.</Text> : null}
     </Stack>
   );
 }
@@ -343,7 +343,7 @@ function App() {
             <LabelHistory />
             <Heading as="h2">Label watch</Heading>
             <Text>A page that was right when it was written turns wrong when the FDA label changes, and nothing on the page changes with it: not its edit date, not its Verified tick. Each day Perse reads new versions of the labels your pages use and checks those pages again.</Text>
-            <Text>{data.watch ? `Last run ${new Date(data.watch.at).toLocaleString()}: ${data.watch.labelsChecked} labels checked, ${data.watch.changed.length} changed.` : 'The daily label watch has not run yet.'}</Text>
+            <Text>{data.watch ? `Last run ${new Date(data.watch.at).toLocaleString()}: ${data.watch.labelsChecked} labels checked, ${data.watch.changed.length} changed.` : 'The daily label watch has not run on this site yet. It runs once a day; Check labels for changes now, above, runs it at once.'}</Text>
             {(data.watch?.changed ?? []).map((c) => <Text key={c.setId}>{c.title}: version {c.from} → {c.to}, {c.pages} pages re-checked.</Text>)}
             <DynamicTable
               head={{ cells: ['Label', 'Version', 'Published'].map((c) => ({ key: c, content: c })) }}

@@ -92,7 +92,10 @@ export const SAMPLE_PAGES = [
 // must not read as aimed at anyone. The README links the evidence.
 const SOURCES = '<p><strong>Where the wrong numbers come from.</strong> The pages and the company are made up, but three of their wrong numbers copy real mistakes found in public. The room-temperature limit on SR-014 matches a US health plan\'s refrigerator chart that was still online in November 2026. The temperature for the opened insulin pen on the training page matches a diabetes educator\'s public insulin chart; its author checked the label and agreed to correct it. The Prolia limit on the call guide is what two AI models answered from memory in our test. The evidence for each is in the Perse README.</p>';
 
+/** The sample page to open first: its number is wrong against today's label. */
+export const START_SLUG = 'standard-response-enbrel';
+
 /** The parent page: what the sample is, and no numbers of its own. */
 export function sampleParentBody() {
-  return `${NOTE}<p>Five pages of the kinds a medical-information or patient-support team writes: a standard response, a call guide, training material, a software spec and an excursion answer. A sixth is not made up: a pharmacy\'s real insulin chart, typed as printed. Perse checks every storage number on them against the FDA label on DailyMed. Open a page and look at the Perse byline, or open Perse in the Apps menu for the whole space.</p>${SOURCES}`;
+  return `${NOTE}<p>Five pages of the kinds a medical-information or patient-support team writes: a standard response, a call guide, training material, a software spec and an excursion answer. A sixth is not made up: a pharmacy\'s real insulin chart, typed as printed. Perse checks every storage number on them against the FDA label on DailyMed. Open a page and look at the Perse byline, or open Perse in the Apps menu for the whole space.</p><p><strong>Start here:</strong> open “${SAMPLE_PAGES.find((p) => p.slug === START_SLUG).title}” and click Perse under its title.</p><ac:structured-macro ac:name="children" ac:schema-version="2" />${SOURCES}`;
 }

@@ -42,6 +42,8 @@ test('every sample page says it is fictional and not medical advice, and none is
   }
   assert.match(SAMPLE_TITLE, /fictional/);
   assert.equal(findClaims({ title: SAMPLE_TITLE, body: sampleParentBody() }, catalog).length, 0, 'the parent page has no numbers of its own');
+  assert.match(sampleParentBody(), /<strong>Start here:<\/strong> open “Acme standard response SR-014: Enbrel at room temperature”/, 'the parent says which page to open first');
+  assert.match(sampleParentBody(), /ac:name="children"/, 'and lists the pages under it');
   assert.match(SAMPLE_PAGES.find((p) => p.slug === 'excursion-humira').body, /fictional, made up for this sample/, 'the made-up stability data says so in its own text');
 });
 

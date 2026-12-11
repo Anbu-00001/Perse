@@ -53,6 +53,10 @@ test('a chart\'s generic and brand columns name one medicine, not two', () => {
   assert.deepEqual(findClaims({ title: 'GLP-1 Agonist Storage Chart', body }, catalog).map((c) => [c.raw, c.product?.name ?? null, c.named ?? null]), [
     ['56 days', 'Ozempic', null], ['30 days', 'Victoza', null],
   ]);
+  // The brand column after the number (full run 2026-12-12: HF4 survived without this).
+  const after = '<table><tbody><tr><th>Generic</th><th>Storage Opened</th><th>Brand</th></tr>'
+    + '<tr><td>Semaglutide</td><td>56 days - Room temperature</td><td>Ozempic</td></tr></tbody></table>';
+  assert.equal(findClaims({ title: 'GLP-1 Agonist Storage Chart', body: after }, catalog)[0].product?.name, 'Ozempic');
   // Two brands of one generic stay two.
   const two = findClaims({ title: 'Storage chart', body: '<p>Semaglutide (Ozempic, Wegovy) pens: 28 days at room temperature.</p>' }, catalog);
   assert.equal(two[0].product, null);

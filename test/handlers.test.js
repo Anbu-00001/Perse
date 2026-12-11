@@ -105,6 +105,7 @@ test('the sample goes to the chosen space only: a parent page and six pages unde
   assert.equal(out.ok, true);
   assert.equal(out.pages, 6);
   assert.equal(out.url, 'https://x/wiki/p/77', 'the link opens the parent page');
+  assert.deepEqual(out.start, { title: 'Acme standard response SR-014: Enbrel at room temperature', url: 'https://x/wiki/p/78' }, 'the first link opens the page with a wrong number');
   const posts = calls.filter((c) => c.path === '/wiki/api/v2/pages').map((c) => JSON.parse(c.init.body));
   assert.equal(posts.length, 7);
   assert.ok(posts.every((p) => p.spaceId === '42'));

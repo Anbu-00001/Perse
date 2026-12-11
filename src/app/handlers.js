@@ -8,7 +8,7 @@ import { answerStorage } from './answer.js';
 import { checkAsOf } from './asof.js';
 import { commentBody } from './comment.js';
 import { visibleTo, overviewOf } from './overview.js';
-import { SAMPLE_TITLE, SAMPLE_PAGES, sampleParentBody } from './sample.js';
+import { SAMPLE_TITLE, SAMPLE_PAGES, START_SLUG, sampleParentBody } from './sample.js';
 import { VERDICT } from '../history/timeline.js';
 import { announce } from './notify.js';
 import { fixedBody } from '../page/fix.js';
@@ -336,10 +336,15 @@ export function makeHandlers({ store, enqueue, asUser, asApp, readPage, pageHist
       if (!res.ok) return { error: `Confluence returned ${res.status}. You may not be able to add pages in that space.` };
       const parent = await res.json();
       const made = [];
+      // The page to open first: the standard response with a wrong number
+      // (judges report 2026-12-12: the parent page, which has none, was the only link).
+      let start = null;
+      const linkOf = (pg) => (pg._links?.webui ? `${pg._links.base ?? ''}${pg._links.webui}` : null);
       for (const p of SAMPLE_PAGES) {
         const { res: r } = await makeOnce(p.title, p.body, String(parent.id));
         if (!r.ok) { log(`sample page ${p.slug} failed: ${r.status}`); continue; }
         const child = await r.json();
+        if (p.slug === START_SLUG) start = { title: p.title, url: linkOf(child) };
         // The grader (scripts/sample-grade.js) reads this line.
         log(`sample page ${p.slug} ${child.id}`);
         // The check starts on the click, before anyone opens the page; the
@@ -349,9 +354,9 @@ export function makeHandlers({ store, enqueue, asUser, asApp, readPage, pageHist
         await enqueue({ kind: 'check-page', pageId: String(child.id), reason: 'sample page' });
         made.push(String(child.id));
       }
-      const url = parent._links?.webui ? `${parent._links.base ?? ''}${parent._links.webui}` : null;
-      if (made.length < SAMPLE_PAGES.length) return { ok: true, title, url, pages: made.length, error: `${SAMPLE_PAGES.length - made.length} of ${SAMPLE_PAGES.length} sample pages could not be added.` };
-      return { ok: true, title, url, pages: made.length };
+      const url = linkOf(parent);
+      if (made.length < SAMPLE_PAGES.length) return { ok: true, title, url, start, pages: made.length, error: `${SAMPLE_PAGES.length - made.length} of ${SAMPLE_PAGES.length} sample pages could not be added.` };
+      return { ok: true, title, url, start, pages: made.length };
     },
 
     // The storage audit page in one space, made as the person who clicked, from

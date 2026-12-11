@@ -167,7 +167,7 @@ export async function checkWorker(event) {
 }
 
 export async function labelWatch() {
-  return runWatch({
+  const log = await runWatch({
     store,
     labels: labelService({ store, fetch, copy: labelCopy }),
     listKeys: store.list,
@@ -175,6 +175,9 @@ export async function labelWatch() {
     fetchHistory: (setId) => versionHistory(fetch, setId),
     retry: () => dailyRetries({ store, listKeys: store.list, enqueue }),
   });
+  // One line per run, so a run can be checked from the logs (2026-12-12: none was visible).
+  console.log(`label watch: ${log.labelsChecked} labels, ${log.changed.length} with a newer version or pages behind${log.changed.length ? ` (${log.changed.map((c) => `${c.title} ${c.from}->${c.to}, ${c.pages} pages`).join('; ')})` : ''}, ${log.errors.length} errors`);
+  return log;
 }
 
 // --- UI -------------------------------------------------------------------
