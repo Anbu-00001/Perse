@@ -257,3 +257,14 @@ export function changeRow(c) {
     words: `Version ${c.before.version}: “${c.before.quote}” Version ${c.version}: “${c.quoteAfter}”`,
   };
 }
+
+/**
+ * Rows that would look the same (same page, product and number): for each, the
+ * sentence it comes from, so a person can tell them apart. Others get null.
+ */
+export function whereOnPage(list) {
+  const key = (f) => `${f.pageId}|${f.product?.setId ?? f.product?.name ?? ''}|${f.raw}`;
+  const n = new Map();
+  for (const f of list) n.set(key(f), (n.get(key(f)) ?? 0) + 1);
+  return list.map((f) => (n.get(key(f)) > 1 && f.excerpt ? `In "${f.excerpt}": ` : null));
+}

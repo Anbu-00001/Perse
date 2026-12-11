@@ -115,7 +115,7 @@ const strengthNote = (l) => ((l.strengths ?? []).length ? ` ${l.strengths.join('
 // in one paragraph does not lend Enbrel's syringe to Xgeva (P10 dry run, 2026-12-05).
 // The clause around a number: split at commas, colons and "or". A clause with two
 // numbers joined by "&" or "and" is split there too, so "28 days Vials & 14 days Pen"
-// gives each number its own form (DCRI chart, sweep 2026-12-09: the vial's 28 was
+// gives each number its own form (a public diabetes-medicines reference sheet, sweep 2026-12-09: the vial's 28 was
 // read against the pen). "Pens & vials 28 days" (one number) stays whole.
 // A "/" not between digits splits the same way: "vials - 42 days / pen - 28 days"
 // (PharMerica 2023 sheet, sweep 2026-12-09); "70/30" and "Pens/vials 28 days" stay whole.
@@ -352,7 +352,7 @@ export function resolveClaim(claim, label) {
 
   const forms = pageForms(text, at, (f) => label.inventory.some((g) => compatible(f, g)));
   // "Fiasp FlexPen": the label names its pen (FlexTouch) and a bare "pen" in its prose;
-  // a device the label never names is not in it (DCRI chart, sweep 2026-12-09: the
+  // a device the label never names is not in it (a public diabetes-medicines reference sheet, sweep 2026-12-09: the
   // number was read against the label's IV-bag line, "1 day").
   const otherDevice = (f) => f.device && label.inventory.some((g) => g.kind === f.kind && g.device) && !label.inventory.some((g) => g.kind === f.kind && g.device === f.device);
   const unknown = forms.filter((f) => otherDevice(f) || !label.inventory.some((g) => compatible(f, g)));

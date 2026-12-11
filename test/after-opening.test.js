@@ -208,6 +208,42 @@ test('K4: the label-history handler lists the pages a person can open that still
   assert.deepEqual(out.changes[0].pages, [{ pageId: '10', title: 'Fridge chart' }]);
 });
 
+test('an archived page is not listed under a label change', async () => {
+  const { makeHandlers } = await import('../src/app/handlers.js');
+  const ENB = 'enb';
+  const line = (v) => ({ forms: [{ kind: 'syringe', dose: 'single', device: null }], condition: { use: null, temp: 'rt' }, values: [v], quote: `up to ${v} days` });
+  const copy = { format: 1, products: { [ENB]: { versions: [
+    { version: 198, publishedDate: 'May 06, 2022', label: { effectiveDate: '2021-04-03', lines: [line(14)] } },
+    { version: 199, publishedDate: 'Jul 04, 2022', label: { effectiveDate: '2022-06-27', lines: [line(30)] } },
+  ] } } };
+  const m = new Map();
+  for (const id of ['10', '11']) m.set(`page:${id}`, { pageId: id, title: `P${id}`, findings: [{ id: 'a', raw: '14 days', days: 14, verdict: VERDICT.STALE, product: { setId: ENB }, since: { firstWrong: { version: 199 } } }] });
+  const store = { get: async (k) => m.get(k), set: async (k, v) => m.set(k, v), list: async (p) => [...m].filter(([k]) => k.startsWith(p)).map(([key, value]) => ({ key, value })) };
+  const asUser = async () => ({ ok: true, status: 200, json: async () => ({ results: [{ id: '10', status: 'current' }, { id: '11', status: 'archived' }] }) });
+  const h = makeHandlers({ store, enqueue: async () => {}, asUser, readPage: async () => ({}), pageHistory: () => ({}), catalog: async () => ({ entries: [{ setId: ENB, names: ['ENBREL'] }] }), labels: () => ({}), copy });
+  const out = await h.ui.labelHistory();
+  assert.deepEqual(out.changes[0].pages.map((p) => p.pageId), ['10']);
+});
+
+test('the Label changes list carries what the fix needs, and only for a number Perse can change', async () => {
+  const { makeHandlers } = await import('../src/app/handlers.js');
+  const ENB = 'enb';
+  const copy = { format: 1, products: { [ENB]: { versions: [
+    { version: 198, publishedDate: 'May 06, 2022', label: { effectiveDate: '2021-04-03', lines: [{ forms: [{ kind: 'syringe', dose: 'single', device: null }], condition: { use: null, temp: 'rt' }, values: [14], quote: 'up to 14 days' }] } },
+    { version: 199, publishedDate: 'Jul 04, 2022', label: { effectiveDate: '2022-06-27', lines: [{ forms: [{ kind: 'syringe', dose: 'single', device: null }], condition: { use: null, temp: 'rt' }, values: [30], quote: 'up to 30 days' }] } },
+  ] } } };
+  const m = new Map();
+  const stale = (pageId, title, extra = {}) => m.set(`page:${pageId}`, { pageId, title, findings: [{ id: `f${pageId}`, raw: '14 days', days: 14, verdict: VERDICT.STALE, direction: 'stricter_than_label', labelDays: 30, product: { setId: ENB }, since: { firstWrong: { version: 199 } }, ...extra }] });
+  stale('10', 'Fridge chart'); stale('14', 'Blocked', { fixBlocked: 'warmer' });
+  const store = { get: async (k) => m.get(k), set: async (k, v) => m.set(k, v), list: async (p) => [...m].filter(([k]) => k.startsWith(p)).map(([key, value]) => ({ key, value })) };
+  const asUser = async (path) => ({ ok: true, status: 200, json: async () => ({ results: decodeURIComponent(path.match(/id=([^&]*)/)[1]).split(',').map((id) => ({ id })) }) });
+  const h = makeHandlers({ store, enqueue: async () => {}, asUser, readPage: async () => ({}), pageHistory: () => ({}), catalog: async () => ({ entries: [{ setId: ENB, names: ['ENBREL'] }] }), labels: () => ({}), copy });
+  const out = await h.ui.labelHistory();
+  const pages = Object.fromEntries(out.changes[0].pages.map((p) => [p.pageId, p]));
+  assert.deepEqual(pages['10'], { pageId: '10', title: 'Fridge chart', findingId: 'f10', from: '14 days', to: 30 });
+  assert.deepEqual(pages['14'], { pageId: '14', title: 'Blocked' }, 'a fix the check blocked is not offered from the list');
+});
+
 test('K4: a form and condition the label gives two numbers for is never reported as a change', async () => {
   const { storageChanges } = await import('../src/history/changes.js');
   const line = (values, quote) => ({ forms: [], condition: { use: null, temp: 'rt' }, values, quote });

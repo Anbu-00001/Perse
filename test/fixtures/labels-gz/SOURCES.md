@@ -5,7 +5,7 @@ Source: National Library of Medicine, DailyMed (https://dailymed.nlm.nih.gov). T
 are submitted to the FDA by the companies that make the medicines.
 
 Current versions were read from `services/v2/spls/{set id}.xml` between 2026-11-25 and
-2026-12-04 (Mounjaro, review); the two older Prolia versions (177, 180) and Enbrel version 197 (2026-12-04) from DailyMed's archive
+2026-12-04 (Mounjaro, review; NovoLog on 2026-12-11); the two older Prolia versions (177, 180) and Enbrel version 197 (2026-12-04) from DailyMed's archive
 (`getFile.cfm?type=zip&setid=...&version=...`). The SHA-256 is of the unzipped XML.
 
 | File | Set id | Version | SHA-256 |
@@ -42,3 +42,4 @@ Current versions were read from `services/v2/spls/{set id}.xml` between 2026-11-
 | darzalex-faspro-v34.xml.gz | 4bb241af-4299-4373-8762-2d6709515db0 | 34 | b5b21414c09800a885e7b9a1ea7aefbc957e0255490836e1e881772f3c2cf0d5 |
 | taltz-v40.xml.gz | ac96658a-d7dc-4c7c-8928-2adcdf4318b2 | 40 | b3c56cc76e110cb347639ac1896d5fb14f70c72fe44f923efd9ca7e7e39e3dea |
 | phesgo-v18.xml.gz | 27dd5e6b-72cd-458d-a015-cf4dab5800da | 18 | 3b0350308e429c713499ea241ba2adb30c472ff595f3bf5ffec988bdb766435e |
+| novolog-v34.xml.gz | 3a1e73a2-3009-40d0-876c-b4cb2be56fc5 | 34 | 10a5aa0775b1e36c1006891960c4b54df7dbef95e3c60a5e9ad36d01362d9ea6 |

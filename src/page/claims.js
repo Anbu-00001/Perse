@@ -355,7 +355,7 @@ function notAnotherBrands(products, text) {
     if (BRAND_BEFORE.test(text.slice(0, p.start))) return false;
     // "Exenatide LAR (Bydureon BCise)": a brand in brackets after the generic names
     // the product. A brand Perse knows is found by itself; one it does not know is
-    // not the brand the generic is lent to (DCRI chart, sweep 2026-12-09: Bydureon's
+    // not the brand the generic is lent to (a public diabetes-medicines reference sheet, sweep 2026-12-09: Bydureon's
     // 28 days read against Byetta).
     const after = BRAND_AFTER.exec(text.slice(p.end));
     return !after || NOT_BRAND.test(after[1]);

@@ -43,7 +43,7 @@ export function ownerComment(findings, { mentions = [], reason = '' } = {}) {
     return `<li>${parts.join('; ')}</li>`;
   });
   const n = findings.length;
-  return `<p>${who ? `${who}: ` : ''}${n} storage number${n > 1 ? 's' : ''} on this page ${n > 1 ? 'do' : 'does'} not match the current FDA label on DailyMed${reason ? ` (checked because: ${esc(reason)})` : ''}.</p><ul>${items.join('')}</ul><p>Posted by Perse because this site turned on "Tell page owners". It is posted once per number. To stop these comments, turn the setting off on the Perse overview page.</p>`;
+  return `<p>${who ? `${who}: ` : ''}${n} storage number${n > 1 ? 's' : ''} on this page ${n > 1 ? 'do' : 'does'} not match the current FDA label on DailyMed${reason ? ` (checked because: ${esc(reason)})` : ''}.</p><ul>${items.join('')}</ul><p>Posted by Perse because this site turned on “Tell page owners”. It is posted once per number. To stop these comments, turn the setting off on the Perse overview page.</p>`;
 }
 
 /**

@@ -99,6 +99,8 @@ test('with "Tell page owners" on, the next check posts one comment as the app, o
   assert.match(body, /ri:account-id="owner-1"/);
   assert.match(body, /ri:account-id="editor-1"/);
   assert.match(body, /version 199/);
+  // Automation flows match this line, and Jira shows {{comment.body}} raw: straight quotes came out as &quot; (MSD-19, 2026-12-12).
+  assert.match(body, /<p>Posted by Perse because this site turned on “Tell page owners”\./);
   await idx.checkWorker({ body: { kind: 'check-page', pageId: '10', reason: 'edit' } });
   assert.equal(confluence.filter((c) => c.init?.method === 'POST').length, 1, 'never twice');
 });

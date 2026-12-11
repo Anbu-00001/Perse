@@ -237,3 +237,18 @@ test('with generic names on, the page-history note names no brand and only the n
   assert.doesNotMatch(sent.version.message, /enbrel/i);
   assert.equal(sent.body.value, body.replace('14 days', '30 days'), 'the page keeps its own words');
 });
+
+// POSTMORTEM-9 "update set", 2026-12-11: from the Label changes list, the same
+// one-number fix, as the person who clicked, on the page they name.
+test('fixFromList changes the named page as the person, through the same gate', async () => {
+  const body = '<p>Enbrel prefilled syringe: may be kept at room temperature up to 14 days.</p>';
+  const { h, m, calls } = setup(body);
+  const id = idOf({ title: 'Chart', body }, 'Enbrel', 14);
+  m.set('page:10', { pageId: '10', findings: [{ id, raw: '14 days', verdict: VERDICT.STALE, direction: 'stricter_than_label', labelDays: 30, product: { name: 'ENBREL', setId: ENBREL }, label: { version: 219 } }] });
+  const r = await h.ui.fixFromList({ payload: { pageId: '10', findingId: id }, context: { accountId: 'acct-7' } });
+  assert.deepEqual(r, { ok: true, from: '14 days', to: '30 days' });
+  assert.equal(calls.find((c) => c.init?.method === 'PUT').path, '/wiki/api/v2/pages/10');
+  assert.equal(m.get('page:10').fixes[0].by, 'acct-7');
+  assert.match((await h.ui.fixFromList({ payload: { pageId: '10/../11', findingId: id }, context: {} })).error, /No page named/);
+  assert.match((await h.ui.fixFromList({ payload: { pageId: '10', findingId: 'nope' }, context: {} })).error, /no label number/);
+});

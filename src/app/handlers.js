@@ -95,7 +95,8 @@ export function makeHandlers({ store, enqueue, asUser, asApp, readPage, pageHist
   const listVisible = async (batch) => {
     const res = await asUser(`/wiki/api/v2/pages?id=${batch.map(enc).join(',')}&limit=250`);
     if (!res.ok) { log(`visibility check: ${res.status}`); return []; }
-    return ((await res.json()).results ?? []).map((p) => p.id);
+    // An archived or trashed page is not counted: nobody reads it as current.
+    return ((await res.json()).results ?? []).filter((p) => !p.status || p.status === 'current').map((p) => p.id);
   };
   const visible = (ids) => visibleTo(ids, listVisible);
 
@@ -246,7 +247,10 @@ export function makeHandlers({ store, enqueue, asUser, asApp, readPage, pageHist
         builtAt: copy?.builtAt ?? null,
         changes: changesCache.map((c) => ({
           ...c,
-          pages: stale.filter(({ f }) => f.product?.setId === c.setId && f.days === c.from && f.since?.firstWrong?.version === c.version).map(({ pageId, title }) => ({ pageId, title })),
+          // Each page with the finding behind it, so the person can change it from
+          // this list (the same confirmed one-number fix as on the page).
+          pages: stale.filter(({ f }) => f.product?.setId === c.setId && f.days === c.from && f.since?.firstWrong?.version === c.version)
+            .map(({ pageId, title, f }) => ({ pageId, title, ...(Number.isInteger(f.labelDays) && f.direction && !f.fixBlocked ? { findingId: f.id, from: f.raw ?? null, to: f.labelDays } : {}) })),
         })),
       };
     },
@@ -256,6 +260,15 @@ export function makeHandlers({ store, enqueue, asUser, asApp, readPage, pageHist
     async fixNumber({ payload = {}, context }) {
       const pageId = contentId(context);
       if (!pageId) return { error: 'No page in context.' };
+      const r = await applyFix(pageId, payload.findingId, context?.accountId);
+      return r.ok ? { ok: true, ...(r.already ? { already: true } : {}), from: r.from, to: r.to } : r;
+    },
+
+    // The same fix from the Label changes list: the person names the page and the
+    // finding; Confluence decides whether they may edit it (the edit is theirs).
+    async fixFromList({ payload = {}, context }) {
+      const pageId = String(payload.pageId ?? '');
+      if (!/^\d+$/.test(pageId)) return { error: 'No page named.' };
       const r = await applyFix(pageId, payload.findingId, context?.accountId);
       return r.ok ? { ok: true, ...(r.already ? { already: true } : {}), from: r.from, to: r.to } : r;
     },

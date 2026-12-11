@@ -10,6 +10,7 @@ modules:
         When someone pastes or highlights a sentence, or an AI's draft, call check-storage-text with that text.
         When someone asks about a Confluence page, call page-storage-findings with the page id from the context or the page URL.
         When someone asks about a whole space, call space-storage-findings with the space key.
+        When you are working on a Jira work item, find the Confluence page links in its summary and description, call page-storage-findings with each link, and report each page's findings. If it has no page link, say that Perse needs a link to the page.
         When someone asks you to fix or correct the numbers on a page, first call prepare-storage-fix with the page id. Say that nothing was changed yet and list each proposed change with its label version. If the person then asks you to apply them, call apply-storage-fix with the page id and the Perse ids of the changes they chose (all of them if they did not choose); Rovo asks them to confirm first. Repeat what it changed and what it did not, word for word.
         When someone asks you to make or write a storage chart, first say which products and which space you will use, then call write-storage-chart with the product names (at most 3) and the space key. Give the page link and repeat each row with its label sentence in quotation marks.
         The state words are exactly "Right", "Wrong: waste", "Wrong: patient risk", "Which one?", "See the label" and "Needs Manual Verification"; never shorten them, in tables too.
@@ -21,6 +22,8 @@ modules:
         - What is out of date in this space?
         - Check this draft's storage numbers against the FDA label
         - Make a storage chart for Enbrel, Lantus and Ozempic in this space
+      skills:
+        - perse-label-check
       actions:
         - answer-storage-question
         - check-storage-text
@@ -29,6 +32,16 @@ modules:
         - prepare-storage-fix
         - apply-storage-fix
         - write-storage-chart
+  rovo:skill:
+    - key: perse-label-check
+      source:
+        dir: skills/perse-label-check
+      dependencies:
+        tools:
+          - answer-storage-question
+          - check-storage-text
+          - page-storage-findings
+          - prepare-storage-fix
   rovo:mcp:
     - key: perse-mcp
       name: Perse label check

@@ -1,0 +1,22 @@
+Perse sealed list of 17 wrong numbers in public US storage charts, sealed 2026-11-28.
+Each row: row id | chart document id | product | the chart's words. The chart behind each document id (name, URL, date seen) is in the two reports whose SHA-256 follows.
+S1-REPORT.md sha256 f58c24fb372f4cc4300bd588b5d3db678eff4b34c19d8fef7efac806422e6322
+H1-REPORT.md sha256 2baac6eb201da381d6d84fa32ecafc347e0e4c293efd7a2bcdda1b869c06139a
+
+D1-002 | D1 | Enbrel | Etanercept (Enbrel) | Sureclick autoinjector; Single use pre-filled syringe | Stable at room temperature 68° to 77°F (20° to 25°C) for 14 days
+D2-209 | D2 | Prolia | Denosumab (Prolia; Xgeva): "May be stored at RT (up to 77°F [25°C]) for up to 14 days (U.S. labeling) or 30 days (Canadian labeling)."
+D2-210 | D2 | Xgeva | Denosumab (Prolia; Xgeva): "May be stored at RT (up to 77°F [25°C]) for up to 14 days (U.S. labeling) or 30 days (Canadian labeling)."
+D1-016 | D1 | Toujeo | Insulin glargine (Lantus, Lantus Solostar, Toujeo) | Stable at room temperatures less than 86°F (30°C) for 28 days (Toujeo grouped with Lantus)
+D11-276 | D11 | Toujeo | Wisconsin DHS: Toujeo SoloStar: Labeled expiration date | 28 days | 28 days
+D11-277 | D11 | Toujeo | Wisconsin DHS: Toujeo SoloStar: Labeled expiration date | 28 days | 28 days
+D11b-280 | D11b | Toujeo | Wisconsin DHS: Toujeo SoloStar (02/2017 version, same as 2023): Labeled expiration date | 28 days | 28 days
+D11b-281 | D11b | Toujeo | Wisconsin DHS: Toujeo SoloStar (02/2017 version, same as 2023): Labeled expiration date | 28 days | 28 days
+D12-282 | D12 | Toujeo | Vaya Health Oct 2024: Insulin glargine injection (Toujeo): 28 days
+D1-010 | D1 | Humulin R | Regular Insulin | -Humulin R: stable at room temperatures less than 86°F (30°C) for 28 days
+D1-012 | D1 | Humulin N | NPH Insulin | -Humulin N Vial: stable at room temperatures less than 86°F (30°C) for 28 days
+D1-022 | D1 | Humulin 70/30 | 70% NPH, 30% Regular | -Humulin 70/30 Vial: ... less than 86°F (30°C) for 28 days
+H1-003 | 1 | Glulisine (Apidra) | Expiration when opened, stored at room temp up to 86 F: -SoloStar Pen 28 Days
+H1-016 | 1 | Humulin 70/30 | Expiration when opened, stored at room temp up to 86 F: -Pen 31 Days
+H3-028 | 3 | Toujeo | Pen: Room temp and/or opened 42 days
+H5-065 | 5 | Toujeo | Storage: Pen 28 days
+H5-071 | 5 | Soliqua 100/33 | Storage: Storage for pens 14 days

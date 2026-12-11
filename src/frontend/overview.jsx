@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import ForgeReconciler, { Button, DynamicTable, Heading, Inline, Lozenge, SectionMessage, Spinner, Stack, Strong, Text, Textfield, User, Select, Link, Toggle, Label, Tabs, TabList, Tab, TabPanel } from '@forge/react';
 import { invoke, view } from '@forge/bridge';
-import { matchPhrase, badge, headline, reasonOf, productName, changeRow } from './summary.js';
+import { matchPhrase, badge, headline, reasonOf, productName, changeRow, whereOnPage } from './summary.js';
 import { pageUrl } from './page-url.js';
 
 // The site's address, read once when the screen loads (App), for links to pages.
@@ -9,16 +9,16 @@ let site = '';
 const PageLink = ({ id, title }) => <Link href={pageUrl(site, id)} openNewTab>{title ?? `Page ${id}`}</Link>;
 
 // The same state names as the byline, the audit page and Rovo (summary.js).
-const rowsOf = (list) => list.map((f, i) => ({
+const rowsOf = (list) => { const where = whereOnPage(list); return list.map((f, i) => ({
   key: `${f.pageId}-${f.id}-${i}`,
   cells: [
     { key: 'page', content: <PageLink id={f.pageId} title={f.pageTitle} /> },
     { key: 'product', content: productName(f, '—') },
     { key: 'number', content: f.raw },
     { key: 'state', content: <Lozenge appearance={badge(f).appearance}>{badge(f).label}</Lozenge> },
-    { key: 'what', content: `${headline(f)} Why: ${reasonOf(f)}.${f.written ? ` ${f.written.message}` : ''}` },
+    { key: 'what', content: `${where[i] ?? ''}${headline(f)} Why: ${reasonOf(f)}.${f.written ? ` ${f.written.message}` : ''}` },
   ],
-}));
+})); };
 const head = { cells: ['Page', 'Product', 'Number', 'State', 'What the label says'].map((c) => ({ key: c.toLowerCase(), content: c })) };
 
 function Products({ count }) {
@@ -207,15 +207,18 @@ function Sample() {
 }
 
 // Paste any line and see what Perse says, without making a page. The starters
-// are lines like ones found in public (live-checked 2026-12-05).
+// are lines like ones found in public (live-checked 2026-12-05 and 2026-12-11).
+// Each `expect` is made of parts of Perse's own reply, separated by "; ", so
+// test/starters.test.js can run every button on saved FDA files and fail when
+// a promise here stops matching what Perse says.
 // Shown when a call to Perse fails or runs past Forge's time limit.
 export const NO_ANSWER = 'Perse did not answer in time. Try again.';
 
 export const STARTERS = [
-  { label: 'A drug page', text: 'Simlandi pens may be kept at room temperature for up to 14 days.', expect: 'Wrong: waste, changed in label version 10 (Jul 03, 2024)' },
-  { label: 'A health plan chart', text: 'Enbrel: may store at room temperature (up to 77°F) for up to 14 days.', expect: 'Which one? Right only for the multiple-dose vial and dose tray' },
-  { label: 'A nurse handout', text: 'NovoLog vials can be used for 42 days after opening.', expect: 'Wrong: patient risk (the label says 28 days)' },
-  { label: 'Not a medicine', text: 'Backups of the shared drive are retained for 30 days.', expect: 'Nothing to check' },
+  { label: 'A drug page', text: 'Simlandi pens may be kept at room temperature for up to 14 days.', expect: 'Wrong: waste; the label says 30 days' },
+  { label: 'A health plan chart', text: 'Enbrel: may store at room temperature (up to 77°F) for up to 14 days.', expect: 'Which one?; 14 days is right only for dose tray, multiple-dose vial' },
+  { label: 'A nurse handout', text: 'NovoLog vials can be used for 42 days after opening.', expect: 'Wrong: patient risk; the label says 28 days' },
+  { label: 'Not a medicine', text: 'Backups of the shared drive are retained for 30 days.', expect: 'no medicine it holds in this text, so nothing was checked' },
 ];
 function CheckText() {
   const [text, setText] = useState('');
@@ -243,6 +246,29 @@ function CheckText() {
 }
 
 // Every storage number the FDA labels changed, from Perse's dated copy of DailyMed.
+// Change one out-of-date number from the Label changes list: a first click
+// shows what will change, a second makes the edit, as the person who clicked.
+function ListFix({ page }) {
+  const [step, setStep] = useState('idle');
+  const [msg, setMsg] = useState('');
+  const to = `${page.to} ${page.to === 1 ? 'day' : 'days'}`;
+  if (step === 'done') return <Text>{msg}</Text>;
+  if (step === 'ask') {
+    return (
+      <Inline space="space.100">
+        <Button appearance="primary" onClick={async () => {
+          setStep('busy');
+          const r = await invoke('fixFromList', { pageId: page.pageId, findingId: page.findingId });
+          setMsg(r.error ? `Not changed: ${r.error}` : `Changed ${r.from} to ${r.to}; the page history names the label version.`);
+          setStep('done');
+        }}>{`Change ${page.from ?? 'it'} to ${to}`}</Button>
+        <Button appearance="subtle" onClick={() => setStep('idle')}>Cancel</Button>
+      </Inline>
+    );
+  }
+  return <Button isDisabled={step === 'busy'} onClick={() => setStep('ask')}>{`Use the label's ${to}`}</Button>;
+}
+
 function LabelHistory() {
   const [h, setH] = useState(null);
   useEffect(() => { invoke('labelHistory').then(setH); }, []);
@@ -255,7 +281,7 @@ function LabelHistory() {
         head={{ cells: ['Product, form and condition', 'Change', 'Label version', 'Pages here still giving the old number', 'The label\'s words'].map((c) => ({ key: c, content: c })) }}
         rows={h.changes.map((c, i) => { const r = changeRow(c); return { key: `${c.setId}-${c.version}-${i}`, cells: [
           { key: 'w', content: r.what }, { key: 'c', content: r.change }, { key: 'v', content: r.version },
-          { key: 'p', content: c.pages.length ? <Stack>{c.pages.map((p) => <PageLink key={p.pageId} id={p.pageId} title={p.title} />)}</Stack> : 'none' }, { key: 'q', content: r.words },
+          { key: 'p', content: c.pages.length ? <Stack>{c.pages.map((p) => <Stack key={p.pageId} space="space.050"><PageLink id={p.pageId} title={p.title} />{p.findingId ? <ListFix page={p} /> : null}</Stack>)}</Stack> : 'none' }, { key: 'q', content: r.words },
         ] }; })}
         rowsPerPage={10}
         emptyView="No changes found."
