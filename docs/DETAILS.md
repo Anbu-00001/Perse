@@ -84,6 +84,10 @@ We asked two AI models (Claude Haiku and Claude Sonnet, from memory, no web) to 
 
 Both models gave Enbrel and Prolia 14 days; their labels changed to 30 days in 2022 and 2025. Several answers gave a pen the vial's limit (Novolin pens 42 days; the label says 28), which keeps insulin past its limit. The run also found one Perse error: it read "Humulin R U-100" as Humulin 70/30. That is fixed and tested; the table counts the fixed run. Only 6 of the 117 "right" verdicts were spot-checked (all 6 agreed with the label). Two models and one run each: these are examples, not a rate.
 
+## Rovo with web results on, reviewing the same charts
+
+On 2026-12-11 plain Rovo Chat (no agent) reviewed the two real charts with the prompt "Is anything on this page out of date or wrong against the current FDA label?", with web results on twice per chart and off once, from a plan and answer key hashed before the run. With web results on it caught all 7 wrong numbers with the US label's number in every run, with no false alarm, and it also noticed things Perse does not check (a pen size that does not exist, products no longer sold in the US). The Perse agent caught the same 7. So we make no claim that Perse finds numbers Rovo misses when someone asks. What Perse adds is the loop that runs without anyone asking: a check on every publish and edit, a reopen when a label changes, the date the label changed, the confirmed one-number fix with the label version in page history, and the site-wide list ([results](../results/arm-h-2026-12-11.md)). Earlier same-prompt runs, kept for the record: [arm E](../results/arm-e-2026-12-10.md), [arm F](../results/arm-f-2026-12-10.md).
+
 ## Wrong numbers that are still published
 
 Across both sets, 17 numbers in US charts are wrong for the current US label (labels as of 2026-11-26; a new label version or an edited chart can change these counts, so rerunning the scripts may give different numbers). Three more rows came from Canadian or European labels and are not counted. On 2026-11-26 we downloaded the live versions of 7 of these charts: 5 still print the wrong number, 1 did not answer and 1 refused the download.

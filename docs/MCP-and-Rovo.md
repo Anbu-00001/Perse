@@ -1,6 +1,6 @@
 # Perse in Rovo and through the Atlassian MCP server
 
-The problem Perse works on also shows up in AI answers. Asked on 2026-12-01 how long an Enbrel prefilled syringe keeps at room temperature, plain Rovo answered from memory "up to 14 days under the US labeling". The FDA label has said 30 days without a break since version 199 (July 4, 2022). So Perse gives agents the same check it gives pages: the label's own sentence, with its version, and the version that changed it.
+People and agents in Rovo can ask Perse the same thing it checks on pages: is this storage number on the current FDA label? Perse answers with the label's own sentence, its version, and the version that changed it, from DailyMed's dated label history.
 
 ## The Rovo agent (`rovo:agent`)
 
