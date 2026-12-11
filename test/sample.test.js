@@ -30,12 +30,12 @@ async function check(page, pageId) {
 const namesOf = (f) => (f.product ? [f.product.name] : (f.named ?? []).map((x) => x.name));
 let checked = null;
 const checkAll = async () => {
-  checked ??= await Promise.all(SAMPLE_PAGES.filter((p) => !['rovo-draft-faq', 'real-pharmacy-chart'].includes(p.slug)).map(async (p, i) => ({ slug: p.slug, rec: await check(p, String(100 + i)) })));
+  checked ??= await Promise.all(SAMPLE_PAGES.filter((p) => p.slug !== 'real-pharmacy-chart').map(async (p, i) => ({ slug: p.slug, rec: await check(p, String(100 + i)) })));
   return checked;
 };
 
 test('every sample page says it is fictional and not medical advice, and none is framed as a clinic', () => {
-  assert.equal(SAMPLE_PAGES.length, 7);
+  assert.equal(SAMPLE_PAGES.length, 6);
   for (const body of [sampleParentBody(), ...SAMPLE_PAGES.filter((p) => p.slug !== 'real-pharmacy-chart').map((p) => p.body)]) {
     assert.match(body, /Fictional sample for Perse; not medical advice/);
     assert.doesNotMatch(body, /clinic/i);
@@ -121,31 +121,3 @@ test('one number for several named products is checked against each label; a per
   assert.match(neither.message, /wrong for each product named/);
 });
 
-// The sixth page is Rovo's own draft, word for word; its key was sealed before
-// the page was added. Graded with Perse's dated copy of DailyMed, offline.
-import copy from '../src/products/label-copy.json' with { type: 'json' };
-const rovoKeyText = readFileSync(new URL('../drill/rovo-page-key.json', import.meta.url), 'utf8');
-const rovoKey = JSON.parse(rovoKeyText);
-
-test('the Rovo page key is sealed by its hash, and the page is Rovo\'s text with its six numbers', () => {
-  const recorded = readFileSync(new URL('../drill/rovo-page-key.sha256', import.meta.url), 'utf8').split(/\s+/)[0];
-  assert.equal(createHash('sha256').update(rovoKeyText).digest('hex'), recorded);
-  const page = SAMPLE_PAGES.find((p) => p.slug === 'rovo-draft-faq');
-  assert.match(page.body, /Written by Rovo, Confluence's AI, on 2026-12-06 .* kept word for word/);
-  for (const r of rovoKey.rows) {
-    assert.match(text(page.body), new RegExp(`\\b${r.days} days\\b`), r.id);
-    assert.ok(text(page.body).includes(r.products[0]), r.id);
-  }
-});
-
-test('Rovo\'s page grades exactly against its key: three wrong (one a patient risk), three right', async () => {
-  const page = SAMPLE_PAGES.find((p) => p.slug === 'rovo-draft-faq');
-  const store = memoryStore();
-  const offline = labelService({ store, fetch: async () => { throw new Error('offline'); }, copy });
-  const rec = await checkPage({ pageId: '106', title: page.title, spaceId: 's', version: 1, body: page.body }, { catalog, labels: offline, store, now: () => Date.parse('2026-12-06T12:00:00Z') });
-  const out = gradeSample(rovoKey, { 'rovo-draft-faq': rec.findings.map((f) => ({ names: namesOf(f), days: f.days, verdict: f.verdict })) });
-  assert.deepEqual(out.misses, []);
-  assert.deepEqual(out.extra, []);
-  assert.equal(out.exact, 6);
-  assert.equal(rec.findings.filter((f) => stateOf(f) === 'risk').length, 1, 'Rystiggo: too few days and too warm');
-});

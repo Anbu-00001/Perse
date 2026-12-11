@@ -224,3 +224,16 @@ test('the agent changes only the numbers the person named', async () => {
   assert.match(out, /^Nothing was changed: Perse has no change ready for someone-else/);
   assert.equal(calls.filter((c) => c.init?.method === 'PUT').length, 0);
 });
+
+test('with generic names on, the page-history note names no brand and only the number changes', async () => {
+  const body = '<p>Enbrel prefilled syringe: may be kept at room temperature up to 14 days.</p>';
+  const { h, m, calls } = setup(body);
+  m.set('settings:names', { generic: true });
+  const id = idOf({ title: 'Chart', body }, 'Enbrel', 14);
+  m.set('page:10', { pageId: '10', findings: [{ id, raw: '14 days', verdict: VERDICT.STALE, direction: 'stricter_than_label', labelDays: 30, product: { name: 'ENBREL', setId: ENBREL }, label: { version: 219 } }] });
+  await h.ui.fixNumber({ payload: { findingId: id }, context: { extension: { content: { id: '10' } }, accountId: 'acct-5' } });
+  const sent = JSON.parse(calls.find((c) => c.init?.method === 'PUT').init.body);
+  assert.match(sent.version.message, /^Perse: etanercept.* 14 days -> 30 days, per FDA label version 219/);
+  assert.doesNotMatch(sent.version.message, /enbrel/i);
+  assert.equal(sent.body.value, body.replace('14 days', '30 days'), 'the page keeps its own words');
+});

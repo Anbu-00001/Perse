@@ -90,3 +90,19 @@ test('on: the comment Perse posts names no brand', async () => {
   const after = calls.filter((c) => c.path === '/wiki/api/v2/footer-comments').at(-1);
   assert.doesNotMatch(after.init.body, /toujeo|solostar/i, after.init.body);
 });
+
+test('on: the comment to page owners names no brand', async () => {
+  const calls = [];
+  const { h, m } = setup(calls);
+  m.set('settings:notify', { on: true, at: '2026-12-10T00:00:00Z' });
+  const ownerComments = () => calls.filter((c) => c.path === '/wiki/api/v2/footer-comments').map((c) => c.init.body);
+  const check = () => h.afterCheck({ previous: null, record: structuredClone(m.get('page:10')), page: { ownerId: 'acct-1' }, reason: 'label changed' });
+  await check();
+  assert.equal(ownerComments().length, 1);
+  assert.match(ownerComments()[0], /TOUJEO/, 'off: the brand, as before');
+  m.set('settings:names', { generic: true });
+  m.set('page:10', { ...m.get('page:10'), told: undefined, announced: undefined, findings: [{ ...m.get('page:10').findings[0], id: 'f2', announced: undefined }] });
+  await check();
+  assert.equal(ownerComments().length, 2);
+  assert.doesNotMatch(ownerComments()[1], /toujeo|solostar/i);
+});
