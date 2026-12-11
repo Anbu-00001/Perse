@@ -396,6 +396,7 @@ M = [
  ('GN12-human-insulin-split', 'src/app/generic.js', ".replace(/^insulin human$/i, 'human insulin')", ""),
  ('GN13-history-note-not-named', 'src/app/handlers.js', "const message = (await named(`Perse: ", "const message = (String(`Perse: "),
  ('GN14-owner-comment-not-named', 'src/app/handlers.js', "const body = await named(text);", "const body = text;"),
+ ('LC1-split-line-not-compared', 'src/history/changes.js', "const pairs = now.has(k) ? [[a.forms, now.get(k)]] : [...new Set(a.forms.map(formId))].length > 1", "const pairs = now.has(k) ? [[a.forms, now.get(k)]] : [...new Set(a.forms.map(formId))].length > 99"),
  ('AN8-silent-label-numbered', 'src/app/answer.js', "if (g.values.length === 1 && !silent) {", "if (g.values.length === 1) {"),
  ('AN9-silent-not-said', 'src/app/answer.js', "silent ?? (narrowed", "(narrowed"),
  ('AN10-insulin-no-brand', 'src/app/answer.js', r"(/\binsulins?\b/i.test(q)", "(false"),

@@ -5,7 +5,8 @@
 // lines differ from the one before, compare the two line by line: a form and
 // condition that both versions give with one number each, and the number
 // differs, is a change. It is dated to the first version that carried it.
-// Lines that give two numbers, or appear in only one version, are left out:
+// A line for several forms that the next version splits per form is compared
+// form by form. Lines that give two numbers, or appear in only one version, are left out:
 // they are rewordings more often than changes, and a person would have to read
 // them.
 
@@ -50,12 +51,17 @@ export function storageChanges(copy, nameOf = (s) => s) {
       if (prev && id !== prev.id) {
         const was = numbersOf(prev.label), now = numbersOf(label);
         for (const [k, a] of was) {
-          const b = now.get(k);
+          // One line for several forms that the new version splits into one line
+          // per form (Steqeyma v6 -> v12): compare each form on its own.
+          const pairs = now.has(k) ? [[a.forms, now.get(k)]] : [...new Set(a.forms.map(formId))].length > 1
+            ? a.forms.map((f) => [[f], now.get(keyOf({ forms: [f], condition: a.condition }))])
+            : [];
+          for (const [forms, b] of pairs) {
           if (!b || b.value === a.value) continue;
           rows.push({
             setId,
             product: nameOf(setId),
-            form: [...new Set(a.forms.map(describeForm))].join(', ') || 'form not named in the sentence',
+            form: [...new Set(forms.map(describeForm))].join(', ') || 'form not named in the sentence',
             condition: describeCondition(a.condition),
             from: a.value,
             to: b.value,
@@ -70,6 +76,7 @@ export function storageChanges(copy, nameOf = (s) => s) {
             // in one of them, not necessarily this one.
             gap,
           });
+          }
         }
       }
       prev = { version: v.version, date: v.publishedDate ?? label.effectiveDate ?? null, id, label };
