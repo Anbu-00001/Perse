@@ -347,7 +347,7 @@ function App() {
                   {r.shown.map((p) => <Inline key={p.pageId} space="space.100"><PageLink id={p.pageId} title={p.title} />{p.result ? <Text>{p.result}</Text> : null}</Inline>)}
                 </Stack>
               ))
-              : <Text>No label your pages use has had a new version since Perse was installed. When one does, the date, the label and the pages checked again appear here.</Text>}
+              : <Text>None yet. When a label your pages use gets a new version, the date, the label and the pages checked again appear here.</Text>}
             <Heading as="h2">Label changes behind out-of-date numbers</Heading>
             {(data.changes ?? []).length ? data.changes.map((c) => <Text key={`${c.product}-${c.version}-${c.from}`}>{c.text}</Text>) : <Text>No page you can open still gives a number an older label version gave.</Text>}
             <LabelHistory />
