@@ -26,7 +26,7 @@ export async function runWatch({ store, labels, listKeys, enqueue, fetchHistory,
       const behind = (await listKeys(`use:${setId}:`)).filter((u) => (u.value.labelVersion ?? -1) < label.version);
       for (const u of behind) await enqueue({ kind: 'check-page', pageId: u.value.pageId, reason: `the ${labelName(label.title)} label changed (version ${u.value.labelVersion ?? '?'} to ${label.version})` });
       if (behind.length || newest.version > heldVersion) {
-        changed.push({ setId, title: labelName(label.title), from: Math.min(heldVersion, ...behind.map((u) => u.value.labelVersion ?? -1)), to: label.version, pages: behind.length });
+        changed.push({ setId, title: labelName(label.title), from: Math.min(heldVersion, ...behind.map((u) => u.value.labelVersion ?? -1)), to: label.version, pages: behind.length, pageIds: behind.map((u) => String(u.value.pageId)) });
       }
     } catch (e) {
       errors.push({ setId, error: String(e.message).slice(0, 200) });
@@ -38,5 +38,8 @@ export async function runWatch({ store, labels, listKeys, enqueue, fetchHistory,
   const log = { at: new Date(now()).toISOString(), labelsChecked: labelsHeld.length, changed, errors, ...(retries ? { retries } : {}) };
   await store.set(`watch:${log.at.slice(0, 10)}`, log);
   await store.set('watch:last', log);
+  // A run that acted is kept under its own time: a second run the same day
+  // (Check labels for changes now) would otherwise overwrite the day's changes.
+  if (changed.length) await store.set(`watchrun:${log.at}`, log);
   return log;
 }

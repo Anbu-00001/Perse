@@ -19,7 +19,11 @@ test('a line for vials and syringes that the next version splits per form: the s
   assert.match(rows[0].before.quote, /vials and prefilled syringes/);
 });
 
-test('in 2026, four storage numbers changed in the labels Perse reads', () => {
+test('in 2026, four label versions changed a storage number (five numbers)', () => {
   const in2026 = storageChanges(copy).filter((c) => String(c.date).endsWith(', 2026'));
-  assert.equal(in2026.length, 4);
+  // Selarsdi version 18 changed two: 4 to 7 hours at room temperature, and the
+  // infusion to be completed within 4 to 8 hours (shown once the "infuse over"
+  // line stopped counting as storage, 2026-12-12).
+  assert.equal(in2026.length, 5);
+  assert.equal(new Set(in2026.map((c) => `${c.setId}:${c.version}`)).size, 4);
 });

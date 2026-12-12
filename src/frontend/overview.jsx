@@ -338,6 +338,16 @@ function App() {
         </TabPanel>
         <TabPanel>
           <Stack space="space.150">
+            <Heading as="h2">Pages checked again after a label change</Heading>
+            <Text>Each day Perse asks DailyMed for new versions of the labels your pages use. When one appears, the pages that relied on the older version are checked again, without anyone opening or editing them.</Text>
+            {(data.reopened ?? []).length
+              ? data.reopened.map((r) => (
+                <Stack key={`${r.day}-${r.title}-${r.to}`} space="space.050">
+                  <Text>{r.day}: the {r.title} label, version {r.from} → {r.to}. {r.pages ? `${r.pages} ${r.pages === 1 ? 'page' : 'pages'} checked again${r.hidden ? ` (${r.hidden} you cannot open)` : ''}.` : 'No page here relied on the older version.'}</Text>
+                  {r.shown.map((p) => <Inline key={p.pageId} space="space.100"><PageLink id={p.pageId} title={p.title} />{p.result ? <Text>{p.result}</Text> : null}</Inline>)}
+                </Stack>
+              ))
+              : <Text>No label your pages use has had a new version since Perse was installed. When one does, the date, the label and the pages checked again appear here.</Text>}
             <Heading as="h2">Label changes behind out-of-date numbers</Heading>
             {(data.changes ?? []).length ? data.changes.map((c) => <Text key={`${c.product}-${c.version}-${c.from}`}>{c.text}</Text>) : <Text>No page you can open still gives a number an older label version gave.</Text>}
             <LabelHistory />

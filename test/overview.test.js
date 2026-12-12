@@ -70,7 +70,7 @@ test('every page the Perse screen names is a link to that page', () => {
   assert.equal(pageUrl(undefined, '42'), '/wiki/pages/viewpage.action?pageId=42');
   assert.ok(pageUrl('https://x.atlassian.net', '4&x=1').endsWith('pageId=4%26x%3D1'), 'an id cannot add to the address');
   const src = readFileSync(new URL('../src/frontend/overview.jsx', import.meta.url), 'utf8');
-  assert.equal(src.match(/<PageLink /g).length, 3, 'the findings table, the label changes and the dismissed list');
+  assert.equal(src.match(/<PageLink /g).length, 4, 'the findings table, the label changes, the dismissed list and the pages checked again after a label change');
   assert.doesNotMatch(src, /content: \w+\.pageTitle|p\.title\)\.join/, 'no page title as plain text in a table');
   assert.match(src, /site = c\.siteUrl[^\n]*\.then\(load\)/, 'the address is known before the rows are drawn');
 });

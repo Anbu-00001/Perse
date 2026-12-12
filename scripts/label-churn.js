@@ -16,5 +16,6 @@ for (const p of products) {
   if (n) labels += 1;
 }
 const changed = storageChanges(copy, (id) => copy.products[id]?.key ?? id).filter((c) => inYear(c.date));
-console.log(`${year}: ${labels} of ${products.length} labels got ${versions} new versions; ${changed.length} changed a storage number`);
+const changedVersions = new Set(changed.map((c) => `${c.setId}:${c.version}`)).size;
+console.log(`${year}: ${labels} of ${products.length} labels got ${versions} new versions; ${changedVersions} changed a storage number (${changed.length} numbers)`);
 for (const c of changed) console.log(`- ${c.product}, ${c.form}, ${c.condition}: ${days(c.from)} -> ${days(c.to)}, version ${c.version} (${c.date})`);

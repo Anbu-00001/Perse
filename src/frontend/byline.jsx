@@ -204,6 +204,7 @@ function App() {
           {rovoOn ? <AskAgent /> : null}
           <Text>Checked {new Date(rec.checkedAt).toLocaleString()} against the FDA labels on DailyMed. Every verdict quotes the label line it relies on.</Text>
           {data.fresh ? <Text>{data.fresh}</Text> : null}
+          {data.reopened ? <Text>{data.reopened}</Text> : null}
           {rec.findings.length === 0 ? <Text>{emptyNote(rec.unread, 'this page', rec.hidden)}</Text> : (rec.unread ?? []).length ? <Text>{seenNote(rec.unread)}</Text> : null}
           {rec.findings.length && hiddenNote(rec.hidden) ? <Text>{hiddenNote(rec.hidden)}</Text> : null}
           {(() => {

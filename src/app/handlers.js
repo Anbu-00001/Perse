@@ -15,6 +15,7 @@ import { fixedBody } from '../page/fix.js';
 import { findClaims } from '../page/claims.js';
 import { labelName } from './labelname.js';
 import { freshness, freshLine } from './fresh.js';
+import { reopenHistory, reopenLine } from './reopen.js';
 import { auditBody, AUDIT_TITLE } from './audit.js';
 import { writeChart, CHART_TITLE, MAX_CHART_PRODUCTS } from './chart.js';
 import { showDays } from '../resolver/durations.js';
@@ -138,7 +139,7 @@ export function makeHandlers({ store, enqueue, asUser, asApp, readPage, pageHist
       const pageId = contentId(context);
       if (!pageId) return { error: 'No page in context.' };
       const record = await store.get(`page:${pageId}`);
-      if (record) return { pageId, record, title: bylineTitle(record), fresh: freshLine(freshness(record, await store.get('watch:last'))), ...((await recheckIfOld(pageId, record)) ? { rechecking: true } : {}) };
+      if (record) return { pageId, record, title: bylineTitle(record), fresh: freshLine(freshness(record, await store.get('watch:last'))), reopened: reopenLine(await store.get(`reopen:${pageId}`), record), ...((await recheckIfOld(pageId, record)) ? { rechecking: true } : {}) };
       // First view. The byline asks every few seconds: queue one check, not one
       // per ask, unless the last one has gone quiet (a worker that died).
       let progress = (await store.get(`progress:${pageId}`)) ?? null;
@@ -212,9 +213,12 @@ export function makeHandlers({ store, enqueue, asUser, asApp, readPage, pageHist
 
     async overview() {
       const all = (await store.list('page:')).map((r) => r.value);
+      const canSee = await visible(all.map((p) => p.pageId));
+      const reopens = new Map((await store.list('reopen:')).map((r) => [r.key.slice('reopen:'.length), r.value]));
       return {
-        ...overviewOf(all, await visible(all.map((p) => p.pageId))),
+        ...overviewOf(all, canSee),
         watch: (await store.get('watch:last')) ?? null,
+        reopened: reopenHistory(await store.list('watchrun:'), new Map(all.map((p) => [String(p.pageId), p])), canSee, reopens),
         productCount: new Set(((await catalog())?.entries ?? []).map((e) => e.setId)).size,
         labels: (await store.list('label:')).map((l) => ({ setId: l.key.slice(6), version: l.value.label?.version, title: labelName(l.value.label?.title), publishedDate: l.value.publishedDate, checkedAt: l.value.checkedAt })),
       };

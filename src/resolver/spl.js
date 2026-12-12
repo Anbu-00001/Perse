@@ -23,6 +23,14 @@ const STORAGE_WORDS = /\bstor(?:e|ed|age|ing)\b|refrigerat|room temperature|\bdi
 // schedule" is a dosing table row, not storage (Pegasys v47; chart audit P).
 const CLINICAL_STABLE = /\b(?:symptoms?|patients?|disease|condition|levels?|counts?|values?)\b[^.|]{0,40}?\bstable\b/gi;
 const STORAGE = { test: (t) => STORAGE_WORDS.test(t.replace(CLINICAL_STABLE, ' ')) };
+// A time to give the medicine ("Infuse ... over approximately one hour") or a
+// check interval ("During storage, check ZURNAI ... every 30 days") is not a
+// storage limit, though the sentence names storage or a diluted solution.
+// Read as one, it marked a right page wrong (LEQEMBI 4 hours) and a page right
+// on no storage line at all (Zurnai 30 days); found 2026-12-12.
+const NOT_STORAGE = /\binfus(?:e|ed|ing)\b[^.|]{0,120}?\bover\b|\badminister(?:ed)?\b[^.|]{0,60}?\bover\b|\b(?:check|inspect)\w*\b[^.|]{0,80}?\bevery\b/i;
+/** False for a label sentence whose number is a time to give the medicine or a check interval. */
+export const isStorageQuote = (q) => !NOT_STORAGE.test(String(q ?? ''));
 
 const ONE_USE = /\bone[- ]time use\b|\bfor single use only\b|\b(?:discard|throw away) (?:any |the )?(?:unused|remaining|leftover)\b/i;
 
@@ -140,7 +148,7 @@ export function parseSpl(xml) {
       const sCond = detectCondition(s);
       for (const p of pieces(s)) {
         const values = [...new Set(findDurations(p).map((d) => d.days))];
-        if (values.length === 0 || !STORAGE.test(s)) continue;
+        if (values.length === 0 || !STORAGE.test(s) || !isStorageQuote(p)) continue;
         const pForms = findForms(p);
         const pStrengths = findStrengths(p);
         const sStrengths = findStrengths(s);

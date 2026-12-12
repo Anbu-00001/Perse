@@ -3,7 +3,7 @@
 // Parsed labels are cached in storage; the raw XML never is.
 
 import { RETRY_NOTE } from './retry.js';
-import { parseSpl } from '../resolver/spl.js';
+import { parseSpl, isStorageQuote } from '../resolver/spl.js';
 import { resolveClaim, STATUS } from '../resolver/resolve.js';
 import { traceClaim, VERDICT, DIRECTION } from '../history/timeline.js';
 import { checkTemperature } from '../resolver/temperature.js';
@@ -15,7 +15,7 @@ const DAY = 24 * 60 * 60 * 1000;
 // Raised when the label parser reads more (2: the label's own definition of
 // ambient temperature; 3: single use, the patient leaflet, "after initial entry"):
 // a current label parsed by older code is read again.
-export const LABEL_PARSE = 3;
+export const LABEL_PARSE = 4;
 // The most older versions read for one number. Galloping then bisecting
 // needs about 2 x log2(listed) reads: 12 covers 45 listed versions.
 export const MAX_VERSIONS_BACK = 12;
@@ -40,8 +40,13 @@ export function labelService({ store, fetch, now = () => Date.now(), copy = null
   };
 
   const history = (setId) => once(`hist:${setId}`, () => readHistory(setId));
-  const current = (setId, { refresh = false } = {}) => once(`label:${setId}:${refresh}`, () => readCurrent(setId, { refresh }));
-  const version = (setId, v, publishedDate) => once(`ver:${setId}:${v}`, () => readVersion(setId, v, publishedDate));
+  // Labels read before 2026-12-12 (stored, or in the dated copy) may still hold
+  // a non-storage line (spl.js NOT_STORAGE): drop it wherever a label comes from.
+  const kept = (rec) => (rec?.label?.lines?.some((l) => !isStorageQuote(l.quote))
+    ? { ...rec, label: { ...rec.label, lines: rec.label.lines.filter((l) => isStorageQuote(l.quote)) } }
+    : rec);
+  const current = (setId, { refresh = false } = {}) => once(`label:${setId}:${refresh}`, () => readCurrent(setId, { refresh }).then(kept));
+  const version = (setId, v, publishedDate) => once(`ver:${setId}:${v}`, () => readVersion(setId, v, publishedDate).then(kept));
 
   async function readHistory(setId) {
     const key = `hist:${setId}`;

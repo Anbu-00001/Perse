@@ -11,6 +11,7 @@
 // them.
 
 import { describeForm } from '../resolver/forms.js';
+import { isStorageQuote } from '../resolver/spl.js';
 import { describeCondition } from '../resolver/conditions.js';
 
 const formId = (f) => `${f.kind}/${f.dose ?? ''}/${f.device ?? ''}`;
@@ -21,7 +22,7 @@ function numbersOf(label) {
   const out = new Map();
   const bad = new Set();
   for (const l of label?.lines ?? []) {
-    if (!(l.values ?? []).length) continue;
+    if (!(l.values ?? []).length || !isStorageQuote(l.quote)) continue;
     const k = keyOf(l);
     if ((l.values ?? []).length !== 1) { bad.add(k); continue; }
     const had = out.get(k);

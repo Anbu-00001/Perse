@@ -5,6 +5,7 @@ import { zipSync, strToU8 } from 'fflate';
 import { labelService, MAX_VERSIONS_BACK } from '../src/app/labels.js';
 import { checkPage, bylineTitle } from '../src/app/check.js';
 import { runWatch } from '../src/app/watch.js';
+import { reopenEntry, reopenLine, reopenHistory } from '../src/app/reopen.js';
 import { buildCatalog } from '../src/products/catalog.js';
 import { VERDICT } from '../src/history/timeline.js';
 import { checkAsOf } from '../src/app/asof.js';
@@ -238,9 +239,20 @@ test('the watch reopens only pages that use a label with a new version', async (
   assert.match(queued[0].reason, /^the ENBREL label changed \(version 199 to 218\)$/);
   assert.match(log.changed[0].title, /^ENBREL/);
   assert.equal((await store.get(`label:${ENBREL}`)).label.version, 218);
+  assert.deepEqual(log.changed[0].pageIds, ['101'], 'the run names the pages it reopened');
 
   // the reopened page is checked again against v218; then the watch is quiet
-  await checkPage(page('<p>Enbrel prefilled syringe: room temperature, 30 days.</p>'), { catalog, labels, store });
+  const reopenedRec = await checkPage(page('<p>Enbrel prefilled syringe: room temperature, 30 days.</p>'), { catalog, labels, store });
+  // The byline and the Perse page say why (post-mortem judge 2026-12-12: the watch left no trace).
+  const entry = reopenEntry(queued[0].reason, reopenedRec, bylineTitle(reopenedRec));
+  assert.match(reopenLine(entry, reopenedRec), /^Checked again on \d{4}-\d{2}-\d{2} without anyone opening or editing it, because the ENBREL label changed \(version 199 to 218\)\.$/);
+  assert.equal(reopenEntry('page edited', reopenedRec, 'x'), null, 'an edit is not a reopen');
+  assert.equal(reopenLine(entry, { ...reopenedRec, checkedAt: '2099-01-01T00:00:00.000Z' }), null, 'a later check (an edit) hides the line');
+  const runs = await store.list('watchrun:');
+  assert.equal(runs.length, 1, 'the run that acted is kept');
+  const hist = reopenHistory(runs, new Map([['101', { title: 'Clinic fridge' }]]), new Set(['101']), new Map([['101', entry]]));
+  assert.deepEqual([hist[0].from, hist[0].to, hist[0].pages, hist[0].shown[0].title, hist[0].shown[0].result], [199, 218, 1, 'Clinic fridge', bylineTitle(reopenedRec)]);
+  assert.deepEqual(reopenHistory(runs, new Map([['101', { title: 'Clinic fridge' }]]), new Set(), new Map())[0].shown, [], 'a page the person cannot open is not listed');
   const quiet = [];
   const downloads = dm.calls.length;
   const again = await runWatch({ store, labels, listKeys: store.list, enqueue: async (b) => quiet.push(b), fetchHistory: async () => [{ version: 218 }] });

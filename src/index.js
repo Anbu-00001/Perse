@@ -12,6 +12,7 @@ import labelCopy from './products/label-copy.json' with { type: 'json' };
 import { buildCatalog } from './products/catalog.js';
 import { labelService } from './app/labels.js';
 import { checkPage, bylineTitle } from './app/check.js';
+import { reopenEntry } from './app/reopen.js';
 import { afterCheckRetry, dailyRetries } from './app/retry.js';
 import { searchProducts, addProduct, removeProduct, listProducts } from './app/products.js';
 import { runWatch } from './app/watch.js';
@@ -115,6 +116,9 @@ async function checkOne(pageId, reason = '') {
     await store.delete(progressKey).catch(() => {});
   }
   for (const f of rec.findings) if (f.written) console.log(`page ${pageId}: ${f.raw} ${f.verdict} written v${f.written.pageVersion} ${f.written.relation}`);
+  // A check the label watch caused is kept, so the byline and the Perse page can say so.
+  const reopen = reopenEntry(reason, rec, bylineTitle(rec));
+  if (reopen) await store.set(`reopen:${pageId}`, reopen);
   const told = await handlers.afterCheck({ previous, record: rec, page, reason });
   if (told.length) console.log(`page ${pageId}: owner told about ${told.length}`);
   return rec;
