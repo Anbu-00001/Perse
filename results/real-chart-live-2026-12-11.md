@@ -9,7 +9,7 @@
 | Wrong: waste | 1 | Novolin N vial 28 days: the label gives 42 days for the vial (28 is its FlexPen's number) |
 | To a person, with the reason | 3 | Humalog Mix 50/50 vial (its line left the label in version 55, Aug 2026); "Humulin R & U-500" (one number for two strengths); Ryzodeg 70/30 (a medicine Perse does not hold) |
 
-Both wrong numbers would throw good insulin away: the label allows longer. The Toujeo number is the same one six US publishers still print (see the sweep in [the README](../README.md)).
+Both wrong numbers would throw good insulin away: the label allows longer. The same Toujeo number appears on another public page ([the sweep](sweep-2026-12-05.md)).
 
 Typing this chart in found two reading faults, fixed before the live run with tests: a generic deep inside the brand's bracket ("Humalog Mix 75/25 (insulin lispro protamine + insulin lispro)") was read as a second product, and "Ryzodeg 70/30 (insulin aspart + degludec)" was read as NovoLog.
 

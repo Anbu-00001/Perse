@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import ForgeReconciler, { Box, Button, DatePicker, Heading, Inline, Lozenge, SectionMessage, Spinner, Stack, Strong, Text, Textfield, User } from '@forge/react';
 import { invoke, rovo } from '@forge/bridge';
 import { emptyNote, hiddenNote, seenNote, orderCards, rightLine, summaryLine, badge, splitUnnamed, unnamedLine, progressLine, headline, reasonOf, productChoices, productName } from './summary.js';
+import { shouldPoll } from './poll.js';
 
 // The Perse agent in Rovo chat, opened from the byline with a question about
 // this page. Shown only where Rovo is turned on (rovo.isEnabled).
@@ -53,7 +54,7 @@ function Finding({ f, send, busy }) {
             {f.resolved.by ? <User accountId={f.resolved.by} /> : null}
           </Inline>
         ) : null}
-        {fixed ? <Text><Strong>Changed “{fixed.from}” to {fixed.to} on the page.</Strong> Perse is checking the page again; this card updates in a few seconds.</Text> : null}
+        {fixed ? <Text><Strong>Changed “{fixed.from}” to {fixed.to} on the page.</Strong> Perse is checking the page again; this card updates when that check is done.</Text> : null}
         {choices.length && !mode ? (
           <Stack space="space.050">
             <Text>{f.kinds ? `Which ${f.product?.name ?? 'one'} does this page mean? Perse already knows what the label says for each.` : 'Which product does this page mean? Perse already knows what each label says.'}</Text>
@@ -171,18 +172,18 @@ function App() {
     const t = setTimeout(() => setOn((v) => v ?? false), 3000);
     return () => clearTimeout(t);
   }, []);
-  // First view: the check runs in the background; look again every 4 s, for up to three
+  // First view, and after a fix: the check runs in the background; look again every 4 s, for up to three
   // minutes (the first check on a new site reads each label's history: 72 s on 2026-12-01).
   const [tries, setTries] = useState(0);
   useEffect(() => {
-    if (!data || (data.record && !data.rechecking) || data.error || tries >= WAIT_TRIES) return undefined;
+    if (!shouldPoll(data) || tries >= WAIT_TRIES) return undefined;
     const t = setTimeout(() => { setTries((n) => n + 1); load(); }, 4000);
     return () => clearTimeout(t);
   }, [data, tries]);
   if (!data || rovoOn === null) return <Spinner label="Loading Perse" />;
   if (data.error) return <SectionMessage appearance="warning"><Text>{data.error}</Text></SectionMessage>;
   const rec = data.record;
-  const act = async (fn) => { setBusy(true); try { await fn(); await load(); } finally { setBusy(false); } };
+  const act = async (fn) => { setBusy(true); try { await fn(); setTries(0); await load(); } finally { setBusy(false); } };
   return (
     <Stack space="space.150">
       <Heading as="h3">{data.title}</Heading>

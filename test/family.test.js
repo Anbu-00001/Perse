@@ -58,6 +58,13 @@ test('a number wrong for every product is flagged, with each label\'s number', a
   const [f] = rec.findings;
   assert.equal(f.code, 'WRONG_FOR_EVERY_LABEL');
   assert.match(f.message, /\(label: 28 days\)/);
+  assert.equal(f.direction, 'looser_than_label', 'longer than every label: patient risk, not a bare "Wrong"');
+  assert.match(f.fixBlocked, /does not pick one/);
+  const short = await checkPage(page('<p>Adalimumab pen: room temperature for up to 3 days.</p>'), { catalog: real, labels: { verdict: async (c, setId) => ({ verdict: VERDICT.NOT_IN_LABEL, labelDays: DAYS[bySet.get(setId)] ?? 21, current: { label: { version: 1 } } }) }, store: store() });
+  assert.equal(short.findings[0].direction, 'stricter_than_label');
+  const mixed = await checkPage(page('<p>Adalimumab pen: room temperature for up to 20 days.</p>'), { catalog: real, labels: { verdict: async (c, setId) => ({ verdict: VERDICT.NOT_IN_LABEL, labelDays: DAYS[bySet.get(setId)] ?? 21, current: { label: { version: 1 } } }) }, store: store() });
+  assert.equal(mixed.findings[0].code, 'WRONG_FOR_EVERY_LABEL');
+  assert.equal(mixed.findings[0].direction, undefined, 'labels on both sides: no effect claimed');
 });
 
 test('past the limit, unchecked products keep it from being called current', async () => {

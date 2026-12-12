@@ -1,5 +1,6 @@
 // The one line at the top of the byline: how many numbers are wrong, and what
 // that costs (waste or patient risk), before any detail. Plain JS so it is tested.
+import { showDays } from '../resolver/durations.js';
 const WRONG = ['stale', 'not_in_label', 'right_for_another_line', 'warmer_than_label'];
 const plural = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 
@@ -112,7 +113,8 @@ export const reasonOf = (f) => (f.kinds ? 'right for one kind, not another' : f.
 /** "Wrong: waste (out of date: an older label version gave it)". */
 export const stateWords = (f) => `${badge(f).label} (${reasonOf(f)})`;
 
-const days = (n) => `${n} ${n === 1 ? 'day' : 'days'}`;
+// Under a day is written in hours (overview 2026-12-12: "the label says 0.1875 days").
+const days = (n) => showDays(n);
 // A long first sentence is cut at a clause or word, never mid-word (C10, 2026-12-05).
 const HEAD_MAX = 220;
 const firstSentence = (s) => {
@@ -178,7 +180,7 @@ function headlineOf(f) {
       : `${raw}: the label no longer gives it${f.since?.firstWrong ? ` since version ${f.since.firstWrong.version} (${f.since.firstWrong.date})` : ''}.`;
     case 'right_for_another_line': return f.labelDays != null ? `${raw} → the label says ${days(f.labelDays)}; ${raw} is for another form.` : `${raw} is the label's number for another form.`;
     case 'right_for_another_condition': return f.labelDays != null ? `${raw} → the label says ${days(f.labelDays)}; ${raw} is for another condition.` : `${raw} is the label's number for another condition.`;
-    case 'not_in_label': return f.labelRange ? `${raw} → the label says ${f.labelRange[0]} to ${days(f.labelRange[1])}, depending on the form.` : f.labelDays != null ? `${raw} → the label says ${days(f.labelDays)}.` : `${raw}: the label gives no such number for this form.`;
+    case 'not_in_label': return f.labelRange ? `${raw} → the label says ${f.labelRange[0] >= 1 ? showDays(f.labelRange[0]).replace(/ days?$/, '') : days(f.labelRange[0])} to ${days(f.labelRange[1])}, depending on the form.` : f.labelDays != null ? `${raw} → the label says ${days(f.labelDays)}.` : `${raw}: the label gives no such number for this form.`;
     case 'warmer_than_label': return `${raw}: the days match, but the page allows warmer than the label.`;
     case 'beyond_label': return `${raw} is beyond the label${f.labelDays != null ? ` (it says ${days(f.labelDays)})` : ''}, as the page itself says.`;
     case 'dismissed': return `${raw}: marked "not a drug number".`;

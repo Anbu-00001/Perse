@@ -60,7 +60,7 @@ test('a generic before "(Generic)" still names its product', async () => {
 test('a number under a heading naming two medicines is read for both, not dropped', async () => {
   const f = await check('<h3>Denosumab (Prolia; Xgeva)</h3><ul><li>May be stored at RT (up to 77°F [25°C]) for up to 14 days (U.S. labeling).</li></ul>');
   assert.equal(f.length, 1, 'the number is read');
-  assert.equal(stateOf(f[0]), 'wrong', show(f));
+  assert.equal(stateOf(f[0]), 'waste', show(f)); // both labels say 30 days (checker 43)
   assert.deepEqual(f[0].named?.map((p) => p.name).sort(), ['Prolia', 'XGEVA']);
   const brands = (await checkPage({ pageId: 'p', title: 'Chart', body: '<h3>Prolia; Xgeva</h3><ul><li>May be stored at RT (up to 77°F [25°C]) for up to 14 days.</li></ul>' }, { catalog, labels: offline(), store: memoryStore(), now: () => Date.parse('2026-12-09T12:00:00Z') })).findings;
   assert.equal(brands.length, 1, 'brand names alone still say it is a medicine');

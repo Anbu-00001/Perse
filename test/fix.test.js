@@ -252,3 +252,38 @@ test('fixFromList changes the named page as the person, through the same gate', 
   assert.match((await h.ui.fixFromList({ payload: { pageId: '10/../11', findingId: id }, context: {} })).error, /No page named/);
   assert.match((await h.ui.fixFromList({ payload: { pageId: '10', findingId: 'nope' }, context: {} })).error, /no label number/);
 });
+
+test('after a fix, Perse answers under its own comment on that number, and only while "Tell page owners" is on', async () => {
+  const body = '<p>Enbrel prefilled syringe: may be kept at room temperature up to 14 days.</p>';
+  const id = idOf({ title: 'Chart', body }, 'Enbrel', 14);
+  const finding = { id, raw: '14 days', verdict: VERDICT.STALE, direction: 'stricter_than_label', labelDays: 30, product: { name: 'ENBREL', setId: ENBREL }, label: { version: 219 }, labelDate: '2026-11-25', message: 'm' };
+  const run = async (on) => {
+    const m = new Map();
+    const store = { get: async (k) => structuredClone(m.get(k)), set: async (k, v) => { m.set(k, structuredClone(v)); }, list: async () => [] };
+    const app = [];
+    const asApp = async (path, init) => { app.push({ path, body: JSON.parse(init.body) }); return { ok: true, status: 200, json: async () => ({ id: `c${app.length}` }) }; };
+    const asUser = async (path, init) => (init ? { ok: true, status: 200, json: async () => ({}) } : { ok: true, status: 200, json: async () => ({ id: '10', title: 'Chart', version: { number: 7 }, body: { storage: { value: body } } }) });
+    const h = makeHandlers({ store, enqueue: async () => {}, asUser, asApp, readPage: async () => ({}), pageHistory: () => ({}), catalog: async () => catalog, labels: () => ({ verdict: async () => ({ verdict: VERDICT.CURRENT }) }), now: () => Date.UTC(2026, 11, 12) });
+    m.set('settings:notify', { on: true });
+    await h.afterCheck({ previous: null, record: { pageId: '10', findings: [finding] }, page: { ownerId: 'acct-1' } });
+    assert.deepEqual(m.get('comment:10'), { [id]: 'c1' }, 'the announcing comment is remembered');
+    if (!on) m.set('settings:notify', { on: false });
+    const r = await h.ui.fixNumber({ payload: { findingId: id }, context: { extension: { content: { id: '10' } }, accountId: 'acct-5' } });
+    assert.equal(r.ok, true);
+    return app;
+  };
+  const app = await run(true);
+  assert.equal(app.length, 2);
+  assert.equal(app[1].path, '/wiki/api/v2/footer-comments');
+  assert.equal(app[1].body.parentCommentId, 'c1', 'a reply under the comment that announced it');
+  assert.equal(app[1].body.pageId, undefined);
+  assert.match(app[1].body.body.value, /Fixed: <strong>14 days<\/strong> \(ENBREL\) is now <strong>30 days<\/strong>, per FDA label version 219 \(2026-11-25\)/);
+  assert.equal((await run(false)).length, 1, 'turned off: no reply');
+});
+
+test('the unit word follows the new number: "1 day" becomes "30 days" and "14 days" becomes "1 day" (blind judge round 11)', () => {
+  const one = { title: '', body: '<p>Enbrel prefilled syringe: may be kept at room temperature up to 1 day.</p>' };
+  assert.equal(fixedBody({ page: one, catalog, id: idOf(one, 'Enbrel', 1), days: 30 }).to, '30 days');
+  const many = { title: '', body: '<p>Enbrel prefilled syringe: may be kept at room temperature up to 14 days.</p>' };
+  assert.equal(fixedBody({ page: many, catalog, id: idOf(many, 'Enbrel', 14), days: 1 }).to, '1 day');
+});

@@ -10,12 +10,14 @@ import { commentBody } from './comment.js';
 import { visibleTo, overviewOf } from './overview.js';
 import { SAMPLE_TITLE, SAMPLE_PAGES, START_SLUG, sampleParentBody } from './sample.js';
 import { VERDICT } from '../history/timeline.js';
-import { announce } from './notify.js';
+import { announce, fixedReply } from './notify.js';
 import { fixedBody } from '../page/fix.js';
 import { findClaims } from '../page/claims.js';
 import { labelName } from './labelname.js';
 import { freshness, freshLine } from './fresh.js';
 import { reopenHistory, reopenLine } from './reopen.js';
+import { replayBody, replayTitle, replayReason } from './replay.js';
+import { resolveClaim, STATUS } from '../resolver/index.js';
 import { auditBody, AUDIT_TITLE } from './audit.js';
 import { writeChart, CHART_TITLE, MAX_CHART_PRODUCTS } from './chart.js';
 import { showDays } from '../resolver/durations.js';
@@ -23,6 +25,8 @@ import { storageChanges } from '../history/changes.js';
 import { tidyName } from '../products/catalog.js';
 import { genericNamer, mapStrings } from './generic.js';
 import { stateOf, badge, headline, productName } from '../frontend/summary.js';
+import { pruneGone } from './forget.js';
+import { labelIndex } from './labels.js';
 
 // A page id from what an agent passes: the id itself, or a page link. A link's
 // own digits (site name, title, dates) must not be glued onto the id, so the
@@ -79,8 +83,31 @@ export const ANSWER_WITHIN_MS = 15000;
 // Lines in a space answer; the rest are counted and left to the Perse page.
 export const SPACE_ROWS_MAX = 20;
 
-export function makeHandlers({ store, enqueue, asUser, asApp, readPage, pageHistory, catalog, labels, lookup = null, copy = null, now = Date.now, log = () => {} }) {
+const WATCH_NOW_SECONDS = 600;
+// A Rovo action has about 25 s; a first check that takes longer goes to the queue.
+const AGENT_CHECK_MS = 15000;
+/** `promise`'s value, or null if it takes longer than `ms`. */
+async function withinTime(promise, ms) {
+  let timer;
+  const late = new Promise((resolve) => { timer = setTimeout(() => resolve(null), ms); });
+  try { return await Promise.race([promise, late]); } finally { clearTimeout(timer); }
+}
+
+// An archived or trashed page is not counted: nobody reads it as current.
+const currentIds = (json) => (json.results ?? []).filter((p) => !p.status || p.status === 'current').map((p) => p.id);
+
+
+// Perse's page list stops at 5,000 records; a cut list is said, not hidden.
+export const cutNote = (n) => `Perse read only the first ${n.toLocaleString('en-US')} page records on this site, so some checked pages are not listed here.`;
+export function makeHandlers({ store, enqueue, asUser, asApp, readPage, pageHistory, catalog, labels, lookup = null, copy = null, checkNow = null, agentCheckMs = AGENT_CHECK_MS, now = Date.now, log = () => {} }) {
   let changesCache = null;
+  const changeList = async () => {
+    if (!changesCache) {
+      const names = new Map(((await catalog())?.entries ?? []).map((e) => [e.setId, tidyName(e.names?.[0] ?? e.setId, e.generics)]));
+      changesCache = storageChanges(copy, (s) => names.get(s) ?? s);
+    }
+    return changesCache;
+  };
   const iso = () => new Date(now()).toISOString();
   // A person is waiting and Forge stops the function at 25 seconds: stop
   // reading older label versions after this, and say so (live run 2026-12-05:
@@ -96,10 +123,16 @@ export function makeHandlers({ store, enqueue, asUser, asApp, readPage, pageHist
   const listVisible = async (batch) => {
     const res = await asUser(`/wiki/api/v2/pages?id=${batch.map(enc).join(',')}&limit=250`);
     if (!res.ok) { log(`visibility check: ${res.status}`); return []; }
-    // An archived or trashed page is not counted: nobody reads it as current.
-    return ((await res.json()).results ?? []).filter((p) => !p.status || p.status === 'current').map((p) => p.id);
+    return currentIds(await res.json());
   };
   const visible = (ids) => visibleTo(ids, listVisible);
+  const listCurrent = async (ids) => {
+    const res = await asApp(`/wiki/api/v2/pages?id=${ids.map(enc).join(',')}&limit=250`);
+    if (!res.ok) throw new Error(`Confluence returned ${res.status}`);
+    return currentIds(await res.json());
+  };
+  // Records of pages that no longer exist are dropped when the overview finds them.
+  const prune = (records, canSee) => (asApp ? pruneGone(records, canSee, { store, listCurrent, log }) : 0);
 
   // Site-wide controls are for Confluence administrators only. Confluence says
   // who is one: the "administer" operation on the application. Any failure
@@ -212,15 +245,18 @@ export function makeHandlers({ store, enqueue, asUser, asApp, readPage, pageHist
     },
 
     async overview() {
-      const all = (await store.list('page:')).map((r) => r.value);
+      const listed = await store.list('page:');
+      const all = listed.map((r) => r.value);
       const canSee = await visible(all.map((p) => p.pageId));
+      await prune(all, canSee);
       const reopens = new Map((await store.list('reopen:')).map((r) => [r.key.slice('reopen:'.length), r.value]));
       return {
         ...overviewOf(all, canSee),
+        ...(listed.truncated ? { cut: cutNote(listed.length) } : {}),
         watch: (await store.get('watch:last')) ?? null,
         reopened: reopenHistory(await store.list('watchrun:'), new Map(all.map((p) => [String(p.pageId), p])), canSee, reopens),
         productCount: new Set(((await catalog())?.entries ?? []).map((e) => e.setId)).size,
-        labels: (await store.list('label:')).map((l) => ({ setId: l.key.slice(6), version: l.value.label?.version, title: labelName(l.value.label?.title), publishedDate: l.value.publishedDate, checkedAt: l.value.checkedAt })),
+        labels: (await labelIndex(store, store.list)).map((l) => ({ setId: l.setId, version: l.version, title: labelName(l.title), publishedDate: l.publishedDate, checkedAt: l.checkedAt })),
       };
     },
 
@@ -239,10 +275,7 @@ export function makeHandlers({ store, enqueue, asUser, asApp, readPage, pageHist
     },
 
     async labelHistory() {
-      if (!changesCache) {
-        const names = new Map(((await catalog())?.entries ?? []).map((e) => [e.setId, tidyName(e.names?.[0] ?? e.setId, e.generics)]));
-        changesCache = storageChanges(copy, (s) => names.get(s) ?? s);
-      }
+      await changeList();
       const all = (await store.list('page:')).map((r) => r.value);
       const canSee = await visible(all.map((p) => p.pageId));
       const stale = all.filter((p) => canSee.has(String(p.pageId)))
@@ -257,6 +290,39 @@ export function makeHandlers({ store, enqueue, asUser, asApp, readPage, pageHist
             .map(({ pageId, title, f }) => ({ pageId, title, ...(Number.isInteger(f.labelDays) && f.direction && !f.fixBlocked ? { findingId: f.id, from: f.raw ?? null, to: f.labelDays } : {}) })),
         })),
       };
+    },
+
+    // "Replay a real label change": one test page, as the person who clicked,
+    // with the number the older label version gave, recorded as checked against
+    // that version; then the same re-check the daily watch queues (replay.js).
+    async replayChange({ payload = {} }) {
+      const spaceId = String(payload.spaceId ?? '').replace(/\D/g, '');
+      if (!spaceId) return { error: 'Pick a space.' };
+      const c = (await changeList())[Number(payload.index)];
+      if (!c || c.setId !== payload.setId || c.version !== Number(payload.version) || c.before?.version == null) return { error: 'That label change is not in the list any more. Refresh the page.' };
+      const at = iso();
+      const name = await named(c.product);
+      const body = replayBody(c, at, name);
+      // The line must name this label's product and match the older version, or it is no replay.
+      const claims = findClaims({ title: '', body }, await catalog()).filter((x) => x.product?.setId === c.setId);
+      if (claims.length !== 1 || claims[0].days !== c.from) return { error: 'Perse cannot write this change as one line on a page.' };
+      let old;
+      try { old = await labels().version(c.setId, c.before.version, c.before.date); } catch (e) { return { error: `The older label could not be read just now (${String(e.message).slice(0, 80)}).` }; }
+      let matched = false;
+      try { matched = Boolean(old?.label) && resolveClaim(claims[0], old.label).status === STATUS.CURRENT; } catch (e) { log(`replay gate: ${e.message}`); }
+      if (!matched) return { error: 'The line does not match the older label version, so it is not replayed.' };
+      const title = replayTitle(c, at, name);
+      const res = await asUser('/wiki/api/v2/pages', { method: 'POST', headers: JSON_HEADERS, body: JSON.stringify({ spaceId, status: 'current', title, body: { representation: 'storage', value: body } }) });
+      log(`replay page in space ${spaceId}: ${res.status}`);
+      if (!res.ok) return { error: `Confluence returned ${res.status}. You may not be able to add pages in that space.` };
+      const page = await res.json();
+      const pageId = String(page.id);
+      // The page-created event must not check it first; the re-check below does.
+      await store.set(`progress:${pageId}`, { state: 'queued', at });
+      await store.set(`use:${c.setId}:${pageId}`, { pageId, at, labelVersion: c.before.version, replay: true });
+      await store.set(`watchrun:${at}`, { at, replay: true, labelsChecked: 0, errors: [], changed: [{ setId: c.setId, title: c.product, from: c.before.version, to: c.version, pages: 1, pageIds: [pageId] }] });
+      await enqueue({ kind: 'check-page', pageId, reason: replayReason(c) });
+      return { ok: true, title, url: page._links?.webui ? `${page._links.base ?? ''}${page._links.webui}` : null };
     },
 
     // Change one wrong number to the label's number, as the person who
@@ -304,7 +370,10 @@ export function makeHandlers({ store, enqueue, asUser, asApp, readPage, pageHist
       return { notify: value };
     }),
 
+    // Anyone may ask, so at most once in 10 minutes per site: a run reads the
+    // version list of every label the site holds (BLIND-10).
     async watchNow() {
+      if (store.claim && !(await store.claim('watchnow', WATCH_NOW_SECONDS))) return { queued: false, recent: true };
       await enqueue({ kind: 'watch' });
       return { queued: true };
     },
@@ -320,7 +389,14 @@ export function makeHandlers({ store, enqueue, asUser, asApp, readPage, pageHist
     async mySpaces() {
       const res = await asUser('/wiki/api/v2/spaces?limit=50');
       if (!res.ok) return [];
-      return ((await res.json()).results ?? []).map((sp) => ({ id: String(sp.id), name: sp.name }));
+      const all = (await res.json()).results ?? [];
+      // Two spaces can share a name (two personal spaces of people with one name,
+      // judge path 2026-12-12): those get their key, shortened, to tell them apart.
+      const count = new Map();
+      for (const sp of all) count.set(sp.name, (count.get(sp.name) ?? 0) + 1);
+      // Personal keys start alike (~712020...), so the end tells them apart.
+      const short = (k) => (String(k ?? '').length > 12 ? `…${String(k).slice(-6)}` : String(k ?? ''));
+      return all.map((sp) => ({ id: String(sp.id), name: count.get(sp.name) > 1 && sp.key ? `${sp.name} (${short(sp.key)})` : sp.name }));
     },
 
     async createSample({ payload }) {
@@ -348,7 +424,9 @@ export function makeHandlers({ store, enqueue, asUser, asApp, readPage, pageHist
         const { res: r } = await makeOnce(p.title, p.body, String(parent.id));
         if (!r.ok) { log(`sample page ${p.slug} failed: ${r.status}`); continue; }
         const child = await r.json();
-        if (p.slug === START_SLUG) start = { title: p.title, url: linkOf(child) };
+        // The link text is the title up to its colon: no medicine name, so it reads
+        // the same as the page's own title when generic names are on.
+        if (p.slug === START_SLUG) start = { title: p.title.split(':')[0], url: linkOf(child) };
         // The grader (scripts/sample-grade.js) reads this line.
         log(`sample page ${p.slug} ${child.id}`);
         // The check starts on the click, before anyone opens the page; the
@@ -372,10 +450,12 @@ export function makeHandlers({ store, enqueue, asUser, asApp, readPage, pageHist
       // The pages in that space the person can open. The audit page is made
       // private to that person (it may list titles others cannot see); sharing
       // it is their choice.
-      const inSpace = (await store.list('page:')).map((r) => r.value).filter((p) => String(p.spaceId ?? '') === spaceId);
+      const listed = await store.list('page:');
+      const inSpace = listed.map((r) => r.value).filter((p) => String(p.spaceId ?? '') === spaceId);
       const seen = await visible(inSpace.map((p) => p.pageId));
       const open = inSpace.filter((x) => seen.has(String(x.pageId)));
-      const { body, counts } = auditBody(open, iso());
+      const { body: full, counts } = auditBody(open, iso());
+      const body = listed.truncated ? `<p><strong>${cutNote(listed.length)}</strong></p>${full}` : full;
       counts.left = inSpace.length - open.length;
       const message = `Perse audit: ${counts.numbers} storage numbers on ${counts.pages} pages checked against FDA labels`;
       // Each person's audit page is private to them, so each person has their own.
@@ -452,17 +532,25 @@ export function makeHandlers({ store, enqueue, asUser, asApp, readPage, pageHist
    */
   async function afterCheck({ previous, record, page, reason = '' }) {
     const settings = await store.get('settings:notify');
+    let commentId = null;
     const post = async (text) => {
       const body = await named(text);
       const res = await asApp('/wiki/api/v2/footer-comments', { method: 'POST', headers: JSON_HEADERS, body: JSON.stringify({ pageId: String(record.pageId), body: { representation: 'storage', value: body } }) });
       log(`owner comment on page ${record.pageId}: ${res.status}`);
       if (!res.ok) throw new Error(`comment ${res.status}`);
+      try { commentId = (await res.json())?.id ?? null; } catch { commentId = null; }
     };
     const key = (id) => `told:${record.pageId}:${id}`;
     const claim = async (id) => (store.claim ? store.claim(key(id), CLAIM_SECONDS) : true);
     const release = async (id) => { await store.delete?.(key(id)); };
     let ids = [];
     try { ids = await announce({ previous, record, page, settings, post, reason, claim, release }); } catch (e) { log(`owner comment failed: ${e.message}`); }
+    // Which comment announced which number, so a fix can answer under it.
+    if (ids.length && commentId) {
+      const told = (await store.get(`comment:${record.pageId}`)) ?? {};
+      for (const id of ids) told[id] = String(commentId);
+      await store.set(`comment:${record.pageId}`, Object.fromEntries(Object.entries(told).slice(-50)));
+    }
     await store.set(`page:${record.pageId}`, record);
     return ids;
   }
@@ -510,9 +598,22 @@ export function makeHandlers({ store, enqueue, asUser, asApp, readPage, pageHist
     // Until the re-check replaces this record, the finding shows as changed (a second click must not try again).
     f.fixed = { from: out.from, to: out.to, by: accountId ?? null, at: iso() };
     await store.set(`page:${pageId}`, record);
+    await replyFixed(pageId, f, out);
     await enqueue({ kind: 'check-page', pageId, reason: 'number fixed by a person' });
     return { ok: true, from: out.from, to: out.to, product: f.product?.name ?? null, labelVersion: f.label?.version ?? null };
 }
+
+  // Answer Perse's own comment on this number, as the app, while "Tell page owners" is on.
+  // A failed reply never undoes the fix.
+  async function replyFixed(pageId, f, out) {
+    try {
+      const parentCommentId = (await store.get(`comment:${pageId}`))?.[f.id];
+      if (!parentCommentId || !asApp || !(await store.get('settings:notify'))?.on) return;
+      const value = await named(fixedReply({ from: out.from, to: out.to, product: f.product?.name, version: f.label?.version, date: f.labelDate }));
+      const res = await asApp('/wiki/api/v2/footer-comments', { method: 'POST', headers: JSON_HEADERS, body: JSON.stringify({ parentCommentId, body: { representation: 'storage', value } }) });
+      log(`fix reply on page ${pageId}: ${res.status}`);
+    } catch (e) { log(`fix reply failed: ${e.message}`); }
+  }
 
   // A page record for an agent, only for a page the person can open; a string says why not.
   async function pageForAgent(payload) {
@@ -520,7 +621,14 @@ export function makeHandlers({ store, enqueue, asUser, asApp, readPage, pageHist
     if (!pageId) return 'Tell me which page: its numeric page id or its link.';
     if (!(await visible([pageId])).has(pageId)) return 'You cannot see that page, or it does not exist.';
     const record = await store.get(`page:${pageId}`);
-    if (!record) { await enqueue({ kind: 'check-page', pageId, reason: 'asked in Rovo' }); return 'Perse has not checked this page yet. It is being checked now; ask again in a minute.'; }
+    if (!record) {
+      // A page no one has opened since Perse was installed (a Jira work item's link, an
+      // Automation step): check it now if that is quick, else queue it (Jira run 2026-12-12).
+      const fresh = checkNow ? await withinTime(checkNow(pageId, 'asked in Rovo'), agentCheckMs).catch((e) => { log(`agent check failed: ${e.message}`); return null; }) : null;
+      if (fresh) return fresh;
+      await enqueue({ kind: 'check-page', pageId, reason: 'asked in Rovo' });
+      return 'Perse has not checked this page yet. It is being checked now; ask again in a minute.';
+    }
     return (await recheckIfOld(pageId, record)) ? { ...record, olderChecker: true } : record;
   }
 
@@ -541,7 +649,8 @@ export function makeHandlers({ store, enqueue, asUser, asApp, readPage, pageHist
     const sp = await asUser(`/wiki/api/v2/spaces?keys=${enc(key)}&limit=1`);
     const space = sp.ok ? ((await sp.json()).results ?? [])[0] : null;
     if (!space) return `I cannot find a space with the key "${key}" that you can open, so I cannot list its pages.`;
-    const inSpace = (await store.list('page:')).map((r) => r.value).filter((p) => String(p.spaceId ?? '') === String(space.id));
+    const listed = await store.list('page:');
+    const inSpace = listed.map((r) => r.value).filter((p) => String(p.spaceId ?? '') === String(space.id));
     const open = await visible(inSpace.map((p) => p.pageId));
     const pages = inSpace.filter((p) => open.has(p.pageId));
     if (!pages.length) return `Perse has not checked any page in ${key} that you can open yet. Pages are checked when they are created or edited.`;
@@ -556,7 +665,7 @@ export function makeHandlers({ store, enqueue, asUser, asApp, readPage, pageHist
       }
     }
     const right = pages.reduce((n, p) => n + (p.findings ?? []).filter((f) => stateOf(f) === 'right').length, 0);
-    const head = `In ${key}, Perse has checked ${pages.length} page${pages.length === 1 ? '' : 's'} you can open: ${right} number${right === 1 ? ' matches' : 's match'} the label`;
+    const head = `${listed.truncated ? `${cutNote(listed.length)} ` : ''}In ${key}, Perse has checked ${pages.length} page${pages.length === 1 ? '' : 's'} you can open: ${right} number${right === 1 ? ' matches' : 's match'} the label`;
     if (!rows.length) return `${head}, and none is wrong or waiting for a person.`;
     rows.sort((a, b) => RANK[a.st] - RANK[b.st]);
     const shown = rows.slice(0, SPACE_ROWS_MAX);

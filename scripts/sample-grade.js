@@ -1,4 +1,4 @@
-// Grade the Acme sample against drill/acme-key.json and drill/rovo-page-key.json, row by row id
+// Grade the Acme sample against drill/acme-key.json, row by row id
 // (page/product/days), never by row order: drill D1's order-based grader once
 // scored 11 of 23 because it was off by one row.
 //
@@ -66,9 +66,13 @@ export function foundFromLog(log, catalog) {
 if (import.meta.url === pathToFileURL(process.argv[1]).href) {
   const arg = (k) => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : null; };
   const keyOf = (f) => JSON.parse(readFileSync(new URL(`../drill/${f}`, import.meta.url), 'utf8'));
-  const key = { rows: [...keyOf('acme-key.json').rows, ...keyOf('rovo-page-key.json').rows] };
+  // drill/rovo-page-key.json keys a page the sample made until 2026-12-11; its place is now the
+  // real pharmacy chart, which has no sealed key (results/real-chart-live-2026-12-11.md grades it).
+  // Only pages the key covers are graded.
+  const key = keyOf('acme-key.json');
+  const covered = new Set(key.rows.map((r) => r.page));
   const catalog = buildCatalog(JSON.parse(readFileSync(new URL('../src/products/default-catalog.json', import.meta.url), 'utf8')));
-  const found = foundFromLog(readFileSync(arg('--log'), 'utf8'), catalog);
+  const found = Object.fromEntries(Object.entries(foundFromLog(readFileSync(arg('--log'), 'utf8'), catalog)).filter(([page]) => covered.has(page)));
   if (!Object.keys(found).length) { console.error('no "sample page <slug> <id>" line in the log'); process.exit(2); }
   const out = gradeSample(key, found);
   console.log(JSON.stringify(out, null, 1));

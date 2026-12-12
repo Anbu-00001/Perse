@@ -2,6 +2,8 @@
 // dated list on the Perse page. Without this the watch left almost no trace
 // (post-mortem judge, 2026-12-12).
 
+import { REPLAY, isReplay } from './replay.js';
+
 const day = (iso) => String(iso ?? '').slice(0, 10);
 
 /** True for the reason the label watch gives (watch.js). */
@@ -16,6 +18,7 @@ export function reopenEntry(reason, record, result) {
 /** The byline sentence, only while the stored record is the one that check made. */
 export function reopenLine(entry, record) {
   if (!entry || !record?.checkedAt || entry.at !== record.checkedAt) return null;
+  if (isReplay(entry.reason)) return `Replay on ${day(entry.at)}: a person clicked Replay, and Perse checked this page again the way its daily label watch does, because ${entry.reason.slice(REPLAY.length + 2)}. The label change is real; its timing here is a replay.`;
   return `Checked again on ${day(entry.at)} without anyone opening or editing it, because ${entry.reason}.`;
 }
 
@@ -38,7 +41,7 @@ export function reopenHistory(logs, pages, canSee, reopens, limit = 30) {
         const fromThis = r && r.at >= run.at && r.reason.endsWith(`to ${c.to})`);
         return { pageId: id, title: pages.get(id).title ?? null, result: fromThis ? r.result : null };
       });
-      out.push({ day: day(run.at), title: c.title, from: c.from, to: c.to, pages: c.pages ?? ids.length, shown, hidden: ids.length - shown.length });
+      out.push({ day: day(run.at), title: c.title, from: c.from, to: c.to, pages: c.pages ?? ids.length, shown, hidden: ids.length - shown.length, ...(run.replay ? { replay: true } : {}) });
       if (out.length >= limit) return out;
     }
   }

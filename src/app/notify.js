@@ -71,3 +71,12 @@ export async function announce({ previous, record, page, settings, post, reason 
   record.notified = [...record.notified, ...fresh.map((f) => f.id)];
   return fresh.map((f) => f.id);
 }
+
+/**
+ * The reply under Perse's own comment once a person changed the number with
+ * Perse's fix, so the page does not keep a "does not match" comment unanswered.
+ */
+export function fixedReply({ from, to, product, version, date }) {
+  const label = version != null ? `FDA label version ${esc(version)}${date ? ` (${esc(date)})` : ''}` : 'the current FDA label';
+  return `<p>Fixed: <strong>${esc(from)}</strong>${product ? ` (${esc(product)})` : ''} is now <strong>${esc(to)}</strong>, per ${label} on DailyMed. The page history names the change. Posted by Perse because this site turned on “Tell page owners”.</p>`;
+}

@@ -69,6 +69,7 @@ export function sameDays(a, b) {
 
 /** Text form of a number of days, for messages. */
 export function showDays(d) {
-  if (d < 1) return `${Math.round(d * 24)} hours`;
-  return `${Number.isInteger(d) ? d : d.toFixed(1)} days`;
+  // One decimal, so 4.5 hours is not shown as the page's 5 (overview 2026-12-12).
+  if (d < 1) { const h = Math.round(d * 240) / 10; return `${h} hour${h === 1 ? '' : 's'}`; }
+  return d === 1 ? '1 day' : `${Number.isInteger(d) ? d : d.toFixed(1)} days`;
 }

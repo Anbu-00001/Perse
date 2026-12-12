@@ -78,7 +78,10 @@ export function fixedBody({ page, catalog, id, days }) {
   if (Number(m[1]) === days) return { error: 'The page already says that.' };
   const at = textOccurrences(page.body, claim.raw);
   if (at.length !== total || ordinal >= at.length) return { error: 'Perse cannot place this number safely. Change it by hand.' };
-  const to = claim.raw.replace(/^\d+/, String(days));
+  // "1 day" becomes "7 days" and "14 days" becomes "1 day" (blind judge round 11);
+  // "14-day" stays as typed, since "a 30-day supply" is singular.
+  const unit = m[2] === '-' ? m[3] : `${m[3].replace(/s$/i, '')}${days === 1 ? '' : (m[3] === m[3].toUpperCase() ? 'S' : 's')}`;
+  const to = `${days}${m[2] ?? ''}${unit}`;
   const body = page.body.slice(0, at[ordinal]) + to + page.body.slice(at[ordinal] + claim.raw.length);
   if (!onlyThisChanged({ page, body, claim, days, catalog })) return { error: 'Perse cannot place this number safely. Change it by hand.' };
   return { body, from: claim.raw, to, index: claim.index };

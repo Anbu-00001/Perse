@@ -3,7 +3,7 @@
 
 import { citedLabel, citedSentence } from './cited.js';
 import { findClaims, unreadLines, hiddenParts } from '../page/claims.js';
-import { VERDICT, versionStrip } from '../history/timeline.js';
+import { VERDICT, versionStrip, DIRECTION } from '../history/timeline.js';
 
 const excerpt = (text, at, width = 140) => {
   const start = Math.max(0, at - width / 2);
@@ -71,7 +71,7 @@ export async function fixGate(c, t, labels) {
 
 // Raise by one whenever the checker's logic changes: a page record made by an
 // older checker is shown with a note and checked again the next time it is read.
-export const CHECKER_VERSION = 42;
+export const CHECKER_VERSION = 48;
 
 export const MAX_STORED = 120;
 // Bytes of findings per stored page record; Forge allows 240 KiB per value, and the rest of the record needs room.
@@ -342,8 +342,13 @@ async function anyOf(c, base, labels, products) {
     return { ...base, verdict: VERDICT.CURRENT, code: 'MATCHES_EVERY_LABEL', message: `"${c.product.name}" is in ${answers.length} labels; the number matches every one (${listNames(answers)}).`, labelsUsed, family };
   }
   if (!left && answers.length && wrong.length === answers.length) {
-    if (several) return { ...base, verdict: VERDICT.NOT_IN_LABEL, code: 'WRONG_FOR_EVERY_PRODUCT', message: `The number is wrong for each product named: ${wrongText}.`, labelsUsed, family };
-    return { ...base, verdict: VERDICT.NOT_IN_LABEL, code: 'WRONG_FOR_EVERY_LABEL', message: `"${c.product.name}" is in ${answers.length} labels Perse holds, and the number is wrong for every one: ${wrongText}. If the page means another product, name it.`, labelsUsed, family };
+    // When every label's number is on the same side of the page's, the effect is known
+    // (patient risk or waste) though the product is not (BLIND-10: a bare "Wrong" before).
+    // Which number to put is not known, so no fix is offered.
+    const sides = new Set(wrong.map((a) => (!Number.isFinite(a.labelDays) || !Number.isFinite(c.days) || a.labelDays === c.days ? null : c.days > a.labelDays ? DIRECTION.LOOSER : DIRECTION.STRICTER)));
+    const side = sides.size === 1 && !sides.has(null) ? { direction: [...sides][0], fixBlocked: 'The labels with this name give different numbers, so Perse does not pick one. Name the product, or change it by hand.' } : {};
+    if (several) return { ...base, verdict: VERDICT.NOT_IN_LABEL, code: 'WRONG_FOR_EVERY_PRODUCT', ...side, message: `The number is wrong for each product named: ${wrongText}.`, labelsUsed, family };
+    return { ...base, verdict: VERDICT.NOT_IN_LABEL, code: 'WRONG_FOR_EVERY_LABEL', ...side, message: `"${c.product.name}" is in ${answers.length} labels Perse holds, and the number is wrong for every one: ${wrongText}. If the page means another product, name it.`, labelsUsed, family };
   }
   if (several) return { ...base, verdict: VERDICT.NEEDS_MANUAL, code: 'SEVERAL_PRODUCTS', direction: null, message: `${head} ${c.raw ?? 'This number'} is ${parts.join('; ')}.${tail} Give each product its own number.`, labelsUsed, family };
   return { ...base, verdict: VERDICT.NEEDS_MANUAL, code: 'PRODUCT_AMBIGUOUS', direction: null, message: `${head} ${c.raw ?? 'This number'} is ${parts.join('; ')}.${tail} The page does not say which product it means: name it, or check by hand.`, labelsUsed, family };

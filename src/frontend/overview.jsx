@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import ForgeReconciler, { Button, DynamicTable, Heading, Inline, Lozenge, SectionMessage, Spinner, Stack, Strong, Text, Textfield, User, Select, Link, Toggle, Label, Tabs, TabList, Tab, TabPanel } from '@forge/react';
+import ForgeReconciler, { Box, Button, DynamicTable, Heading, Inline, Lozenge, SectionMessage, Spinner, Stack, Strong, Text, Textfield, User, Select, Link, Toggle, Label, Tabs, TabList, Tab, TabPanel } from '@forge/react';
 import { invoke, view } from '@forge/bridge';
 import { matchPhrase, badge, headline, reasonOf, productName, changeRow, whereOnPage } from './summary.js';
 import { pageUrl } from './page-url.js';
@@ -271,17 +271,34 @@ function ListFix({ page }) {
 
 function LabelHistory() {
   const [h, setH] = useState(null);
-  useEffect(() => { invoke('labelHistory').then(setH); }, []);
+  const [spaces, setSpaces] = useState([]);
+  const [space, setSpace] = useState(null);
+  const [replay, setReplay] = useState(null);
+  const [busy, setBusy] = useState(false);
+  useEffect(() => { invoke('labelHistory').then(setH); invoke('mySpaces').then(setSpaces); }, []);
   if (!h) return <Spinner label="Reading the label history" />;
+  const run = async (c, index) => {
+    setBusy(true); setReplay(null);
+    try { setReplay(await invoke('replayChange', { spaceId: space, index, setId: c.setId, version: c.version })); }
+    catch (e) { setReplay({ error: NO_ANSWER }); }
+    finally { setBusy(false); }
+  };
   return (
     <Stack space="space.100">
       <Heading as="h2">{`Every storage number the labels changed (${h.changes.length})`}</Heading>
       <Text>From Perse's copy of DailyMed{h.builtAt ? ` (read ${h.builtAt.slice(0, 10)})` : ''}, for the products Perse knows. Dates are when DailyMed published the version. A line that gives two numbers, or that only one version has, is left out.</Text>
+      <Text><Strong>Replay a real label change.</Strong> The daily watch acts only when DailyMed publishes a new version, which may not happen while you try Perse. Replay writes one test page, as you, with the number the older version gave, records it as checked against that version, and runs the same re-check the watch runs. The page, its byline and the list above say “replay”.</Text>
+      <Inline space="space.100" alignBlock="center">
+        <Select placeholder="Space for the test page" options={spaces.map((sp) => ({ label: sp.name, value: sp.id }))} onChange={(o) => { setSpace(o?.value ?? null); setReplay(null); }} />
+        {busy ? <Spinner label="Writing the replay page" /> : null}
+      </Inline>
+      {replay?.error ? <SectionMessage appearance="warning"><Text>{replay.error}</Text></SectionMessage> : null}
+      {replay?.ok ? <Text>Created “{replay.title}”. {replay.url ? <Link href={replay.url}>Open it</Link> : null}{replay.url ? ': ' : ''}its byline shows the re-check within a minute.</Text> : null}
       <DynamicTable
-        head={{ cells: ['Product, form and condition', 'Change', 'Label version', 'Pages here still giving the old number', 'The label\'s words'].map((c) => ({ key: c, content: c })) }}
+        head={{ cells: ['Product, form and condition', 'Change', 'Label version', 'Pages here still giving the old number', 'The label\'s words', 'Replay'].map((c) => ({ key: c, content: c })) }}
         rows={h.changes.map((c, i) => { const r = changeRow(c); return { key: `${c.setId}-${c.version}-${i}`, cells: [
           { key: 'w', content: r.what }, { key: 'c', content: r.change }, { key: 'v', content: r.version },
-          { key: 'p', content: c.pages.length ? <Stack>{c.pages.map((p) => <Stack key={p.pageId} space="space.050"><PageLink id={p.pageId} title={p.title} />{p.findingId ? <ListFix page={p} /> : null}</Stack>)}</Stack> : 'none' }, { key: 'q', content: r.words },
+          { key: 'p', content: c.pages.length ? <Stack>{c.pages.map((p) => <Stack key={p.pageId} space="space.050"><PageLink id={p.pageId} title={p.title} />{p.findingId ? <ListFix page={p} /> : null}</Stack>)}</Stack> : 'none' }, { key: 'q', content: r.words }, { key: 'r', content: <Button isDisabled={!space || busy} onClick={() => run(c, i)}>Replay</Button> },
         ] }; })}
         rowsPerPage={10}
         emptyView="No changes found."
@@ -293,6 +310,8 @@ function LabelHistory() {
 function App() {
   const [data, setData] = useState(null);
   const [note, setNote] = useState('');
+  // The Label changes list reads every page record again, so it loads when its tab is first opened.
+  const [historyOpen, setHistoryOpen] = useState(false);
   const load = () => invoke('overview').then(setData);
   useEffect(() => { view.getContext().then((c) => { site = c.siteUrl ?? ''; }, () => {}).then(load); }, []);
   if (!data) return <Spinner label="Loading" />;
@@ -300,7 +319,7 @@ function App() {
     <Stack space="space.200">
       <Heading as="h1">Perse</Heading>
       <Text>Storage and handling numbers in this site, checked against the FDA label version they came from.</Text>
-      <Inline space="space.300">
+      <Inline space="space.300" rowSpace="space.050" alignBlock="baseline" shouldWrap>
         <Text><Strong>{data.pages}</Strong> {data.pages === 1 ? 'page' : 'pages'}</Text>
         <Text><Strong>{data.numbers}</Strong> numbers</Text>
         <Text><Strong>{data.current}</Strong> right</Text>
@@ -310,19 +329,21 @@ function App() {
       </Inline>
       <Inline space="space.100">
         <Button onClick={async () => { const r = await invoke('checkSite'); setNote(r.error ?? `Queued ${r.spaces} spaces. Refresh in a minute.`); }}>Check every page</Button>
-        <Button onClick={async () => { await invoke('watchNow'); setNote('Label check queued. Refresh in a minute.'); }}>Check labels for changes now</Button>
+        <Button onClick={async () => { const r = await invoke('watchNow'); setNote(r.recent ? 'A label check was asked for in the last 10 minutes. Refresh in a minute to see it.' : 'Label check queued. Refresh in a minute.'); }}>Check labels for changes now</Button>
         <Button appearance="subtle" onClick={load}>Refresh</Button>
       </Inline>
       {note ? <SectionMessage appearance="information"><Text>{note}</Text></SectionMessage> : null}
+      {data.cut ? <SectionMessage appearance="warning"><Text>{data.cut}</Text></SectionMessage> : null}
       {/* A new site has nothing checked yet: the sample is the first thing to try. */}
       {data.numbers === 0 ? <Sample /> : null}
-      <Tabs id="perse-overview">
+      <Tabs id="perse-overview" onChange={(i) => { if (i === 1) setHistoryOpen(true); }}>
         <TabList>
-          <Tab>{`Needs a person (${data.open.length + data.manual.length})`}</Tab>
+          <Tab>{`Needs attention (${data.open.length + data.manual.length})`}</Tab>
           <Tab>{`Label changes (${(data.changes ?? []).length} on your pages)`}</Tab>
           <Tab>Tools</Tab>
         </TabList>
         <TabPanel>
+          <Box paddingBlockStart="space.200">
           <Stack space="space.150">
             <Heading as="h2">Don't match the label</Heading>
             <DynamicTable head={head} rows={rowsOf(data.open)} emptyView="Nothing on the pages you can open disagrees with its label." />
@@ -335,22 +356,24 @@ function App() {
               emptyView="Nothing marked."
             />
           </Stack>
+          </Box>
         </TabPanel>
         <TabPanel>
+          <Box paddingBlockStart="space.200">
           <Stack space="space.150">
             <Heading as="h2">Pages checked again after a label change</Heading>
             <Text>Each day Perse asks DailyMed for new versions of the labels your pages use. When one appears, the pages that relied on the older version are checked again, without anyone opening or editing them.</Text>
             {(data.reopened ?? []).length
               ? data.reopened.map((r) => (
                 <Stack key={`${r.day}-${r.title}-${r.to}`} space="space.050">
-                  <Text>{r.day}: the {r.title} label, version {r.from} → {r.to}. {r.pages ? `${r.pages} ${r.pages === 1 ? 'page' : 'pages'} checked again${r.hidden ? ` (${r.hidden} you cannot open)` : ''}.` : 'No page here relied on the older version.'}</Text>
+                  <Text>{r.replay ? <Strong>Replay, </Strong> : null}{r.day}: the {r.title} label, version {r.from} → {r.to}. {r.pages ? `${r.pages} ${r.pages === 1 ? 'page' : 'pages'} checked again${r.hidden ? ` (${r.hidden} you cannot open)` : ''}.` : 'No page here relied on the older version.'}</Text>
                   {r.shown.map((p) => <Inline key={p.pageId} space="space.100"><PageLink id={p.pageId} title={p.title} />{p.result ? <Text>{p.result}</Text> : null}</Inline>)}
                 </Stack>
               ))
               : <Text>None yet. When a label your pages use gets a new version, the date, the label and the pages checked again appear here.</Text>}
             <Heading as="h2">Label changes behind out-of-date numbers</Heading>
             {(data.changes ?? []).length ? data.changes.map((c) => <Text key={`${c.product}-${c.version}-${c.from}`}>{c.text}</Text>) : <Text>No page you can open still gives a number an older label version gave.</Text>}
-            <LabelHistory />
+            {historyOpen ? <LabelHistory /> : null}
             <Heading as="h2">Label watch</Heading>
             <Text>A page that was right when it was written turns wrong when the FDA label changes, and nothing on the page changes with it: not its edit date, not its Verified tick. Each day Perse reads new versions of the labels your pages use and checks those pages again.</Text>
             <Text>{data.watch ? `Last run ${new Date(data.watch.at).toLocaleString()}: ${data.watch.labelsChecked} labels checked, ${data.watch.changed.length} changed.` : 'The daily label watch has not run on this site yet. It runs once a day; Check labels for changes now, above, runs it at once.'}</Text>
@@ -361,8 +384,10 @@ function App() {
               emptyView="No labels read yet."
             />
           </Stack>
+          </Box>
         </TabPanel>
         <TabPanel>
+          <Box paddingBlockStart="space.200">
           <Stack space="space.200">
             <CheckText />
             {data.numbers === 0 ? null : <Sample />}
@@ -373,6 +398,7 @@ function App() {
             <LookUp />
             <GenericNames />
           </Stack>
+          </Box>
         </TabPanel>
       </Tabs>
     </Stack>

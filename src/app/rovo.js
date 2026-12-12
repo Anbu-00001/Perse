@@ -1,4 +1,6 @@
 import { findDurations } from '../resolver/durations.js';
+import { findProducts } from '../products/catalog.js';
+import { RETRY_NOTE } from './retry.js';
 // Rovo actions: answer in plain text an agent can quote. Each line names the
 // number, the verdict, and the label sentence (with version) it rests on.
 
@@ -78,7 +80,8 @@ export async function checkText(text, { catalog, labels, now = Date.now }) {
   const scratch = { get: async (k) => m.get(k), set: async (k, v) => { m.set(k, v); }, delete: async (k) => { m.delete(k); } };
   const rec = await checkPage({ pageId: 'rovo', title: '', body: clean.split(/\n+/).map((l) => `<p>${esc(l)}</p>`).join('') }, { catalog, labels, store: scratch, now });
   // Pasted text is not a page: say "the text" in the label messages.
-  const asText = (msg) => (msg ? msg.replace(/\b([Tt])he page\b/g, (_, t) => `${t}he text`) : msg);
+  // Pasted text is never checked again, so it is not promised a retry.
+  const asText = (msg) => (msg ? msg.replace(RETRY_NOTE, 'Ask again in a few minutes.').replace(/\b([Tt])he page\b/g, (_, t) => `${t}he text`) : msg);
   // Answer in the order the numbers were given, so an agent can match them up.
   const at = (f) => {
     const e = String(f.excerpt ?? '').replace(/^…|…$/g, '');
@@ -91,6 +94,10 @@ export async function checkText(text, { catalog, labels, now = Date.now }) {
   // left out for 7 days" got only "no ... known product").
   if (!inOrder.length) {
     const n = findDurations(clean)[0];
+    // A medicine Perse holds, but a number that is not about storage
+    // ("Enbrel refills ship within 14 days", blind judge round 11).
+    const held = n && findProducts(catalog, clean)[0];
+    if (held) return `This text names ${held.text}, but "${n.raw}" is not a storage time Perse can check against its label, so nothing was checked.`;
     if (n) return `Perse found a storage number ("${n.raw}") but no medicine it holds in this text, so nothing was checked. To check a medicine Perse does not hold, ask how long it keeps (for example "How long can it stay at room temperature?" with its name): Perse then looks the name up on DailyMed.`;
   }
   return describe(inOrder.map((f) => ({ ...f, message: asText(f.message) })), { unread: rec.unread });

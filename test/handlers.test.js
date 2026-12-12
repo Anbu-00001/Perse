@@ -4,10 +4,10 @@ import { makeHandlers, PROGRESS_QUIET_MS } from '../src/app/handlers.js';
 import { VERDICT } from '../src/history/timeline.js';
 import { CHECKER_VERSION } from '../src/app/check.js';
 
-function setup({ canSee = ['10'], status = 200, canEdit = ['10'], pageStatuses = [] } = {}) {
+function setup({ canSee = ['10'], status = 200, canEdit = ['10'], pageStatuses = [], deps = {} } = {}) {
   let made = 0;
   const m = new Map();
-  const store = { get: async (k) => structuredClone(m.get(k)), set: async (k, v) => { m.set(k, structuredClone(v)); }, list: async (p) => [...m].filter(([k]) => k.startsWith(p)).map(([key, value]) => ({ key, value })) };
+  const store = { get: async (k) => structuredClone(m.get(k)), set: async (k, v) => { m.set(k, structuredClone(v)); }, delete: async (k) => { m.delete(k); }, list: async (p) => [...m].filter(([k]) => k.startsWith(p)).map(([key, value]) => ({ key, value })) };
   const queued = [];
   const calls = [];
   const asUser = async (path, init) => {
@@ -26,7 +26,7 @@ function setup({ canSee = ['10'], status = 200, canEdit = ['10'], pageStatuses =
     }
     return { ok: status < 300, status, json: async () => ({}) };
   };
-  const h = makeHandlers({ store, enqueue: async (b) => { queued.push(b); }, asUser, readPage: async () => ({}), pageHistory: () => ({}), catalog: async () => ({}), labels: () => ({}), now: () => Date.UTC(2026, 10, 26) });
+  const h = makeHandlers({ store, enqueue: async (b) => { queued.push(b); }, asUser, readPage: async () => ({}), pageHistory: () => ({}), catalog: async () => ({}), labels: () => ({}), now: () => Date.UTC(2026, 10, 26), ...deps });
   return { h, m, queued, calls };
 }
 const ctx = (id, accountId = 'acct-1') => ({ extension: { content: { id } }, accountId });
@@ -105,7 +105,7 @@ test('the sample goes to the chosen space only: a parent page and six pages unde
   assert.equal(out.ok, true);
   assert.equal(out.pages, 6);
   assert.equal(out.url, 'https://x/wiki/p/77', 'the link opens the parent page');
-  assert.deepEqual(out.start, { title: 'Acme standard response SR-014: Enbrel at room temperature', url: 'https://x/wiki/p/78' }, 'the first link opens the page with a wrong number');
+  assert.deepEqual(out.start, { title: 'Acme standard response SR-014', url: 'https://x/wiki/p/78' }, 'the first link opens the page with a wrong number');
   const posts = calls.filter((c) => c.path === '/wiki/api/v2/pages').map((c) => JSON.parse(c.init.body));
   assert.equal(posts.length, 7);
   assert.ok(posts.every((p) => p.spaceId === '42'));
@@ -294,4 +294,63 @@ test('the byline says the labels are unchanged as of the last daily watch, after
   assert.equal((await h.ui.getPage({ context: ctx('10') })).fresh, null, 'no watch yet');
   m.set('watch:last', { at: '2027-01-12T03:00:00.000Z', labelsChecked: 1, changed: [], errors: [] });
   assert.equal((await h.ui.getPage({ context: ctx('10') })).fresh, 'Labels unchanged as of 2027-01-12: the daily check found no newer FDA label version (still version 199).');
+});
+
+test('"Check labels for changes now" queues one watch run in 10 minutes, however often it is clicked', async () => {
+  const held = new Map();
+  const m = new Map();
+  const store = { get: async (k) => m.get(k), set: async (k, v) => { m.set(k, v); }, list: async () => [], claim: async (k, s) => { if (held.has(k)) return false; held.set(k, s); return true; } };
+  const queuedHere = [];
+  const h2 = makeHandlers({ store, enqueue: async (b) => { queuedHere.push(b); }, asUser: async () => ({ ok: true, json: async () => ({}) }), readPage: async () => ({}), pageHistory: () => ({}), catalog: async () => ({}), labels: () => ({}) });
+  assert.deepEqual(await h2.ui.watchNow({}), { queued: true });
+  assert.deepEqual(await h2.ui.watchNow({}), { queued: false, recent: true });
+  assert.equal(queuedHere.length, 1);
+  assert.equal(held.get('watchnow'), 600);
+});
+
+test('Rovo on a page Perse has not checked: checks it at once when that is quick, else queues it', async () => {
+  const asked = [];
+  const quick = setup({ deps: { checkNow: async (pageId, reason) => { asked.push([pageId, reason]); return record([{ id: 'a', verdict: VERDICT.STALE, raw: '14 days', product: { name: 'Enbrel' } }]); } } });
+  assert.match(await quick.h.rovoPageFindings({ pageId: '10' }), /"14 days" for Enbrel/);
+  assert.deepEqual(asked, [['10', 'asked in Rovo']]);
+  assert.equal(quick.queued.length, 0, 'checked at once, not queued');
+  const slow = setup({ deps: { agentCheckMs: 20, checkNow: () => new Promise((r) => setTimeout(() => r(record([])), 200)) } });
+  assert.match(await slow.h.rovoPageFindings({ pageId: '10' }), /not checked this page yet/);
+  assert.equal(slow.queued.at(-1).pageId, '10');
+  const broken = setup({ deps: { checkNow: async () => { throw new Error('DailyMed down'); } } });
+  assert.match(await broken.h.rovoPageFindings({ pageId: '10' }), /not checked this page yet/);
+  assert.equal(broken.queued.length, 1);
+  assert.match(await quick.h.rovoPageFindings({ pageId: '11' }), /cannot see/, 'never for a page the person cannot open');
+  assert.equal(asked.length, 1);
+});
+
+test('two spaces with one name are told apart by the end of their key; others keep their name', async () => {
+  const spaces = [{ id: 1, name: 'Anbu', key: '~557058aa00bb11cc22dd33ee44ff55aa0c0ffe' }, { id: 2, name: 'Anbu', key: '~557058aa11bb22cc33dd44ee55ff66aa771234' }, { id: 3, name: 'MEDINFO', key: 'MEDINFO' }];
+  const h = makeHandlers({ store: { get: async () => null, set: async () => {}, list: async () => [] }, enqueue: async () => {}, asUser: async () => ({ ok: true, json: async () => ({ results: spaces }) }), readPage: async () => ({}), pageHistory: () => ({}), catalog: async () => ({}), labels: () => ({}) });
+  assert.deepEqual((await h.ui.mySpaces()).map((s) => s.name), ['Anbu (…0c0ffe)', 'Anbu (…771234)', 'MEDINFO']);
+});
+
+test('the overview drops the records of pages that no longer exist, and keeps hidden ones that do', async () => {
+  const asApp = async (path) => {
+    const ids = decodeURIComponent(path.match(/id=([^&]*)/)[1]).split(',');
+    return { ok: true, status: 200, json: async () => ({ results: ids.filter((i) => i === '11').map((id) => ({ id, status: 'current' })) }) };
+  };
+  const { h, m } = setup({ canSee: ['10'], deps: { asApp } });
+  for (const id of ['10', '11', '12']) m.set(`page:${id}`, { ...record([]), pageId: id, products: ['s'] });
+  for (const id of ['10', '11', '12']) m.set(`use:s:${id}`, { pageId: id });
+  const o = await h.ui.overview();
+  assert.equal(o.pages, 1);
+  assert.deepEqual([...m.keys()].filter((k) => /^(page|use):/.test(k)).sort(), ['page:10', 'page:11', 'use:s:10', 'use:s:11']);
+});
+
+test('a page list cut at the 5,000-key cap is said in the overview, not hidden (blind judge round 11)', async () => {
+  const { h, m } = setup();
+  m.set('page:10', record([]));
+  assert.equal((await h.ui.overview()).cut, undefined);
+  const rows = [{ key: 'page:10', value: record([]) }];
+  rows.truncated = true;
+  const store = { get: async () => null, set: async () => {}, delete: async () => {}, list: async (p) => (p === 'page:' ? rows : []) };
+  const asUser = async (path) => ({ ok: true, status: 200, json: async () => ({ results: path.includes('id=') ? [{ id: '10' }] : [] }) });
+  const cut = makeHandlers({ store, enqueue: async () => {}, asUser, readPage: async () => ({}), pageHistory: () => ({}), catalog: async () => ({}), labels: () => ({}) });
+  assert.match((await cut.ui.overview()).cut, /only the first 1 page records/);
 });

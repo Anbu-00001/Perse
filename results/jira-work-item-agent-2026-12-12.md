@@ -11,6 +11,6 @@ Test site, 00:16-00:43 IST, run by an AI browser assistant working for the build
    Rovo's debug view: tool used "Page storage findings", input `{"pageId": "6324227"}`, 0.48 s; estimated Rovo credits 10.
 
 ## What this needs, and its limits
-- Perse must be installed in Jira as well as Confluence on the site. Each installation keeps its own settings: in Jira the "Show medicines by generic name" setting is off, which is why this reply says "ENBREL".
+- Perse must be installed in Jira as well as Confluence on the site. Each installation keeps its own settings and its own stored checks: in Jira the "Show medicines by generic name" setting is off, which is why this reply says "ENBREL". The production logs (read 2026-12-12) show the Jira installation had no record of the page: the agent's calls queued checks there ("checked page 6324227 (asked in Rovo)", 19:12:26 UTC, three times) before the reply above. So the first ask in Jira about a page can answer "Perse has not checked this page yet ... ask again in a minute".
 - The agent's instruction for work items ("find the Confluence page links in its summary and description, call page-storage-findings with each link") was added on 2026-12-12 (commit c81f65a).
 - The custom Studio agent ("Storage page reviewer (test)") could not be picked on the work item: it is still a draft, and a work item's Assignee field does not take agents.
