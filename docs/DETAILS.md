@@ -152,7 +152,7 @@ People who write these pages know the problem. A medical-information content ven
 
 1. **Patient-support and help-centre teams** at drug, device, telehealth and health-software companies that answer from Confluence or a JSM knowledge base. In JSM, Rovo turns resolved tickets into knowledge-base drafts saved to Confluence ([Atlassian](https://support.atlassian.com/jira-service-management-cloud/docs/manage-knowledge-bases-with-rovo/)). Atlassian offers Rovo and the AI in Confluence and JSM to HIPAA customers, but lists its MCP server as not HIPAA-compliant ([Atlassian](https://support.atlassian.com/organization-administration/docs/use-rovo-for-hipaa-organizations/)), so on such sites use the Perse agent inside Confluence or JSM, not the outside-agent tools.
 2. **Health-software teams** whose specs set storage and throw-away reminders (the sample's app reminder spec).
-3. **Medical-information teams.** The nearest tool, Veeva Falcon MLR, cross-checks claims against approved labels; its page says nothing about which label version changed a number or watching for new versions ([docs/DETAILS.md](DETAILS.md#how-it-differs-from-label-tools-that-exist)).
+3. **Medical-information teams.** Many keep their standard responses in other systems; the medical-information job postings we read named Veeva Vault, Salesforce and SharePoint, not Confluence (2026-12-13). Perse covers the copies that reach Confluence and JSM, and its four MCP tools let an agent in any system run the same check. The nearest tool, Veeva Falcon MLR, cross-checks claims against approved labels; its page says nothing about which label version changed a number or watching for new versions ([docs/DETAILS.md](DETAILS.md#how-it-differs-from-label-tools-that-exist)).
 
 ### The real chart in "Try it"
 
@@ -195,3 +195,15 @@ People who write these pages know the problem. A medical-information content ven
 - `npm run mutants`: breaks each of 713 rules in a copy of the code ("a vial's number is not a pen's") and checks that a test fails each time. The last full run (GitHub Actions, 2026-12-11) ran all 587 rules then in the code: 583 were caught and 4 were not. Three of the 4 now have tests and are caught; the fourth changes a message line that no test, chart or held-out sentence reaches, so it stays listed as not caught (see DETAILS). A full local run on 2026-12-12 (all 641 rules then in the code) caught 638; of the other 3, two now have a test or a corrected rule and are caught, and the third is that same message line.
 - `npm run open-tests`: each of the 43 FDA labels saved in the repo becomes a page and is checked against itself, so any "wrong" is a miss. 8 wrong of 668 numbers on 2026-12-12 (all one Pyzchiva sentence), all listed in [results/open-tests/T1.json](../results/open-tests/T1.json). T2: 31 ordinary public wiki pages with numbers like "messages are kept for 7 days": nothing flagged on them; placed on a page titled for a medicine, 4 of 28 such sentences still flagged as Needs Manual Verification, none wrong ([results/open-tests/T2.json](../results/open-tests/T2.json)). Live on a demo Confluence site: 18 ordinary IT, HR and legal pages, 0 flagged ([results/open-tests/F3c-live.md](../results/open-tests/F3c-live.md)). T3: 14 drug makers' own public pages for health professionals against the live label: 2 wrong at first, both Perse's misreading of a correct sentence, now 0 wrong of 37 numbers ([results/open-tests/T3.json](../results/open-tests/T3.json)).
 - Self-checks over 681 real FDA labels: 2,748 label numbers, 12,850 shorthand rewrites ("28d", "4 wks") and 9,678 temperature rewrites, with the bugs they found (now fixed and tested).
+
+## How well it works (moved from the README, 2026-12-13)
+
+Rows from public storage charts, each one product, form, condition and number. The "truth" for each row was made by a separate AI model that read only the label sentences. **No pharmacist has checked these rows yet**; a blind grade of 30 rows was sent to three university drug-information pharmacists, and none has replied.
+
+| Set | Rows | Agrees "right" | Agrees "wrong" | Sent to manual check | False alarms | Wrongly "right" |
+|---|---|---|---|---|---|---|
+| Held-out, pre-registered run (10 public US charts, collected after the code was frozen) | 106 | 73 | 4 | 27 (25.5%) | 0 | 2 (1 an error in the truth, 1 a real miss; failed its bar) |
+| Held-out, later run (post-hoc, after the temperature check was added) | 106 | 85 | 5 | 15 (14%) | 0 | 1 (an error in the truth) |
+| Development set (charts used while building) | 311 | 251 | 15 | 44 (14%) | 1 (disputed: a European label's number) | 0 |
+
+The pre-registered run failed its own bar. Its real miss was the Apidra chart in the README: Perse then checked only days, so the temperature check was added. Every later run is reported as post-hoc.
