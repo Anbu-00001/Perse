@@ -2,6 +2,10 @@
 
 **Medicine storage numbers in Confluence and JSM knowledge-base pages, checked against the FDA label when written and whenever it changes.**
 
+![A 31-second tour drawn from Perse's real output. 1: the sample's Prolia call guide says "use within 14 days"; Perse marks it Wrong: waste, the label says 30 days (version 186). 2: Perse read 7 label versions: version 178 (Mar 18, 2024) said 14 days, version 180 (May 12, 2025) changed it to 30. 3: a person confirms, only that number changes, and the page history reads "Perse: Prolia 14 days -> 30 days, per FDA label version 186 (Jul 07, 2026) on DailyMed".](docs/img/tour.gif)
+
+<sub>The verdicts, numbers, label versions, dates and quotes in the animation are Perse's own output on the sample page, checked against DailyMed on 2026-12-13; the screens are drawn ([video](docs/img/tour.mp4), [how it is made](scripts/regen-tour.sh)). The screenshots further down are the app itself.</sub>
+
 **For** patient-support, help-centre and product teams at drug, device and health-software companies whose Confluence or JSM pages repeat numbers from FDA labels ("Prolia: 14 days at room temperature"), and whose Rovo answers come from those pages. Roche runs Jira and Confluence for 60,000 users across "medical device development, digital medicine, and pharma R&D" ([Team '26 Europe](https://events.atlassian.com/teameurope/session/4405790/how-roche-pharmaceuticals-cracked-the-code-on-cloud-enterprise)); Sanofi has 10,000 users on Cloud Enterprise, with Rovo ([Atlassian](https://www.atlassian.com/customers/sanofi)).
 
 ## The problem: labels change, copied pages do not
@@ -11,6 +15,7 @@ gantt
     title Prolia, days at room temperature (real dates)
     dateFormat YYYY-MM-DD
     axisFormat %Y
+    todayMarker off
     section FDA label
     14 days                              :done, l1, 2020-04-01, 2025-05-12
     30 days, since version 180           :active, l2, 2025-05-12, 2026-12-13
@@ -18,7 +23,7 @@ gantt
     14 days, right                       :done, c1, 2020-04-01, 2025-05-12
     14 days, out of date                 :crit, c2, 2025-05-12, 2026-12-13
     section Perse
-    Label watch would re-check this page :milestone, m1, 2025-05-12, 0d
+    Perse would re-check here :milestone, m1, 2025-05-12, 0d
 ```
 
 The chart, printed April 2020, still says 14 days ([results](results/stale-age-2026-12-12.md)). Most copies are wrong from the start: of 17 wrong numbers on public US charts, at least 10 gave a number the label had already changed when the page was written ([results](results/charts-sealed.md)). In our JSM test, Rovo turned a resolved request that repeated the 14 days into a help-centre article, and Perse flagged its three numbers 6 seconds after it was published ([the run](results/jsm-pharmacy-kb-live-2026-12-12.md)).
