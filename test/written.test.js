@@ -34,6 +34,14 @@ test('right when written, wrong since the label changed; or out of date the day 
   assert.match(after.message, /out of date the day it was written/);
 });
 
+test('a page that cites the older label it copied says so in the written line, not only "out of date the day it was written"', () => {
+  const f = { since: { firstWrong: { date: 'May 12, 2025' } }, cited: { fits: 'all', said: 'March 2024' } };
+  const story = writtenStory(f, { pageVersion: 1, at: '2026-12-12T14:29:00Z', exact: true }, Date.UTC(2026, 11, 12));
+  assert.equal(story.relation, 'after_change');
+  assert.match(story.message, /from the March 2024 label it cites; that label had already been replaced on 2025-05-1[12]/);
+  assert.doesNotMatch(story.message, /day it was written/);
+});
+
 test('checkPage dates a stale number once and keeps the date on later checks', async () => {
   const m = new Map();
   const store = { get: async (k) => m.get(k), set: async (k, v) => { m.set(k, v); }, delete: async (k) => { m.delete(k); } };

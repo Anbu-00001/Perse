@@ -32,7 +32,7 @@ test('a premix keeps its ratio, and a glued name is found written apart', () => 
 
 test('two labels with the same generic name and strength stay apart', () => {
   const r = name('Humulin R or Novolin R');
-  const ids = [...r.matchAll(/\(label ([0-9a-f]{4})\)/g)].map((m) => m[1]);
+  const ids = [...r.matchAll(/\(DailyMed label ([0-9a-f]{4})\)/g)].map((m) => m[1]);
   assert.equal(ids.length, 2, r);
   assert.notEqual(ids[0], ids[1], r);
   assert.equal(genericName({ names: ['X'], generics: ['insulin human'], strengths: ['U-100'] }), 'human insulin U-100');

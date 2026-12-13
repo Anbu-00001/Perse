@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import ForgeReconciler, { Box, Button, DynamicTable, Heading, Inline, Lozenge, SectionMessage, Spinner, Stack, Strong, Text, Textfield, User, Select, Link, Toggle, Label, Tabs, TabList, Tab, TabPanel } from '@forge/react';
 import { invoke, view } from '@forge/bridge';
-import { matchPhrase, badge, headline, reasonOf, productName, changeRow, whereOnPage } from './summary.js';
+import { matchPhrase, badge, headline, reasonOf, productName, changeRow, whereOnPage, nextStep } from './summary.js';
 import { pageUrl } from './page-url.js';
 
 // The site's address, read once when the screen loads (App), for links to pages.
@@ -307,6 +307,24 @@ function LabelHistory() {
   );
 }
 
+// The chart writer and the audit page: folded, so the Tools tab opens on the two
+// things a first visit needs (blind judge 12: "a lot of extra tools").
+function MoreTools() {
+  const [open, setOpen] = useState(false);
+  return open
+    ? <Stack space="space.200"><Chart /><Audit /></Stack>
+    : <Button appearance="subtle" onClick={() => setOpen(true)}>More tools: make a storage chart, storage audit</Button>;
+}
+
+// One row per label read: folded, because only the version matters day to day.
+function LabelsRead({ labels }) {
+  const [open, setOpen] = useState(false);
+  if (!labels.length) return <Text>No labels read yet.</Text>;
+  return open
+    ? <DynamicTable head={{ cells: ['Label', 'Version', 'Published'].map((c) => ({ key: c, content: c })) }} rows={labels.map((l) => ({ key: l.setId, cells: [{ key: 't', content: l.title }, { key: 'v', content: String(l.version ?? '') }, { key: 'p', content: l.publishedDate ?? '—' }] }))} />
+    : <Button appearance="subtle" onClick={() => setOpen(true)}>{`Show the ${labels.length} labels read`}</Button>;
+}
+
 function App() {
   const [data, setData] = useState(null);
   const [note, setNote] = useState('');
@@ -319,6 +337,7 @@ function App() {
     <Stack space="space.200">
       <Heading as="h1">Perse</Heading>
       <Text>Storage and handling numbers in this site, checked against the FDA label version they came from.</Text>
+      <SectionMessage appearance="discovery"><Text><Strong>Next: </Strong>{nextStep(data)}</Text></SectionMessage>
       <Inline space="space.300" rowSpace="space.050" alignBlock="baseline" shouldWrap>
         <Text><Strong>{data.pages}</Strong> {data.pages === 1 ? 'page' : 'pages'}</Text>
         <Text><Strong>{data.numbers}</Strong> numbers</Text>
@@ -341,6 +360,7 @@ function App() {
           <Tab>{`Needs attention (${data.open.length + data.manual.length})`}</Tab>
           <Tab>{`Label changes (${(data.changes ?? []).length} on your pages)`}</Tab>
           <Tab>Tools</Tab>
+          <Tab>Settings</Tab>
         </TabList>
         <TabPanel>
           <Box paddingBlockStart="space.200">
@@ -361,6 +381,7 @@ function App() {
         <TabPanel>
           <Box paddingBlockStart="space.200">
           <Stack space="space.150">
+            {historyOpen ? <LabelHistory /> : null}
             <Heading as="h2">Pages checked again after a label change</Heading>
             <Text>Each day Perse asks DailyMed for new versions of the labels your pages use. When one appears, the pages that relied on the older version are checked again, without anyone opening or editing them.</Text>
             {(data.reopened ?? []).length
@@ -373,16 +394,11 @@ function App() {
               : <Text>None yet. When a label your pages use gets a new version, the date, the label and the pages checked again appear here.</Text>}
             <Heading as="h2">Label changes behind out-of-date numbers</Heading>
             {(data.changes ?? []).length ? data.changes.map((c) => <Text key={`${c.product}-${c.version}-${c.from}`}>{c.text}</Text>) : <Text>No page you can open still gives a number an older label version gave.</Text>}
-            {historyOpen ? <LabelHistory /> : null}
             <Heading as="h2">Label watch</Heading>
             <Text>A page that was right when it was written turns wrong when the FDA label changes, and nothing on the page changes with it: not its edit date, not its Verified tick. Each day Perse reads new versions of the labels your pages use and checks those pages again.</Text>
             <Text>{data.watch ? `Last run ${new Date(data.watch.at).toLocaleString()}: ${data.watch.labelsChecked} labels checked, ${data.watch.changed.length} changed.` : 'The daily label watch has not run on this site yet. It runs once a day; Check labels for changes now, above, runs it at once.'}</Text>
             {(data.watch?.changed ?? []).map((c) => <Text key={c.setId}>{c.title}: version {c.from} → {c.to}, {c.pages} pages re-checked.</Text>)}
-            <DynamicTable
-              head={{ cells: ['Label', 'Version', 'Published'].map((c) => ({ key: c, content: c })) }}
-              rows={data.labels.map((l) => ({ key: l.setId, cells: [{ key: 't', content: l.title }, { key: 'v', content: String(l.version ?? '') }, { key: 'p', content: l.publishedDate ?? '—' }] }))}
-              emptyView="No labels read yet."
-            />
+            <LabelsRead labels={data.labels} />
           </Stack>
           </Box>
         </TabPanel>
@@ -391,8 +407,13 @@ function App() {
           <Stack space="space.200">
             <CheckText />
             {data.numbers === 0 ? null : <Sample />}
-            <Chart />
-            <Audit />
+            <MoreTools />
+          </Stack>
+          </Box>
+        </TabPanel>
+        <TabPanel>
+          <Box paddingBlockStart="space.200">
+          <Stack space="space.200">
             <Products count={data.productCount} />
             <TellOwners />
             <LookUp />

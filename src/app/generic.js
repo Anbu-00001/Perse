@@ -42,7 +42,7 @@ export function genericNamer(catalog) {
     for (const p of ps) {
       // Two labels with the same generic and strength (two makers' human insulin)
       // stay apart by the start of their DailyMed set id, which anyone can look up.
-      const name = ps.length > 1 ? `${g} (label ${String(p.setId).slice(0, 4)})` : g;
+      const name = ps.length > 1 ? `${g} (DailyMed label ${String(p.setId).slice(0, 4)})` : g;
       const generics = (p.generics ?? []).map((x) => x.toLowerCase());
       for (const n of p.names ?? []) {
         const low = n.toLowerCase();

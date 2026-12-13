@@ -26,6 +26,14 @@ async function requestConfluence(path, init) {
   confluence.push({ path, init });
   if (path.startsWith('/wiki/rest/api/user/current')) return adminOps === 'fail' ? res(500, {}) : res(200, { accountId: 'acct-9', operations: adminOps });
   if (init?.method === 'POST') return res(201, { id: 'c1' });
+  // Space 77 lists 100 pages per call for ever; space 78 has 150 pages.
+  const sp = path.match(/^\/wiki\/api\/v2\/spaces\/(7[78])\/pages\?(?:.*cursor=(\d+))?/);
+  if (sp) {
+    const at = Number(sp[2] ?? 0);
+    const last = sp[1] === '78' ? 150 : Infinity;
+    const results = Array.from({ length: Math.min(100, last - at) }, (_, i) => ({ id: `${sp[1]}${at + i}` }));
+    return res(200, { results, _links: at + 100 < last ? { next: `/api/v2/spaces/${sp[1]}/pages?limit=100&cursor=${at + 100}` } : {} });
+  }
   if (/\/pages\/10\/versions/.test(path)) return res(200, { results: Array.from({ length: page.version }, (_, i) => ({ number: i + 1, createdAt: `2026-01-0${i + 1}T00:00:00Z` })) });
   if (/\/pages\/10\?/.test(path) || /\/content\/10\?/.test(path)) {
     const n = Number((path.match(/version=(\d+)/) ?? [])[1] ?? page.version);
@@ -183,4 +191,20 @@ test('page events are named in words, because the owner comment shows the reason
   assert.equal(eventWords('avi:confluence:created:page'), 'page created');
   assert.equal(eventWords('avi:confluence:updated:page'), 'page edited');
   assert.equal(eventWords(undefined), 'page event');
+});
+
+test('"Check every page" lists 1,000 pages per run and queues the rest from the same cursor', async () => {
+  queued.length = 0;
+  await idx.checkWorker({ body: { kind: 'check-space', spaceId: '77' } });
+  const pages = queued.filter((q) => q.body.kind === 'check-page');
+  const more = queued.filter((q) => q.body.kind === 'check-space');
+  assert.equal(pages.length, idx.SPACE_PAGES_PER_RUN * 100);
+  assert.deepEqual(more.map((q) => q.body), [{ kind: 'check-space', spaceId: '77', next: '/api/v2/spaces/77/pages?limit=100&cursor=1000' }]);
+  queued.length = 0;
+  await idx.checkWorker(more[0]);
+  assert.equal(queued.find((q) => q.body.kind === 'check-page').body.pageId, '771000', 'the follow-up starts where the first run stopped');
+  queued.length = 0;
+  await idx.checkWorker({ body: { kind: 'check-space', spaceId: '78' } });
+  assert.equal(queued.filter((q) => q.body.kind === 'check-page').length, 150);
+  assert.equal(queued.filter((q) => q.body.kind === 'check-space').length, 0, 'a space that fits ends there');
 });

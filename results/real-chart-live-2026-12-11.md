@@ -1,6 +1,6 @@
 # A real pharmacy chart, typed into Confluence as printed, checked live (2026-12-11)
 
-**Source:** the insulin section of a public pharmacy sheet, "Stability of Refrigerated Diabetes Medications at ROOM TEMPERATURE" (a pharmacy website, upload path 2020/08, still online on 2026-12-10). 20 rows, 25 numbers, typed into a test page on our demo site word for word. Perse checked it in production (app with checker version 36) on 2026-12-10 18:47 UTC; the findings below are from Perse's MCP tool `page-storage-findings` on that page.
+**Source:** the insulin section of a public pharmacy sheet, "Stability of Refrigerated Diabetes Medications at ROOM TEMPERATURE" (a US pharmacy's public website, uploaded in August 2020 and still online on 2026-12-10; the publisher is not named here, as on the other public charts). 20 rows, 25 numbers, typed into a test page on our demo site word for word. Perse checked it in production (app with checker version 36) on 2026-12-10 18:47 UTC; the findings below are from Perse's MCP tool `page-storage-findings` on that page.
 
 | Result | Numbers | Which |
 |---|---|---|

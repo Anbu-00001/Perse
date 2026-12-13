@@ -270,3 +270,10 @@ export function whereOnPage(list) {
   for (const f of list) n.set(key(f), (n.get(key(f)) ?? 0) + 1);
   return list.map((f) => (n.get(key(f)) > 1 && f.excerpt ? `In "${f.excerpt}": ` : null));
 }
+
+/** The overview's one "Next:" line: the next thing to try, from data already loaded. */
+export function nextStep(data) {
+  if (!data?.numbers) return 'Create the sample below. It writes six short pages and tells you which one to open first.';
+  if (data.open?.length) return "Open a page under Needs attention and click Perse under its title: it shows why the number is out of date and offers the label's number.";
+  return 'Label changes → Replay shows what happens to your pages the day an FDA label changes.';
+}

@@ -114,3 +114,10 @@ test('label changes name the first change and today\'s number when they differ',
   const [x] = labelChanges([{ verdict: 'stale', raw: '28 days', labelDays: 56, pageId: 1, product: { name: 'Toujeo' }, since: { firstWrong: { version: 6, date: 'Oct 6, 2015', days: 42 } } }]);
   assert.equal(x.text, 'Toujeo: label version 6 (Oct 6, 2015) changed 28 days to 42 days (56 days today); 1 page still says 28 days.');
 });
+
+test('the overview names one next step: the sample, then a page to open, then Replay', async () => {
+  const { nextStep } = await import('../src/frontend/summary.js');
+  assert.match(nextStep({ numbers: 0, open: [] }), /^Create the sample/);
+  assert.match(nextStep({ numbers: 12, open: [{}] }), /^Open a page under Needs attention/);
+  assert.match(nextStep({ numbers: 12, open: [] }), /^Label changes → Replay/);
+});

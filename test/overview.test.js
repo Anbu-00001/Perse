@@ -74,3 +74,14 @@ test('every page the Perse screen names is a link to that page', () => {
   assert.doesNotMatch(src, /content: \w+\.pageTitle|p\.title\)\.join/, 'no page title as plain text in a table');
   assert.match(src, /site = c\.siteUrl[^\n]*\.then\(load\)/, 'the address is known before the rows are drawn');
 });
+
+test('the Tools tab opens on Check any text and the sample; the chart writer and audit wait behind More tools', async () => {
+  const { readFileSync } = await import('node:fs');
+  const src = readFileSync(new URL('../src/frontend/overview.jsx', import.meta.url), 'utf8');
+  const more = src.slice(src.indexOf('function MoreTools()'), src.indexOf('function LabelsRead('));
+  assert.match(more, /useState\(false\)/, 'folded until clicked');
+  assert.match(more, /<Chart \/><Audit \/>/);
+  const app = src.slice(src.indexOf('function App()'));
+  assert.doesNotMatch(app, /<Chart \/>|<Audit \/>/, 'not drawn directly in the tabs');
+  assert.match(app, /<CheckText \/>[\s\S]*<MoreTools \/>/);
+});

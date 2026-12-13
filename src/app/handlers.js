@@ -82,6 +82,9 @@ export const PROGRESS_QUIET_MS = 15 * 60 * 1000;
 export const ANSWER_WITHIN_MS = 15000;
 // Lines in a space answer; the rest are counted and left to the Perse page.
 export const SPACE_ROWS_MAX = 20;
+export const WATCH_LINES_MAX = 10;
+export const WATCH_LINES_DAYS = 30;
+const DAY_MS = 24 * 60 * 60 * 1000;
 
 const WATCH_NOW_SECONDS = 600;
 // A Rovo action has about 25 s; a first check that takes longer goes to the queue.
@@ -637,7 +640,9 @@ export function makeHandlers({ store, enqueue, asUser, asApp, readPage, pageHist
     if (typeof record === 'string') return record;
     const dismissed = new Set(record.dismissed ?? []);
     const shown = record.findings.filter((f) => !dismissed.has(f.id));
-    return `${record.olderChecker ? `${OLDER_CHECKER}\n\n` : ''}Checked ${new Date(record.checkedAt).toISOString().slice(0, 16)} UTC against FDA labels on DailyMed.\n\n${describe(shown, { unread: record.unread, hidden: record.hidden })}`;
+    // The byline's two watch lines, so the agent tells what the daily label watch did (2 reads).
+    const watchLines = [reopenLine(await store.get(`reopen:${record.pageId}`), record), freshLine(freshness(record, await store.get('watch:last')))].filter(Boolean);
+    return `${record.olderChecker ? `${OLDER_CHECKER}\n\n` : ''}Checked ${new Date(record.checkedAt).toISOString().slice(0, 16)} UTC against FDA labels on DailyMed.${watchLines.length ? ` ${watchLines.join(' ')}` : ''}\n\n${describe(shown, { unread: record.unread, hidden: record.hidden })}`;
   }
 
   // "What is out of date in this space?" (review): every number on the
@@ -666,11 +671,28 @@ export function makeHandlers({ store, enqueue, asUser, asApp, readPage, pageHist
     }
     const right = pages.reduce((n, p) => n + (p.findings ?? []).filter((f) => stateOf(f) === 'right').length, 0);
     const head = `${listed.truncated ? `${cutNote(listed.length)} ` : ''}In ${key}, Perse has checked ${pages.length} page${pages.length === 1 ? '' : 's'} you can open: ${right} number${right === 1 ? ' matches' : 's match'} the label`;
-    if (!rows.length) return `${head}, and none is wrong or waiting for a person.`;
+    const watched = await watchRechecks(pages);
+    if (!rows.length) return `${head}, and none is wrong or waiting for a person.${watched}`;
     rows.sort((a, b) => RANK[a.st] - RANK[b.st]);
     const shown = rows.slice(0, SPACE_ROWS_MAX);
     const more = rows.length > shown.length ? `\n\n${rows.length - shown.length} more; the Perse page (Apps, Perse) lists them all.` : '';
-    return `${head}; ${rows.length} ${rows.length === 1 ? 'needs' : 'need'} attention, worst first:\n\n${shown.map((r, i) => `${i + 1}. ${r.line}`).join('\n')}${more}\n\nTo fix one, open the page and use the Perse byline, or ask me to prepare the changes for that page.`;
+    return `${head}; ${rows.length} ${rows.length === 1 ? 'needs' : 'need'} attention, worst first:\n\n${shown.map((r, i) => `${i + 1}. ${r.line}`).join('\n')}${more}\n\nTo fix one, open the page and use the Perse byline, or ask me to prepare the changes for that page.${watched}`;
+  }
+
+  // Pages in this list whose last check was the daily label watch's, not a person's:
+  // one list read of reopen: records, the last 30 days, at most 10 lines.
+  async function watchRechecks(pages) {
+    const byId = new Map(pages.map((p) => [String(p.pageId), p]));
+    const since = now() - WATCH_LINES_DAYS * DAY_MS;
+    const lines = (await store.list('reopen:'))
+      .map((r) => ({ page: byId.get(r.key.slice('reopen:'.length)), entry: r.value }))
+      .filter(({ page, entry }) => page && entry?.at && Date.parse(entry.at) >= since)
+      .sort((a, b) => b.entry.at.localeCompare(a.entry.at))
+      .map(({ page, entry }) => { const l = reopenLine(entry, page); return l ? `- "${page.title ?? page.pageId}" (page ${page.pageId}): ${l}` : null; })
+      .filter(Boolean);
+    if (!lines.length) return '';
+    const shown = lines.slice(0, WATCH_LINES_MAX);
+    return `\n\nChecked again after a label change, with no one opening the page:\n${shown.join('\n')}${lines.length > shown.length ? `\n${lines.length - shown.length} more on the Perse page (Apps, Perse), Label changes tab.` : ''}`;
   }
 
   // "Fix this page" from Rovo or an outside agent: prepare the change, never make it.

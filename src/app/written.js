@@ -68,6 +68,11 @@ export function writtenStory(finding, written, now = Date.now()) {
   const by = written.exact ? '' : 'by ';
   if (Number.isFinite(changed) && Number.isFinite(w)) {
     if (w >= changed) {
+      // A page that names the older label it copied (the sample's call guide, "revised 03/2024")
+      // was faithful to its source; say that rather than only "out of date the day it was written".
+      if (finding.cited?.fits === 'all') {
+        return { ...written, relation: 'after_change', daysWrong: Math.floor((now - w) / DAY), message: `Written ${by}${day(w)} (page version ${written.pageVersion}) from the ${finding.cited.said} label it cites; that label had already been replaced on ${day(changed)}, so the page was out of date from the start.` };
+      }
       return { ...written, relation: 'after_change', daysWrong: Math.floor((now - w) / DAY), message: `Written ${by}${day(w)} (page version ${written.pageVersion}), after the label had already changed on ${day(changed)}: it was out of date the day it was written.` };
     }
     return { ...written, relation: 'before_change', daysWrong: Math.floor((now - changed) / DAY), message: `Right when written ${by}${day(w)} (page version ${written.pageVersion}); wrong since the label changed on ${day(changed)}: ${Math.floor((now - changed) / DAY)} days.` };

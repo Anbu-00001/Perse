@@ -12,17 +12,6 @@ function AskAgent() {
 }
 
 const STRIP = { right: 'success', changed: 'removed', before: 'default' };
-const LOOK = {
-  current: { label: 'Right', appearance: 'success' },
-  stale: { label: 'Out of date', appearance: 'removed' },
-  not_in_label: { label: 'Not in label', appearance: 'removed' },
-  right_for_another_line: { label: 'Right for another form', appearance: 'moved' },
-  right_for_another_condition: { label: 'Right for another condition', appearance: 'moved' },
-  needs_manual_verification: { label: 'Needs Manual Verification', appearance: 'inprogress' },
-  warmer_than_label: { label: 'Too warm for the label', appearance: 'removed' },
-  beyond_label: { label: 'Beyond the label (stated)', appearance: 'new' },
-  dismissed: { label: 'Not a drug number', appearance: 'default' },
-};
 const FLAGGED = ['stale', 'not_in_label', 'right_for_another_line', 'warmer_than_label'];
 const EFFECT = { stricter_than_label: 'Stricter than the label: good medicine is thrown away.', looser_than_label: 'Looser than the label: medicine may be used after it should be thrown away.' };
 
@@ -35,7 +24,6 @@ function Finding({ f, send, busy }) {
   const [changed, setChanged] = useState(null);
   const submit = async (name, payload) => { const r = await send(name, payload); if (r?.error) setErr(r.error); else { if (name === 'fixNumber') setChanged(r); setMode(null); setWords(''); setErr(''); } };
   const fixed = changed ?? f.fixed;
-  const look = LOOK[(f.verdict === 'right_for_another_line' && f.otherKind === 'condition' ? 'right_for_another_condition' : f.verdict)] ?? { label: f.verdict, appearance: 'default' };
   const choices = fixed || f.resolved ? [] : productChoices(f);
   // One line first (review, F4a): the state, the number and what the
   // label says. The evidence is one click away, under "Why".
@@ -54,7 +42,7 @@ function Finding({ f, send, busy }) {
             {f.resolved.by ? <User accountId={f.resolved.by} /> : null}
           </Inline>
         ) : null}
-        {fixed ? <Text><Strong>Changed “{fixed.from}” to {fixed.to} on the page.</Strong> Perse is checking the page again; this card updates when that check is done.</Text> : null}
+        {fixed ? <Text><Strong>Changed “{fixed.from}” to {fixed.to} on the page.</Strong> Perse is checking the page again; this card updates when that check is done. The line under the page title updates when you reload the page.</Text> : null}
         {choices.length && !mode ? (
           <Stack space="space.050">
             <Text>{f.kinds ? `Which ${f.product?.name ?? 'one'} does this page mean? Perse already knows what the label says for each.` : 'Which product does this page mean? Perse already knows what each label says.'}</Text>
@@ -92,7 +80,7 @@ function Finding({ f, send, busy }) {
         {f.fixBlocked && !mode ? <Text>{f.fixBlocked}</Text> : null}
         {open ? (
           <Stack space="space.050">
-            <Text><Strong>Why:</Strong> {reasonOf(f)} ({look.label}).</Text>
+            <Text><Strong>Why:</Strong> {reasonOf(f)}.</Text>
             <Text>On the page: “{f.excerpt}”</Text>
             <Text>{f.message}</Text>
             {f.dismissedBy ? <Inline space="space.050" alignBlock="center" shouldWrap><Text>Marked by</Text><User accountId={f.dismissedBy} /></Inline> : null}
@@ -186,7 +174,8 @@ function App() {
   const act = async (fn) => { setBusy(true); try { await fn(); setTries(0); await load(); } finally { setBusy(false); } };
   return (
     <Stack space="space.150">
-      <Heading as="h3">{data.title}</Heading>
+      {/* One headline: the summary once a check exists, else the byline title. */}
+      <Heading as="h3">{rec ? summaryLine(rec) : data.title}</Heading>
       {!rec ? (
         <Stack space="space.050">
           {tries >= WAIT_TRIES ? null : <Spinner label="Checking this page against the FDA labels" />}
@@ -201,7 +190,6 @@ function App() {
       ) : (
         <>
           {data.rechecking ? <Text>This page was checked by an older version of Perse. It is being checked again; the result appears here when it is done.</Text> : null}
-          <Text><Strong>{summaryLine(rec)}</Strong></Text>
           {rovoOn ? <AskAgent /> : null}
           <Text>Checked {new Date(rec.checkedAt).toLocaleString()} against the FDA labels on DailyMed. Every verdict quotes the label line it relies on.</Text>
           {data.fresh ? <Text>{data.fresh}</Text> : null}

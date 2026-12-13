@@ -188,7 +188,7 @@ modules:
     - key: ui
       handler: index.uiResolver
     - key: byline-props
-      handler: index.bylineProps
+      handler: titles.bylineProps
     - key: on-page
       handler: index.onPageEvent
     - key: check-worker

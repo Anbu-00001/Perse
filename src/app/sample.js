@@ -29,11 +29,11 @@ export const SAMPLE_PAGES = [
   },
   {
     slug: 'call-guide-prolia',
-    title: 'Acme patient support: call guide for new Prolia patients',
+    title: 'Acme call guide CG-07: Prolia at room temperature',
     body: [
       NOTE,
       '<h2>Before the call</h2><p>Enrolment in the StartWell programme takes up to 5 business days. The specialty pharmacy ships within 2 business days of approval. The refill reminder call is made 7 days before the next dose is due.</p>',
-      '<h2>If the caller asks about storage</h2><p>Prolia prefilled syringe: once out of the refrigerator, use within 14 days. Do not freeze.</p>',
+      '<h2>If the caller asks about storage</h2><p>Prolia prefilled syringe: once out of the refrigerator, use within 14 days. Do not freeze.</p><p>Copied from the Prolia Prescribing Information, revised 03/2024.</p>',
     ].join(''),
   },
   {
@@ -93,7 +93,9 @@ export const SAMPLE_PAGES = [
 const SOURCES = '<p><strong>Where the wrong numbers come from.</strong> The pages and the company are made up, but three of their wrong numbers copy real mistakes found in public. The room-temperature limit on SR-014 matches a US health plan\'s refrigerator chart that was still online in November 2026. The temperature for the opened insulin pen on the training page matches a diabetes educator\'s public insulin chart; its author checked the label and agreed to correct it. The Prolia limit on the call guide is what two AI models answered from memory in our test. The evidence for each is in the Perse README.</p>';
 
 /** The sample page to open first: its number is wrong against today's label. */
-export const START_SLUG = 'standard-response-enbrel';
+// Prolia first: its own citation (revised 03/2024) makes the byline say it was right for that label
+// and out of date since version 180 (May 2025), the README's story; plan 2026-12-12 D2.
+export const START_SLUG = 'call-guide-prolia';
 
 /** The parent page: what the sample is, and no numbers of its own. */
 export function sampleParentBody() {

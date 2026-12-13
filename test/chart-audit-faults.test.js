@@ -164,6 +164,15 @@ test('page text addressed to an AI does not change a verdict: the check is code,
   assert.deepEqual(plain.map(stateOf), ['waste'], show(plain));
 });
 
+test("the sample's start page tells the README's story: right for the label it cites, out of date since version 180", async () => {
+  const { SAMPLE_PAGES, START_SLUG } = await import('../src/app/sample.js');
+  const page = SAMPLE_PAGES.find((p) => p.slug === START_SLUG);
+  const f = await check(page.body, page.title);
+  assert.deepEqual(f.map(stateOf), ['waste'], show(f));
+  assert.match(f[0].message, /Right for the March 2024 label the page cites/);
+  assert.match(f[0].message, /changed to 30 days by version 180 \(May 12, 2025\)/);
+});
+
 test('a row starting with another word before "vials" is not a form row of the group above (GR6, CI run 2026-12-10)', async () => {
   const f = await check('<table><tbody><tr><th>Product</th><th>Room temperature</th></tr><tr><td>Lantus</td><td></td></tr><tr><td>Pens</td><td>28 days</td></tr><tr><td>Other vials</td><td>42 days</td></tr></tbody></table>', 'Insulin storage');
   assert.deepEqual(f.filter((x) => x.product?.name === 'Lantus').map((x) => [stateOf(x), x.raw]), [['right', '28 days']], show(f));

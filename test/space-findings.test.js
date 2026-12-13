@@ -5,8 +5,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { makeHandlers, SPACE_ROWS_MAX } from '../src/app/handlers.js';
 
-function setup(pages, { canSee = null } = {}) {
-  const m = new Map(pages.map((p) => [`page:${p.pageId}`, p]));
+function setup(pages, { canSee = null, extra = [] } = {}) {
+  const m = new Map([...pages.map((p) => [`page:${p.pageId}`, p]), ...extra]);
   const store = { get: async (k) => m.get(k), set: async (k, v) => { m.set(k, v); }, list: async (pre) => [...m].filter(([k]) => k.startsWith(pre)).map(([key, value]) => ({ key, value })) };
   const asUser = async (url) => {
     if (url.startsWith('/wiki/api/v2/spaces?keys=MEDINFO')) return { ok: true, json: async () => ({ results: [{ id: '77', key: 'MEDINFO' }] }) };
@@ -72,4 +72,41 @@ test('the manifest declares the action for the agent, not for outside MCP agents
   assert.match(m, /- key: rovo-space-findings\n\s+handler: index\.rovoSpaceFindings/);
   const mcp = m.slice(m.indexOf('rovo:mcp:'), m.indexOf('\n  action:'));
   assert.doesNotMatch(mcp, /space-storage-findings/);
+});
+
+test('the agent says which pages the daily label watch checked again, in this space only, current and recent only', async () => {
+  const base = Date.now();
+  const ago = (d) => new Date(base - d * 86400000).toISOString();
+  const why = 'the ENBREL label changed (version 218 to 219)';
+  const h = setup([
+    { pageId: '1', spaceId: '77', title: 'SR-014', checkedAt: ago(2), findings: [right] },
+    { pageId: '2', spaceId: '77', title: 'Checked since by a person', checkedAt: ago(1), findings: [right] },
+    { pageId: '3', spaceId: '99', title: 'Other space', checkedAt: ago(2), findings: [right] },
+    { pageId: '4', spaceId: '77', title: 'Old recheck', checkedAt: ago(40), findings: [right] },
+    { pageId: '5', spaceId: '77', title: 'Restricted', checkedAt: ago(2), findings: [right] },
+  ], { canSee: ['1', '2', '3', '4'], extra: [
+    ['reopen:1', { at: ago(2), reason: why, result: '1 wrong' }],
+    ['reopen:2', { at: ago(3), reason: why, result: '' }],
+    ['reopen:3', { at: ago(2), reason: why, result: '' }],
+    ['reopen:4', { at: ago(40), reason: why, result: '' }],
+    ['reopen:5', { at: ago(2), reason: why, result: '' }],
+  ] });
+  const out = await h.rovoSpaceFindings({ spaceKey: 'MEDINFO' });
+  const tail = out.split('Checked again after a label change, with no one opening the page:\n')[1];
+  assert.ok(tail, out);
+  assert.deepEqual(tail.split('\n'), [`- "SR-014" (page 1): Checked again on ${ago(2).slice(0, 10)} without anyone opening or editing it, because ${why}.`]);
+  assert.match(await h.rovoPageFindings({ pageId: '1' }), new RegExp(`UTC against FDA labels on DailyMed\\. Checked again on ${ago(2).slice(0, 10)} without anyone`));
+  assert.doesNotMatch(await h.rovoPageFindings({ pageId: '2' }), /Checked again on/);
+});
+
+test('the watch lines stop at ten, newest first, and say how many more', async () => {
+  const base = Date.now();
+  const at = (i) => new Date(base - (i + 1) * 3600000).toISOString();
+  const pages = Array.from({ length: 12 }, (_, i) => ({ pageId: String(i + 1), spaceId: '77', title: `P${i + 1}`, checkedAt: at(i), findings: [waste] }));
+  const h = setup(pages, { extra: pages.map((p, i) => [`reopen:${p.pageId}`, { at: at(i), reason: 'a label changed', result: '' }]).reverse() });
+  const out = await h.rovoSpaceFindings({ spaceKey: 'MEDINFO' });
+  const lines = out.split('\n').filter((l) => l.startsWith('- "'));
+  assert.equal(lines.length, 10);
+  assert.match(lines[0], /^- "P1" /);
+  assert.match(out, /\n2 more on the Perse page \(Apps, Perse\), Label changes tab\.$/);
 });

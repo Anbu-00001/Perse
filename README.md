@@ -4,30 +4,31 @@
 
 **Who it is for:** patient-support and medical-information teams at drug, device and health-software companies. Their Confluence and JSM knowledge-base pages repeat numbers from FDA labels ("Prolia: 14 days at room temperature"), and Rovo answers from those pages.
 
-**The problem:** labels change, and copied pages do not. A chart on a health plan's website, dated April 2020, matched Prolia's label: 14 days. In May 2025 the label changed to 30 days, and the chart still says 14 ([results](results/stale-age-2026-12-12.md)). Old numbers reach Atlassian too: in our JSM test, Rovo turned a resolved request that repeated the 14 days into a knowledge-base article, and Perse flagged both numbers about 30 seconds after it was published ([the run](results/jsm-rovo-article-live-2026-12-12.md); the request was ours).
+**The problem:** labels change, and copied pages do not. A chart on a health plan's website, dated April 2020, matched Prolia's label: 14 days. In May 2025 the label changed to 30 days, and the chart still says 14 ([results](results/stale-age-2026-12-12.md)). Most copies are wrong from the start: of 17 wrong numbers we found on public US charts, at least 10 gave a number the label had already changed when the page was written ([results](results/charts-sealed.md)). Old numbers reach Atlassian too: in our JSM test, Rovo turned a resolved request that repeated the 14 days into a help-centre article, and Perse flagged its three numbers 6 seconds after it was published ([the run](results/jsm-pharmacy-kb-live-2026-12-12.md); the request was ours).
 
 **What you do in ten minutes** ([steps](#try-it-in-ten-minutes); [evidence for every claim](docs/EVIDENCE.md)):
 1. **Apps → Perse → Create the sample.** Perse writes six short pages and checks them; its message links the one to open first.
 2. **Click Perse under the page title.** Each number is Right, Wrong (waste or patient risk) or Needs Manual Verification, with the label sentence and the version that changed it.
 3. **Click "Use the label's 30 days", then confirm.** Perse checks the sentence again, changes only that number, and saves as you.
 4. **Open the page history.** The version note names the FDA label version and its date.
+5. **Or let Rovo do it:** on another wrong page, **Ask the Perse agent in Rovo**, then "Fix it." and "Apply it.": Rovo shows its confirm card, and the same change and history note follow ([the run](results/rovo-agent-fix-live-2026-12-12.md)).
 
-**When a label changes:** Perse reads DailyMed's new label versions every day and re-checks only the pages behind them; the byline says why (**Label changes → Replay** shows it on a real past change, marked as a replay).
+**When a label changes:** labels change often (in 2026, 138 of 180 labels Perse knows got 309 new versions, and 4 of those changed a storage number; the saved copy holds 35 storage changes in 24 products). Perse reads DailyMed's new label versions every day and re-checks only the pages behind them; the byline says why (**Label changes → Replay** shows it on a real past change, marked as a replay).
 
 **Where Rovo comes in:** every Perse popup has **Ask the Perse agent in Rovo**. The agent (seven actions and a `rovo:skill`) checks the page, prepares the fix, and applies it after Rovo asks you to confirm. Optionally, an Automation rule hands Perse's comment to the agent, which writes the fix into a Jira work item with no one asking (17 seconds live; [setup](docs/AUTOMATION.md)). Outside agents get the same checks through four Atlassian MCP tools (`rovo:mcp`). A person confirms every change; Perse gives no medical advice.
 
 ## How it works
 
-![The loop on one sample page. 1: the byline popup on publish, 14 days is Wrong: waste, the label says 30 days since version 199. 2: after a confirm, only that number changed. 3: the page history note names FDA label version 219. 4: a replay of a real label change (version 198 to 199) checks the page again](docs/img/loop.png)
+![The loop on the sample's Prolia call guide. 1: on publish, 14 days was right for the March 2024 label the page cites; the label says 30 days since version 180. 2: after a confirm, only that number changed. 3: the page history note names FDA label version 186. 4: a replay of the real label change (version 178 to 180) checks a page again. Taken with generic names on (Settings), so Prolia shows as denosumab (DailyMed label 49e5); a new install shows Prolia](docs/img/loop.png)
 
-Four real screens from one sample page: checked on publish, one number changed after a confirm, the label version in the page history, and the re-check when the label changes (shown here as a replay of a real change, because DailyMed publishes on its own schedule).
+Real screens from the sample's first page, a call guide that copied Prolia's storage time from the March 2024 label: right then, out of date since version 180 (May 2025). Checked on publish, one number changed after a confirm, the label version in the page history, and the re-check when the label changes (shown as a replay of that real change, because DailyMed publishes on its own schedule; [the run](results/sample-prolia-live-2026-12-12.md)). These screens were taken with **Settings → Show medicines by generic name** on, so Prolia appears as "denosumab (DailyMed label 49e5)"; it is off on a new install.
 
 ## Try it in ten minutes
 
 You need a Confluence Cloud site where you can install apps. Perse needs no settings or keys: it reads DailyMed, the US National Library of Medicine's public label site. If DailyMed has published a newer label version since December 2026, Perse names that version instead of the ones below.
 
 1. **Install** with [this link](https://developer.atlassian.com/console/install/c751eaef-f63f-4eb8-91d5-5c297643e384?signature=AYABeB6wqBac7dS2P9ZTs5%2BxmPYAAAADAAdhd3Mta21zAEthcm46YXdzOmttczp1cy13ZXN0LTI6NzA5NTg3ODM1MjQzOmtleS83MDVlZDY3MC1mNTdjLTQxYjUtOWY5Yi1lM2YyZGNjMTQ2ZTcAuAECAQB4CxqLTo9l4lqXuFjNim1xJM%2Bp%2F3TVP9xHS2BrU5DRRucB0GmfNXSaX5V5I14DpjEddQAAAH4wfAYJKoZIhvcNAQcGoG8wbQIBADBoBgkqhkiG9w0BBwEwHgYJYIZIAWUDBAEuMBEEDG%2Bwu%2Bogvo3%2B4CY%2BVwIBEIA7owq5%2F4HsVynpZ%2B4GXP%2Fn%2BwViwvLo6RZW%2F14D99jDCEX3Cl2DyYLj4HqX1K%2Blzs5fQ9jnSpEEB42wG6UAB2F3cy1rbXMAS2Fybjphd3M6a21zOmV1LXdlc3QtMTo3MDk1ODc4MzUyNDM6a2V5LzQ2MzBjZTZiLTAwYzMtNGRlMi04NzdiLTYyN2UyMDYwZTVjYwC4AQICAHi9bVMAkme4qVQX1fQHo6ePw3H40A7cGfz7yrmSfBWMXgGwu4pmRzSd5QpjYb8kgZoPAAAAfjB8BgkqhkiG9w0BBwagbzBtAgEAMGgGCSqGSIb3DQEHATAeBglghkgBZQMEAS4wEQQMkSSjeEO7VVpuE%2BEnAgEQgDvR8LwyepaguMc8E02tad4Gh7nEYyY0unqdVxLoH4yRPF2yNTC%2F%2BFL2Ap3ts43lFtXmOKRbLdNarpw1%2BwAHYXdzLWttcwBLYXJuOmF3czprbXM6dXMtZWFzdC0xOjcwOTU4NzgzNTI0MzprZXkvNmMxMjBiYTAtNGNkNS00OTg1LWI4MmUtNDBhMDQ5NTJjYzU3ALgBAgIAeDYASx0XCjkny4iLV6vz%2BKtEGSGT6kdt0QRpkn6D%2FlVEAayVqWLmWPfnelrn3lXCDTIAAAB%2BMHwGCSqGSIb3DQEHBqBvMG0CAQAwaAYJKoZIhvcNAQcBMB4GCWCGSAFlAwQBLjARBAy6sUWyya%2FIhXRl9JkCARCAO69Mt5q9MqLALmI3cd29SwjJYH0UNDz8XUrN55wpITmdbLoGVXTaJ%2BD1W6oWTPqGEONKOPYO2nzVx%2F6KAgAAAAAMAAAQAAAAAAAAAAAAAAAAADEkibPZ0jprGfVLQxStI0f%2F%2F%2F%2F%2FAAAAAQAAAAAAAAAAAAAAAQAAADJxtMwB1EXznZh%2F60IJrdvQhik%2BSvVds5X8VQeQIEV8hKretOwpTER%2BH5or6ioQOJnbSbAtpDn%2Bs52uP5q3IuWCYvM%3D&product=confluence) (a site admin installs it).
-2. **Make the sample.** **Apps → Perse → Create the sample**, in a space you can write to. It writes six short pages of the kinds a patient-support or medical-information team writes, for a made-up company (each says it is fictional and not medical advice; the medicines and labels are real), plus a real pharmacy insulin chart typed as printed. Its message links the page to open first ([the run](results/sample-start-here-2026-12-12.md)).
+2. **Make the sample.** **Apps → Perse → Create the sample**, in a space you can write to. It writes six short pages: five of the kinds a patient-support or medical-information team writes, for a made-up company (each says it is fictional and not medical advice; the medicines and labels are real), and a real pharmacy insulin chart typed as printed. Its message links the page to open first ([the run](results/sample-start-here-2026-12-12.md)).
 3. **Read the verdicts.** Open a page and click **Perse** under its title:
 
    | Number on a sample page | What the popup shows |
@@ -39,6 +40,10 @@ You need a Confluence Cloud site where you can install apps. Perse needs no sett
    | Humira 30 days from made-up "data on file" | **Beyond the label (stated)**, as the page says |
    | Six other numbers | **Right** |
    | Enrolment, shipping and refill days | Nothing: not storage numbers |
+
+   **Why** shows the label versions read, the last one that agreed and the first that changed, each with its sentence:
+
+   ![Why on the Prolia call guide: right for the March 2024 label the page cites (versions 177, 178); changed to 30 days by version 180 (May 12, 2025); label versions read v175 v178 green, v180 to v186 red](docs/img/cg07-why.png)
 
    That is 15 of 15 against an answer key whose hash was committed before the sample existed ([drill/acme-key.json](drill/acme-key.json)), against the saved label files and live. The real chart's result is in [What it has found](#what-it-has-found).
 4. **Fix one.** **Use the label's 30 days → Change it.** The page now says 30 days (the line under the title updates when you reload). The page history keeps the old version, with a note naming the label version.
@@ -52,7 +57,7 @@ You need a Confluence Cloud site where you can install apps. Perse needs no sett
 
 ## What it has found
 
-- **In JSM, live.** We wrote a resolved request whose reply repeats an old storage sheet (Prolia, 14 days). Rovo turned it into a knowledge-base article that says 14 days twice. Perse flagged both about 30 seconds after publishing (the label says 30 since May 2025); after one confirm per number, the article, opened in the help centre by its link, says 30 ([the run](results/jsm-rovo-article-live-2026-12-12.md)).
+- **In JSM, live.** In a test service project for pharmacy and HCP questions, with its knowledge base linked, we wrote a resolved request whose reply repeats an old storage sheet (Prolia, 14 days). Rovo turned it into a how-to article that gives 14 days three times. Perse checked it 6 seconds after it was published and flagged all three (the label says 30 since May 2025). After one confirm per number, the help-centre search for "Prolia room temperature" finds the article, and it says 30 ([the run](results/jsm-pharmacy-kb-live-2026-12-12.md); [the first run](results/jsm-rovo-article-live-2026-12-12.md)).
 - **A real pharmacy chart, typed into Confluence as printed.** 20 numbers right, 2 wrong and 3 sent to a person (one a medicine Perse does not hold). A Toujeo pen's 42 days has been out of date since label version 10 (October 31, 2018), which says 56; after one confirm Perse changed only that cell ([results](results/real-chart-live-2026-12-11.md)).
 - **17 wrong numbers on public US charts**, listed and sealed by hash before they were published ([results/charts-sealed.md](results/charts-sealed.md)). At least 10 were wrong the day they were written, which the check on publish catches; 4 went out of date when the label changed, 1.6 to 11 years ago, which the daily watch catches; the other 3 cannot be dated. Most are stricter than the label, so good medicine is thrown away: an Enbrel syringe thrown away between day 14 and day 30 costs about $2,081, what US pharmacies pay for it (NADAC, 2026-11-18). Two are looser, which puts patients at risk. We wrote to 5 of the 7 publishers; on 2026-12-11 all 5 charts were unchanged ([results](results/stale-age-2026-12-12.md)).
 - **A publisher confirmed one.** A diabetes educator's chart let opened Apidra be kept at up to 86 °F; the label says 77 °F. Its author, Beverly Thomassian of Diabetes Ed Services, wrote back: "You are absolutely correct. I will update the storage sheet" ([results](results/publisher-confirmation-2026-12-01.md), named with her permission).
@@ -63,7 +68,7 @@ You need a Confluence Cloud site where you can install apps. Perse needs no sett
 
 | Who | Today | With Perse | Shown in |
 |---|---|---|---|
-| A patient-support agent answering a fridge question from a knowledge-base article | The article says what it said when written | The number is checked on publish and again when the label changes | [The JSM run](results/jsm-rovo-article-live-2026-12-12.md) |
+| A patient-support agent answering a fridge question from a knowledge-base article | The article says what it said when written | The number is checked on publish and again when the label changes | [The JSM run](results/jsm-pharmacy-kb-live-2026-12-12.md) |
 | A medical-information content owner after a label update | Reads the new label, then hunts for pages that repeat the old number | Only the pages behind that label are checked again, with the version that changed | [Replay](results/replay-live-2026-12-12.md) |
 | A reviewer who must show why a number changed | Asks who edited it and why | The page history and the audit page name the label version and who confirmed | [The fix](results/list-fix-live-2026-12-11.md) |
 | A health-software team writing reminder specs | A pen's limit copied from the vial's row | "Wrong: patient risk: the pen's number is 10 days" | [The app spec](docs/img/app-spec.png) |
@@ -90,7 +95,7 @@ Atlassian's help names the most common reason AI answers go wrong: "the source i
 
 **Codegeist 2026 category:** Apps for Specialized Industries (healthcare). **Bonus prizes entered:** Best Agents (Rovo) and Best app with Atlassian MCP.
 
-- **The Perse agent** (`rovo:agent`) has seven actions: answer a storage question from the label, check a sentence, check a page, list what is out of date in a space, prepare a page's fixes without changing anything, apply them after Rovo asks you to confirm, and write a chart. Its review rules ship as a `rovo:skill`; in Rovo's debug view the agent activates "perse-label-check" before it calls Perse ([the run](results/rovo-skill-live-2026-12-12.md)).
+- **The Perse agent** (`rovo:agent`) has seven actions: answer a storage question from the label, check a sentence, check a page, list what is out of date in a space, prepare a page's fixes without changing anything, apply them after Rovo asks you to confirm, and write a chart. Its page answer also says when the daily label watch checked the page again ([the run](results/agent-watch-line-live-2026-12-12.md)). Its review rules ship as a `rovo:skill`; in Rovo's debug view the agent activates "perse-label-check" before it calls Perse ([the run](results/rovo-skill-live-2026-12-12.md)).
 - **With no one asking:** in an Automation flow, the agent checked a page after Perse's comment, prepared the fix and wrote it into a Jira work item, 17 seconds after the comment ([the run](results/automation-agent-step-2026-12-12.md)). With Perse installed in Jira too, **Agents → Perse** on a work item checks the page it links to ([the run](results/jira-work-item-agent-2026-12-12.md)).
 - **Any Rovo agent:** four actions are also tools in Rovo Studio. A custom agent given them reviewed the real chart with one call (10 Rovo credits) and named the Novolin N error with its label version ([the run](results/studio-reviewer-2026-12-11.md)).
 - **Outside agents** (`rovo:mcp`): the same four tools on the Atlassian MCP server; none changes a page. The open [SKILL.md](skills/perse-label-check/SKILL.md) tells an agent when to call them. On the production install, Claude Code listed the four tools and checked a Prolia sentence ([the run](results/live-production-2026-12-05.md), step 7).
@@ -108,7 +113,7 @@ Atlassian's help names the most common reason AI answers go wrong: "the source i
 ## What it does not do
 
 - US FDA labels only; a page written for another country's label may be flagged. Durations and room-temperature limits only, not doses.
-- Perse calls no outside service but DailyMed, and sends it only label ids and version numbers (or a product name an administrator types). Page text leaves Atlassian only if an administrator turns on the MCP tools.
+- Perse calls no outside service but DailyMed, and sends it only label ids and version numbers, a product name an administrator types, or at most two words of a question about a medicine Perse does not hold ([PRIVACY.md](PRIVACY.md)). Page text leaves Atlassian only if an administrator turns on the MCP tools.
 - DailyMed keeps only some old label versions, and its version list can lag; when a version is missing, Perse says so and does not guess.
 - No public source shows a real team's own pages with an out-of-date number; our examples are public web pages, and the Confluence and JSM runs are on our test sites.
 - The site views read at most 5,000 checked pages and say so when the list is cut. Each page's own byline is not limited.
@@ -125,9 +130,9 @@ Rows from public storage charts, each one product, form, condition and number. T
 
 The pre-registered run failed its own bar. Its real miss was the Apidra chart above: Perse then checked only days, so the temperature check was added. Every later run is reported as post-hoc.
 
-- `npm test`: 578 tests. Parser and label-history tests read 51 real FDA label files, including 15 probe lines from an outside review run end to end; the Forge entry points run against fake Confluence, storage, queue and DailyMed.
-- `npm run mutants`: breaks each of 697 rules in a copy of the code ("a vial's number is not a pen's") and checks that a test fails each time; the results of every full run are in [DETAILS](docs/DETAILS.md#checks).
-- Open tests: 42 FDA labels checked against themselves, 31 ordinary wiki pages and 18 live IT, HR and legal pages with numbers like "kept for 7 days" (0 flagged), and 14 drug makers' own pages ([DETAILS](docs/DETAILS.md#checks)).
+- `npm test`: 586 tests. Parser and label-history tests read 51 real FDA label files, including 15 probe lines from an outside review run end to end; the Forge entry points run against fake Confluence, storage, queue and DailyMed.
+- `npm run mutants`: breaks each of 713 rules in a copy of the code ("a vial's number is not a pen's") and checks that a test fails each time; the results of every full run are in [DETAILS](docs/DETAILS.md#checks).
+- Open tests: 43 FDA labels checked against themselves, 31 ordinary wiki pages and 18 live IT, HR and legal pages with numbers like "kept for 7 days" (0 flagged), and 14 drug makers' own pages ([DETAILS](docs/DETAILS.md#checks)).
 
 ## How it is built
 
