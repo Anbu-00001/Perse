@@ -9,6 +9,7 @@ import { Queue } from '@forge/events';
 import defaultCatalog from './products/default-catalog.json' with { type: 'json' };
 // Perse's dated copy of DailyMed (scripts/build-label-copy.js; hash in label-copy.sha256).
 import labelCopy from './products/label-copy.json' with { type: 'json' };
+import { logged } from './app/errlog.js';
 import { buildCatalog } from './products/catalog.js';
 import { labelService, labelIndex } from './app/labels.js';
 import { checkPage, bylineTitle } from './app/check.js';
@@ -156,6 +157,10 @@ async function checkOne(pageId, reason = '') {
 // --- Triggers -------------------------------------------------------------
 
 export async function onPageEvent(event) {
+  return logged('onPageEvent', () => pageEvent(event));
+}
+
+async function pageEvent(event) {
   const pageId = event?.content?.id;
   console.log(`page event ${event?.eventType} for ${pageId}`);
   if (!pageId) return;
@@ -175,6 +180,10 @@ export function eventWords(type) {
 }
 
 export async function checkWorker(event) {
+  return logged('checkWorker', () => work(event));
+}
+
+async function work(event) {
   const body = event?.body ?? event?.payload ?? {};
   if (body.kind === 'check-page') {
     readBytes = 0;
@@ -206,6 +215,10 @@ export async function checkWorker(event) {
 }
 
 export async function labelWatch() {
+  return logged('labelWatch', () => watchOnce());
+}
+
+async function watchOnce() {
   const log = await runWatch({
     store,
     labels: labelService({ store, fetch, copy: labelCopy }),
@@ -244,9 +257,11 @@ const handlers = makeHandlers({
   },
   log: (s) => console.log(s),
 });
-for (const [name, fn] of Object.entries(handlers.ui)) resolver.define(name, fn);
+// Every UI call logs one line if it fails (no page text: errlog.js).
+const define = (name, fn) => resolver.define(name, (req) => logged(name, () => fn(req)));
+for (const [name, fn] of Object.entries(handlers.ui)) define(name, fn);
 
-resolver.define('checkSite', handlers.adminOnly(async () => {
+define('checkSite', handlers.adminOnly(async () => {
   let n = 0;
   let url = '/wiki/api/v2/spaces?limit=250';
   for (let i = 0; url && i < 40; i += 1) {
@@ -261,10 +276,10 @@ resolver.define('checkSite', handlers.adminOnly(async () => {
 }));
 
 // A typed name goes to DailyMed, so only those who can add a product may search.
-resolver.define('searchProducts', handlers.adminOnly(async ({ payload }) => searchProducts(payload?.name, { fetch })));
-resolver.define('addProduct', handlers.adminOnly(async ({ payload, context }) => addProduct(payload?.setId, { store, fetch, by: context?.accountId, known: defaultCatalog })));
-resolver.define('removeProduct', handlers.adminOnly(async ({ payload, context }) => removeProduct(payload?.setId, { store, by: context?.accountId })));
-resolver.define('listProducts', async () => listProducts({ store }));
+define('searchProducts', handlers.adminOnly(async ({ payload }) => searchProducts(payload?.name, { fetch })));
+define('addProduct', handlers.adminOnly(async ({ payload, context }) => addProduct(payload?.setId, { store, fetch, by: context?.accountId, known: defaultCatalog })));
+define('removeProduct', handlers.adminOnly(async ({ payload, context }) => removeProduct(payload?.setId, { store, by: context?.accountId })));
+define('listProducts', async () => listProducts({ store }));
 
 export const uiResolver = resolver.getDefinitions();
 
@@ -275,36 +290,36 @@ export { bylineProps } from './titles.js';
 
 export async function rovoCheckText(payload) {
   console.log('rovo check-text');
-  return handlers.rovoCheckText(payload);
+  return logged('rovoCheckText', () => handlers.rovoCheckText(payload));
 }
 
 export async function rovoAnswerQuestion(payload) {
   console.log('rovo answer-question');
-  return handlers.rovoAnswerQuestion(payload);
+  return logged('rovoAnswerQuestion', () => handlers.rovoAnswerQuestion(payload));
 }
 
 export async function rovoPageFindings(payload) {
   console.log('rovo page-findings');
-  return handlers.rovoPageFindings(payload);
+  return logged('rovoPageFindings', () => handlers.rovoPageFindings(payload));
 }
 
 export async function rovoSpaceFindings(payload) {
   console.log('rovo space-findings');
-  return handlers.rovoSpaceFindings(payload);
+  return logged('rovoSpaceFindings', () => handlers.rovoSpaceFindings(payload));
 }
 
 export async function rovoPrepareFix(payload) {
   console.log('rovo prepare-fix');
-  return handlers.rovoPrepareFix(payload);
+  return logged('rovoPrepareFix', () => handlers.rovoPrepareFix(payload));
 }
 
 export async function rovoApplyFix(payload, context) {
   // Whether Forge named the person who confirmed (yes/no only): the fix record's "by".
   console.log(`rovo apply-fix principal ${context?.principal?.accountId ? 'yes' : 'no'}`);
-  return handlers.rovoApplyFix(payload, context?.principal?.accountId ?? null);
+  return logged('rovoApplyFix', () => handlers.rovoApplyFix(payload, context?.principal?.accountId ?? null));
 }
 
 export async function rovoWriteChart(payload) {
   console.log('rovo write-chart');
-  return handlers.rovoWriteChart(payload);
+  return logged('rovoWriteChart', () => handlers.rovoWriteChart(payload));
 }

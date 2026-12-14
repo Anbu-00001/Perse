@@ -3,6 +3,7 @@ import ForgeReconciler, { Box, Button, DatePicker, Heading, Inline, Lozenge, Sec
 import { invoke, rovo } from '@forge/bridge';
 import { emptyNote, hiddenNote, seenNote, orderCards, rightLine, summaryLine, badge, splitUnnamed, unnamedLine, progressLine, headline, reasonOf, productChoices, productName } from './summary.js';
 import { shouldPoll } from './poll.js';
+import { staleNote } from './rows.js';
 
 // The Perse agent in Rovo chat, opened from the byline with a question about
 // this page. Shown only where Rovo is turned on (rovo.isEnabled).
@@ -89,6 +90,7 @@ function Finding({ f, send, busy }) {
                 <Text><Strong>Label version {f.since.lastRight.version} ({f.since.lastRight.date}), when the page was right:</Strong> “{f.since.lastRight.quote ?? 'the same number'}”</Text>
                 <Text><Strong>Label version {f.since.firstWrong.version} ({f.since.firstWrong.date}), changed:</Strong> “{f.since.firstWrong.quote ?? 'no longer gives a number for this form'}”</Text>
                 {f.since.unreadAfter ? <Text>{f.since.unreadAfter} later label versions were not read; the number was wrong in every later version that was.</Text> : null}
+                {staleNote(f) ? <Text>{staleNote(f)}</Text> : null}
               </Stack>
             ) : <Text>{f.message}</Text>}
             {f.dismissedBy ? <Inline space="space.050" alignBlock="center" shouldWrap><Text>Marked by</Text><User accountId={f.dismissedBy} /></Inline> : null}
