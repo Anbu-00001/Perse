@@ -29,7 +29,7 @@ const chrome = spawn(process.env.CHROME || "google-chrome", [
   "--disable-background-networking", "--force-device-scale-factor=1",
   "--window-size=1280,720", "about:blank",
 ], { stdio: "ignore" });
-const cleanup = () => { try { chrome.kill(); } catch {} fs.rmSync(profile, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 }); };
+const cleanup = () => { try { chrome.kill(); } catch {} try { fs.rmSync(profile, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 }); } catch {} };
 process.on("exit", cleanup);
 
 async function target() {
@@ -69,7 +69,8 @@ const evaluate = async (expression) => {
 };
 
 await send("Page.enable");
-await send("Emulation.setDeviceMetricsOverride", { width: 1280, height: 720, deviceScaleFactor: 1, mobile: false });
+// SCALE=1.5 renders the 1280x720 page at 1920x1080.
+await send("Emulation.setDeviceMetricsOverride", { width: 1280, height: 720, deviceScaleFactor: Number(process.env.SCALE || 1), mobile: false });
 await send("Page.addScriptToEvaluateOnNewDocument", { source: "window.__capture = true;" });
 await send("Page.navigate", { url: "file://" + path.resolve(html) });
 for (let i = 0; i < 100 && !events.includes("Page.loadEventFired"); i++) await new Promise(r => setTimeout(r, 50));

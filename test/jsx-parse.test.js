@@ -39,3 +39,11 @@ test('every row in the byline popup may wrap, so nothing pushes the popup wider 
   assert.ok(rows.length >= 10);
   for (const r of rows) assert.match(r, /shouldWrap/, r);
 });
+
+test('Why leads with the two label sentences when the changing version is known, not the message that repeats the headline', () => {
+  // Plan 2026-12-14 item 4: BLIND-12 marked "a lot of text"; the message restated the headline.
+  const byline = readFileSync(new URL('../src/frontend/byline.jsx', import.meta.url), 'utf8');
+  assert.match(byline, /\{f\.since && !f\.slim \? \(\s*<Stack[\s\S]*?when the page was right[\s\S]*?changed:[\s\S]*?\) : <Text>\{f\.message\}<\/Text>\}/);
+  assert.ok(byline.indexOf('when the page was right') < byline.indexOf('Label versions read:'), 'label sentences come before the version strip');
+  assert.equal(byline.match(/when the page was right/g).length, 1, 'the sentences are shown once');
+});

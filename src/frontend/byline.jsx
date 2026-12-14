@@ -82,7 +82,15 @@ function Finding({ f, send, busy }) {
           <Stack space="space.050">
             <Text><Strong>Why:</Strong> {reasonOf(f)}.</Text>
             <Text>On the page: “{f.excerpt}”</Text>
-            <Text>{f.message}</Text>
+            {/* Evidence first (plan 2026-12-14 item 4): when the version that changed the number is known,
+                the two label sentences replace the message, which repeats the headline. */}
+            {f.since && !f.slim ? (
+              <Stack space="space.050">
+                <Text><Strong>Label version {f.since.lastRight.version} ({f.since.lastRight.date}), when the page was right:</Strong> “{f.since.lastRight.quote ?? 'the same number'}”</Text>
+                <Text><Strong>Label version {f.since.firstWrong.version} ({f.since.firstWrong.date}), changed:</Strong> “{f.since.firstWrong.quote ?? 'no longer gives a number for this form'}”</Text>
+                {f.since.unreadAfter ? <Text>{f.since.unreadAfter} later label versions were not read; the number was wrong in every later version that was.</Text> : null}
+              </Stack>
+            ) : <Text>{f.message}</Text>}
             {f.dismissedBy ? <Inline space="space.050" alignBlock="center" shouldWrap><Text>Marked by</Text><User accountId={f.dismissedBy} /></Inline> : null}
             {f.direction ? <Text><Strong>{f.verdict === 'warmer_than_label' || f.temperature ? 'Warmer than the label: medicine may be kept too warm.' : EFFECT[f.direction]}</Strong></Text> : null}
             {f.strip ? (
@@ -97,13 +105,7 @@ function Finding({ f, send, busy }) {
             {f.written ? <Text><Strong>When written:</Strong> {f.written.message}</Text> : null}
             {f.slim ? (
               <Text>This page has too many findings to keep every label sentence; this row keeps its versions{f.since ? ` (${f.since.lastRight.version} right, ${f.since.firstWrong.version} changed)` : ''} and verdict only.</Text>
-            ) : f.since ? (
-              <Stack space="space.050">
-                <Text><Strong>Label version {f.since.lastRight.version} ({f.since.lastRight.date}), when the page was right:</Strong> “{f.since.lastRight.quote ?? 'the same number'}”</Text>
-                <Text><Strong>Label version {f.since.firstWrong.version} ({f.since.firstWrong.date}), changed:</Strong> “{f.since.firstWrong.quote ?? 'no longer gives a number for this form'}”</Text>
-                {f.since.unreadAfter ? <Text>{f.since.unreadAfter} later label versions were not read; the number was wrong in every later version that was.</Text> : null}
-              </Stack>
-            ) : (f.quotes ?? []).slice(0, 2).map((q, k) => <Text key={k}>Label: “{q}”</Text>)}
+            ) : f.since ? null : (f.quotes ?? []).slice(0, 2).map((q, k) => <Text key={k}>Label: “{q}”</Text>)}
           </Stack>
         ) : null}
       </Stack>

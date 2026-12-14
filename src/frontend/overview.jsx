@@ -1,8 +1,9 @@
 import React, { useEffect, useState } from 'react';
 import ForgeReconciler, { Box, Button, DynamicTable, Heading, Inline, Lozenge, SectionMessage, Spinner, Stack, Strong, Text, Textfield, User, Select, Link, Toggle, Label, Tabs, TabList, Tab, TabPanel } from '@forge/react';
 import { invoke, view } from '@forge/bridge';
-import { matchPhrase, badge, headline, reasonOf, productName, changeRow, whereOnPage, nextStep } from './summary.js';
+import { matchPhrase, badge, productName, changeRow, whereOnPage, nextStep } from './summary.js';
 import { pageUrl } from './page-url.js';
+import { rowLine } from './rows.js';
 
 // The site's address, read once when the screen loads (App), for links to pages.
 let site = '';
@@ -16,7 +17,7 @@ const rowsOf = (list) => { const where = whereOnPage(list); return list.map((f, 
     { key: 'product', content: productName(f, '—') },
     { key: 'number', content: f.raw },
     { key: 'state', content: <Lozenge appearance={badge(f).appearance}>{badge(f).label}</Lozenge> },
-    { key: 'what', content: `${where[i] ?? ''}${headline(f)} Why: ${reasonOf(f)}.${f.written ? ` ${f.written.message}` : ''}` },
+    { key: 'what', content: `${where[i] ?? ''}${rowLine(f)}` },
   ],
 })); };
 const head = { cells: ['Page', 'Product', 'Number', 'State', 'What the label says'].map((c) => ({ key: c.toLowerCase(), content: c })) };

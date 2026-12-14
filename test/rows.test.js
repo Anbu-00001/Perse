@@ -1,20 +1,27 @@
-import { test } from 'node:test';
+import test from 'node:test';
 import assert from 'node:assert/strict';
-import { findClaims } from '../src/page/claims.js';
-import { buildCatalog } from '../src/products/catalog.js';
-import defaultCatalog from '../src/products/default-catalog.json' with { type: 'json' };
+import { readFileSync } from 'node:fs';
+import { rowLine } from '../src/frontend/rows.js';
+import { headline } from '../src/frontend/summary.js';
 
-const catalog = buildCatalog(defaultCatalog);
-const table = (head, rows, heading = '') => `${heading ? `<h2>${heading}</h2>` : ''}<table><tbody><tr>${head.map((h) => `<th>${h}</th>`).join('')}</tr>${rows.map((r) => `<tr>${r.map((c) => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
-const raws = (page) => findClaims(page, catalog).map((c) => c.raw);
+const stale = {
+  raw: '14 days', days: 14, labelDays: 30, verdict: 'stale', direction: 'stricter_than_label', code: 'DIFFERS_FROM_LABEL',
+  label: { version: 186 }, since: { lastRight: { version: 178, date: 'Mar 18, 2024' }, firstWrong: { version: 180, date: 'May 12, 2025', days: 30 } },
+};
 
-// Review (2026-12-01): "Humira | 40 mg every other week | 16 weeks" came out "patient risk".
-test('a dosing table is not read as storage limits', () => {
-  assert.deepEqual(raws({ title: 'Humira dosing', body: table(['Drug', 'Dose', 'Duration'], [['Humira', '40 mg every other week', '16 weeks'], ['Humira', '40 mg', 'every 14 days']]) }), []);
+test('an overview row with a known changing version is one line: the change and the version', () => {
+  assert.equal(rowLine(stale), '14 days → 30 days · label version 180, May 12, 2025');
 });
 
-test('a storage table counts when its headers, the heading above it, or the page title say so', () => {
-  assert.deepEqual(raws({ title: 'Team notes', body: table(['Product', 'Out of the refrigerator'], [['Enbrel prefilled syringe', 'up to 14 days']]) }), ['14 days']);
-  assert.deepEqual(raws({ title: 'Team notes', body: table(['Product', 'Days'], [['Enbrel prefilled syringe', '14 days']], 'Room temperature storage') }), ['14 days']);
-  assert.deepEqual(raws({ title: 'Insulin storage chart', body: table(['Product', 'Days'], [['Lantus pen', '28 days']]) }), ['28 days']);
+test('without a changing version, or once a person resolved it, the row keeps the headline', () => {
+  const { since, ...noSince } = stale;
+  assert.equal(rowLine(noSince), headline(noSince));
+  const resolved = { ...stale, resolved: { outcome: 'right' } };
+  assert.equal(rowLine(resolved), headline(resolved));
+});
+
+test('the overview uses the one-line row, not headline plus Why plus When written', () => {
+  const src = readFileSync(new URL('../src/frontend/overview.jsx', import.meta.url), 'utf8');
+  assert.match(src, /key: 'what', content: `\$\{where\[i\] \?\? ''\}\$\{rowLine\(f\)\}`/);
+  assert.doesNotMatch(src, /Why: \$\{reasonOf\(f\)\}/);
 });

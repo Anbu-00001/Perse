@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Perse video cards</title>
+<!--
+  Full-screen cards for the video (shots 2, 8, 12, 14, 15 of the script). One card per render:
+  setData({ card: "clock" | "churn" | "peak" | "charts" | "end", ...data }) where the data comes
+  from scripts/video-cards-data.js (label copy and catalog, generic names). render(t) draws
+  time t, so docs/tour/render.mjs can step through it. Open with #clock (etc.) to preview.
+-->
+<style>
+  :root {
+    --bg: #F7F8F9; --ink: #172B4D; --soft: #44546F; --muted: #626F86; --line: #DFE1E6;
+    --blue: #0C66E4; --red: #C9372C; --green: #1F845A; --orange: #E56910; --grey: #C1C7D0;
+    --sans: "Noto Sans", "Liberation Sans", "DejaVu Sans", system-ui, sans-serif;
+    --mono: "Noto Sans Mono", "DejaVu Sans Mono", monospace;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1280px; height: 720px; overflow: hidden; background: var(--bg); color: var(--ink); font-family: var(--sans); }
+  #stage { position: relative; width: 1280px; height: 720px; overflow: hidden; }
+  .card { position: absolute; inset: 0; display: none; }
+  .bar { position: absolute; left: 0; top: 0; height: 6px; background: var(--blue); }
+  .kicker { font-size: 18px; letter-spacing: .22em; text-transform: uppercase; color: var(--muted); font-weight: 700; }
+  .huge { font-size: 132px; font-weight: 800; line-height: 1; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+  .big { font-size: 64px; font-weight: 800; line-height: 1.1; }
+  .mid { font-size: 30px; font-weight: 600; line-height: 1.35; }
+  .small { font-size: 21px; color: var(--soft); line-height: 1.45; }
+  .tiny { font-size: 16px; color: var(--muted); }
+  .abs { position: absolute; }
+  .cell { position: absolute; width: 14px; height: 14px; border-radius: 3px; }
+  .rule { position: absolute; top: 130px; bottom: 110px; left: 640px; width: 2px; background: var(--line); }
+</style>
+</head>
+<body>
+<div id="stage">
+
+  <div class="card" id="c-clock">
+    <div class="bar" id="clock-bar"></div>
+    <div class="kicker abs" style="left:110px;top:80px" id="clock-kicker"></div>
+    <div class="abs" style="left:110px;top:150px" id="clock-page"><div class="tiny">The chart</div><div class="big" style="color:var(--red)" id="clock-page-n"></div></div>
+    <div class="abs" style="left:560px;top:150px" id="clock-label"><div class="tiny">The FDA label</div><div class="big" style="color:var(--blue)" id="clock-label-n"></div><div class="small" id="clock-label-s"></div></div>
+    <div class="abs" style="left:110px;top:400px;width:1060px" id="clock-count">
+      <div class="huge" id="clock-days"></div>
+      <div class="mid" style="margin-top:14px" id="clock-days-s"></div>
+    </div>
+  </div>
+
+  <div class="card" id="c-churn">
+    <div class="bar" id="churn-bar"></div>
+    <div class="abs" style="left:110px;top:90px;width:520px">
+      <div class="kicker" id="churn-kicker"></div>
+      <div class="huge" style="margin-top:26px" id="churn-n"></div>
+      <div class="mid" id="churn-n-s">new label versions</div>
+      <div class="big" style="margin-top:44px;color:var(--orange)" id="churn-c"></div>
+      <div class="mid" id="churn-c-s">changed a storage number</div>
+    </div>
+    <div id="grid"></div>
+    <div class="abs small" style="left:110px;top:600px;width:1060px" id="churn-quote"></div>
+  </div>
+
+  <div class="card" id="c-peak">
+    <div class="rule" id="peak-rule"></div>
+    <div class="abs" style="left:90px;top:170px;width:540px" id="peak-l">
+      <div class="kicker">Without a check</div>
+      <div class="huge" style="margin-top:28px;color:var(--red);font-size:92px;white-space:nowrap" id="peak-days"></div>
+      <div class="mid" style="margin-top:18px" id="peak-l-s"></div>
+    </div>
+    <div class="abs" style="left:700px;top:170px;width:500px" id="peak-r">
+      <div class="kicker">With Perse</div>
+      <div class="big" style="margin-top:28px;color:var(--green)">the next daily check</div>
+      <div class="mid" style="margin-top:18px">A page that copied the old number is checked again.</div>
+    </div>
+  </div>
+
+  <div class="card" id="c-charts">
+    <div class="bar" id="charts-bar"></div>
+    <div class="kicker abs" style="left:110px;top:80px">Public US storage charts</div>
+    <div id="rows"></div>
+    <div class="abs tiny" style="left:110px;top:640px" id="charts-foot"></div>
+  </div>
+
+  <div class="card" id="c-end">
+    <div class="bar" id="end-bar"></div>
+    <div class="abs" style="left:110px;top:200px;width:1060px">
+      <div class="big" style="font-size:76px" id="end-line"><span>Today's label,</span> <span style="color:var(--blue)" id="end-not"></span></div>
+      <div class="mid" style="margin-top:40px;color:var(--soft)" id="end-brand">Perse · Forge app for Confluence and JSM</div>
+      <div class="tiny" style="margin-top:80px" id="end-foot">A person confirms every change. Perse gives no medical advice.</div>
+    </div>
+  </div>
+
+</div>
+<script>
+let D = {
+  card: location.hash.slice(1) || "clock", asOf: "2026-12-18",
+  clock: { medicine: "insulin glargine U-300", page: 42, label: 56, version: 10, since: "Oct 31, 2018", days: 2970 },
+  churn: { year: "2026", labels: 138, of: 180, versions: 309, changed: 4 },
+  charts: { wrong: 17, fromDayOne: 10, wroteTo: 5, fixed: 0, checked: "2026-12-11" },
+};
+const LENGTH = { clock: 7, churn: 9, peak: 8, charts: 9.5, end: 6 };
+let DURATION = LENGTH[D.card];
+function setData(d) { D = Object.assign({}, D, d); DURATION = LENGTH[D.card]; }
+
+const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+const easeOut = x => 1 - Math.pow(1 - x, 3);
+const easeInOut = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+const seg = (t, a, b, e = easeOut) => e(clamp((t - a) / (b - a)));
+const $ = id => document.getElementById(id);
+const fmt = n => Math.round(n).toLocaleString("en-US");
+const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const dstr = ms => { const d = new Date(ms); return `${months[d.getUTCMonth()]} ${String(d.getUTCDate()).padStart(2, "0")}, ${d.getUTCFullYear()}`; };
+function show(el, o, dy = 0) { el.style.opacity = o; el.style.transform = `translateY(${dy}px)`; }
+function rise(id, t, a, d = .5, dy = 16) { const p = seg(t, a, a + d); show($(id), p, (1 - p) * dy); }
+function fadeOut(t) { return 1 - seg(t, DURATION - .4, DURATION, easeInOut); }
+
+function clock(t) {
+  const c = D.clock;
+  $("clock-bar").style.width = 1280 * seg(t, 0, 1, easeInOut) + "px";
+  $("clock-kicker").textContent = `${c.medicine} pen, once opened`;
+  rise("clock-kicker", t, .1);
+  $("clock-page-n").textContent = `${c.page} days`; rise("clock-page", t, .5);
+  $("clock-label-n").textContent = `${c.label} days`; $("clock-label-s").textContent = `since version ${c.version} · ${c.since}`; rise("clock-label", t, 1.2);
+  const p = seg(t, 2.3, 5.3, easeInOut);
+  const start = Date.parse(`${c.since} UTC`);
+  rise("clock-count", t, 2.1, .4, 10);
+  $("clock-days").textContent = `${fmt(p * c.days)} days`;
+  $("clock-days-s").textContent = p < 1 ? `since the label changed · ${dstr(start + p * c.days * 86400000)}` : `since the label changed, as of ${dstr(Date.parse(D.asOf + "T00:00:00Z"))}`;
+  $("clock-days").style.color = p < 1 ? "var(--ink)" : "var(--red)";
+  $("c-clock").style.opacity = fadeOut(t);
+}
+
+function churn(t) {
+  const c = D.churn;
+  $("churn-bar").style.width = 1280 * seg(t, 0, 1, easeInOut) + "px";
+  $("churn-kicker").textContent = `${c.year} · the ${c.of} labels Perse reads`;
+  rise("churn-kicker", t, .1);
+  const p = seg(t, .5, 3.2, easeInOut);
+  $("churn-n").textContent = fmt(p * c.versions); rise("churn-n", t, .4); rise("churn-n-s", t, .6);
+  // one cell per new version; the ones that changed a storage number turn orange
+  const cols = 18, size = 14, gap = 6, x0 = 700, y0 = 96;
+  const lit = Math.floor(p * c.versions);
+  const hot = new Set(Array.from({ length: c.changed }, (_, i) => Math.floor((i + .5) * c.versions / c.changed)));
+  const h = seg(t, 3.8, 4.6);
+  let g = "";
+  for (let i = 0; i < c.versions; i++) {
+    const x = x0 + (i % cols) * (size + gap), y = y0 + Math.floor(i / cols) * (size + gap);
+    const on = i < lit;
+    const col = hot.has(i) && h > 0 ? `rgba(229,105,16,${.25 + .75 * h})` : (on ? "var(--grey)" : "transparent");
+    const sc = hot.has(i) ? 1 + .6 * h * (1 - seg(t, 4.6, 5.2)) : 1;
+    g += `<div class="cell" style="left:${x}px;top:${y}px;background:${col};transform:scale(${sc})"></div>`;
+  }
+  $("grid").innerHTML = g;
+  $("churn-c").textContent = c.changed; rise("churn-c", t, 3.8); rise("churn-c-s", t, 4.0);
+  $("churn-quote").innerHTML = `Atlassian's advice: “set reminders to check your knowledge base for accuracy.” A reminder can't know a label changed.`;
+  rise("churn-quote", t, 5.6);
+  $("c-churn").style.opacity = fadeOut(t);
+}
+
+function peak(t) {
+  $("peak-days").textContent = `${fmt(D.clock.days)} days`;
+  $("peak-l-s").textContent = `since the label changed. The chart still says ${D.clock.page}.`;
+  rise("peak-l", t, .2, .6);
+  show($("peak-rule"), seg(t, 1.6, 2.2));
+  rise("peak-r", t, 2.4, .6);
+  $("c-peak").style.opacity = fadeOut(t);
+}
+
+function charts(t) {
+  const c = D.charts;
+  $("charts-bar").style.width = 1280 * seg(t, 0, 1, easeInOut) + "px";
+  const rows = [
+    [String(c.wrong), "numbers disagree with today's FDA label", "var(--red)"],
+    [`${c.fromDayOne}+`, "were wrong the day they were written", "var(--orange)"],
+    [`${c.fixed} of ${c.wroteTo}`, "changed after we wrote to the publishers", "var(--ink)"],
+  ];
+  $("rows").innerHTML = rows.map(([n, s, col], i) => {
+    const a = .4 + i * 1.9, p = seg(t, a, a + .5);
+    return `<div class="abs" style="left:110px;top:${150 + i * 150}px;display:flex;align-items:baseline;gap:34px;opacity:${p};transform:translateY(${(1 - p) * 16}px)">` +
+      `<div class="big" style="width:260px;text-align:right;color:${col};font-size:88px">${n}</div><div class="mid">${s}</div></div>`;
+  }).join("");
+  const [y, m, d] = c.checked.split("-");
+  $("charts-foot").textContent = `Checked again ${months[+m - 1]} ${+d}, ${y}. Publishers and brands are not named here.`;
+  rise("charts-foot", t, 6.4);
+  $("c-charts").style.opacity = fadeOut(t);
+}
+
+function end(t) {
+  $("end-bar").style.width = 1280 * seg(t, 0, 1, easeInOut) + "px";
+  $("end-not").textContent = `not ${new Date(Date.parse(`${D.clock.since} UTC`)).getUTCFullYear()}'s.`;
+  rise("end-line", t, .2, .6);
+  rise("end-brand", t, 1.4);
+  rise("end-foot", t, 2.0);
+}
+
+const CARDS = { clock, churn, peak, charts, end };
+function render(t) {
+  for (const k of Object.keys(CARDS)) $("c-" + k).style.display = k === D.card ? "block" : "none";
+  CARDS[D.card](t);
+}
+if (!window.__capture) {
+  const t0 = performance.now();
+  const loop = () => { render(((performance.now() - t0) / 1000) % (DURATION + 1)); requestAnimationFrame(loop); };
+  requestAnimationFrame(loop);
+} else {
+  render(0);
+}
+</script>
+</body>
+</html>
