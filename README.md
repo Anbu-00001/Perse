@@ -2,9 +2,9 @@
 
 **Perse checks how long your Confluence and JSM articles say a medicine keeps out of the fridge against its FDA label, names the label version that made a number wrong, and its Rovo agent fixes it once you confirm.**
 
-In our JSM test project, Rovo turned a resolved pharmacy request into a help-centre article: a Prolia syringe keeps 14 days out of the fridge. The FDA label has said 30 since May 2025. Perse flagged all three copies within 10 seconds of publishing, a person confirmed each fix, and the help centre now says 30 ([the run](results/jsm-live-2026-12-15.md)).
+In our JSM test project, we answered a test pharmacy request with what a public drug page still says: a rozanolixizumab-noli vial keeps 30 days out of the fridge. The FDA label cut that to 20 days in May 2025, so 10 of those days are past the label. Rovo turned the request into a help-centre article. Perse flagged all six copies of the old number 7 seconds after publishing, one confirm in Rovo let the Perse agent change all six, and the help centre now says 20 ([the run](results/jsm-vial-live-2026-12-15.md); the same loop on a Prolia article: [run](results/jsm-live-2026-12-15.md)).
 
-![Three real screens: Rovo's article gives 14 days; Perse flags three copies; the help centre then says up to 30 days.](docs/img/jsm-loop.png)
+![Three real screens: Rovo's article gives 30 days; Perse flags it as patient risk 7 seconds after publishing; after one confirm in Rovo the help centre says 20 days.](docs/img/jsm-vial-loop.png)
 
 **The loop:** an article is published, or the FDA changes a label → Perse checks the numbers → you confirm in Rovo → page history names the label version.
 
@@ -136,8 +136,8 @@ Asking Rovo works only when someone thinks to ask, and nobody asks about a page 
 
 ## How well it works
 
-- `npm test`: 610 tests. Parser and label-history tests read 51 real FDA label files, and the Forge entry points run against fake Confluence, storage, queue and DailyMed.
-- `npm run mutants`: breaks each of 763 rules in a copy of the code ("a vial's number is not a pen's") and checks that a test fails each time ([DETAILS](docs/DETAILS.md#checks)).
+- `npm test`: 618 tests. Parser and label-history tests read 51 real FDA label files, and the Forge entry points run against fake Confluence, storage, queue and DailyMed.
+- `npm run mutants`: breaks each of 778 rules in a copy of the code ("a vial's number is not a pen's") and checks that a test fails each time ([DETAILS](docs/DETAILS.md#checks)).
 - Open tests on real labels and ordinary wiki pages, and a pre-registered held-out run on public chart rows that failed its own bar (1 real miss), are in [DETAILS](docs/DETAILS.md#how-well-it-works-moved-from-the-readme-2026-12-13). No pharmacist has checked the chart rows yet; of the page owners we wrote to, one checked the label and agreed, and Mayo Clinic's supplier opened a case.
 
 ## How it is built

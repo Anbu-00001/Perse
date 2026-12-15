@@ -47,6 +47,8 @@ const ROVO_CHART_MAX = 3;
 // the turn goes on while it has time.
 export const ROVO_FIX_MAX = 12;
 export const ROVO_FIX_BUDGET_MS = 15000;
+// The reason of the re-check a fix queues; that check re-reads the stored changes.
+export const FIXED_REASON = 'number fixed by a person';
 // The catalog entry a typed product name means: a brand or generic name, any case and spacing.
 export function productNamed(cat, typed) {
   const t = String(typed ?? '').trim().toLowerCase().replace(/[\s-]+/g, '');
@@ -463,7 +465,8 @@ export function makeHandlers({ store, enqueue, asUser, asApp, readPage, pageHist
       const listed = await store.list('page:');
       const inSpace = listed.map((r) => r.value).filter((p) => String(p.spaceId ?? '') === spaceId);
       const seen = await visible(inSpace.map((p) => p.pageId));
-      const open = inSpace.filter((x) => seen.has(String(x.pageId)));
+      // The list holds slim summaries; the audit quotes the label, so it reads each page's full record.
+      const open = (await Promise.all(inSpace.filter((x) => seen.has(String(x.pageId))).map(async (x) => (await store.get(`page:${x.pageId}`)) ?? x)));
       const { body: full, counts } = auditBody(open, iso());
       const body = listed.truncated ? `<p><strong>${cutNote(listed.length)}</strong></p>${full}` : full;
       counts.left = inSpace.length - open.length;
@@ -609,7 +612,7 @@ export function makeHandlers({ store, enqueue, asUser, asApp, readPage, pageHist
     f.fixed = { from: out.from, to: out.to, by: accountId ?? null, at: iso() };
     await store.set(`page:${pageId}`, record);
     await replyFixed(pageId, f, out);
-    await enqueue({ kind: 'check-page', pageId, reason: 'number fixed by a person' });
+    await enqueue({ kind: 'check-page', pageId, reason: FIXED_REASON });
     return { ok: true, from: out.from, to: out.to, product: f.product?.name ?? null, labelVersion: f.label?.version ?? null };
 }
 

@@ -71,7 +71,7 @@ export async function fixGate(c, t, labels) {
 
 // Raise by one whenever the checker's logic changes: a page record made by an
 // older checker is shown with a note and checked again the next time it is read.
-export const CHECKER_VERSION = 56;
+export const CHECKER_VERSION = 57;
 
 /**
  * A quiet claim (claims.js) is shown only when an older label version gave its number, a person has
@@ -89,7 +89,12 @@ export const FINDINGS_BUDGET = 190 * 1024;
  * @param {{pageId:string, title:string, spaceId?:string, version?:number, body:string}} page
  * @param {{catalog:object, labels:ReturnType<import('./labels.js').labelService>, store:object, now?:()=>number}} deps
  */
-export async function checkPage(page, { catalog, labels, store, now = () => Date.now(), pageHistory = null, onProgress = null }) {
+// `previous`: the stored record, when the caller has read it already (one read
+// fewer). `freshFixes`: read the stored changes again just before writing, for
+// the re-check a fix queues: the Perse agent changes several numbers in a row,
+// and a re-check that started before the next change must not drop it (JSM run 7:
+// the byline listed 4 of 6 changes).
+export async function checkPage(page, { catalog, labels, store, now = () => Date.now(), pageHistory = null, onProgress = null, previous: given = undefined, freshFixes = false }) {
   const claims = findClaims({ title: page.title, body: page.body }, catalog);
   // Progress for the byline's first view: how many of the page's products have
   // had their labels read. A family name counts each product it is checked against.
@@ -105,7 +110,7 @@ export async function checkPage(page, { catalog, labels, store, now = () => Date
     }
   };
   if (onProgress && wanted.size) { try { await onProgress({ done: 0, total: wanted.size }); } catch { /* as above */ } }
-  const previous = (await store.get(`page:${page.pageId}`)) ?? null;
+  const previous = given !== undefined ? given : ((await store.get(`page:${page.pageId}`)) ?? null);
   const dismissed = new Set(previous?.dismissed ?? []);
   const products = new Set();
   // Ids first, in page order: the same words twice on one page number their repeats.
@@ -246,7 +251,7 @@ export async function checkPage(page, { catalog, labels, store, now = () => Date
     dismissed: [...dismissed],
     dismissals: Object.fromEntries(Object.entries(previous?.dismissals ?? {}).filter(([k]) => dismissed.has(k))),
     resolutions,
-    fixes: previous?.fixes ?? [],
+    fixes: (freshFixes ? (await store.get(`page:${page.pageId}`))?.fixes : null) ?? previous?.fixes ?? [],
     products: [...products],
   };
   await store.set(`page:${page.pageId}`, record);

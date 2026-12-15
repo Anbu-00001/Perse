@@ -17,7 +17,8 @@ import { reopenEntry } from './app/reopen.js';
 import { afterCheckRetry, dailyRetries } from './app/retry.js';
 import { searchProducts, addProduct, removeProduct, listProducts } from './app/products.js';
 import { runWatch } from './app/watch.js';
-import { makeHandlers, contentId, PROGRESS_QUIET_MS } from './app/handlers.js';
+import { withSummaries, SUM } from './app/pagesum.js';
+import { makeHandlers, contentId, PROGRESS_QUIET_MS, FIXED_REASON } from './app/handlers.js';
 import { versionHistory, searchLabels } from './dailymed/client.js';
 
 // In ESM the bundler hands over the CommonJS exports object, not its default.
@@ -47,7 +48,7 @@ const touch = (k) => { if (String(k).startsWith('page:')) pageList = null; };
 // Pages of 100 listed per space-check run before it queues the rest.
 export const SPACE_PAGES_PER_RUN = 10;
 
-const store = {
+const rawStore = {
   async get(k) {
     const v = await kvs.get(k);
     noteRead(`${String(k).split(':')[0]}:`, sizeOf(v));
@@ -67,7 +68,7 @@ const store = {
     }
   },
   async list(prefix) {
-    if (prefix === 'page:' && pageList && Date.now() - pageList.at < PAGE_LIST_MS) return pageList.rows;
+    if (prefix === SUM && pageList && Date.now() - pageList.at < PAGE_LIST_MS) return pageList.rows;
     const out = [];
     let cursor;
     do {
@@ -80,10 +81,12 @@ const store = {
     // The list stops at 5,000 keys; callers say so rather than leave pages out quietly (blind judge round 11).
     if (cursor) out.truncated = true;
     noteRead(`list ${prefix} (${out.length} keys)`, out.reduce((n, r) => n + sizeOf(r.value), 0));
-    if (prefix === 'page:') pageList = { at: Date.now(), rows: out };
+    if (prefix === SUM) pageList = { at: Date.now(), rows: out };
     return out;
   },
 };
+// Lists of every page read slim summaries; a page's own views read its full record.
+const store = withSummaries(rawStore);
 
 async function catalog() {
   const custom = (await store.get('catalog:custom')) ?? [];
@@ -141,7 +144,7 @@ async function checkOne(pageId, reason = '') {
   const onProgress = (p) => store.set(progressKey, { state: 'reading', at: new Date().toISOString(), ...p });
   let rec;
   try {
-    rec = await checkPage(page, { catalog: await catalog(), labels: labelService({ store, fetch, copy: labelCopy }), store, pageHistory: pageHistory(pageId), onProgress });
+    rec = await checkPage(page, { catalog: await catalog(), labels: labelService({ store, fetch, copy: labelCopy }), store, pageHistory: pageHistory(pageId), onProgress, previous: previous ?? null, freshFixes: reason === FIXED_REASON });
   } finally {
     await store.delete(progressKey).catch(() => {});
   }

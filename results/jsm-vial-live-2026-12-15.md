@@ -22,5 +22,23 @@ The same request and reply. This time Rovo titled the article "How to determine 
 
 **Changed the same day (2.115.0):** a page that names exactly one medicine, before the number, is about that medicine (`test/page-medicine.test.js`, with this article as the fixture; a medicine named only after the number, two medicines, or a name several products share still go to a person). After the deploy Perse re-checked page 6946898 by itself (09:28:41): **7 patient risk**, each "Written 2026-12-15 (page version 1), after the label had already changed on 2025-05-08: it was out of date the day it was written."
 
-## Not yet run
-The whole loop on 2.115.0 in one take (a fresh request, flagged on publish, every copy fixed by one confirm). The browser connection dropped before run 7 could start.
+## Run 7 (Perse 2.117.0): request PHST-5, page 7143430, the whole loop in one take
+The same request and reply, in a knowledge base that holds only this space (Pharmacy help centre (test), linked to the project that run; the older test space unlinked).
+| UTC | Step |
+|---|---|
+| 16:04:57 | Help centre, Ask a question (the same words as run 5). Request PHST-5. |
+| 16:05:42 | Public reply with the public page's 30 days; resolved. |
+| 16:06:15 → ~16:07 | Ask Rovo on the request: "Create a knowledge base article from this request." One message; the draft, "How to handle a rozanolixizumab-noli vial left out of the refrigerator", gives 30 days six times. |
+| **16:08:14** | **Add to Confluence.** Page 7143430. |
+| **16:08:22** | Perse's check, from the page-created event, 7 s later: **6 numbers don't match the label (6 patient risk)**. Each card: "30 days → the label says 20 days since version 5 (May 08, 2025)" (two say "30-day"). Perse's comment on the page lists the six. |
+| ~16:09 | Help-centre search "rozanolixizumab left out": the article is result 1, giving 30 days. |
+| 16:10:38 → ~16:12:25 | The popup's **Ask the Perse agent in Rovo**; "Fix it." ("I have prepared the following 6 changes for the page. Nothing has been changed yet."); "Apply it."; Rovo's card "Please review: Apply storage fix", **Confirm selected**. The agent: 6 changes made, none left. |
+| 16:12:40 | Perse re-checked the page: **6 right**. Page versions 2 to 7, one per change, each with a Perse note; the newest reads "Perse: rozanolixizumab-noli 30-day -> 20-day, per FDA label version 11 (Oct 26, 2026) on DailyMed". |
+| 16:13:54 | The help-centre article gives 20 days in every place; no "30" is left. |
+
+Rovo messages used: 4. The page text was read again afterwards through the Confluence API (version 7): six "20", no "30".
+
+**What went wrong, and what changed the same day:** Perse's popup listed 4 of the 6 changes under "Numbers changed to the label's". Each change queues a re-check, and a re-check that read the page record before the next change wrote its older list back. The page history kept all six. Perse 2.118.0 has that re-check read the list of changes again just before writing (`test/fix-race.test.js`).
+
+The help centre's search showed no AI answer in three asks (16:10, 16:14, 16:15); only the article, first.
+
