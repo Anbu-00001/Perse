@@ -1,14 +1,14 @@
 # Perse
 
-**Perse checks the medicine storage numbers in your Confluence and JSM articles against the FDA label, and its Rovo agent fixes the wrong ones once you confirm.**
+**Perse checks how long your Confluence and JSM articles say a medicine keeps out of the fridge against its FDA label, names the label version that made a number wrong, and its Rovo agent fixes it once you confirm.**
 
-In our JSM test project, Rovo turned a resolved pharmacy request into a help-centre article: a Prolia syringe keeps 14 days out of the fridge. The FDA label has said 30 since May 2025. Perse flagged all three copies within 6 seconds of publishing, a person confirmed each fix, and the help centre now says 30 ([the run](results/jsm-live-2026-12-15.md)).
+In our JSM test project, Rovo turned a resolved pharmacy request into a help-centre article: a Prolia syringe keeps 14 days out of the fridge. The FDA label has said 30 since May 2025. Perse flagged all three copies within 10 seconds of publishing, a person confirmed each fix, and the help centre now says 30 ([the run](results/jsm-live-2026-12-15.md)).
 
 ![Three real screens: Rovo's article gives 14 days; Perse flags three copies; the help centre then says up to 30 days.](docs/img/jsm-loop.png)
 
 **The loop:** an article is published, or the FDA changes a label → Perse checks the numbers → you confirm in Rovo → page history names the label version.
 
-**Who it is for:** companies that make or support medicines and write their answers in Atlassian. Roche has 60,000 Jira and Confluence users ([Team '26 Europe](https://events.atlassian.com/teameurope/session/4405790/how-roche-pharmaceuticals-cracked-the-code-on-cloud-enterprise)); Sanofi has 10,000 Cloud Enterprise users, with Rovo ([Atlassian](https://www.atlassian.com/customers/sanofi)).
+**Who it is for:** teams that copy label numbers into their own pages: support desks, patient-app and medical-device teams. Drug makers' own pages were right in our test (0 of 37 numbers wrong); the copies were not. Roche runs medical device development, digital medicine and pharma R&D with 60,000 Jira and Confluence users ([Team '26 Europe](https://events.atlassian.com/teameurope/session/4405790/how-roche-pharmaceuticals-cracked-the-code-on-cloud-enterprise)); Sanofi's digital teams have 10,000 Cloud Enterprise users, with Rovo ([Atlassian](https://www.atlassian.com/customers/sanofi)).
 
 A Forge app: a **Rovo agent** with seven actions and a `rovo:skill`, a check on every published page, a daily label watch, and four tools on the **Atlassian MCP server**. Entered in Apps for Specialized Industries, Best Agents (Rovo) and Best app with Atlassian MCP.
 
@@ -16,9 +16,9 @@ A Forge app: a **Rovo agent** with seven actions and a `rovo:skill`, a check on 
 
 <sub>The tour is drawn from Perse's real output on the sample page; Rovo's confirm card in it is a real screenshot ([video](docs/img/tour.mp4), [how it is made](scripts/regen-tour.sh)).</sub>
 
-## The problem: labels change, copied pages do not
+## The problem: numbers get copied wrong, and labels change
 
-Two things go wrong, and nothing on the page shows either. **Numbers are copied wrong:** of 17 wrong numbers on public US charts, at least 10 were wrong the day the chart was written ([results](results/stale-age-2026-12-12.md); [sealed list](results/charts-sealed.md)), so Perse checks when a page is published. **Right numbers go out of date:** 4 of the 180 labels Perse reads changed a storage number in 2026 ([counts](results/label-churn-2026-12-12.md)), so it checks again when a label changes.
+Two things go wrong, and nothing on the page shows either. **Numbers are copied wrong:** most chart numbers match the label (we checked 417 rows on public charts), but of 17 wrong numbers on public US charts, at least 10 were wrong the day the chart was written ([results](results/stale-age-2026-12-12.md); [sealed list](results/charts-sealed.md)), so Perse checks when a page is published. **Right numbers go out of date:** 4 of the 180 labels Perse reads changed a storage number in 2026 ([counts](results/label-churn-2026-12-12.md)), so it checks again when a label changes. Most changes make the time longer (32 of the 35 in Perse's label copy), so most old numbers throw good medicine away; the other 3 made it shorter, and an old number then puts patients at risk.
 
 ```mermaid
 gantt
@@ -36,7 +36,7 @@ gantt
     Perse would re-check here :milestone, m1, 2025-05-12, 0d
 ```
 
-A health plan's chart, printed April 2020, still says 14 days ([results](results/stale-age-2026-12-12.md)). When a label changes, a team working from documents finds the answers that repeat it "by title or recollection", writes a vendor of medical-information software ([Docuvera](https://docuvera.com/?p=98318)). Asked what tells her which charts need a fresh look, an educator whose chart Perse flagged wrote: "I only scan the package insert for the immediate information I am looking for" (Beverly Thomassian, by email, 2026-12-11, quoted with permission).
+A health plan's chart, printed April 2020, still says 14 days ([results](results/stale-age-2026-12-12.md)). When a label changes, a team working from documents finds the answers that repeat it "by title or recollection", writes a vendor of medical-information software ([Docuvera](https://docuvera.com/?p=98318)). Nothing tells a writer to look again: an educator whose chart Perse flagged reads the label only "for the immediate information I am looking for" (Beverly Thomassian, by email, 2026-12-11, quoted with permission).
 
 ## Try it in ten minutes
 
@@ -46,9 +46,9 @@ A health plan's chart, printed April 2020, still says 14 days ([results](results
 
 1. **Install** with [this link](https://developer.atlassian.com/console/install/c751eaef-f63f-4eb8-91d5-5c297643e384?signature=AYABeB6wqBac7dS2P9ZTs5%2BxmPYAAAADAAdhd3Mta21zAEthcm46YXdzOmttczp1cy13ZXN0LTI6NzA5NTg3ODM1MjQzOmtleS83MDVlZDY3MC1mNTdjLTQxYjUtOWY5Yi1lM2YyZGNjMTQ2ZTcAuAECAQB4CxqLTo9l4lqXuFjNim1xJM%2Bp%2F3TVP9xHS2BrU5DRRucB0GmfNXSaX5V5I14DpjEddQAAAH4wfAYJKoZIhvcNAQcGoG8wbQIBADBoBgkqhkiG9w0BBwEwHgYJYIZIAWUDBAEuMBEEDG%2Bwu%2Bogvo3%2B4CY%2BVwIBEIA7owq5%2F4HsVynpZ%2B4GXP%2Fn%2BwViwvLo6RZW%2F14D99jDCEX3Cl2DyYLj4HqX1K%2Blzs5fQ9jnSpEEB42wG6UAB2F3cy1rbXMAS2Fybjphd3M6a21zOmV1LXdlc3QtMTo3MDk1ODc4MzUyNDM6a2V5LzQ2MzBjZTZiLTAwYzMtNGRlMi04NzdiLTYyN2UyMDYwZTVjYwC4AQICAHi9bVMAkme4qVQX1fQHo6ePw3H40A7cGfz7yrmSfBWMXgGwu4pmRzSd5QpjYb8kgZoPAAAAfjB8BgkqhkiG9w0BBwagbzBtAgEAMGgGCSqGSIb3DQEHATAeBglghkgBZQMEAS4wEQQMkSSjeEO7VVpuE%2BEnAgEQgDvR8LwyepaguMc8E02tad4Gh7nEYyY0unqdVxLoH4yRPF2yNTC%2F%2BFL2Ap3ts43lFtXmOKRbLdNarpw1%2BwAHYXdzLWttcwBLYXJuOmF3czprbXM6dXMtZWFzdC0xOjcwOTU4NzgzNTI0MzprZXkvNmMxMjBiYTAtNGNkNS00OTg1LWI4MmUtNDBhMDQ5NTJjYzU3ALgBAgIAeDYASx0XCjkny4iLV6vz%2BKtEGSGT6kdt0QRpkn6D%2FlVEAayVqWLmWPfnelrn3lXCDTIAAAB%2BMHwGCSqGSIb3DQEHBqBvMG0CAQAwaAYJKoZIhvcNAQcBMB4GCWCGSAFlAwQBLjARBAy6sUWyya%2FIhXRl9JkCARCAO69Mt5q9MqLALmI3cd29SwjJYH0UNDz8XUrN55wpITmdbLoGVXTaJ%2BD1W6oWTPqGEONKOPYO2nzVx%2F6KAgAAAAAMAAAQAAAAAAAAAAAAAAAAADEkibPZ0jprGfVLQxStI0f%2F%2F%2F%2F%2FAAAAAQAAAAAAAAAAAAAAAQAAADJxtMwB1EXznZh%2F60IJrdvQhik%2BSvVds5X8VQeQIEV8hKretOwpTER%2BH5or6ioQOJnbSbAtpDn%2Bs52uP5q3IuWCYvM%3D&product=confluence) (a site admin installs it).
 2. **Apps → Perse → Create the sample.** Perse writes six pages, five for a made-up company (each says it is fictional and not medical advice; the medicines and labels are real) and one real pharmacy's insulin chart typed as printed, and checks them.
-3. **Click "Ask Perse in Rovo: what is out of date here?"**, the button that appears under the sample. Rovo opens with the question sent, and the Perse agent lists the wrong numbers in the space, worst first, each with its page and label version. Send "Fix the Prolia call guide." and then "Apply it.": Rovo shows its confirm card (panel 2), and after you confirm, Perse checks the sentence against the label again, changes only that number, and saves as you ([the run](results/rovo-first-live-2026-12-15.md)).
+3. **Click "Ask Perse in Rovo: what is out of date here?"**, the button that appears under the sample. Rovo opens with the question sent, and the Perse agent lists the wrong numbers in the space, worst first, each with its page and label version. Send "Fix the Prolia call guide." and then "Apply it.": Rovo shows its confirm card (panel 2), and after you confirm, Perse checks the sentence against the label again, changes only that number, and saves as you ([the run](results/rovo-first-live-2026-12-15.md)). Asked while sample pages are still being checked, the agent says how many and asks you to try again in a minute.
    ![The Perse agent in Rovo lists the space's wrong numbers, patient risk first: Apidra, Humulin, Simlandi, Enbrel, Prolia.](docs/img/space-answer.png)
-4. **Click Perse under any page title** (panel 1): the same check, there for every reader without asking, and the first line says whether the page was wrong from the day it was written. Each number is Right, Wrong (waste or patient risk) or Needs Manual Verification, and **Use the label's 30 days** fixes one without Rovo. Across the sample:
+4. **Click Perse under any page title** (panel 1): the same check, there for every reader without asking, and the first line says whether the page was wrong from the day it was written. Each number is Right, Wrong (waste or patient risk), Which one? (a name that fits several products), Beyond the label (a stated source other than the label) or Needs Manual Verification, and **Use the label's 30 days** fixes one without Rovo. Across the sample:
 
    | Number on a sample page | What the popup shows |
    |---|---|
@@ -96,7 +96,7 @@ Label-alert services (for example LexisNexis Navigator) say that a label changed
 - **17 wrong numbers on public US charts,** sealed by hash before publication ([results](results/charts-sealed.md)). Most are stricter than the label, so good medicine is thrown away: an Enbrel syringe thrown away between day 14 and day 30 costs about $2,081 (NADAC, 2026-11-18). Two are looser, which puts patients at risk. All 5 charts whose publishers we wrote to were unchanged on 2026-12-14, 17 days after our notes ([results](results/recheck-2026-12-14.md)).
 - **A publisher confirmed one:** Beverly Thomassian of Diabetes Ed Services, on an Apidra chart that allowed 86 °F where the label says 77 °F: "You are absolutely correct. I will update the storage sheet" ([results](results/publisher-confirmation-2026-12-01.md), named with her permission).
 - **Mayo Clinic's Simlandi page** said 14 days when read on 2026-12-02; the label has said 30 since July 2024. Mayo Clinic forwarded our report to Merative, which supplies the page's text, and Merative opened a case ("Simlandi Storage Duration (14 vs. 30 Days)"). The page still said 14 days on 2026-12-14 ([results](results/health-system-adalimumab-ryvk-2026-12-02.md), [re-check](results/recheck-2026-12-14.md)).
-- **A patient risk on a page updated in 2026:** a consumer drug-database page gives Rystiggo vials 30 days; the label cut that to 20 in May 2025 ([results](results/sweep-2026-12-05.md)).
+- **A patient risk on a page updated in 2026:** [RxList's Rystiggo page](https://www.rxlist.com/rystiggo-drug.htm) gives the vials 30 days at room temperature; the label cut that to 20 in May 2025 (version 5) and still says 20. Read again on 2026-12-15, the page still said 30 ([results](results/sweep-2026-12-05.md)).
 
 ## Who gains what
 
@@ -136,8 +136,8 @@ Asking Rovo works only when someone thinks to ask, and nobody asks about a page 
 
 ## How well it works
 
-- `npm test`: 599 tests. Parser and label-history tests read 51 real FDA label files, and the Forge entry points run against fake Confluence, storage, queue and DailyMed.
-- `npm run mutants`: breaks each of 744 rules in a copy of the code ("a vial's number is not a pen's") and checks that a test fails each time ([DETAILS](docs/DETAILS.md#checks)).
+- `npm test`: 609 tests. Parser and label-history tests read 51 real FDA label files, and the Forge entry points run against fake Confluence, storage, queue and DailyMed.
+- `npm run mutants`: breaks each of 762 rules in a copy of the code ("a vial's number is not a pen's") and checks that a test fails each time ([DETAILS](docs/DETAILS.md#checks)).
 - Open tests on real labels and ordinary wiki pages, and a pre-registered held-out run on public chart rows that failed its own bar (1 real miss), are in [DETAILS](docs/DETAILS.md#how-well-it-works-moved-from-the-readme-2026-12-13). No pharmacist has checked the chart rows yet; of the page owners we wrote to, one checked the label and agreed, and Mayo Clinic's supplier opened a case.
 
 ## How it is built

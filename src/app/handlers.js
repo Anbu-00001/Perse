@@ -41,8 +41,12 @@ export function pageIdOf(raw) {
 
 // A chart from chat reads its labels inside one Rovo action call.
 const ROVO_CHART_MAX = 3;
-// Changes the agent makes in one turn (each re-reads the page and the label).
-const ROVO_FIX_MAX = 5;
+// Changes the agent makes in one turn: each re-reads the page and the label and
+// saves a page version (about 2 s live), and Forge stops the call at 25 s. A fixed
+// cap of 5 left a Rovo article's sixth copy unchanged (JSM run 5, 2026-12-15), so
+// the turn goes on while it has time.
+export const ROVO_FIX_MAX = 12;
+export const ROVO_FIX_BUDGET_MS = 15000;
 // The catalog entry a typed product name means: a brand or generic name, any case and spacing.
 export function productNamed(cat, typed) {
   const t = String(typed ?? '').trim().toLowerCase().replace(/[\s-]+/g, '');
@@ -661,7 +665,12 @@ export function makeHandlers({ store, enqueue, asUser, asApp, readPage, pageHist
     const inSpace = listed.map((r) => r.value).filter((p) => String(p.spaceId ?? '') === String(space.id));
     const open = await visible(inSpace.map((p) => p.pageId));
     const pages = inSpace.filter((p) => open.has(p.pageId));
-    if (!pages.length) return `Perse has not checked any page in ${key} that you can open yet. Pages are checked when they are created or edited.`;
+    // Checks still running in this space: a page just added (sample, publish) or a
+    // "Check every page" run. Until they end, "none is wrong" would be a false
+    // all-clear (critical judge 14: the button is shown before the checks finish).
+    const waiting = await stillChecking(space.id, inSpace);
+    const later = waiting ? `${waiting} page${waiting === 1 ? ' is' : 's are'} still being checked; ask again in a minute.` : '';
+    if (!pages.length) return waiting ? `Perse is still checking pages in ${key}: ${later}` : `Perse has not checked any page in ${key} that you can open yet. Pages are checked when they are created or edited.`;
     const RANK = { risk: 0, waste: 1, wrong: 2, hand: 3 };
     const rows = [];
     for (const p of pages) {
@@ -675,11 +684,30 @@ export function makeHandlers({ store, enqueue, asUser, asApp, readPage, pageHist
     const right = pages.reduce((n, p) => n + (p.findings ?? []).filter((f) => stateOf(f) === 'right').length, 0);
     const head = `${listed.truncated ? `${cutNote(listed.length)} ` : ''}In ${key}, Perse has checked ${pages.length} page${pages.length === 1 ? '' : 's'} you can open: ${right} number${right === 1 ? ' matches' : 's match'} the label`;
     const watched = await watchRechecks(pages);
-    if (!rows.length) return `${head}, and none is wrong or waiting for a person.${watched}`;
+    if (!rows.length) return waiting ? `${head}, and none of those is wrong so far. ${later}${watched}` : `${head}, and none is wrong or waiting for a person.${watched}`;
     rows.sort((a, b) => RANK[a.st] - RANK[b.st]);
     const shown = rows.slice(0, SPACE_ROWS_MAX);
     const more = rows.length > shown.length ? `\n\n${rows.length - shown.length} more; the Perse page (Apps, Perse) lists them all.` : '';
-    return `${head}; ${rows.length} ${rows.length === 1 ? 'needs' : 'need'} attention, worst first:\n\n${shown.map((r, i) => `${i + 1}. ${r.line}`).join('\n')}${more}\n\nTo fix one, open the page and use the Perse byline, or ask me to prepare the changes for that page.${watched}`;
+    return `${head}; ${rows.length} ${rows.length === 1 ? 'needs' : 'need'} attention, worst first:\n\n${shown.map((r, i) => `${i + 1}. ${r.line}`).join('\n')}${more}${later ? `\n\n${later}` : ''}\n\nTo fix one, open the page and use the Perse byline, or ask me to prepare the changes for that page.${watched}`;
+  }
+
+  // How many pages in this space Perse is still checking: queued single pages (one
+  // list read, then one page lookup for their spaces) and a "Check every page" run
+  // that started less than 15 minutes ago (its pages not yet re-checked since).
+  async function stillChecking(spaceId, inSpace) {
+    const since = now() - PROGRESS_QUIET_MS;
+    const fresh = (await store.list('progress:')).filter((r) => Date.parse(r.value?.at) >= since).map((r) => r.key.slice('progress:'.length));
+    let n = 0;
+    if (fresh.length) {
+      const res = await asUser(`/wiki/api/v2/pages?id=${fresh.slice(0, 250).map(enc).join(',')}&limit=250`);
+      if (res.ok) n = ((await res.json()).results ?? []).filter((p) => String(p.spaceId ?? '') === String(spaceId)).length;
+    }
+    const run = await store.get(`spacecheck:${spaceId}`);
+    if (run?.at && Date.parse(run.at) >= since) {
+      const done = inSpace.filter((p) => p.checkedAt && p.checkedAt >= run.at).length;
+      n = Math.max(n, Math.max(0, (run.pages ?? 0) - done));
+    }
+    return n;
   }
 
   // Pages in this list whose last check was the daily label watch's, not a person's:
@@ -736,13 +764,17 @@ export function makeHandlers({ store, enqueue, asUser, asApp, readPage, pageHist
     if (!chosen.length) return `Nothing was changed: ${asked.length ? `Perse has no change ready for ${asked.join(', ')} on this page` : 'Perse has no change ready on this page'}. Ask me to prepare the changes first.`;
     const done = [];
     const failed = [];
+    const started = now();
+    let tried = 0;
     for (const f of chosen.slice(0, ROVO_FIX_MAX)) {
+      if (tried && now() - started > ROVO_FIX_BUDGET_MS) break;
+      tried += 1;
       const r = await applyFix(record.pageId, f.id, accountId);
       if (r.ok && !r.already) done.push(`- "${r.from}" -> "${r.to}" for ${r.product ?? 'the product'}, per label version ${r.labelVersion ?? 'today'}`);
       else if (r.ok) done.push(`- "${r.from}" was already changed to "${r.to}"`);
       else failed.push(`- "${f.raw}" for ${f.product?.name ?? 'the product'}: ${r.error}`);
     }
-    const left = chosen.length - Math.min(chosen.length, ROVO_FIX_MAX);
+    const left = chosen.length - tried;
     return [done.length ? `Changed on "${record.title ?? record.pageId}", as you. Each change is its own page version, and its note names the FDA label version:\n${done.join('\n')}` : 'Nothing was changed.',
       failed.length ? `Not changed:\n${failed.join('\n')}` : '', left ? `${left} more were not changed in this turn; ask again to apply them.` : '',
       unknown.length ? `No change was ready for: ${unknown.join(', ')}.` : '', done.length ? 'Perse is checking the page again now.' : ''].filter(Boolean).join('\n\n');

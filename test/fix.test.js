@@ -60,7 +60,7 @@ test('refuses words, a missing number and a nonsense target', () => {
 
 const ENBREL = findClaims({ title: '', body: '<p>Enbrel prefilled syringe: room temperature up to 14 days.</p>' }, catalog)[0].product.setId;
 
-function setup(pageBody, after = VERDICT.CURRENT) {
+function setup(pageBody, after = VERDICT.CURRENT, { now = () => Date.UTC(2026, 10, 27) } = {}) {
   const m = new Map();
   const store = { get: async (k) => structuredClone(m.get(k)), set: async (k, v) => { m.set(k, structuredClone(v)); }, list: async () => [] };
   const calls = [];
@@ -74,7 +74,7 @@ function setup(pageBody, after = VERDICT.CURRENT) {
   // The fix gate re-checks the changed sentence: this fake label answers `after`.
   const gate = [];
   const labels = () => ({ verdict: async (c) => { gate.push(c.text); return { verdict: after }; } });
-  const h = makeHandlers({ store, enqueue: async (b) => { queued.push(b); }, asUser, readPage: async () => ({}), pageHistory: () => ({}), catalog: async () => catalog, labels, now: () => Date.UTC(2026, 10, 27) });
+  const h = makeHandlers({ store, enqueue: async (b) => { queued.push(b); }, asUser, readPage: async () => ({}), pageHistory: () => ({}), catalog: async () => catalog, labels, now });
   return { h, m, calls, queued, gate };
 }
 
@@ -286,4 +286,27 @@ test('the unit word follows the new number: "1 day" becomes "30 days" and "14 da
   assert.equal(fixedBody({ page: one, catalog, id: idOf(one, 'Enbrel', 1), days: 30 }).to, '30 days');
   const many = { title: '', body: '<p>Enbrel prefilled syringe: may be kept at room temperature up to 14 days.</p>' };
   assert.equal(fixedBody({ page: many, catalog, id: idOf(many, 'Enbrel', 14), days: 1 }).to, '1 day');
+});
+
+// JSM run 5 (2026-12-15): Rovo's article gave the old number six times and one
+// confirm changed five. The agent now goes on while the turn has time.
+test('one confirm changes every copy while there is time, and says how many are left when there is not', async () => {
+  const body = Array.from({ length: 7 }, (_, i) => `<p>Step ${i + 1}: an Enbrel prefilled syringe may be kept at room temperature up to 14 days.</p>`).join('');
+  const page = { title: 'Chart', body };
+  const findings = Array.from({ length: 7 }, (_, i) => ({ id: idOf(page, 'Enbrel', 14, i), raw: '14 days', verdict: VERDICT.STALE, direction: 'stricter_than_label', labelDays: 30, product: { name: 'ENBREL', setId: ENBREL }, label: { version: 219 } }));
+  const checker = (await import('../src/app/check.js')).CHECKER_VERSION;
+  const { ROVO_FIX_BUDGET_MS } = await import('../src/app/handlers.js');
+  const puts = (calls) => calls.filter((c) => c.init?.method === 'PUT').length;
+  let run = setup(body);
+  run.m.set('page:10', { pageId: '10', title: 'Chart', checker, findings: structuredClone(findings) });
+  let out = await run.h.rovoApplyFix({ pageId: '10' }, 'acct-7');
+  assert.equal(puts(run.calls), 7, out);
+  assert.doesNotMatch(out, /not changed in this turn/);
+  let t = Date.UTC(2026, 10, 27);
+  run = setup(body, VERDICT.CURRENT, { now: () => { t += ROVO_FIX_BUDGET_MS / 3 + 1; return t; } });
+  run.m.set('page:10', { pageId: '10', title: 'Chart', checker, findings: structuredClone(findings) });
+  out = await run.h.rovoApplyFix({ pageId: '10' }, 'acct-7');
+  const n = puts(run.calls);
+  assert.ok(n >= 1 && n < 7, `${n} changes`);
+  assert.match(out, new RegExp(`${7 - n} more were not changed in this turn; ask again to apply them\\.`));
 });

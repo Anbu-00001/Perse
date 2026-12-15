@@ -242,6 +242,17 @@ export function findClaims(page, catalog) {
   const oneMedicinePage = titleSaysStorage && titleProducts.length > 0 && Boolean(titleProducts[0].setId) && new Set(titleProducts.map((p) => p.setId)).size === 1;
   const segments = pageSegments(page.body);
   const pageSaysMedicine = titleProducts.length > 0 || saysMedicine(page.title) || segments.some((seg) => findProducts(catalog, seg.text).length > 0);
+  // The one medicine the whole page names, when it names exactly one: Rovo's
+  // articles name it in the opening lines and then say "the vial" (JSM run 6,
+  // 2026-12-15: a title with no medicine left all 7 numbers unread).
+  let onlyMedicine;
+  const pageMedicine = () => {
+    if (onlyMedicine !== undefined) return onlyMedicine;
+    const all = segments.flatMap((seg, i) => [...findProducts(catalog, seg.text), ...findProducts(catalog, seg.heading)].map((p) => ({ p, i })));
+    const keys = new Set(all.map(({ p }) => p.setId ?? `generic:${p.name}`));
+    onlyMedicine = keys.size === 1 && !all[0].p.candidates ? { ...all[0].p, firstAt: all[0].i } : null;
+    return onlyMedicine;
+  };
   // A section ("<h2>Summary</h2><p>The information below is not in the PI.</p>...")
   // stays beyond the label for the rest of that heading.
   const beyondUnder = new Map();
@@ -329,6 +340,7 @@ export function findClaims(page, catalog) {
         if (pp.size === 1) { product = parentProducts[0]; from = 'parent'; }
         else if (h.size === 1) { product = headingProducts[0]; from = 'heading'; }
         else if (h.size === 0 && t.size === 1) { product = titleProducts[0]; from = 'title'; }
+        else if (h.size === 0 && t.size === 0 && pp.size === 0 && seg.kind !== 'row' && pageMedicine()?.firstAt < index) { product = pageMedicine(); from = 'page'; }
         // "Denosumab (Prolia; Xgeva)" over "May be stored at RT ... 14 days": one number
         // for the products the heading names. Before, the number was dropped unread
         // (a health plan's 2020 chart, found 2026-12-09; Prolia's label is now 30 days).
@@ -350,6 +362,8 @@ export function findClaims(page, catalog) {
         index,
         text: prefix + seg.text,
         at: prefix.length + d.start,
+        // Where the page's own words start: the excerpt shown to people skips the prefix.
+        ...(prefix ? { own: prefix.length } : {}),
         days: d.days,
         raw: d.raw,
         product: product ? { setId: product.setId, name: product.name, ...(product.candidates ? { candidates: product.candidates } : {}) } : null,

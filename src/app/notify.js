@@ -32,9 +32,16 @@ export function stillAnnounced(previous, record) {
 export function ownerComment(findings, { mentions = [], reason = '' } = {}) {
   const who = [...new Set(mentions)].filter((id) => ACCOUNT.test(String(id)))
     .map((id) => `<ac:link><ri:user ri:account-id="${esc(id)}" /></ac:link>`).join(' ');
+  // Six copies of one number (a Rovo article, JSM run 5) read as six identical
+  // lines: each says where it is, and the label sentence is quoted once.
+  const quoted = new Set();
   const items = findings.map((f) => {
     const parts = [`<strong>${esc(f.raw)}</strong> (${esc(productName(f))}): ${esc(stateWords(f))}`];
-    if (f.since?.firstWrong) parts.push(`the label changed in version ${esc(f.since.firstWrong.version)} (${esc(f.since.firstWrong.date)})${f.slim ? '' : `: “${esc(f.since.firstWrong.quote ?? 'no number for this form')}”`}`);
+    if (f.excerpt) parts.push(`in “${esc(f.excerpt)}”`);
+    const change = f.since?.firstWrong ? `${f.product?.setId ?? productName(f)}:${f.since.firstWrong.version}` : null;
+    const again = change && quoted.has(change);
+    if (change) quoted.add(change);
+    if (f.since?.firstWrong) parts.push(`the label changed in version ${esc(f.since.firstWrong.version)} (${esc(f.since.firstWrong.date)})${f.slim || again ? '' : `: “${esc(f.since.firstWrong.quote ?? 'no number for this form')}”`}`);
     else if (f.resolved?.outcome === 'wrong') parts.push(`checked by hand and found wrong${f.resolved.note ? `: “${esc(f.resolved.note)}”` : ''}`);
     else parts.push(esc(f.message));
     if (f.quotes?.[0] && !f.since?.firstWrong) parts.push(`label now: “${esc(f.quotes[0])}”`);

@@ -4,6 +4,7 @@
   "setId": "5ef1c7cf-466f-495e-8d13-82e2ddfa7a4f",
   "names": [
    "ABRILADA",
+   "adalimumab-afzb",
    "adalimumab-afzb"
   ],
   "generics": [
@@ -47,6 +48,7 @@
   "key": "adalimumab-fkjp",
   "setId": "5cde907d-6747-0e62-db25-1718ee717fe7",
   "names": [
+   "adalimumab-fkjp",
    "adalimumab-fkjp"
   ],
   "generics": [
@@ -111,6 +113,7 @@
   "setId": "9c44bd5b-4464-40a4-8933-8680950f00f2",
   "names": [
    "AMJEVITA",
+   "adalimumab-atto",
    "adalimumab-atto"
   ],
   "generics": [
@@ -121,7 +124,8 @@
   "key": "andembry",
   "setId": "07b0b671-db81-49f0-a402-0c0219db7fa2",
   "names": [
-   "ANDEMBRY"
+   "ANDEMBRY",
+   "garadacimab-gxii"
   ],
   "generics": [
    "garadacimab"
@@ -165,7 +169,8 @@
   "key": "avtozma",
   "setId": "581c288f-8015-40ef-a4c3-683c96db193d",
   "names": [
-   "AVTOZMA"
+   "AVTOZMA",
+   "tocilizumab-anoh"
   ],
   "generics": [
    "tocilizumab"
@@ -193,7 +198,8 @@
    "BILDYOS"
   ],
   "generics": [
-   "denosumab"
+   "denosumab",
+   "denosumab-nxxp"
   ]
  },
  {
@@ -203,14 +209,16 @@
    "Bilprevda"
   ],
   "generics": [
-   "denosumab"
+   "denosumab",
+   "denosumab-nxxp"
   ]
  },
  {
   "key": "bimzelx",
   "setId": "26b88358-871f-4c80-9d80-b2fb16477f81",
   "names": [
-   "Bimzelx"
+   "Bimzelx",
+   "bimekizumab-bkzx"
   ],
   "generics": [
    "bimekizumab"
@@ -223,7 +231,8 @@
    "BOMYNTRA"
   ],
   "generics": [
-   "denosumab"
+   "denosumab",
+   "denosumab-bnht"
   ]
  },
  {
@@ -284,7 +293,8 @@
    "CONEXXENCE"
   ],
   "generics": [
-   "denosumab"
+   "denosumab",
+   "denosumab-bnht"
   ]
  },
  {
@@ -312,6 +322,7 @@
   "setId": "115ea79b-7209-7f19-b35d-36ec0828fbf5",
   "names": [
    "Cyltezo",
+   "adalimumab-adbm",
    "adalimumab-adbm"
   ],
   "generics": [
@@ -383,7 +394,8 @@
   "key": "enspryng",
   "setId": "64c156a4-9bad-4d45-a294-0733c141f47b",
   "names": [
-   "Enspryng"
+   "Enspryng",
+   "satralizumab-mwge"
   ],
   "generics": [
    "satralizumab"
@@ -544,6 +556,7 @@
   "setId": "4774a951-3ce8-43b6-80b1-e6b23752aae6",
   "names": [
    "Hadlima",
+   "adalimumab-bwwd",
    "adalimumab-bwwd"
   ],
   "generics": [
@@ -554,7 +567,8 @@
   "key": "hemlibra",
   "setId": "2483adba-fab6-4d1b-96c5-c195577ed071",
   "names": [
-   "Hemlibra"
+   "Hemlibra",
+   "emicizumab-kxwh"
   ],
   "generics": [
    "emicizumab"
@@ -718,6 +732,7 @@
   "setId": "1ac7d061-3380-468c-b077-c05f8dfbc829",
   "names": [
    "HYRIMOZ",
+   "adalimumab-adaz",
    "adalimumab-adaz"
   ],
   "generics": [
@@ -729,6 +744,7 @@
   "setId": "43de75ac-1a37-4609-9edd-68bda2448a47",
   "names": [
    "Idacio",
+   "adalimumab-aacf",
    "adalimumab-aacf"
   ],
   "generics": [
@@ -740,6 +756,7 @@
   "setId": "2539a6cf-0fe5-1565-e063-6294a90a3618",
   "names": [
    "IMULDOSA",
+   "ustekinumab-srlf",
    "ustekinumab-srlf"
   ],
   "generics": [
@@ -859,7 +876,8 @@
   "key": "lunsumio_velo",
   "setId": "6a2b6dc2-48bd-4da7-a611-bc6bae2893c8",
   "names": [
-   "Lunsumio Velo"
+   "Lunsumio Velo",
+   "mosunetuzumab-axgb"
   ],
   "generics": [
    "mosunetuzumab"
@@ -1058,7 +1076,8 @@
   "key": "ocrevus_zunovo",
   "setId": "b216af61-99d0-42a3-afc2-b5bf86df1ec0",
   "names": [
-   "Ocrevus Zunovo"
+   "Ocrevus Zunovo",
+   "ocrelizumab and hyaluronidase-ocsq"
   ],
   "generics": [
    "ocrelizumab and hyaluronidase"
@@ -1122,7 +1141,8 @@
   "key": "ospomyv",
   "setId": "e1d80a82-de52-4a34-9df3-609e50667ffb",
   "names": [
-   "OSPOMYV"
+   "OSPOMYV",
+   "denosumab-dssb"
   ],
   "generics": [
    "denosumab"
@@ -1143,6 +1163,7 @@
   "setId": "853130e5-7406-4fd6-8138-ff2179195927",
   "names": [
    "Otulfi",
+   "ustekinumab-aauz",
    "ustekinumab-aauz"
   ],
   "generics": [
@@ -1183,7 +1204,8 @@
   "key": "papzimeos",
   "setId": "103db7f1-8540-4bea-935e-217d69e7aa01",
   "names": [
-   "PAPZIMEOS"
+   "PAPZIMEOS",
+   "zopapogene imadenovec-drba"
   ],
   "generics": [
    "zopapogene imadenovec"
@@ -1213,7 +1235,8 @@
   "key": "piasky",
   "setId": "2597efc2-a97b-487c-b500-a67fd282a73b",
   "names": [
-   "Piasky"
+   "Piasky",
+   "crovalimab-akkz"
   ],
   "generics": [
    "crovalimab"
@@ -1275,6 +1298,7 @@
   "setId": "e8a14922-7902-4d9f-8ba5-d91dccffed29",
   "names": [
    "PYZCHIVA",
+   "ustekinumab-ttwe",
    "ustekinumab-ttwe"
   ],
   "generics": [
@@ -1307,7 +1331,8 @@
   "key": "reblozyl",
   "setId": "82f4d266-3f52-41eb-86ba-0abf3cf468e8",
   "names": [
-   "Reblozyl"
+   "Reblozyl",
+   "luspatercept-aamt"
   ],
   "generics": [
    "luspatercept"
@@ -1361,7 +1386,8 @@
   "key": "rystiggo",
   "setId": "3c0eb8c2-c042-4954-b451-3baa77f5e6d1",
   "names": [
-   "RYSTIGGO"
+   "RYSTIGGO",
+   "rozanolixizumab-noli"
   ],
   "generics": [
    "rozanolixizumab"
@@ -1402,6 +1428,7 @@
   "setId": "87f75b59-e48b-47c7-a4c0-5fe5965660e7",
   "names": [
    "Selarsdi",
+   "ustekinumab-aekn",
    "ustekinumab-aekn"
   ],
   "generics": [
@@ -1436,6 +1463,7 @@
   "setId": "12f609c9-2088-bb05-e063-6394a90a9ecc",
   "names": [
    "Simlandi",
+   "adalimumab-ryvk",
    "adalimumab-ryvk"
   ],
   "generics": [
@@ -1501,7 +1529,8 @@
   "key": "spevigo",
   "setId": "78a4f7eb-8d34-4467-8d40-74ed24323806",
   "names": [
-   "SPEVIGO"
+   "SPEVIGO",
+   "spesolimab-sbzo"
   ],
   "generics": [
    "spesolimab"
@@ -1512,6 +1541,7 @@
   "setId": "8b72aa27-82cc-4c1b-be43-8b50e5e3d737",
   "names": [
    "Starjemza",
+   "ustekinumab-hmny",
    "ustekinumab-hmny"
   ],
   "generics": [
@@ -1533,6 +1563,7 @@
   "setId": "66085e17-e3f2-4196-8c81-87448e804b0c",
   "names": [
    "STEQEYMA",
+   "ustekinumab-stba",
    "ustekinumab-stba"
   ],
   "generics": [
@@ -1703,7 +1734,8 @@
   "key": "trutakna",
   "setId": "24aa29f6-ccff-45d3-89af-4d26e525cef8",
   "names": [
-   "Trutakna"
+   "Trutakna",
+   "atacicept-vymj"
   ],
   "generics": [
    "atacicept"
@@ -1755,7 +1787,8 @@
   "key": "veopoz",
   "setId": "a8d6f10e-9430-450a-a3dd-b538f9b2a308",
   "names": [
-   "VEOPOZ"
+   "VEOPOZ",
+   "pozelimab-bbfg"
   ],
   "generics": [
    "pozelimab"
@@ -1775,7 +1808,8 @@
   "key": "voyxact",
   "setId": "c8a93b32-0676-4704-86dc-cb65f425c6e5",
   "names": [
-   "VOYXACT"
+   "VOYXACT",
+   "sibeprenlimab-szsi"
   ],
   "generics": [
    "sibeprenlimab"
@@ -1806,6 +1840,7 @@
   "setId": "a6c23978-09f0-4796-88f7-d0ce7e3ed04e",
   "names": [
    "WEZLANA",
+   "ustekinumab-auub",
    "ustekinumab-auub"
   ],
   "generics": [
@@ -1873,6 +1908,7 @@
   "setId": "12a75613-ee33-d30a-215b-2a51cfa19b00",
   "names": [
    "YESINTEK",
+   "ustekinumab-kfce",
    "ustekinumab-kfce"
   ],
   "generics": [
@@ -1894,6 +1930,7 @@
   "setId": "526d626f-8c9f-496c-b838-00a73bb36383",
   "names": [
    "Yuflyma",
+   "adalimumab-aaty",
    "adalimumab-aaty"
   ],
   "generics": [
@@ -1905,6 +1942,7 @@
   "setId": "4cab600d-6950-409f-a6d8-d447da22cd95",
   "names": [
    "YUSIMRY",
+   "adalimumab-aqvh",
    "adalimumab-aqvh"
   ],
   "generics": [

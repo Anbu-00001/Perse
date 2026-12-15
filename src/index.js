@@ -200,15 +200,19 @@ async function work(event) {
     const nextRoute = (next) => assumeTrustedRoute(next.startsWith('/wiki') ? next : `/wiki${next}`);
     let url = body.next ? nextRoute(body.next) : route`/wiki/api/v2/spaces/${body.spaceId}/pages?limit=100&status=current`;
     let next = null;
+    let queued = 0;
     for (let n = 0; url && n < SPACE_PAGES_PER_RUN; n += 1) {
       const res = await api.asApp().requestConfluence(url);
       if (!res.ok) { console.log(`space ${body.spaceId}: page list ${res.status}`); next = null; break; }
       const j = await res.json();
-      for (const p of j.results ?? []) await enqueue({ kind: 'check-page', pageId: String(p.id), reason: 'space check' });
+      for (const p of j.results ?? []) { await enqueue({ kind: 'check-page', pageId: String(p.id), reason: 'space check' }); queued += 1; }
       next = j._links?.next ?? null;
       url = next ? nextRoute(next) : null;
     }
     if (url && next) await enqueue({ kind: 'check-space', spaceId: body.spaceId, next });
+    // The Rovo space answer says "still being checked" until these pages are re-checked.
+    const run = body.next ? await store.get(`spacecheck:${body.spaceId}`) : null;
+    await store.set(`spacecheck:${body.spaceId}`, { at: run?.at ?? new Date().toISOString(), pages: (run?.pages ?? 0) + queued });
   } else if (body.kind === 'watch') {
     await labelWatch();
   }

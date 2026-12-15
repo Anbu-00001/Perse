@@ -135,3 +135,11 @@ test('the DailyMed name lookup is on until an administrator turns it off, and re
   await h.ui.setLookup({ payload: { on: false }, context: { accountId: 'acct-9' } });
   assert.deepEqual((await h.ui.getSettings()).lookup, { on: false, by: 'acct-9', at: '2026-11-27T00:00:00.000Z' });
 });
+
+// JSM run 5: a Rovo article gave one old number six times, and the comment read as six identical lines.
+test('copies of one number say where each is, and the label sentence is quoted once', () => {
+  const html = ownerComment([stale('a', { excerpt: 'Discard the syringe 14 days after removal' }), stale('b', { excerpt: 'kept for no more than 14 days' }), stale('c', { product: { name: 'Prolia', setId: 'p' } })]);
+  assert.match(html, /in “Discard the syringe 14 days after removal”/);
+  assert.match(html, /in “kept for no more than 14 days”/);
+  assert.equal((html.match(/“up to 30 days”/g) ?? []).length, 2, 'once for Enbrel, once for the other product');
+});

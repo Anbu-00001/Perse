@@ -71,7 +71,7 @@ export async function fixGate(c, t, labels) {
 
 // Raise by one whenever the checker's logic changes: a page record made by an
 // older checker is shown with a note and checked again the next time it is read.
-export const CHECKER_VERSION = 53;
+export const CHECKER_VERSION = 55;
 
 /**
  * A quiet claim (claims.js) is shown only when an older label version gave its number, a person has
@@ -115,7 +115,7 @@ export async function checkPage(page, { catalog, labels, store, now = () => Date
     const n = (seen.get(base0) ?? 0) + 1;
     seen.set(base0, n);
     const id = n > 1 ? `${base0}-${n}` : base0;
-    return { c, id, base: { id, raw: c.raw, days: c.days, excerpt: excerpt(c.text, c.at), heading: c.heading, product: c.product, productFrom: c.productFrom, ...(c.named ? { named: c.named } : {}) } };
+    return { c, id, base: { id, raw: c.raw, days: c.days, excerpt: excerpt(c.text.slice(c.own ?? 0), c.at - (c.own ?? 0)), heading: c.heading, product: c.product, productFrom: c.productFrom, ...(c.named ? { named: c.named } : {}) } };
   });
   const findingFor = async ({ c, id, base }) => {
     if (dismissed.has(id)) {

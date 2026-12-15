@@ -5,7 +5,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { makeHandlers, SPACE_ROWS_MAX } from '../src/app/handlers.js';
 
-function setup(pages, { canSee = null, extra = [] } = {}) {
+function setup(pages, { canSee = null, extra = [], spaceOf = {} } = {}) {
   const m = new Map([...pages.map((p) => [`page:${p.pageId}`, p]), ...extra]);
   const store = { get: async (k) => m.get(k), set: async (k, v) => { m.set(k, v); }, list: async (pre) => [...m].filter(([k]) => k.startsWith(pre)).map(([key, value]) => ({ key, value })) };
   const asUser = async (url) => {
@@ -13,7 +13,7 @@ function setup(pages, { canSee = null, extra = [] } = {}) {
     if (url.startsWith('/wiki/api/v2/spaces')) return { ok: true, json: async () => ({ results: [] }) };
     if (url.startsWith('/wiki/api/v2/pages?id=')) {
       const ids = decodeURIComponent(url.slice('/wiki/api/v2/pages?id='.length).split('&')[0]).split(',');
-      return { ok: true, json: async () => ({ results: ids.filter((id) => !canSee || canSee.includes(id)).map((id) => ({ id })) }) };
+      return { ok: true, json: async () => ({ results: ids.filter((id) => !canSee || canSee.includes(id)).map((id) => ({ id, spaceId: spaceOf[id] ?? '77' })) }) };
     }
     throw new Error(`unexpected ${url}`);
   };
@@ -109,4 +109,34 @@ test('the watch lines stop at ten, newest first, and say how many more', async (
   assert.equal(lines.length, 10);
   assert.match(lines[0], /^- "P1" /);
   assert.match(out, /\n2 more on the Perse page \(Apps, Perse\), Label changes tab\.$/);
+});
+
+// Critical judge 14: the "Ask Perse in Rovo" button shows as soon as the sample
+// pages exist; asked then, the agent said "none is wrong" with 5 pages unchecked.
+test('pages still being checked in the space are said, never a false "none is wrong"', async () => {
+  const at = new Date().toISOString();
+  const old = new Date(Date.now() - 60 * 60 * 1000).toISOString();
+  const page = { pageId: '1', spaceId: '77', title: 'Done', checkedAt: at, findings: [right] };
+  const queued = (id) => [`progress:${id}`, { state: 'queued', at }];
+  let out = await setup([page], { extra: [queued('8'), queued('9'), queued('5')], spaceOf: { 5: '99' } }).rovoSpaceFindings({ spaceKey: 'MEDINFO' });
+  assert.equal(out, 'In MEDINFO, Perse has checked 1 page you can open: 1 number matches the label, and none of those is wrong so far. 2 pages are still being checked; ask again in a minute.');
+  out = await setup([page], { extra: [[`progress:8`, { state: 'queued', at: old }], queued('5')], spaceOf: { 5: '99' } }).rovoSpaceFindings({ spaceKey: 'MEDINFO' });
+  assert.match(out, /none is wrong or waiting for a person\.$/, 'a stale progress note or one in another space does not count');
+  out = await setup([], { extra: [queued('8')] }).rovoSpaceFindings({ spaceKey: 'MEDINFO' });
+  assert.equal(out, 'Perse is still checking pages in MEDINFO: 1 page is still being checked; ask again in a minute.');
+  out = await setup([{ ...page, findings: [risk] }], { extra: [queued('8')] }).rovoSpaceFindings({ spaceKey: 'MEDINFO' });
+  assert.match(out, /\n\n1 page is still being checked; ask again in a minute\.\n\nTo fix one/);
+});
+
+test('a "Check every page" run counts its pages until each is checked again', async () => {
+  const start = new Date(Date.now() - 60 * 1000).toISOString();
+  const before = new Date(Date.now() - 2 * 86400000).toISOString();
+  const pages = [
+    { pageId: '1', spaceId: '77', title: 'Re-checked', checkedAt: new Date().toISOString(), findings: [right] },
+    { pageId: '2', spaceId: '77', title: 'Not yet', checkedAt: before, findings: [right] },
+  ];
+  let out = await setup(pages, { extra: [['spacecheck:77', { at: start, pages: 3 }]] }).rovoSpaceFindings({ spaceKey: 'MEDINFO' });
+  assert.match(out, /none of those is wrong so far\. 2 pages are still being checked/);
+  out = await setup(pages, { extra: [['spacecheck:77', { at: before, pages: 3 }]] }).rovoSpaceFindings({ spaceKey: 'MEDINFO' });
+  assert.match(out, /none is wrong or waiting for a person\.$/, 'an old run is over');
 });
