@@ -42,3 +42,8 @@ test('only a medicine named earlier on the page, and the only one it names', () 
   assert.deepEqual(products('<p>This article is about rozanolixizumab-noli and Enbrel.</p>' + line), [['30 days', null, null]], 'two medicines');
   assert.deepEqual(products('<p>This article is about denosumab.</p>' + line)[0][2], null, 'a name seven products share');
 });
+
+test('on a page about one medicine, numbers about supplies, cards, refills, visits and sharps are not its storage', () => {
+  const body = readFileSync(new URL('./fixtures/one-medicine-other-numbers.html', import.meta.url), 'utf8');
+  assert.deepEqual(products(body, 'Starting treatment'), []);
+});

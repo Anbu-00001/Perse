@@ -75,7 +75,7 @@ const LOGISTICS = /\b(?:ship(?:s|ped|ping)?|deliver(?:y|ed|s)?|arriv\w*|enrol\w*
 // 7 days", "the portal link expires in 7 days", "certificates expire within
 // 90 days") gives no drug number, even on a page titled for a medicine,
 // unless the clause itself names a medicine (open tests, T2b).
-const NOT_MEDICINE = /\b(?:retention|TTL|messages?|segments?|offsets?|logs?|log cleaner|topics?|tokens?|links?|passwords?|accounts?|logins?|sessions?|backups?|snapshots?|cach(?:e|es|ed)|certificates?|licen[cs]es?|subscriptions?|quer(?:y|ies)|jobs?|builds?|artifacts?|tickets?|e-?mails?|invit(?:e|es|ations?)|trainings?|payloads?|producer IDs?|brokers?|servers?|clusters?|partitions?|state entries|Kafka|portal)\b/i;
+const NOT_MEDICINE = /\b(?:retention|TTL|messages?|segments?|offsets?|logs?|log cleaner|topics?|tokens?|links?|passwords?|accounts?|logins?|sessions?|backups?|snapshots?|cach(?:e|es|ed)|certificates?|licen[cs]es?|subscriptions?|quer(?:y|ies)|jobs?|builds?|artifacts?|tickets?|e-?mails?|invit(?:e|es|ations?)|trainings?|payloads?|producer IDs?|brokers?|servers?|clusters?|partitions?|state entries|Kafka|portal|sharps(?: container| bin)?s?)\b/i;
 // "Our logs are stored for 30 days and the Prolia team meets weekly": the number's own half is
 // about logs, and the medicine is named only after the "and" (blind judge 13).
 const aboutAThing = (clause, d, products) => {

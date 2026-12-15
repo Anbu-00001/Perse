@@ -96,7 +96,7 @@ Label-alert services (for example LexisNexis Navigator) say that a label changed
 - **17 wrong numbers on public US charts,** sealed by hash before publication ([results](results/charts-sealed.md)). Most are stricter than the label, so good medicine is thrown away: an Enbrel syringe thrown away between day 14 and day 30 costs about $2,081 (NADAC, 2026-11-18). Two are looser, which puts patients at risk. All 5 charts whose publishers we wrote to were unchanged on 2026-12-14, 17 days after our notes ([results](results/recheck-2026-12-14.md)).
 - **A publisher confirmed one:** Beverly Thomassian of Diabetes Ed Services, on an Apidra chart that allowed 86 °F where the label says 77 °F: "You are absolutely correct. I will update the storage sheet" ([results](results/publisher-confirmation-2026-12-01.md), named with her permission).
 - **Mayo Clinic's Simlandi page** said 14 days when read on 2026-12-02; the label has said 30 since July 2024. Mayo Clinic forwarded our report to Merative, which supplies the page's text, and Merative opened a case ("Simlandi Storage Duration (14 vs. 30 Days)"). The page still said 14 days on 2026-12-14 ([results](results/health-system-adalimumab-ryvk-2026-12-02.md), [re-check](results/recheck-2026-12-14.md)).
-- **A patient risk on a page updated in 2026:** [RxList's Rystiggo page](https://www.rxlist.com/rystiggo-drug.htm) gives the vials 30 days at room temperature; the label cut that to 20 in May 2025 (version 5) and still says 20. Read again on 2026-12-15, the page still said 30 ([results](results/sweep-2026-12-05.md)).
+- **A patient risk on a page updated in 2026:** [RxList's Rystiggo page](https://www.rxlist.com/rystiggo-drug.htm) gives the vials 30 days at room temperature; the label cut that to 20 in May 2025 (version 5) and still says 20. Read again on 2026-12-15, the page still said 30 ([archived copy](https://web.archive.org/web/20261215102601/https://www.rxlist.com/rystiggo-drug.htm); [results](results/sweep-2026-12-05.md)).
 
 ## Who gains what
 
@@ -136,8 +136,8 @@ Asking Rovo works only when someone thinks to ask, and nobody asks about a page 
 
 ## How well it works
 
-- `npm test`: 609 tests. Parser and label-history tests read 51 real FDA label files, and the Forge entry points run against fake Confluence, storage, queue and DailyMed.
-- `npm run mutants`: breaks each of 762 rules in a copy of the code ("a vial's number is not a pen's") and checks that a test fails each time ([DETAILS](docs/DETAILS.md#checks)).
+- `npm test`: 610 tests. Parser and label-history tests read 51 real FDA label files, and the Forge entry points run against fake Confluence, storage, queue and DailyMed.
+- `npm run mutants`: breaks each of 763 rules in a copy of the code ("a vial's number is not a pen's") and checks that a test fails each time ([DETAILS](docs/DETAILS.md#checks)).
 - Open tests on real labels and ordinary wiki pages, and a pre-registered held-out run on public chart rows that failed its own bar (1 real miss), are in [DETAILS](docs/DETAILS.md#how-well-it-works-moved-from-the-readme-2026-12-13). No pharmacist has checked the chart rows yet; of the page owners we wrote to, one checked the label and agreed, and Mayo Clinic's supplier opened a case.
 
 ## How it is built

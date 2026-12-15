@@ -71,7 +71,7 @@ export async function fixGate(c, t, labels) {
 
 // Raise by one whenever the checker's logic changes: a page record made by an
 // older checker is shown with a note and checked again the next time it is read.
-export const CHECKER_VERSION = 55;
+export const CHECKER_VERSION = 56;
 
 /**
  * A quiet claim (claims.js) is shown only when an older label version gave its number, a person has
