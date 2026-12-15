@@ -76,6 +76,15 @@ const LOGISTICS = /\b(?:ship(?:s|ped|ping)?|deliver(?:y|ed|s)?|arriv\w*|enrol\w*
 // 90 days") gives no drug number, even on a page titled for a medicine,
 // unless the clause itself names a medicine (open tests, T2b).
 const NOT_MEDICINE = /\b(?:retention|TTL|messages?|segments?|offsets?|logs?|log cleaner|topics?|tokens?|links?|passwords?|accounts?|logins?|sessions?|backups?|snapshots?|cach(?:e|es|ed)|certificates?|licen[cs]es?|subscriptions?|quer(?:y|ies)|jobs?|builds?|artifacts?|tickets?|e-?mails?|invit(?:e|es|ations?)|trainings?|payloads?|producer IDs?|brokers?|servers?|clusters?|partitions?|state entries|Kafka|portal)\b/i;
+// "Our logs are stored for 30 days and the Prolia team meets weekly": the number's own half is
+// about logs, and the medicine is named only after the "and" (blind judge 13).
+const aboutAThing = (clause, d, products) => {
+  const tail = clause.text.slice(d.start - clause.from).match(/,?\s(?:and|but|while)\s/);
+  if (!tail) return false;
+  const joint = d.start - clause.from + tail.index;
+  const half = clause.text.slice(0, joint);
+  return NOT_MEDICINE.test(half) && !saysMedicine(half) && !products.some((p) => p.start >= clause.from && p.start < clause.from + joint);
+};
 // A clause about dosing or a trial ("8 weeks after the first dose", "a 26-week
 // study", "it takes at least 1 hour to receive the full dose") gives no storage
 // time unless it says so in its own words (open tests, T1).
@@ -210,6 +219,14 @@ function treeSegments(storageXhtml) {
   return segments;
 }
 
+// "You can place the exposure into one of two groups: up to 14 days, or more than 14 days"
+// in an article titled "... a Prolia prefilled syringe left out of the refrigerator": no storage
+// word and no medicine in the line, so it was passed over, and the article said 14 and 30 once the
+// other numbers were fixed (live JSM run, 2026-12-15). On a page whose title names one medicine and
+// storage, such a limit is a claim marked `quiet`: a page check keeps it only when an older label
+// version gave exactly that number, which an unrelated "more than 14 days" rarely does.
+const LIMIT_WORDS = /\b(?:up to|(?:no )?(?:more|longer|less) than|over|beyond|past|at most|under|exceed(?:s|ed|ing)?)\s+$/i;
+
 /**
  * @param {{title:string, body:string}} page   body in storage format
  * @param {ReturnType<import('../products/catalog.js').buildCatalog>} catalog
@@ -222,6 +239,7 @@ export function findClaims(page, catalog) {
   // above the table, or the page title says it is about storage; a dosing
   // table's "16 weeks" is not a storage limit.
   const titleSaysStorage = STORAGE.test(page.title ?? '');
+  const oneMedicinePage = titleSaysStorage && titleProducts.length > 0 && Boolean(titleProducts[0].setId) && new Set(titleProducts.map((p) => p.setId)).size === 1;
   const segments = pageSegments(page.body);
   const pageSaysMedicine = titleProducts.length > 0 || saysMedicine(page.title) || segments.some((seg) => findProducts(catalog, seg.text).length > 0);
   // A section ("<h2>Summary</h2><p>The information below is not in the PI.</p>...")
@@ -249,18 +267,23 @@ export function findClaims(page, catalog) {
     const shortUnderStorage = () => seg.text.length <= SHORT_LINE && !DOSE_LINE.test(seg.text)
       && (seg.heading ? STORAGE.test(seg.heading) : titleSaysStorage)
       && (findProducts(catalog, seg.text).length > 0 || (seg.heading && ASKS.test(seg.heading) && BARE_ANSWER.test(seg.text) && findProducts(catalog, seg.heading).length > 0));
-    if (seg.kind === 'row' ? !(STORAGE.test(seg.text) || STORAGE.test(seg.heading ?? '') || titleSaysStorage) : !(STORAGE.test(seg.text) || shortUnderStorage())) return;
+    const quiet = seg.kind !== 'row' && !STORAGE.test(seg.text) && !shortUnderStorage();
+    if (seg.kind === 'row' ? !(STORAGE.test(seg.text) || STORAGE.test(seg.heading ?? '') || titleSaysStorage) : quiet && !oneMedicinePage) return;
     const found = notAnotherBrands(findProducts(catalog, seg.text), seg.text);
     const products = seg.kind === 'row' ? sameDrugOnce(found, seg.text) : found;
     const headingProducts = findProducts(catalog, seg.heading);
     const parentProducts = seg.parent ? findProducts(catalog, seg.parent) : [];
+    // Only a line that names no medicine of its own (products, heading) can lean on the title.
+    if (quiet && (products.length || headingProducts.length)) return;
     for (const d of findDurations(seg.text)) {
+      if (quiet && !LIMIT_WORDS.test(seg.text.slice(0, d.start))) continue;
       const clause = clauseAround(seg.text, d.start, d.start + d.raw.length);
       // A long table cell is prose (a Medication Guide laid out as a table), not a chart row.
       const prose = seg.kind === 'text' || seg.text.length > PROSE_CELL;
       if (prose && LOGISTICS.test(clause.text) && !STORAGE.test(clause.text)) continue;
       if (prose && DOSING.test(clause.text) && !STORAGE.test(clause.text)) continue;
       if (prose && NOT_MEDICINE.test(clause.text) && !saysMedicine(clause.text) && !products.some((p) => p.start >= clause.from && p.start < clause.from + clause.text.length)) continue;
+      if (prose && aboutAThing(clause, d, products)) continue;
       if (d.days < 1 && WARMUP.test(clause.text) && !/\bstor(?:e|ed|age|ing)\b|\bkept\b/i.test(clause.text)) continue;
       // The product named nearest before the number in its segment, then the
       // heading above it, then the page title. Two different products named
@@ -334,6 +357,7 @@ export function findClaims(page, catalog) {
         ...(named?.length > 1 ? { named } : {}),
         ...(citedFor(product?.setId) ? { cited: citedFor(product.setId) } : {}),
         heading: seg.heading,
+        ...(quiet ? { quiet: true } : {}),
         ...(beyond ? { statedBeyond: beyond } : {}),
       });
     }

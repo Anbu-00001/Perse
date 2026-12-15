@@ -27,9 +27,10 @@ Rovo Studio offers Perse's four MCP tools (answer storage question, check storag
 
 ## Outside agents (`rovo:mcp`)
 
-Four actions (all but the space list, the fix applier and the chart writer) are exposed through the Atlassian MCP server, so an agent outside Atlassian can check a number before repeating it. Outside agents can read, not write. [`skills/perse-label-check/SKILL.md`](../skills/perse-label-check/SKILL.md) is an open skill file that any agent can load: it tells the agent to call `answer-storage-question` instead of answering from memory, to call `check-storage-text` before repeating a number it already has, to quote the label word for word, and never to guess. How to turn the tools on is in the README (step 7).
+Four actions (all but the space list, the fix applier and the chart writer) are exposed through the Atlassian MCP server, so an agent outside Atlassian can check a number before repeating it. Outside agents can read, not write. [`skills/perse-label-check/SKILL.md`](../skills/perse-label-check/SKILL.md) is an open skill file that any agent can load: it tells the agent to call `answer-storage-question` instead of answering from memory, to call `check-storage-text` before repeating a number it already has, to quote the label word for word, and never to guess. How to turn the tools on is in the README (step 7) and [below](#try-it-with-rovo-outside-agents-and-jira).
 
 Live runs, each by Claude Code as the outside agent:
+- 2026-12-15, on the production install: the README's step 7 sentence came back "Wrong: waste", with versions 178, 180 and 186 ([results/mcp-check-live-2026-12-15.md](../results/mcp-check-live-2026-12-15.md)).
 - 2026-12-05, on the production install: a site administrator turned the tools on, and `check-storage-text` on a Prolia "14 days" line returned out of date: matched version 178, changed to 30 days by version 180 (May 12, 2025), with both label sentences ([results/live-production-2026-12-05.md](../results/live-production-2026-12-05.md)). The Perse agent in Rovo answered the Enbrel 14-day question on the same install.
 
 Earlier, on the development site:
@@ -51,7 +52,7 @@ Every answer is in the words the app uses everywhere (Right, Wrong: waste, Wrong
 
 ## Try it with Rovo, outside agents and Jira
 
-These follow the README's "Try it in ten minutes"; Rovo must be on for your site.
+These say more about steps 3, 7 and 8 of the README's "Try it in ten minutes".
 
 1. **Ask Rovo** (Rovo must be on for your site). Click **Ask the Perse agent in Rovo** in the byline, or open the Perse agent in Rovo chat, and ask "Which label version is 'Enbrel syringe, room temp, 14 days' from?", "What is out of date in this space?", or "Make a storage chart for Enbrel, Lantus and Ozempic in this space" (Rovo asks you to confirm before it writes). To make an agent of your own ask Perse first: in Rovo Studio, open or create the agent, under **Tools** pick Perse's **Answer storage question**, and add to its instructions "Before you give any storage time or temperature, call the Perse tool Answer storage question and use only what it returns, with the label version it names."
 2. **Use it from an outside agent (optional).** A site or organisation admin turns on outside access: in Atlassian Administration, **Apps > Sites**, pick the site, **Connected apps**, **View app details** for Perse, then under **Tools** click **Enable tools**. Connect your agent to `https://mcp.atlassian.com/forge/c751eaef-f63f-4eb8-91d5-5c297643e384` and give it `skills/perse-label-check/SKILL.md`.

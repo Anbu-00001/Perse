@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { rowLine, staleNote } from '../src/frontend/rows.js';
+import { rowLine, staleNote, startLine } from '../src/frontend/rows.js';
+import { askSpace, ASK_PAGE } from '../src/frontend/agent.js';
 import { headline } from '../src/frontend/summary.js';
 
 const stale = {
@@ -33,4 +34,34 @@ test('when DailyMed could not be read, the Why panel still says which copy answe
   assert.match(staleNote({ ...stale, labelStale: { fromCopy: true } }), /stored copy/);
   const byline = readFileSync(new URL('../src/frontend/byline.jsx', import.meta.url), 'utf8');
   assert.match(byline, /changed:[\s\S]*?\{staleNote\(f\) \? <Text>\{staleNote\(f\)\}<\/Text> : null\}[\s\S]*?\) : <Text>\{f\.message\}<\/Text>\}/);
+});
+
+test('the Label changes tab says when the daily watch last ran before anything else it lists', () => {
+  const src = readFileSync(new URL('../src/frontend/overview.jsx', import.meta.url), 'utf8');
+  const lastRun = src.indexOf('`Last run ${new Date(data.watch.at)');
+  assert.ok(lastRun > 0 && lastRun < src.indexOf('(data.reopened ?? []).length') && lastRun < src.indexOf('Label changes behind out-of-date numbers'));
+});
+
+test('the popup says whether the out-of-date numbers were wrong from the first day', () => {
+  const w = (relation, exact = true) => ({ ...stale, written: { relation, exact } });
+  const born = w('after_change'), later = w('before_change');
+  assert.equal(startLine([born]), 'The out-of-date number was already wrong the day it was written: the label had changed before.');
+  assert.equal(startLine([born, born, born]), 'All 3 out-of-date numbers were already wrong the day they were written: the label had changed before.');
+  assert.equal(startLine([later]), 'The out-of-date number was right when written: the label changed after.');
+  assert.equal(startLine([born, later, later]), '1 of 3 out-of-date numbers was already wrong the day it was written: the label had changed before. 2 of 3 out-of-date numbers were right when written: the label changed after.');
+  assert.equal(startLine([{ ...born, fixed: { from: '14 days' } }]), null, 'a fixed number is no longer out of date');
+  assert.equal(startLine([w('after_change', false)]), null, 'a date known only as "by" proves nothing about the first day');
+  assert.equal(startLine([{ ...born, verdict: 'current' }]), null);
+  assert.equal(startLine(undefined), null);
+  const byline = readFileSync(new URL('../src/frontend/byline.jsx', import.meta.url), 'utf8');
+  assert.match(byline, /\{startLine\(rec\.findings\) \? <Text>\{startLine\(rec\.findings\)\}<\/Text> : null\}/);
+});
+
+test('after the sample, the overview offers the Perse agent with the space already named', () => {
+  assert.equal(askSpace('MEDINFO').prompt, 'What is out of date in the Confluence space MEDINFO? Check its storage numbers against the FDA label.');
+  assert.deepEqual([askSpace('X').type, askSpace('X').agentKey, ASK_PAGE.agentKey], ['forge', 'perse-agent', 'perse-agent']);
+  const manifest = readFileSync(new URL('../manifest.yml', import.meta.url), 'utf8');
+  assert.match(manifest, /rovo:agent:\s+- key: perse-agent\n/, 'the key the button opens is the agent the manifest ships');
+  const src = readFileSync(new URL('../src/frontend/overview.jsx', import.meta.url), 'utf8');
+  assert.match(src, /out\?\.ok && rovoOn && out\.spaceKey \? .*rovo\.open\(askSpace\(out\.spaceKey\)\)/);
 });

@@ -1,9 +1,10 @@
 import React, { useEffect, useState } from 'react';
 import ForgeReconciler, { Box, Button, DynamicTable, Heading, Inline, Lozenge, SectionMessage, Spinner, Stack, Strong, Text, Textfield, User, Select, Link, Toggle, Label, Tabs, TabList, Tab, TabPanel } from '@forge/react';
-import { invoke, view } from '@forge/bridge';
+import { invoke, rovo, view } from '@forge/bridge';
 import { matchPhrase, badge, productName, changeRow, whereOnPage, nextStep } from './summary.js';
 import { pageUrl } from './page-url.js';
 import { rowLine } from './rows.js';
+import { askSpace } from './agent.js';
 
 // The site's address, read once when the screen loads (App), for links to pages.
 let site = '';
@@ -183,7 +184,8 @@ function Sample() {
   const [space, setSpace] = useState(null);
   const [out, setOut] = useState(null);
   const [busy, setBusy] = useState(false);
-  useEffect(() => { invoke('mySpaces').then(setSpaces); }, []);
+  const [rovoOn, setRovoOn] = useState(false);
+  useEffect(() => { invoke('mySpaces').then(setSpaces); rovo.isEnabled().then((x) => setRovoOn(x === true)).catch(() => {}); }, []);
   // A new space or a new click clears the last result (live run 2026-12-05: a
   // 404 from one space stayed on screen after the sample was made in another).
   const create = async () => {
@@ -195,7 +197,7 @@ function Sample() {
   return (
     <Stack space="space.100">
       <Heading as="h2">Try it on a sample</Heading>
-      <Text>Creates seven pages, as you: five made-up medical-information and patient-support pages (a standard response, a call guide, training, an app spec, an excursion answer) and a real pharmacy's insulin chart typed as printed, under one parent page. The company is fictional; the medicines and their labels are real.</Text>
+      <Text>Writes six pages, as you: five made-up medical-information and patient-support pages (a standard response, a call guide, training, an app spec, an excursion answer) and a real pharmacy's insulin chart typed as printed. The company is fictional; the medicines and their labels are real.</Text>
       <Inline space="space.100" alignBlock="center">
         <Select placeholder="Space" options={spaces.map((sp) => ({ label: sp.name, value: sp.id }))} onChange={(o) => { setSpace(o?.value ?? null); setOut(null); }} />
         <Button isDisabled={!space || busy} onClick={create}>Create the sample</Button>
@@ -203,6 +205,7 @@ function Sample() {
       </Inline>
       {out?.error ? <SectionMessage appearance="warning"><Text>{out.error}</Text></SectionMessage> : null}
       {out?.ok ? <Text>Created “{out.title}” and {out.pages} pages under it. {out.start?.url ? 'Start with ' : null}{out.start?.url ? <Link href={out.start.url}>{out.start.title}</Link> : null}{out.start?.url ? ' and click Perse under its title. ' : null}{out.url ? <Link href={out.url}>Open the parent page</Link> : null}{out.url ? '.' : null} Each page's byline shows its result within a few minutes.</Text> : null}
+      {out?.ok && rovoOn && out.spaceKey ? <Inline><Button appearance="primary" onClick={() => rovo.open(askSpace(out.spaceKey)).catch(() => {})}>Ask Perse in Rovo: what is out of date here?</Button></Inline> : null}
     </Stack>
   );
 }
@@ -385,6 +388,7 @@ function App() {
             {historyOpen ? <LabelHistory /> : null}
             <Heading as="h2">Pages checked again after a label change</Heading>
             <Text>Each day Perse asks DailyMed for new versions of the labels your pages use. When one appears, the pages that relied on the older version are checked again, without anyone opening or editing them.</Text>
+            <Text>{data.watch ? `Last run ${new Date(data.watch.at).toLocaleString()}: ${data.watch.labelsChecked} labels checked, ${data.watch.changed.length} changed.` : 'The daily label watch has not run on this site yet. It runs once a day; Check labels for changes now, above, runs it at once.'}</Text>
             {(data.reopened ?? []).length
               ? data.reopened.map((r) => (
                 <Stack key={`${r.day}-${r.title}-${r.to}`} space="space.050">
@@ -397,7 +401,6 @@ function App() {
             {(data.changes ?? []).length ? data.changes.map((c) => <Text key={`${c.product}-${c.version}-${c.from}`}>{c.text}</Text>) : <Text>No page you can open still gives a number an older label version gave.</Text>}
             <Heading as="h2">Label watch</Heading>
             <Text>A page that was right when it was written turns wrong when the FDA label changes, and nothing on the page changes with it: not its edit date, not its Verified tick. Each day Perse reads new versions of the labels your pages use and checks those pages again.</Text>
-            <Text>{data.watch ? `Last run ${new Date(data.watch.at).toLocaleString()}: ${data.watch.labelsChecked} labels checked, ${data.watch.changed.length} changed.` : 'The daily label watch has not run on this site yet. It runs once a day; Check labels for changes now, above, runs it at once.'}</Text>
             {(data.watch?.changed ?? []).map((c) => <Text key={c.setId}>{c.title}: version {c.from} → {c.to}, {c.pages} pages re-checked.</Text>)}
             <LabelsRead labels={data.labels} />
           </Stack>

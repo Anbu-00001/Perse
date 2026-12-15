@@ -17,6 +17,8 @@ export async function checkAsOf(when, { pageHistory, title, catalog, labels }) {
   const claims = findClaims({ title, body: await pageHistory.bodyAt(pv.number) }, catalog);
   const findings = [];
   for (const c of claims) {
+    // Kept only when an older label version gave it (claims.js); this view reads one version.
+    if (c.quiet) continue;
     const base = { raw: c.raw, excerpt: c.text.slice(Math.max(0, c.at - 60), c.at + 40), product: c.product?.name ?? null };
     if (!c.product?.setId) { findings.push({ ...base, verdict: 'manual', message: c.product ? 'More than one label uses this name.' : 'Product not identified.' }); continue; }
     let label;

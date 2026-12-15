@@ -71,7 +71,15 @@ export async function fixGate(c, t, labels) {
 
 // Raise by one whenever the checker's logic changes: a page record made by an
 // older checker is shown with a note and checked again the next time it is read.
-export const CHECKER_VERSION = 50;
+export const CHECKER_VERSION = 53;
+
+/**
+ * A quiet claim (claims.js) is shown only when an older label version gave its number, a person has
+ * marked it, or a person changed a number on this page to it: three fixes then read "3 right", not 2
+ * (live JSM run, 2026-12-15).
+ */
+export const keepsQuiet = (claim, verdict, fixes = []) => !claim.quiet || verdict === VERDICT.STALE || verdict === 'dismissed'
+  || (verdict === VERDICT.CURRENT && fixes.some((x) => Number.parseInt(x.to, 10) === claim.days));
 
 export const MAX_STORED = 120;
 // Bytes of findings per stored page record; Forge allows 240 KiB per value, and the rest of the record needs room.
@@ -162,11 +170,12 @@ export async function checkPage(page, { catalog, labels, store, now = () => Date
   // Different products' labels are read at the same time (the first check on a
   // new site walks each label's history); one product's numbers go in order, so
   // the second reuses what the first read.
-  const findings = new Array(jobs.length);
+  const results = new Array(jobs.length);
   await inGroups(jobs, (j) => j.c.product?.setId ?? j.c.product?.name ?? '', LABEL_READERS, async (j, i) => {
-    findings[i] = await findingFor(j);
+    results[i] = await findingFor(j);
     await tell(j.c);
   });
+  const findings = results.filter((f, i) => keepsQuiet(jobs[i].c, f.verdict, previous?.fixes));
   // When was each flagged number written? Kept from the last check when known;
   // otherwise read from the page's own history (at most a few versions).
   const FLAGGED = [VERDICT.STALE, VERDICT.NOT_IN_LABEL, VERDICT.RIGHT_FOR_ANOTHER_LINE, VERDICT.WARMER_THAN_LABEL];

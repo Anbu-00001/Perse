@@ -18,7 +18,9 @@ test('the byline\'s "Ask the Perse agent" opens the agent the manifest declares,
   const byline = readFileSync(new URL('../src/frontend/byline.jsx', import.meta.url), 'utf8');
   const manifest = readFileSync(new URL('../manifest.yml', import.meta.url), 'utf8');
   const [, key, name] = manifest.match(/rovo:agent:\n\s+- key: (\S+)\n\s+name: (.+)\n/);
-  assert.match(byline, new RegExp(`agentKey: '${key}', agentName: '${name.trim()}'`));
+  const agent = readFileSync(new URL('../src/frontend/agent.js', import.meta.url), 'utf8');
+  assert.match(agent, new RegExp(`agentKey: '${key}', agentName: '${name.trim()}'`));
+  assert.match(byline, /rovo\.open\(ASK_PAGE\)/);
   assert.match(byline, /rovo\.isEnabled\(\)\.then\(\(x\) => setOn\(x === true\)\)/);
   assert.match(byline, /\{rovoOn \? <AskAgent \/> : null\}/);
   assert.match(byline, /if \(!data \|\| rovoOn === null\) return <Spinner/, 'the popup waits for the Rovo check, so nothing moves after it is drawn');

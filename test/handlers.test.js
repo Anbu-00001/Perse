@@ -5,6 +5,7 @@ import { VERDICT } from '../src/history/timeline.js';
 import { CHECKER_VERSION } from '../src/app/check.js';
 
 function setup({ canSee = ['10'], status = 200, canEdit = ['10'], pageStatuses = [], deps = {} } = {}) {
+  const spaceKey = 'MEDINFO';
   let made = 0;
   const m = new Map();
   const store = { get: async (k) => structuredClone(m.get(k)), set: async (k, v) => { m.set(k, structuredClone(v)); }, delete: async (k) => { m.delete(k); }, list: async (p) => [...m].filter(([k]) => k.startsWith(p)).map(([key, value]) => ({ key, value })) };
@@ -22,7 +23,7 @@ function setup({ canSee = ['10'], status = 200, canEdit = ['10'], pageStatuses =
       const id = 77 + made;
       const st = pageStatuses[made] ?? status;
       made += 1;
-      return { ok: st < 300, status: st, json: async () => ({ id, _links: { base: 'https://x/wiki', webui: `/p/${id}` } }) };
+      return { ok: st < 300, status: st, json: async () => ({ id, _links: { base: 'https://x/wiki', webui: `/spaces/${spaceKey}/pages/${id}` } }) };
     }
     return { ok: status < 300, status, json: async () => ({}) };
   };
@@ -104,8 +105,9 @@ test('the sample goes to the chosen space only: a parent page and six pages unde
   const out = await h.ui.createSample({ payload: { spaceId: '42"; drop' } });
   assert.equal(out.ok, true);
   assert.equal(out.pages, 6);
-  assert.equal(out.url, 'https://x/wiki/p/77', 'the link opens the parent page');
-  assert.deepEqual(out.start, { title: 'Acme call guide CG-07', url: 'https://x/wiki/p/79' }, 'the first link opens the page with a wrong number');
+  assert.equal(out.url, 'https://x/wiki/spaces/MEDINFO/pages/77', 'the link opens the parent page');
+  assert.equal(out.spaceKey, 'MEDINFO', 'the key the agent is asked about');
+  assert.deepEqual(out.start, { title: 'Acme call guide CG-07', url: 'https://x/wiki/spaces/MEDINFO/pages/79' }, 'the first link opens the page with a wrong number');
   const posts = calls.filter((c) => c.path === '/wiki/api/v2/pages').map((c) => JSON.parse(c.init.body));
   assert.equal(posts.length, 7);
   assert.ok(posts.every((p) => p.spaceId === '42'));

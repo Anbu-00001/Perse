@@ -47,7 +47,9 @@ export function readsOtherwise(claim, quotes = []) {
   }
   // "for more than 14 days" is the label's limit only where the sentence forbids or discards.
   const past = /\b(?:more than|longer than|at least|no less than|not less than|a minimum of|minimum of|beyond|over)\s*$/i.exec(before);
-  if (past && !DISCARD.test(s) && PERMITS.test(s)) {
+  // "two groups: up to 14 days, or more than 14 days" names one limit twice; it permits nothing past it.
+  const twoGroups = past && /\bup to\s+\d+\s*\w+\s*,?\s*(?:or|and|versus|vs\.?)\s*$/i.test(before.slice(0, past.index));
+  if (past && !twoGroups && !DISCARD.test(s) && PERMITS.test(s)) {
     const forbids = NOT.test(before.slice(0, past.index));
     if (!forbids) return `${past[0].trim()} ${claim.raw ?? ''}`.trim();
   }

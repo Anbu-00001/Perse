@@ -20,3 +20,20 @@ export function staleNote(f) {
   const i = String(f.message ?? '').indexOf('DailyMed could not be read');
   return i >= 0 ? f.message.slice(i) : 'DailyMed could not be read just now, so this used a stored copy of the label.';
 }
+
+/**
+ * One line at the top of the popup for the thing a person cannot see on the page: whether its
+ * out-of-date numbers were wrong from the first day or went wrong later. Counts only numbers
+ * whose writing date is known exactly (src/app/written.js), and says nothing when there are none.
+ */
+export function startLine(findings) {
+  const stale = (findings ?? []).filter((f) => f.verdict === 'stale' && !f.fixed && !f.resolved);
+  const n = (relation) => stale.filter((f) => f.written?.exact && f.written.relation === relation).length;
+  const born = n('after_change'), later = n('before_change');
+  const of = (k) => (stale.length === 1 ? 'The out-of-date number' : k === stale.length ? `All ${k} out-of-date numbers` : `${k} of ${stale.length} out-of-date numbers`);
+  const was = (k) => (stale.length === 1 || k === 1 ? 'was' : 'were');
+  return [
+    born ? `${of(born)} ${was(born)} already wrong the day ${born === 1 ? 'it was' : 'they were'} written: the label had changed before.` : '',
+    later ? `${of(later)} ${was(later)} right when written: the label changed after.` : '',
+  ].filter(Boolean).join(' ') || null;
+}

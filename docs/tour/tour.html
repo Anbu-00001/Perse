@@ -142,7 +142,13 @@
     <div class="ring" id="ring"></div>
   </div>
 
-  <!-- 5 · end -->
+  <!-- 5 · a label change reaches the page -->
+  <div class="scene" id="s-watch">
+    <div class="cap" id="cap-4"><span class="n">04</span><span class="t">A label changes. Perse <em>finds the pages</em> that still give the old number.</span></div>
+    <div id="watch"></div>
+  </div>
+
+  <!-- 6 · end -->
   <div class="scene" id="s-end">
     <div class="bar" id="end-bar"></div>
     <div style="position:absolute;left:110px;top:120px;width:1060px">
@@ -185,7 +191,8 @@ const T = {
   pageIn: 2.8, byline: 3.5, sweep: 4.0, pop: 4.7, pageOut: 8.0,
   walkIn: 8.0, dots: 8.5, quotes: 10.1, brace: 11.3, walkOut: 13.8,
   fixIn: 13.8, click1: 14.8, rovo: 15.0, msg1: 15.5, msg2: 15.9, card: 16.3, click2: 18.4, change: 18.7, hist: 19.5, fixOut: 23.4,
-  endIn: 23.4, end: 27.0,
+  watchIn: 23.4, label: 23.9, scan: 25.0, hit: 25.9, flag: 26.5, watchOut: 28.8,
+  endIn: 28.8, end: 32.4,
 };
 const DURATION = T.end;
 
@@ -338,6 +345,28 @@ function renderFix(t) {
     `<div class="hr"><span class="vn">v2</span><span><b>${esc(typed(D.note, t, T.hist + .3, 60))}</b><br><span style="color:var(--muted);font-size:13px">saved as the person who confirmed</span></span></div>`;
 }
 
+// A real change, replayed: results/replay-live-2026-12-12.md (Enbrel, label version 198 to 199).
+const R = { product: "Enbrel", from: { v: 198, date: "May 06, 2022", days: "14 days" }, to: { v: 199, date: "Jul 04, 2022", days: "30 days" } };
+function renderWatch(t) {
+  show($("s-watch"), window2(t, T.watchIn, T.watchOut, .5, .45));
+  const c = seg(t, T.watchIn + .2, T.watchIn + .7);
+  show($("cap-4"), c, (1 - c) * 8);
+  const l1 = seg(t, T.label, T.label + .4), l2 = seg(t, T.label + .5, T.label + .9);
+  const line = seg(t, T.scan, T.scan + .7, easeInOut), hit = seg(t, T.hit, T.hit + .4), fl = seg(t, T.flag, T.flag + .45);
+  const ver = (v, o, col, top) => `<div class="qcard" style="left:90px;top:${top}px;width:400px;border-color:${col};opacity:${o};transform:translateY(${(1 - o) * 12}px)"><span class="v" style="color:${col}">${R.product} label · version ${v.v} · ${v.date}</span><div style="font-size:34px;font-weight:700;margin-top:4px">${v.days}</div></div>`;
+  let h = ver(R.from, l1, "var(--green)", 180) + ver(R.to, l2, "var(--red)", 330);
+  h += `<div style="position:absolute;left:90px;top:478px;width:400px;font-size:17px;line-height:1.45;color:var(--soft);opacity:${l2}">Each day Perse asks DailyMed for new versions of the labels your pages use.</div>`;
+  h += `<div style="position:absolute;left:510px;top:387px;width:${180 * line}px;height:4px;background:var(--blue);border-radius:2px"></div>`;
+  h += `<div style="position:absolute;left:505px;top:352px;width:190px;text-align:center;font-size:14px;font-weight:700;color:var(--blue);opacity:${line}">checked again</div>`;
+  const red = hit > 0;
+  h += `<div class="win" style="left:710px;top:180px;width:480px;height:330px;border-color:${red ? "var(--red)" : "var(--line)"}"><div class="chrome"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="name">Confluence · replay test page</span></div><div class="pg" style="padding:22px 28px">` +
+    `<h1 style="font-size:21px">Replay: the ${R.product} label change of ${R.to.date}</h1>` + bylineHTML(red ? D.bylineBefore : "1 right.", red ? "red" : "green", 1) +
+    `<p>${R.product} · at room temperature · up to <span class="mark"><span class="hl" style="width:${hit * 100}%;background:var(--red-bg);border-bottom:2px solid var(--red)"></span><span>14 days</span></span></p>` +
+    `<div style="margin-top:22px;opacity:${fl};transform:translateY(${(1 - fl) * 10}px)"><span class="lz red">Wrong: waste</span><div style="margin-top:8px;font-size:18px;font-weight:600;line-height:1.45">14 days → the label says 30 days since version ${R.to.v} (${R.to.date}).</div></div></div></div>`;
+  h += `<div class="real" style="left:710px;top:526px;opacity:${c}">REPLAY OF THE 2022 CHANGE · RUN LIVE 2026-12-12</div>`;
+  $("watch").innerHTML = h;
+}
+
 function renderEnd(t) {
   const o = seg(t, T.endIn, T.endIn + .6);
   show($("s-end"), o);
@@ -347,7 +376,7 @@ function renderEnd(t) {
     const p = seg(t, T.endIn + .6 + i * .15, T.endIn + 1.0 + i * .15);
     return `<span class="chip" style="opacity:${p};transform:translateY(${(1 - p) * 8}px)">${esc(c)}</span>`;
   }).join("");
-  $("end-foot").textContent = `The verdicts, numbers, label versions, dates and quotes are the app's own output, checked against DailyMed on ${D.checked}. Rovo's confirm card is a real screenshot; the other screens are drawn. Acme is a made-up company; the Prolia label and its versions are real. A person confirms every change; Perse gives no medical advice.`;
+  $("end-foot").textContent = `The verdicts, numbers, label versions, dates and quotes are the app's own output, checked against DailyMed on ${D.checked}. Rovo's confirm card is a real screenshot; the other screens are drawn. The label change is a replay of a real one. Acme is a made-up company; the Prolia label and its versions are real. A person confirms every change; Perse gives no medical advice.`;
   const f = seg(t, T.endIn + 1.4, T.endIn + 1.9);
   show($("end-foot"), f, (1 - f) * 8);
   show($("end-sub"), seg(t, T.endIn + .3, T.endIn + .8));
@@ -358,6 +387,7 @@ function render(t) {
   renderPage(t);
   renderWalk(t);
   renderFix(t);
+  renderWatch(t);
   renderEnd(t);
   $("progress").style.width = (1280 * clamp(t / DURATION)) + "px";
 }

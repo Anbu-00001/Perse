@@ -23,7 +23,7 @@ import { writeChart, CHART_TITLE, MAX_CHART_PRODUCTS } from './chart.js';
 import { showDays } from '../resolver/durations.js';
 import { storageChanges } from '../history/changes.js';
 import { tidyName } from '../products/catalog.js';
-import { genericNamer, mapStrings } from './generic.js';
+import { genericNamer, mapStrings, dropLoneId } from './generic.js';
 import { stateOf, badge, headline, productName } from '../frontend/summary.js';
 import { pruneGone } from './forget.js';
 import { labelIndex } from './labels.js';
@@ -120,7 +120,7 @@ export function makeHandlers({ store, enqueue, asUser, asApp, readPage, pageHist
   // Then what Perse shows, says in Rovo, comments and notes in page history names
   // no brand. Pages Perse writes keep the label's names, so it can check them again.
   const namer = async () => ((await store.get('settings:names'))?.generic === true ? genericNamer(await catalog()) : null);
-  const shown = async (value) => { const n = await namer(); return n ? mapStrings(value, n) : value; };
+  const shown = async (value) => { const n = await namer(); return n ? dropLoneId(mapStrings(value, n)) : value; };
   const named = async (text) => { const n = await namer(); return n ? n(text) : text; };
 
   const listVisible = async (batch) => {
@@ -440,8 +440,11 @@ export function makeHandlers({ store, enqueue, asUser, asApp, readPage, pageHist
         made.push(String(child.id));
       }
       const url = linkOf(parent);
-      if (made.length < SAMPLE_PAGES.length) return { ok: true, title, url, start, pages: made.length, error: `${SAMPLE_PAGES.length - made.length} of ${SAMPLE_PAGES.length} sample pages could not be added.` };
-      return { ok: true, title, url, start, pages: made.length };
+      // For the overview's "Ask Perse in Rovo": the agent needs the space's key, and
+      // Confluence's reply already has it ("/spaces/MEDINFO/pages/123/...").
+      const spaceKey = decodeURIComponent(parent._links?.webui?.match(/\/spaces\/([^/]+)\//)?.[1] ?? '') || null;
+      if (made.length < SAMPLE_PAGES.length) return { ok: true, title, url, start, spaceKey, pages: made.length, error: `${SAMPLE_PAGES.length - made.length} of ${SAMPLE_PAGES.length} sample pages could not be added.` };
+      return { ok: true, title, url, start, spaceKey, pages: made.length };
     },
 
     // The storage audit page in one space, made as the person who clicked, from

@@ -2,7 +2,7 @@
 // says or writes in a note, when an administrator turns it on.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { genericNamer, genericName, mapStrings } from '../src/app/generic.js';
+import { genericNamer, genericName, mapStrings, dropLoneId } from '../src/app/generic.js';
 import { makeHandlers } from '../src/app/handlers.js';
 import { buildCatalog } from '../src/products/catalog.js';
 import { CHECKER_VERSION } from '../src/app/check.js';
@@ -42,6 +42,14 @@ test('ids and keys are left alone; words a person reads are not', () => {
   const v = mapStrings({ key: 'toujeo', id: 'TOUJEO-1', message: 'TOUJEO', list: [{ setId: 'Lantus', quote: 'Lantus SoloStar' }] }, name);
   assert.deepEqual(v, { key: 'toujeo', id: 'TOUJEO-1', message: 'insulin glargine U-300', list: [{ setId: 'Lantus', quote: v.list[0].quote }] });
   assert.doesNotMatch(v.list[0].quote, /Lantus|SoloStar/);
+});
+
+test('the label id is dropped when the whole answer is about one label, and kept when two need telling apart', () => {
+  const one = mapStrings({ id: 'x (DailyMed label 49e5)', findings: [{ name: 'Prolia' }, { name: 'Prolia syringe' }] }, name);
+  assert.deepEqual(dropLoneId(one), { id: 'x (DailyMed label 49e5)', findings: [{ name: 'denosumab' }, { name: 'denosumab syringe' }] });
+  const two = mapStrings({ findings: [{ name: 'Prolia' }, { name: 'Xgeva' }] }, name);
+  assert.match(JSON.stringify(dropLoneId(two)), /label 49e5.*label 628f/);
+  assert.equal(dropLoneId(name('Prolia 14 days')), 'denosumab 14 days');
 });
 
 function setup(calls = []) {

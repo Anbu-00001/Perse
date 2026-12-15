@@ -3,13 +3,12 @@ import ForgeReconciler, { Box, Button, DatePicker, Heading, Inline, Lozenge, Sec
 import { invoke, rovo } from '@forge/bridge';
 import { emptyNote, hiddenNote, seenNote, orderCards, rightLine, summaryLine, badge, splitUnnamed, unnamedLine, progressLine, headline, reasonOf, productChoices, productName } from './summary.js';
 import { shouldPoll } from './poll.js';
-import { staleNote } from './rows.js';
+import { staleNote, startLine } from './rows.js';
+import { ASK_PAGE } from './agent.js';
 
-// The Perse agent in Rovo chat, opened from the byline with a question about
-// this page. Shown only where Rovo is turned on (rovo.isEnabled).
-export const AGENT = { type: 'forge', agentKey: 'perse-agent', agentName: 'Perse', prompt: 'Is this page right? Check its storage numbers against the FDA label.' };
+// Shown only where Rovo is turned on (rovo.isEnabled).
 function AskAgent() {
-  return <Button onClick={() => rovo.open(AGENT).catch(() => {})}>Ask the Perse agent in Rovo</Button>;
+  return <Button onClick={() => rovo.open(ASK_PAGE).catch(() => {})}>Ask the Perse agent in Rovo</Button>;
 }
 
 const STRIP = { right: 'success', changed: 'removed', before: 'default' };
@@ -194,6 +193,7 @@ function App() {
       ) : (
         <>
           {data.rechecking ? <Text>This page was checked by an older version of Perse. It is being checked again; the result appears here when it is done.</Text> : null}
+          {startLine(rec.findings) ? <Text>{startLine(rec.findings)}</Text> : null}
           {rovoOn ? <AskAgent /> : null}
           <Text>Checked {new Date(rec.checkedAt).toLocaleString()} against the FDA labels on DailyMed. Every verdict quotes the label line it relies on.</Text>
           {data.fresh ? <Text>{data.fresh}</Text> : null}

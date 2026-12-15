@@ -77,3 +77,13 @@ export function mapStrings(value, name, field = '') {
   }
   return value;
 }
+
+/**
+ * The "(DailyMed label 49e5)" that keeps two labels with one generic name apart says nothing when
+ * the whole answer is about one label (the byline read "denosumab (DailyMed label 49e5)"), so it goes.
+ */
+export function dropLoneId(value) {
+  const ids = new Set(); const mark = / \(DailyMed label ([0-9a-f]{4})\)/g;
+  mapStrings(value, (s) => { for (const m of s.matchAll(mark)) ids.add(m[1]); return s; });
+  return ids.size === 1 ? mapStrings(value, (s) => s.replace(mark, '')) : value;
+}
