@@ -121,3 +121,18 @@ test('the overview names one next step: the sample, then a page to open, then Re
   assert.match(nextStep({ numbers: 12, open: [{}] }), /^Open a page under Needs attention/);
   assert.match(nextStep({ numbers: 12, open: [] }), /^Label changes → Replay/);
 });
+
+// Judge walk 2026-12-15: the popup's heading does not wrap, and a long first line
+// ran past the popup's edge. Long lines go in wrapping bold text instead.
+test('a headline too long for the popup heading is shown as wrapping text', async () => {
+  const { headingFits } = await import('../src/frontend/fit.js');
+  const nurse = summaryLine({ counts: { stale: 1, needs_manual_verification: 1, current: 1 }, findings: [{ id: 'a', verdict: 'warmer_than_label' }, { id: 'b', verdict: 'needs_manual_verification' }] });
+  assert.ok(nurse.length > 50, nurse);
+  assert.equal(headingFits(nurse), false);
+  assert.equal(headingFits("6 numbers don't match the label (6 patient risk)."), true, 'run 7, which fitted');
+  assert.equal(headingFits(''), true);
+  const { readFileSync } = await import('node:fs');
+  const byline = readFileSync(new URL('../src/frontend/byline.jsx', import.meta.url), 'utf8');
+  assert.match(byline, /const line = rec \? summaryLine\(rec\) : data\.title;/, 'the popup opens on the summary line');
+  assert.match(byline, /headingFits\(line\) \? <Heading as="h3">\{line\}<\/Heading> : <Text><Strong>\{line\}<\/Strong><\/Text>/);
+});

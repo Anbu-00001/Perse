@@ -5,7 +5,7 @@ import { zipSync, strToU8 } from 'fflate';
 import { labelService, MAX_VERSIONS_BACK } from '../src/app/labels.js';
 import { checkPage, bylineTitle } from '../src/app/check.js';
 import { runWatch } from '../src/app/watch.js';
-import { reopenEntry, reopenLine, reopenHistory } from '../src/app/reopen.js';
+import { reopenEntry, reopenLine, reopenHistory, isLabelReason } from '../src/app/reopen.js';
 import { buildCatalog } from '../src/products/catalog.js';
 import { VERDICT } from '../src/history/timeline.js';
 import { checkAsOf } from '../src/app/asof.js';
@@ -328,4 +328,17 @@ test('a real check, then a quiet daily watch: the byline line says the label is 
   assert.ok(rec2.products.includes(HUMIRA), 'the unread label is one of the page\'s products');
   const log2 = await runWatch({ store: store2, labels: labels2, listKeys: store2.list, enqueue: async () => {}, fetchHistory: async () => [{ version: 218 }], now: watched });
   assert.equal(freshness(rec2, log2), null);
+});
+
+test('the watch checks a page once when two of its labels changed the same day', async () => {
+  const held = { 'label:A': { label: { version: 1, title: 'ALPHA' } }, 'label:B': { label: { version: 4, title: 'BETA' } }, 'use:A:7': { pageId: '7', labelVersion: 1 }, 'use:B:7': { pageId: '7', labelVersion: 4 }, 'use:B:8': { pageId: '8', labelVersion: 4 } };
+  const listKeys = async (prefix) => Object.entries(held).filter(([k]) => k.startsWith(prefix)).map(([key, value]) => ({ key, value }));
+  const store = { set: async () => {}, get: async () => null };
+  const labels = { current: async (setId) => ({ label: { version: setId === 'A' ? 2 : 5, title: setId === 'A' ? 'ALPHA' : 'BETA' } }) };
+  const queued = [];
+  const log = await runWatch({ store, labels, listKeys, enqueue: async (b) => queued.push(b), fetchHistory: async (setId) => [{ version: setId === 'A' ? 2 : 5 }] });
+  assert.equal(log.changed.length, 2);
+  assert.deepEqual(queued.map((q) => q.pageId), ['7', '8'], 'page 7 is queued once, not once per label');
+  assert.equal(queued[0].reason, 'the ALPHA label changed (version 1 to 2); the BETA label changed (version 4 to 5)');
+  assert.ok(isLabelReason(queued[0].reason));
 });

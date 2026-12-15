@@ -17,7 +17,7 @@ Perse keeps this data while it is installed on your site.
 
 ## What Perse writes to your site
 
-Only what a person asks for: a fixed number (as that person, after they confirm), a comment (as that person), a chart or audit page, or a sample page. If an administrator turns on "Tell page owners", Perse posts a comment as the app when it finds a wrong number.
+Only what a person asks for: a fixed number (as that person, after they confirm), a comment (as that person), a chart or audit page, a sample page, or a Replay test page (as that person, marked "replay"). If an administrator turns on "Tell page owners", Perse posts a comment as the app when it finds a wrong number.
 
 ## Contact
 

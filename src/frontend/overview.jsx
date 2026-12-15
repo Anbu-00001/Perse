@@ -279,10 +279,12 @@ function LabelHistory() {
   const [space, setSpace] = useState(null);
   const [replay, setReplay] = useState(null);
   const [busy, setBusy] = useState(false);
+  // The row whose Replay was clicked: its result shows beside the button too (judge walk 2026-12-15).
+  const [ranAt, setRanAt] = useState(null);
   useEffect(() => { invoke('labelHistory').then(setH); invoke('mySpaces').then(setSpaces); }, []);
   if (!h) return <Spinner label="Reading the label history" />;
   const run = async (c, index) => {
-    setBusy(true); setReplay(null);
+    setBusy(true); setReplay(null); setRanAt(index);
     try { setReplay(await invoke('replayChange', { spaceId: space, index, setId: c.setId, version: c.version })); }
     catch (e) { setReplay({ error: NO_ANSWER }); }
     finally { setBusy(false); }
@@ -295,6 +297,7 @@ function LabelHistory() {
       <Inline space="space.100" alignBlock="center">
         <Select placeholder="Space for the test page" options={spaces.map((sp) => ({ label: sp.name, value: sp.id }))} onChange={(o) => { setSpace(o?.value ?? null); setReplay(null); }} />
         {busy ? <Spinner label="Writing the replay page" /> : null}
+        {space ? null : <Text>Pick a space first; then each row's Replay button works.</Text>}
       </Inline>
       {replay?.error ? <SectionMessage appearance="warning"><Text>{replay.error}</Text></SectionMessage> : null}
       {replay?.ok ? <Text>Created “{replay.title}”. {replay.url ? <Link href={replay.url}>Open it</Link> : null}{replay.url ? ': ' : ''}its byline shows the re-check within a minute.</Text> : null}
@@ -302,7 +305,7 @@ function LabelHistory() {
         head={{ cells: ['Product, form and condition', 'Change', 'Label version', 'Pages here still giving the old number', 'The label\'s words', 'Replay'].map((c) => ({ key: c, content: c })) }}
         rows={h.changes.map((c, i) => { const r = changeRow(c); return { key: `${c.setId}-${c.version}-${i}`, cells: [
           { key: 'w', content: r.what }, { key: 'c', content: r.change }, { key: 'v', content: r.version },
-          { key: 'p', content: c.pages.length ? <Stack>{c.pages.map((p) => <Stack key={p.pageId} space="space.050"><PageLink id={p.pageId} title={p.title} />{p.findingId ? <ListFix page={p} /> : null}</Stack>)}</Stack> : 'none' }, { key: 'q', content: r.words }, { key: 'r', content: <Button isDisabled={!space || busy} onClick={() => run(c, i)}>Replay</Button> },
+          { key: 'p', content: c.pages.length ? <Stack>{c.pages.map((p) => <Stack key={p.pageId} space="space.050"><PageLink id={p.pageId} title={p.title} />{p.findingId ? <ListFix page={p} /> : null}</Stack>)}</Stack> : 'none' }, { key: 'q', content: r.words }, { key: 'r', content: <Stack space="space.050"><Button isDisabled={!space || busy} onClick={() => run(c, i)}>Replay</Button>{ranAt === i && busy ? <Spinner label="Writing the replay page" /> : null}{ranAt === i && replay?.ok ? <Text>Created. {replay.url ? <Link href={replay.url}>Open it</Link> : null}</Text> : null}{ranAt === i && replay?.error ? <Text>{replay.error}</Text> : null}</Stack> },
         ] }; })}
         rowsPerPage={10}
         emptyView="No changes found."

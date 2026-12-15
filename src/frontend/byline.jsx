@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import ForgeReconciler, { Box, Button, DatePicker, Heading, Inline, Lozenge, SectionMessage, Spinner, Stack, Strong, Text, Textfield, User } from '@forge/react';
 import { invoke, rovo } from '@forge/bridge';
 import { emptyNote, hiddenNote, seenNote, orderCards, rightLine, summaryLine, badge, splitUnnamed, unnamedLine, progressLine, headline, reasonOf, productChoices, productName } from './summary.js';
+import { headingFits } from './fit.js';
 import { shouldPoll } from './poll.js';
 import { staleNote, startLine } from './rows.js';
 import { ASK_PAGE } from './agent.js';
@@ -178,7 +179,7 @@ function App() {
   return (
     <Stack space="space.150">
       {/* One headline: the summary once a check exists, else the byline title. */}
-      <Heading as="h3">{rec ? summaryLine(rec) : data.title}</Heading>
+      {(() => { const line = rec ? summaryLine(rec) : data.title; return headingFits(line) ? <Heading as="h3">{line}</Heading> : <Text><Strong>{line}</Strong></Text>; })()}
       {!rec ? (
         <Stack space="space.050">
           {tries >= WAIT_TRIES ? null : <Spinner label="Checking this page against the FDA labels" />}

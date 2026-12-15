@@ -83,8 +83,13 @@ test('a summary drops the label sentences, the version strip and the page-only p
   assert.equal(s.since.firstWrong.quote, undefined);
   assert.equal(s.since.firstWrong.version, f.since.firstWrong.version);
   assert.equal(s.message, undefined);
-  assert.deepEqual(s.label, { version: f.label.version, setId: f.label.setId });
+  assert.deepEqual(s.label, { version: f.label.version });
+  for (const k of ['versionsRead', 'labelsUsed', 'named', 'statedBeyond', 'labelVerdict']) assert.equal(s[k], undefined, k);
+  const c = full.findings.findIndex((x) => x.cited?.versions);
+  if (c >= 0) assert.deepEqual(sum.findings[c].cited, { said: full.findings[c].cited.said, fits: full.findings[c].cited.fits });
   assert.equal(summaryOf(undefined), undefined);
+  const cited = summaryOf({ findings: [{ id: 'z', verdict: 'stale', cited: { said: '2021', fits: 'some', raw: 'a long citation', versions: [{ version: 195 }] } }] }).findings[0].cited;
+  assert.deepEqual(cited, { said: '2021', fits: 'some' });
 });
 
 test('page writes and deletes keep the summary in step; other keys pass through', async () => {

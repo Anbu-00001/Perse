@@ -47,7 +47,7 @@ Every answer is in the words the app uses everywhere (Right, Wrong: waste, Wrong
 ## Limits
 
 - Rovo must be on for the site; the MCP tools are off until a site or organisation admin turns them on.
-- The agent and the tools read DailyMed (US labels only) and send it only a label's id and version number. Page text is not sent outside Atlassian, unless an administrator turns on the MCP tools: then an outside agent a person connects receives Perse's findings, which quote the page, for pages that person can open.
+- The agent and the tools read DailyMed (US labels only) and send it a label's id and version number; for a medicine Perse does not hold, at most two words of the question go to DailyMed's name search (never question words or a person's name; an administrator can turn this off in Apps → Perse). Page text is not sent outside Atlassian, unless an administrator turns on the MCP tools: then an outside agent a person connects receives Perse's findings, which quote the page, for pages that person can open.
 - The chart writer and the fix applier run only inside Rovo, after the person confirms. The applier changes only numbers that `prepare-storage-fix` listed, as that person, and only after checking each changed sentence against the label again. Outside agents cannot change pages.
 
 ## Try it with Rovo, outside agents and Jira

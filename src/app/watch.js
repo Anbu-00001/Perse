@@ -10,6 +10,8 @@ export async function runWatch({ store, labels, listKeys, enqueue, fetchHistory,
   const labelsHeld = await listKeys('label:');
   const changed = [];
   const errors = [];
+  // One page can use several labels that changed on the same day; check it once.
+  const reopen = new Map();
   for (const { key, value } of labelsHeld) {
     const setId = key.slice('label:'.length);
     try {
@@ -24,7 +26,11 @@ export async function runWatch({ store, labels, listKeys, enqueue, fetchHistory,
       // Reopen every page checked against an older version than the newest,
       // whoever refreshed the stored label first.
       const behind = (await listKeys(`use:${setId}:`)).filter((u) => (u.value.labelVersion ?? -1) < label.version);
-      for (const u of behind) await enqueue({ kind: 'check-page', pageId: u.value.pageId, reason: `the ${labelName(label.title)} label changed (version ${u.value.labelVersion ?? '?'} to ${label.version})` });
+      for (const u of behind) {
+        const why = `the ${labelName(label.title)} label changed (version ${u.value.labelVersion ?? '?'} to ${label.version})`;
+        const id = String(u.value.pageId);
+        reopen.set(id, { pageId: u.value.pageId, reasons: [...(reopen.get(id)?.reasons ?? []), why] });
+      }
       if (behind.length || newest.version > heldVersion) {
         changed.push({ setId, title: labelName(label.title), from: Math.min(heldVersion, ...behind.map((u) => u.value.labelVersion ?? -1)), to: label.version, pages: behind.length, pageIds: behind.map((u) => String(u.value.pageId)) });
       }
@@ -32,6 +38,7 @@ export async function runWatch({ store, labels, listKeys, enqueue, fetchHistory,
       errors.push({ setId, error: String(e.message).slice(0, 200) });
     }
   }
+  for (const { pageId, reasons } of reopen.values()) await enqueue({ kind: 'check-page', pageId, reason: reasons.join('; ') });
   // Pages whose label could not be read at all hold no label to watch; try them again here.
   let retries = null;
   try { retries = retry ? await retry() : null; } catch (e) { errors.push({ setId: null, error: `retries: ${String(e.message).slice(0, 180)}` }); }

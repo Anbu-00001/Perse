@@ -16,13 +16,20 @@ export function summaryOf(rec) {
   return { ...rest, summary: true, findings: (rec.findings ?? []).map(slimFinding) };
 }
 
+// Where the stale-copy note starts in a message (rows.js staleNote).
+const STALE_NOTE = 'DailyMed could not be read';
 // Verdicts whose one-line headline does not use the message (summary.js headlineOf).
 const NO_MESSAGE = new Set(['current', 'stale', 'beyond_label', 'right_for_another_line', 'right_for_another_condition', 'not_in_label', 'warmer_than_label', 'dismissed']);
 
 function slimFinding(f) {
-  const { quotes, strip, otherLine, heading, productFrom, labelDate, ...g } = f;
-  if (NO_MESSAGE.has(f.verdict) && !f.labelStale) delete g.message;
-  if (f.label) g.label = { version: f.label.version, setId: f.label.setId };
+  const { quotes, strip, otherLine, heading, productFrom, labelDate, versionsRead, labelsUsed, named, statedBeyond, labelVerdict, ...g } = f;
+  if (NO_MESSAGE.has(f.verdict)) {
+    // The headline does not use it; the stale-copy note uses only its last part (rows.js staleNote).
+    const i = String(f.message ?? '').indexOf(STALE_NOTE);
+    if (f.labelStale && i >= 0) g.message = f.message.slice(i); else delete g.message;
+  }
+  if (f.label) g.label = { version: f.label.version };
+  if (f.cited) g.cited = { said: f.cited.said, fits: f.cited.fits };
   if (f.since) {
     const { lastRight: r, firstWrong: w } = f.since;
     g.since = {
