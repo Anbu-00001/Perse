@@ -6,7 +6,7 @@ import { headingFits } from './fit.js';
 import { LEAVES } from './leaves.js';
 import { groupRepeats } from './group.js';
 import { shouldPoll } from './poll.js';
-import { staleNote, startLine } from './rows.js';
+import { inPlaces, staleNote, startLine } from './rows.js';
 import { ASK_PAGE } from './agent.js';
 
 // Shown only where Rovo is turned on (rovo.isEnabled).
@@ -57,7 +57,7 @@ function Finding({ f, send, busy, ids = [f.id] }) {
         ) : null}
         {fixed ? null : mode === 'fix' ? (
           <Inline space="space.100" alignBlock="center" shouldWrap>
-            <Text>Change “{f.raw}” to {f.labelDays} days {n > 1 ? `in all ${n} places ` : ''}on this page, as you? The page history keeps the old version.</Text>
+            <Text>Change “{f.raw}” to {f.labelDays} days {n > 1 ? `${inPlaces(n)} ` : ''}on this page, as you? The page history keeps the old version.</Text>
             <Button appearance="primary" isDisabled={busy} onClick={() => (n > 1 ? submit('fixNumbers', { findingIds: ids }) : submit('fixNumber', { findingId: f.id }))}>{n > 1 ? 'Change all' : 'Change it'}</Button>
             <Button appearance="subtle" onClick={() => { setMode(null); setErr(''); }}>Cancel</Button>
           </Inline>
@@ -69,7 +69,7 @@ function Finding({ f, send, busy, ids = [f.id] }) {
           </Inline>
         ) : (
           <Inline space="space.100" shouldWrap>
-            {['stale', 'not_in_label', 'right_for_another_line'].includes(f.verdict) && f.direction && f.labelDays && !f.fixBlocked ? <Button isDisabled={busy} onClick={() => setMode('fix')}>Use the label's {f.labelDays} days{n > 1 ? ` in all ${n}` : ''}</Button> : null}
+            {['stale', 'not_in_label', 'right_for_another_line'].includes(f.verdict) && f.direction && f.labelDays && !f.fixBlocked ? <Button isDisabled={busy} onClick={() => setMode('fix')}>Use the label's {f.labelDays} days{n > 1 ? ` ${inPlaces(n)}` : ''}</Button> : null}
             <Button appearance="subtle" onClick={() => setOpen(!open)}>{open ? 'Hide why' : 'Why'}</Button>
             {f.verdict === 'needs_manual_verification' && !f.resolved ? <Button appearance="subtle" isDisabled={busy} onClick={() => setMode('right')}>Checked: right</Button> : null}
             {f.verdict === 'needs_manual_verification' && !f.resolved ? <Button appearance="subtle" isDisabled={busy} onClick={() => setMode('wrong')}>Checked: wrong</Button> : null}

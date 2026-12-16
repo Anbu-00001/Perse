@@ -21,6 +21,9 @@ export function staleNote(f) {
   return i >= 0 ? f.message.slice(i) : 'DailyMed could not be read just now, so this used a stored copy of the label.';
 }
 
+/** The copies of one number that a fix changes, in words: two are "both", more are counted. */
+export const inPlaces = (n) => (n === 2 ? 'in both places' : `in all ${n} places`);
+
 /**
  * One line at the top of the popup for the thing a person cannot see on the page: whether its
  * out-of-date numbers were wrong from the first day or went wrong later. Counts only numbers
@@ -30,7 +33,7 @@ export function startLine(findings) {
   const stale = (findings ?? []).filter((f) => f.verdict === 'stale' && !f.fixed && !f.resolved);
   const n = (relation) => stale.filter((f) => f.written?.exact && f.written.relation === relation).length;
   const born = n('after_change'), later = n('before_change');
-  const of = (k) => (stale.length === 1 ? 'The out-of-date number' : k === stale.length ? `All ${k} out-of-date numbers` : `${k} of ${stale.length} out-of-date numbers`);
+  const of = (k) => (stale.length === 1 ? 'The out-of-date number' : k === stale.length ? `${k === 2 ? 'Both' : `All ${k}`} out-of-date numbers` : `${k} of ${stale.length} out-of-date numbers`);
   const was = (k) => (stale.length === 1 || k === 1 ? 'was' : 'were');
   return [
     born ? `${of(born)} ${was(born)} already wrong the day ${born === 1 ? 'it was' : 'they were'} written: the label had changed before.` : '',

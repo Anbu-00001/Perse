@@ -336,7 +336,7 @@ test('the confirm card names the page and the change, and a card that differs ch
   assert.match(await s.h.rovoApplyFix({ pageId: '10' }, 'a'), /^Changed on "Chart"/, 'no card inputs: as before');
 });
 
-// WIN-6 move 4: "Use the label's 30 days in all 2" changes every copy in one call.
+// WIN-6 move 4: "Use the label's 30 days in both places" changes every copy in one call.
 test('fixNumbers changes every copy in one call and stops at the first refusal', async () => {
   const body = '<p>Enbrel prefilled syringe: may be kept at room temperature up to 14 days.</p><p>Enbrel prefilled syringe: may be kept at room temperature up to 14 days.</p>';
   const { h, m, calls } = setup(body);

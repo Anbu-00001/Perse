@@ -578,6 +578,8 @@ M = [
  ('RA4-reply-under-its-comment', 'src/app/handlers.js', "JSON.stringify([parentCommentId, reply]);", "JSON.stringify([reply]);"),
  ('LV1-sample-silent-on-what-leaves', 'src/frontend/overview.jsx', "      <Text>{LEAVES}</Text>\n", ""),
  ('LV2-popup-silent-on-what-leaves', 'src/frontend/byline.jsx', " {LEAVES}</Text>", "</Text>"),
+ ('BTH1-all-two', 'src/frontend/rows.js', "k === 2 ? 'Both' : `All ${k}`", "k === 1 ? 'Both' : `All ${k}`"),
+ ('BTH2-both-places', 'src/frontend/rows.js', "n === 2 ? 'in both places'", "n > 1 ? 'in both places'"),
  ('AN8-silent-label-numbered', 'src/app/answer.js', "if (g.values.length === 1 && !silent) {", "if (g.values.length === 1) {"),
  ('AN9-silent-not-said', 'src/app/answer.js', "silent ?? (narrowed", "(narrowed"),
  ('AN10-insulin-no-brand', 'src/app/answer.js', r"(/\binsulins?\b/i.test(q)", "(false"),

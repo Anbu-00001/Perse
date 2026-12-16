@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { rowLine, staleNote, startLine } from '../src/frontend/rows.js';
+import { inPlaces, rowLine, staleNote, startLine } from '../src/frontend/rows.js';
 import { askSpace, ASK_PAGE } from '../src/frontend/agent.js';
 import { headline } from '../src/frontend/summary.js';
 
@@ -46,6 +46,7 @@ test('the popup says whether the out-of-date numbers were wrong from the first d
   const w = (relation, exact = true) => ({ ...stale, written: { relation, exact } });
   const born = w('after_change'), later = w('before_change');
   assert.equal(startLine([born]), 'The out-of-date number was already wrong the day it was written: the label had changed before.');
+  assert.equal(startLine([born, born]), 'Both out-of-date numbers were already wrong the day they were written: the label had changed before.');
   assert.equal(startLine([born, born, born]), 'All 3 out-of-date numbers were already wrong the day they were written: the label had changed before.');
   assert.equal(startLine([later]), 'The out-of-date number was right when written: the label changed after.');
   assert.equal(startLine([born, later, later]), '1 of 3 out-of-date numbers was already wrong the day it was written: the label had changed before. 2 of 3 out-of-date numbers were right when written: the label changed after.');
@@ -53,7 +54,10 @@ test('the popup says whether the out-of-date numbers were wrong from the first d
   assert.equal(startLine([w('after_change', false)]), null, 'a date known only as "by" proves nothing about the first day');
   assert.equal(startLine([{ ...born, verdict: 'current' }]), null);
   assert.equal(startLine(undefined), null);
+  assert.equal(inPlaces(2), 'in both places');
+  assert.equal(inPlaces(6), 'in all 6 places');
   const byline = readFileSync(new URL('../src/frontend/byline.jsx', import.meta.url), 'utf8');
+  assert.match(byline, /Use the label's \{f\.labelDays\} days\{n > 1 \? ` \$\{inPlaces\(n\)\}` : ''\}<\/Button>/);
   assert.match(byline, /\{startLine\(rec\.findings\) \? <Text>\{startLine\(rec\.findings\)\}<\/Text> : null\}/);
 });
 
