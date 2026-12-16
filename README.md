@@ -2,11 +2,11 @@
 
 **Perse checks medicine storage times and temperatures in Confluence and JSM articles against the FDA label, on publish and whenever the label changes. It names the label version that made a number wrong, and its Rovo agent fixes it once you confirm.**
 
-A public drug page still says a rare-disease medicine's vials can stay out of the fridge for 30 days; the FDA label cut that to 20 in May 2025 ([page](https://www.rxlist.com/rystiggo-drug.htm), [label versions](results/sweep-2026-12-05.md)). In our JSM test project we answered a test request with the page's 30 days, and Rovo turned it into a help-centre article. **Perse flagged all six copies as a patient risk 8 seconds after publishing. One confirm in Rovo, and the Perse agent changed all six;** the help centre now says 20 ([the run](results/jsm-vial-live-2026-12-15.md); the same loop on a Prolia article: [run](results/jsm-live-2026-12-15.md)).
+Say a patient's vial has been out of the fridge for 25 days. [A public drug page](https://www.rxlist.com/rystiggo-drug.htm) says it is still good, up to 30 days. The FDA label says to discard it after 20, and has since May 2025 ([label versions](results/sweep-2026-12-05.md)). In our JSM test project we answered a test request with the page's 30 days, and Rovo turned it into a help-centre article. **Perse flagged all six copies as a patient risk 8 seconds after publishing. One confirm in Rovo, and the Perse agent changed all six;** the help centre now says 20 ([the run](results/jsm-vial-live-2026-12-15.md); the same loop on a Prolia article: [run](results/jsm-live-2026-12-15.md)).
 
 ![Three real screens: Rovo's article gives 30 days; Perse flags it as patient risk 8 seconds after publishing; after one confirm in Rovo the help centre says 20.](docs/img/jsm-vial-loop.png)
 
-**One loop, built on Forge:** a page is published, or DailyMed publishes a new label version (page events, a queue, a daily scheduled trigger) → Perse checks each number and names the label version that changed it → the **Perse agent in Rovo** (`rovo:agent`, seven actions, a `rovo:skill`) prepares the fix and applies it after Rovo's confirm card, saved as you, with the label version in page history. An **Automation** rule runs the agent with no one asking; four read-only tools on the **Atlassian MCP server** (`rovo:mcp`, an open [SKILL.md](skills/perse-label-check/SKILL.md)) give outside agents the same check. Pages depend on labels as code depends on packages; Perse is the update check.
+**One loop, built on Forge:** a page is published, or DailyMed publishes a new label version (page events, a queue, a daily scheduled trigger) → Perse checks each number and names the label version that changed it → the **Perse agent in Rovo** (`rovo:agent`, seven actions, a `rovo:skill`) prepares the fix and applies it after Rovo's confirm card, saved as you, with the label version in page history. An **Automation** rule runs the agent with no one asking; four read-only tools on the **Atlassian MCP server** (`rovo:mcp`, an open [SKILL.md](skills/perse-label-check/SKILL.md)) give outside agents the same check. **There is no list of approved values to keep:** Perse reads the label itself, so it finds the page nobody edited when the label changed.
 
 **Who it is for:** help-centre and patient-support teams at pharmacies, telehealth, device and health-app companies whose articles repeat label numbers. Drug makers' own pages were right in our test (0 of 37 numbers wrong); the copies were not.
 
@@ -129,6 +129,7 @@ Atlassian's help names the most common reason AI answers go wrong, "the source i
 |---|---|---|
 | Content platforms drug makers buy, the nearest idea ([Docuvera](https://docuvera.com/?p=98318), read 2026-12-15) | "When a governed component is updated, the platform can flag dependent responses for review": answers have to be built from its own linked components | No links and nothing to rebuild: Perse reads the number out of an ordinary sentence in Confluence or JSM. It then dates the error: last right in label version 178, wrong since 180, and whether it was already wrong the day it was written |
 | A Rovo agent in an automation rule ([Atlassian](https://support.atlassian.com/rovo/docs/agents-in-automations/)) | Reviews a page when it is published, or on a timer | A third trigger: a new FDA label version, which is when a right page becomes wrong |
+| A list of approved values | Compares pages with values a team typed in and has to keep current | No list: the value comes from the FDA label, with the version and date that changed it |
 | Verified pages | A person's tick that someone looked | The tick stays when the label changes; Perse says since which version the number is wrong |
 | [ROVO-730](https://jira.atlassian.com/browse/ROVO-730), "Knowledge Source Freshness Monitoring for Rovo Agents" | A customer's request, "Gathering Interest" since April 2026 | Correctness for one kind of fact. The request's own words: "Freshness is not correctness." |
 
@@ -142,8 +143,8 @@ Asking Rovo works only when someone thinks to ask, and nobody asks about a page 
 
 ## How well it works
 
-- `npm test`: 633 tests. Parser and label-history tests read 51 real FDA label files, and the Forge entry points run against fake Confluence, storage, queue and DailyMed.
-- `npm run mutants`: breaks each of 810 rules in a copy of the code ("a vial's number is not a pen's") and checks that a test fails each time. The last full run (641 rules then in the code, 2026-12-12) caught 638; one rule, on a message line no test reaches, is still listed as not caught ([DETAILS](docs/DETAILS.md#checks)).
+- `npm test`: 634 tests. Parser and label-history tests read 51 real FDA label files, and the Forge entry points run against fake Confluence, storage, queue and DailyMed.
+- `npm run mutants`: breaks each of 812 rules in a copy of the code ("a vial's number is not a pen's") and checks that a test fails each time. The last full run (641 rules then in the code, 2026-12-12) caught 638; one rule, on a message line no test reaches, is still listed as not caught ([DETAILS](docs/DETAILS.md#checks)).
 - Open tests on real labels and ordinary wiki pages, and a pre-registered held-out run on public chart rows that failed its own bar (1 real miss), are in [DETAILS](docs/DETAILS.md#how-well-it-works-moved-from-the-readme-2026-12-13). No pharmacist has checked the chart rows yet; of the page owners we wrote to, one checked the label and agreed, and Mayo Clinic's supplier opened a case.
 
 ## How it is built

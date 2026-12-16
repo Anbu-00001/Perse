@@ -576,6 +576,8 @@ M = [
  ('RA2-reply-counts-places', 'src/app/handlers.js', "places: (replies.get(key)?.places ?? 0) + 1", "places: 1"),
  ('RA3-run-still-replies', 'src/app/handlers.js', "if (run.told.length) await replyFixed(", "if (false) await replyFixed("),
  ('RA4-reply-under-its-comment', 'src/app/handlers.js', "JSON.stringify([parentCommentId, reply]);", "JSON.stringify([reply]);"),
+ ('LV1-sample-silent-on-what-leaves', 'src/frontend/overview.jsx', "      <Text>{LEAVES}</Text>\n", ""),
+ ('LV2-popup-silent-on-what-leaves', 'src/frontend/byline.jsx', " {LEAVES}</Text>", "</Text>"),
  ('AN8-silent-label-numbered', 'src/app/answer.js', "if (g.values.length === 1 && !silent) {", "if (g.values.length === 1) {"),
  ('AN9-silent-not-said', 'src/app/answer.js', "silent ?? (narrowed", "(narrowed"),
  ('AN10-insulin-no-brand', 'src/app/answer.js', r"(/\binsulins?\b/i.test(q)", "(false"),

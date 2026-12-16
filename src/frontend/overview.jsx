@@ -3,6 +3,7 @@ import ForgeReconciler, { Box, Button, DynamicTable, Heading, Inline, Lozenge, S
 import { invoke, rovo, view } from '@forge/bridge';
 import { matchPhrase, badge, productName, changeRow, whereOnPage, nextStep } from './summary.js';
 import { pageUrl } from './page-url.js';
+import { LEAVES } from './leaves.js';
 import { rowLine } from './rows.js';
 import { askSpace } from './agent.js';
 
@@ -198,6 +199,7 @@ function Sample() {
     <Stack space="space.100">
       <Heading as="h2">Try it on a sample</Heading>
       <Text>Writes six pages, as you: five made-up medical-information and patient-support pages (a standard response, a call guide, training, an app spec, an excursion answer) and a real pharmacy's insulin chart typed as printed. The company is fictional; the medicines and their labels are real.</Text>
+      <Text>{LEAVES}</Text>
       <Inline space="space.100" alignBlock="center">
         <Select placeholder="Space" options={spaces.map((sp) => ({ label: sp.name, value: sp.id }))} onChange={(o) => { setSpace(o?.value ?? null); setOut(null); }} />
         <Button isDisabled={!space || busy} onClick={create}>Create the sample</Button>

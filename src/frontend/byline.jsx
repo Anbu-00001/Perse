@@ -3,6 +3,7 @@ import ForgeReconciler, { Box, Button, DatePicker, Heading, Inline, Lozenge, Sec
 import { invoke, rovo } from '@forge/bridge';
 import { emptyNote, hiddenNote, seenNote, orderCards, rightLine, summaryLine, badge, splitUnnamed, unnamedLine, progressLine, headline, reasonOf, productChoices, productName } from './summary.js';
 import { headingFits } from './fit.js';
+import { LEAVES } from './leaves.js';
 import { groupRepeats } from './group.js';
 import { shouldPoll } from './poll.js';
 import { staleNote, startLine } from './rows.js';
@@ -191,7 +192,7 @@ function App() {
               <Text>Still working after three minutes: DailyMed may be slow today. The result appears here when it is done.</Text>
               <Button onClick={() => { setTries(0); load(); }}>Refresh</Button>
             </Inline>
-          ) : <Text>The first check on a new site reads each label's history from DailyMed and can take a few minutes. Later checks take seconds.</Text>}
+          ) : <Text>The first check on a new site reads each label's history from DailyMed and can take a few minutes. Later checks take seconds. {LEAVES}</Text>}
         </Stack>
       ) : (
         <>
