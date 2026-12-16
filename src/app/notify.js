@@ -83,7 +83,7 @@ export async function announce({ previous, record, page, settings, post, reason 
  * The reply under Perse's own comment once a person changed the number with
  * Perse's fix, so the page does not keep a "does not match" comment unanswered.
  */
-export function fixedReply({ from, to, product, version, date }) {
+export function fixedReply({ from, to, product, version, date, places = 1 }) {
   const label = version != null ? `FDA label version ${esc(version)}${date ? ` (${esc(date)})` : ''}` : 'the current FDA label';
-  return `<p>Fixed: <strong>${esc(from)}</strong>${product ? ` (${esc(product)})` : ''} is now <strong>${esc(to)}</strong>, per ${label} on DailyMed. The page history names the change. Posted by Perse because this site turned on “Tell page owners”.</p>`;
+  return `<p>Fixed: <strong>${esc(from)}</strong>${product ? ` (${esc(product)})` : ''} is now <strong>${esc(to)}</strong>${places > 1 ? ` in ${places} places` : ''}, per ${label} on DailyMed. The page history names the change. Posted by Perse because this site turned on “Tell page owners”.</p>`;
 }

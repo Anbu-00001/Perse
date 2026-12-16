@@ -3,6 +3,7 @@ import ForgeReconciler, { Box, Button, DatePicker, Heading, Inline, Lozenge, Sec
 import { invoke, rovo } from '@forge/bridge';
 import { emptyNote, hiddenNote, seenNote, orderCards, rightLine, summaryLine, badge, splitUnnamed, unnamedLine, progressLine, headline, reasonOf, productChoices, productName } from './summary.js';
 import { headingFits } from './fit.js';
+import { groupRepeats } from './group.js';
 import { shouldPoll } from './poll.js';
 import { staleNote, startLine } from './rows.js';
 import { ASK_PAGE } from './agent.js';
@@ -16,14 +17,15 @@ const STRIP = { right: 'success', changed: 'removed', before: 'default' };
 const FLAGGED = ['stale', 'not_in_label', 'right_for_another_line', 'warmer_than_label'];
 const EFFECT = { stricter_than_label: 'Stricter than the label: good medicine is thrown away.', looser_than_label: 'Looser than the label: medicine may be used after it should be thrown away.' };
 
-function Finding({ f, send, busy }) {
+function Finding({ f, send, busy, ids = [f.id] }) {
+  const n = ids.length;
   const [mode, setMode] = useState(null); // 'dismiss' | 'right' | 'wrong' | 'fix'
   const [words, setWords] = useState('');
   const [err, setErr] = useState('');
   const [open, setOpen] = useState(false);
   const [more, setMore] = useState(false);
   const [changed, setChanged] = useState(null);
-  const submit = async (name, payload) => { const r = await send(name, payload); if (r?.error) setErr(r.error); else { if (name === 'fixNumber') setChanged(r); setMode(null); setWords(''); setErr(''); } };
+  const submit = async (name, payload) => { const r = await send(name, payload); if (r?.error) setErr(r.error); else { if (name === 'fixNumber' || name === 'fixNumbers') setChanged(r); setMode(null); setWords(''); setErr(''); } };
   const fixed = changed ?? f.fixed;
   const choices = fixed || f.resolved ? [] : productChoices(f);
   // One line first (review, F4a): the state, the number and what the
@@ -33,7 +35,7 @@ function Finding({ f, send, busy }) {
       <Stack space="space.050">
         <Inline space="space.100" alignBlock="center" shouldWrap>
           <Lozenge appearance={badge(f).appearance}>{badge(f).label}</Lozenge>
-          <Text>{productName(f)}</Text>
+          <Text>{productName(f)}{n > 1 ? ` · ${n} places` : ''}</Text>
         </Inline>
         {/* In its own Text so a long headline wraps; as a bare Inline item it ran past the panel's edge (screenshot 2026-12-10). */}
         <Text><Strong>{headline(f)}</Strong></Text>
@@ -43,7 +45,7 @@ function Finding({ f, send, busy }) {
             {f.resolved.by ? <User accountId={f.resolved.by} /> : null}
           </Inline>
         ) : null}
-        {fixed ? <Text><Strong>Changed “{fixed.from}” to {fixed.to} on the page.</Strong> Perse is checking the page again; this card updates when that check is done. The line under the page title updates when you reload the page.</Text> : null}
+        {fixed ? <Text><Strong>Changed “{fixed.from}” to {fixed.to} on the page{fixed.changed > 1 ? ` in ${fixed.changed} places` : ''}.</Strong> Perse is checking the page again; this card updates when that check is done. The line under the page title updates when you reload the page.</Text> : null}
         {choices.length && !mode ? (
           <Stack space="space.050">
             <Text>{f.kinds ? `Which ${f.product?.name ?? 'one'} does this page mean? Perse already knows what the label says for each.` : 'Which product does this page mean? Perse already knows what each label says.'}</Text>
@@ -54,8 +56,8 @@ function Finding({ f, send, busy }) {
         ) : null}
         {fixed ? null : mode === 'fix' ? (
           <Inline space="space.100" alignBlock="center" shouldWrap>
-            <Text>Change “{f.raw}” to {f.labelDays} days on this page, as you? The page history keeps the old version.</Text>
-            <Button appearance="primary" isDisabled={busy} onClick={() => submit('fixNumber', { findingId: f.id })}>Change it</Button>
+            <Text>Change “{f.raw}” to {f.labelDays} days {n > 1 ? `in all ${n} places ` : ''}on this page, as you? The page history keeps the old version.</Text>
+            <Button appearance="primary" isDisabled={busy} onClick={() => (n > 1 ? submit('fixNumbers', { findingIds: ids }) : submit('fixNumber', { findingId: f.id }))}>{n > 1 ? 'Change all' : 'Change it'}</Button>
             <Button appearance="subtle" onClick={() => { setMode(null); setErr(''); }}>Cancel</Button>
           </Inline>
         ) : mode ? (
@@ -66,7 +68,7 @@ function Finding({ f, send, busy }) {
           </Inline>
         ) : (
           <Inline space="space.100" shouldWrap>
-            {['stale', 'not_in_label', 'right_for_another_line'].includes(f.verdict) && f.direction && f.labelDays && !f.fixBlocked ? <Button isDisabled={busy} onClick={() => setMode('fix')}>Use the label's {f.labelDays} days</Button> : null}
+            {['stale', 'not_in_label', 'right_for_another_line'].includes(f.verdict) && f.direction && f.labelDays && !f.fixBlocked ? <Button isDisabled={busy} onClick={() => setMode('fix')}>Use the label's {f.labelDays} days{n > 1 ? ` in all ${n}` : ''}</Button> : null}
             <Button appearance="subtle" onClick={() => setOpen(!open)}>{open ? 'Hide why' : 'Why'}</Button>
             {f.verdict === 'needs_manual_verification' && !f.resolved ? <Button appearance="subtle" isDisabled={busy} onClick={() => setMode('right')}>Checked: right</Button> : null}
             {f.verdict === 'needs_manual_verification' && !f.resolved ? <Button appearance="subtle" isDisabled={busy} onClick={() => setMode('wrong')}>Checked: wrong</Button> : null}
@@ -206,7 +208,7 @@ function App() {
             const { cards, unnamed } = splitUnnamed(rec.findings);
             return (
               <>
-                {orderCards(cards).problems.map((f) => <Finding key={f.id} f={f} busy={busy} send={send} />)}
+                {groupRepeats(orderCards(cards).problems).map(({ f, ids }) => <Finding key={f.id} f={f} ids={ids} busy={busy} send={send} />)}
                 {orderCards(cards).right.length ? (
                   <Stack space="space.050">
                     <Inline space="space.100" alignBlock="center" shouldWrap>

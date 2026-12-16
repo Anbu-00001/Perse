@@ -310,3 +310,44 @@ test('one confirm changes every copy while there is time, and says how many are 
   assert.ok(n >= 1 && n < 7, `${n} changes`);
   assert.match(out, new RegExp(`${7 - n} more were not changed in this turn; ask again to apply them\\.`));
 });
+
+// WIN-6 move 3: Rovo's confirm card shows the action's inputs, so the page and the change
+// are on the card, and Perse refuses when they differ from what it would do.
+test('the confirm card names the page and the change, and a card that differs changes nothing', async () => {
+  const body = '<p>Enbrel prefilled syringe: may be kept at room temperature up to 14 days.</p>';
+  const make = async () => {
+    const s = setup(body);
+    const id = idOf({ title: 'Chart', body }, 'Enbrel', 14);
+    s.m.set('page:10', { pageId: '10', title: 'Chart', checkedAt: '2026-11-27T00:00:00Z', checker: (await import('../src/app/check.js')).CHECKER_VERSION, findings: [
+      { id, raw: '14 days', verdict: VERDICT.STALE, direction: 'stricter_than_label', labelDays: 30, product: { name: 'ENBREL', setId: ENBREL }, label: { version: 219 } }] });
+    return s;
+  };
+  const puts = (calls) => calls.filter((c) => c.init?.method === 'PUT' && !c.path.startsWith('/wiki/api/v2/pages?id=')).length;
+  let s = await make();
+  const prepared = await s.h.rovoPrepareFix({ pageId: '10' });
+  assert.match(prepared, /\n\nPage: Chart\nChange: 14 days -> 30 days in 1 place, per FDA label version 219\nTo apply, call apply-storage-fix/);
+  assert.match(await s.h.rovoApplyFix({ pageId: '10', pageTitle: 'chart', change: '14 days -> 30 days in 1 place, per FDA label version 219' }, 'a'), /^Changed on "Chart"/);
+  assert.equal(puts(s.calls), 1);
+  s = await make();
+  assert.equal(await s.h.rovoApplyFix({ pageId: '10', change: '14 days -> 28 days in 1 place' }, 'a'), 'Nothing was changed: the confirm card said "14 days -> 28 days in 1 place", but the prepared change is "14 days -> 30 days in 1 place, per FDA label version 219". Ask me to prepare the fix again.');
+  assert.equal(puts(s.calls), 0, 'a wrong number on the card writes nothing');
+  assert.match(await s.h.rovoApplyFix({ pageId: '10', pageTitle: 'Another page' }, 'a'), /^Nothing was changed: the confirm card named the page "Another page", but page 10 is "Chart"/);
+  assert.equal(puts(s.calls), 0, 'a wrong title writes nothing');
+  assert.match(await s.h.rovoApplyFix({ pageId: '10' }, 'a'), /^Changed on "Chart"/, 'no card inputs: as before');
+});
+
+// WIN-6 move 4: "Use the label's 30 days in all 2" changes every copy in one call.
+test('fixNumbers changes every copy in one call and stops at the first refusal', async () => {
+  const body = '<p>Enbrel prefilled syringe: may be kept at room temperature up to 14 days.</p><p>Enbrel prefilled syringe: may be kept at room temperature up to 14 days.</p>';
+  const { h, m, calls } = setup(body);
+  const ids = [idOf({ title: 'Chart', body }, 'Enbrel', 14, 0), idOf({ title: 'Chart', body }, 'Enbrel', 14, 1)];
+  const f = (id) => ({ id, raw: '14 days', verdict: VERDICT.STALE, direction: 'stricter_than_label', labelDays: 30, product: { name: 'ENBREL', setId: ENBREL }, label: { version: 219 } });
+  m.set('page:10', { pageId: '10', findings: ids.map(f) });
+  const ctx = { extension: { content: { id: '10' } }, accountId: 'acct-5' };
+  assert.deepEqual(await h.ui.fixNumbers({ payload: { findingIds: ids }, context: ctx }), { ok: true, changed: 2, of: 2, from: '14 days', to: '30 days' });
+  assert.equal(calls.filter((c) => c.init?.method === 'PUT').length, 2, 'one page version per copy');
+  const r = await h.ui.fixNumbers({ payload: { findingIds: ['nope', ids[0]] }, context: ctx });
+  assert.equal(r.changed, 0);
+  assert.ok(r.error && !/^Changed/.test(r.error), 'the first refusal stops the run');
+  assert.deepEqual(await h.ui.fixNumbers({ payload: { findingIds: [] }, context: ctx }), { error: 'No number named.' });
+});

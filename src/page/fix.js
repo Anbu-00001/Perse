@@ -29,9 +29,14 @@ function claimsWithIds(page, catalog) {
   });
 }
 
-/** Where `raw` of the finding sits among all text on the page: its ordinal, or an error. */
-export function placeFinding(page, catalog, id) {
-  const c = claimsWithIds(page, catalog).find((x) => x.id === id);
+/** Each finding id's place in page order. An id is built from the words before its number, so
+ *  changing one number renames the next one within 48 characters; its place stays the same. */
+export const placesOf = (page, catalog) => new Map(claimsWithIds(page, catalog).map((c, n) => [c.id, n]));
+
+/** Where `raw` of the finding sits among all text on the page: its ordinal, or an error.
+ *  `nth`, when given, is the finding's place in page order and is used instead of its id. */
+export function placeFinding(page, catalog, id, nth = null) {
+  const c = nth === null ? claimsWithIds(page, catalog).find((x) => x.id === id) : findClaims(page, catalog)[nth];
   if (!c) return { error: 'This number is no longer on the page. Open the page again.' };
   const seg = pageSegments(page.body)[c.index];
   const nodes = seg?.nodes ?? [];
@@ -68,9 +73,9 @@ export function textOccurrences(html, raw) {
  * The page body with one finding's number changed to `days`.
  * @returns {{body:string, from:string, to:string} | {error:string}}
  */
-export function fixedBody({ page, catalog, id, days }) {
+export function fixedBody({ page, catalog, id, days, nth = null }) {
   if (!Number.isInteger(days) || days <= 0 || days > 999) return { error: 'The label gives no single number to use here.' };
-  const place = placeFinding(page, catalog, id);
+  const place = placeFinding(page, catalog, id, nth);
   if (place.error) return place;
   const { claim, ordinal, total } = place;
   const m = claim.raw.match(PLAIN_DAYS);

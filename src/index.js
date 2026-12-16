@@ -18,7 +18,7 @@ import { afterCheckRetry, dailyRetries } from './app/retry.js';
 import { searchProducts, addProduct, removeProduct, listProducts } from './app/products.js';
 import { runWatch } from './app/watch.js';
 import { withSummaries, SUM } from './app/pagesum.js';
-import { makeHandlers, contentId, PROGRESS_QUIET_MS, FIXED_REASON } from './app/handlers.js';
+import { makeHandlers, contentId, PROGRESS_QUIET_MS, FIXED_REASON, midRun } from './app/handlers.js';
 import { versionHistory, searchLabels } from './dailymed/client.js';
 
 // In ESM the bundler hands over the CommonJS exports object, not its default.
@@ -138,8 +138,10 @@ function pageHistory(pageId) {
 }
 
 async function checkOne(pageId, reason = '') {
-  const page = await readPage(pageId);
   const previous = await store.get(`page:${pageId}`);
+  // Perse is changing several numbers here; its own check follows the last one.
+  if (midRun(previous, reason)) { console.log(`page ${pageId}: edit by a running fix, checked after the last change`); return null; }
+  const page = await readPage(pageId);
   const progressKey = `progress:${pageId}`;
   const onProgress = (p) => store.set(progressKey, { state: 'reading', at: new Date().toISOString(), ...p });
   let rec;
@@ -191,6 +193,7 @@ async function work(event) {
   if (body.kind === 'check-page') {
     readBytes = 0;
     const rec = await checkOne(body.pageId, body.reason);
+    if (!rec) return;
     console.log(`checked page ${body.pageId} (${body.reason}): ${JSON.stringify(rec.counts)}, ${Math.round(readBytes / 1024)} KB read from storage`);
     // Finding ids are hashes of the claim, so this line holds no page text;
     // the drill grader (scripts/drill-grade.js) maps them back to its rows.

@@ -42,7 +42,7 @@ Earlier, on the development site:
 
 ## What an agent gets back
 
-Every answer is in the words the app uses everywhere (Right, Wrong: waste, Wrong: patient risk, Which one?, See the label, Needs Manual Verification, Beyond the label (stated)), with the label sentence quoted and its version. When Perse cannot tell (a number that names no product, two products on one line, a form the label does not list), it says Needs Manual Verification instead of guessing.
+Every answer is in the words the app uses everywhere (Right, Wrong: waste, Wrong: patient risk, Wrong, Which one?, See the label, Needs Manual Verification, Beyond the label (stated), Not a drug number), with the label sentence quoted and its version. When Perse cannot tell (a number that names no product, two products on one line, a form the label does not list), it says Needs Manual Verification instead of guessing.
 
 ## Limits
 

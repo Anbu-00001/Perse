@@ -208,3 +208,14 @@ test('"Check every page" lists 1,000 pages per run and queues the rest from the 
   assert.equal(queued.filter((q) => q.body.kind === 'check-page').length, 150);
   assert.equal(queued.filter((q) => q.body.kind === 'check-space').length, 0, 'a space that fits ends there');
 });
+
+test('an edit event during a run of fixes is not checked; the run\'s own check is', async () => {
+  kv.set('page:10', { pageId: '10', findings: [], fixing: new Date().toISOString() });
+  const before = confluence.length;
+  await idx.checkWorker({ body: { kind: 'check-page', pageId: '10', reason: 'page edited' } });
+  assert.equal(confluence.length, before, 'the half-changed page is not read');
+  assert.ok(kv.get('page:10').fixing);
+  await idx.checkWorker({ body: { kind: 'check-page', pageId: '10', reason: 'number fixed by a person' } });
+  assert.ok(confluence.length > before);
+  assert.equal(kv.get('page:10').fixing, undefined, 'the new record is not marked');
+});

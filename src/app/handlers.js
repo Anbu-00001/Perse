@@ -11,7 +11,7 @@ import { visibleTo, overviewOf } from './overview.js';
 import { SAMPLE_TITLE, SAMPLE_PAGES, START_SLUG, sampleParentBody } from './sample.js';
 import { VERDICT } from '../history/timeline.js';
 import { announce, fixedReply } from './notify.js';
-import { fixedBody } from '../page/fix.js';
+import { fixedBody, placesOf } from '../page/fix.js';
 import { findClaims } from '../page/claims.js';
 import { labelName } from './labelname.js';
 import { freshness, freshLine } from './fresh.js';
@@ -49,6 +49,9 @@ export const ROVO_FIX_MAX = 12;
 export const ROVO_FIX_BUDGET_MS = 15000;
 // The reason of the re-check a fix queues; that check re-reads the stored changes.
 export const FIXED_REASON = 'number fixed by a person';
+// An edit event that arrives while a run of changes is under way would check a half-changed
+// page and tell its owner about a number the run is about to change.
+export const midRun = (record, reason, at = Date.now()) => reason === 'page edited' && Boolean(record?.fixing) && at - Date.parse(record.fixing) < ROVO_FIX_BUDGET_MS;
 // The catalog entry a typed product name means: a brand or generic name, any case and spacing.
 export function productNamed(cat, typed) {
   const t = String(typed ?? '').trim().toLowerCase().replace(/[\s-]+/g, '');
@@ -343,6 +346,20 @@ export function makeHandlers({ store, enqueue, asUser, asApp, readPage, pageHist
       return r.ok ? { ok: true, ...(r.already ? { already: true } : {}), from: r.from, to: r.to } : r;
     },
 
+    // "Use the label's N days in all 6": one call changes every copy, in page order,
+    // each through the same gate; it stops at the first refusal.
+    async fixNumbers({ payload = {}, context }) {
+      const pageId = contentId(context);
+      if (!pageId) return { error: 'No page in context.' };
+      const ids = (Array.isArray(payload.findingIds) ? payload.findingIds : []).map(String).slice(0, ROVO_FIX_MAX);
+      if (!ids.length) return { error: 'No number named.' };
+      const results = await applyFixes(pageId, ids, context?.accountId, { stopAtError: true });
+      const good = results.filter((x) => x.r.ok);
+      const bad = results.find((x) => !x.r.ok);
+      if (bad) return { error: good.length ? `Changed ${good.length} of ${ids.length}. Then: ${bad.r.error}` : bad.r.error, changed: good.length };
+      return { ok: true, changed: good.length, of: ids.length, from: good[0].r.from, to: good[0].r.to };
+    },
+
     // The same fix from the Label changes list: the person names the page and the
     // finding; Confluence decides whether they may edit it (the edit is theirs).
     async fixFromList({ payload = {}, context }) {
@@ -579,9 +596,32 @@ export function makeHandlers({ store, enqueue, asUser, asApp, readPage, pageHist
   // One wrong number changed to the label's number, as the person asking, with the
   // label version in the page's version note; from the byline or, after Rovo's
   // confirm, from the Perse agent. Never automatic.
-  async function applyFix(pageId, findingId, accountId) {
+  // Several numbers on one page, one page version each. `run` carries each number's place
+  // from one change to the next: a change renames the numbers just after it (live card test,
+  // 2026-12-16: "30 days. Discard the vial 30 days after" had only its first 30 changed).
+  // One re-check at the end, not one per change.
+  async function applyFixes(pageId, ids, accountId, { stopAtError = false } = {}) {
+    const run = { findings: null, places: null, version: null, fixes: [], told: [] };
+    const results = [];
+    const started = now();
+    try {
+      for (const id of ids.slice(0, ROVO_FIX_MAX)) {
+        if (results.length && now() - started > ROVO_FIX_BUDGET_MS) break;
+        const r = await applyFix(pageId, id, accountId, run);
+        results.push({ id, r });
+        if (stopAtError && !r.ok) break;
+      }
+    } finally {
+      if (run.told.length) await replyFixed(pageId, run.told);
+      if (run.fixes.length) await enqueue({ kind: 'check-page', pageId, reason: FIXED_REASON });
+    }
+    return results;
+  }
+
+  async function applyFix(pageId, findingId, accountId, run = null) {
     const record = await store.get(`page:${pageId}`);
-    const f = record?.findings?.find((x) => x.id === findingId);
+    if (run && !run.findings) run.findings = record?.findings ?? [];
+    const f = (run?.findings ?? record?.findings)?.find((x) => x.id === findingId);
     if (!f || !FIXABLE.includes(f.verdict) || !f.direction) return { error: 'Perse has no label number to put here.' };
     if (f.fixed) return { ok: true, already: true, from: f.fixed.from, to: f.fixed.to };
     if (f.fixBlocked) return { error: f.fixBlocked };
@@ -590,7 +630,10 @@ export function makeHandlers({ store, enqueue, asUser, asApp, readPage, pageHist
     const p = await res.json();
     const page = { title: p.title ?? '', body: p.body?.storage?.value ?? '' };
     const cat = await catalog();
-    const out = fixedBody({ page, catalog: cat, id: f.id, days: f.labelDays });
+    if (run && !run.places) { run.places = placesOf(page, cat); run.version = p.version?.number; }
+    // The places hold only while the page is as this run left it; after anyone else's edit, the id decides.
+    const nth = run?.fixes.length && p.version?.number === run.version ? run.places.get(f.id) ?? null : null;
+    const out = fixedBody({ page, catalog: cat, id: f.id, days: f.labelDays, nth });
     if (out.error) return { error: out.error };
     // The gate again on the page as it is now: the changed sentence must check as right.
     const changed = findClaims({ title: page.title, body: out.body }, cat).find((x) => x.index === out.index && x.days === f.labelDays);
@@ -607,24 +650,44 @@ export function makeHandlers({ store, enqueue, asUser, asApp, readPage, pageHist
     const put = await asUser(`/wiki/api/v2/pages/${enc(pageId)}`, { method: 'PUT', headers: JSON_HEADERS, body: JSON.stringify({ id: pageId, status: 'current', title: p.title, body: { representation: 'storage', value: out.body }, version: { number: (p.version?.number ?? 0) + 1, message } }) });
     log(`fix on page ${pageId}: ${put.status}`);
     if (!put.ok) return { error: `Confluence returned ${put.status}. The page was not changed.` };
-    record.fixes = [...(record.fixes ?? []), { by: accountId ?? null, at: iso(), product: f.product?.name ?? null, from: out.from, to: out.to, labelVersion: f.label?.version ?? null, pageVersion: (p.version?.number ?? 0) + 1 }].slice(-50);
+    const fix = { by: accountId ?? null, at: iso(), product: f.product?.name ?? null, from: out.from, to: out.to, labelVersion: f.label?.version ?? null, pageVersion: (p.version?.number ?? 0) + 1 };
+    if (run) { run.version = fix.pageVersion; run.fixes.push(fix); }
+    // A check that ran between two changes may have written an older list back; keep this run's changes.
+    const kept = new Set((run?.fixes ?? []).map((x) => x.pageVersion));
+    record.fixes = [...(record.fixes ?? []).filter((x) => !kept.has(x.pageVersion)), ...(run?.fixes ?? [fix])].slice(-50);
+    if (run) record.fixing = iso();
     // Until the re-check replaces this record, the finding shows as changed (a second click must not try again).
     f.fixed = { from: out.from, to: out.to, by: accountId ?? null, at: iso() };
+    const held = record.findings?.find((x) => x.id === f.id);
+    if (held) held.fixed = f.fixed;
     await store.set(`page:${pageId}`, record);
-    await replyFixed(pageId, f, out);
-    await enqueue({ kind: 'check-page', pageId, reason: FIXED_REASON });
+    if (run) run.told.push({ f, out });
+    else await replyFixed(pageId, [{ f, out }]);
+    if (!run) await enqueue({ kind: 'check-page', pageId, reason: FIXED_REASON });
     return { ok: true, from: out.from, to: out.to, product: f.product?.name ?? null, labelVersion: f.label?.version ?? null };
 }
 
-  // Answer Perse's own comment on this number, as the app, while "Tell page owners" is on.
+  // Answer Perse's own comment on these numbers, as the app, while "Tell page owners" is on:
+  // one reply per comment and change, not one per place (live test, 2026-12-16: two equal replies).
   // A failed reply never undoes the fix.
-  async function replyFixed(pageId, f, out) {
+  async function replyFixed(pageId, changes) {
     try {
-      const parentCommentId = (await store.get(`comment:${pageId}`))?.[f.id];
-      if (!parentCommentId || !asApp || !(await store.get('settings:notify'))?.on) return;
-      const value = await named(fixedReply({ from: out.from, to: out.to, product: f.product?.name, version: f.label?.version, date: f.labelDate }));
-      const res = await asApp('/wiki/api/v2/footer-comments', { method: 'POST', headers: JSON_HEADERS, body: JSON.stringify({ parentCommentId, body: { representation: 'storage', value } }) });
-      log(`fix reply on page ${pageId}: ${res.status}`);
+      if (!asApp) return;
+      const comments = await store.get(`comment:${pageId}`);
+      const replies = new Map();
+      for (const { f, out } of changes) {
+        const parentCommentId = comments?.[f.id];
+        if (!parentCommentId) continue;
+        const reply = { from: out.from, to: out.to, product: f.product?.name, version: f.label?.version, date: f.labelDate };
+        const key = JSON.stringify([parentCommentId, reply]);
+        replies.set(key, { parentCommentId, reply, places: (replies.get(key)?.places ?? 0) + 1 });
+      }
+      if (!replies.size || !(await store.get('settings:notify'))?.on) return;
+      for (const { parentCommentId, reply, places } of replies.values()) {
+        const value = await named(fixedReply({ ...reply, places }));
+        const res = await asApp('/wiki/api/v2/footer-comments', { method: 'POST', headers: JSON_HEADERS, body: JSON.stringify({ parentCommentId, body: { representation: 'storage', value } }) });
+        log(`fix reply on page ${pageId}: ${res.status}`);
+      }
     } catch (e) { log(`fix reply failed: ${e.message}`); }
   }
 
@@ -729,6 +792,29 @@ export function makeHandlers({ store, enqueue, asUser, asApp, readPage, pageHist
     return `\n\nChecked again after a label change, with no one opening the page:\n${shown.join('\n')}${lines.length > shown.length ? `\n${lines.length - shown.length} more on the Perse page (Apps, Perse), Label changes tab.` : ''}`;
   }
 
+  // Rovo's confirm card shows an action's inputs, so the agent passes the page title and
+  // the change, copied from the prepare reply; Perse refuses if they differ from what it will do.
+  const firstNumber = (raw) => Number((String(raw ?? '').match(/\d+/) ?? [])[0]);
+  function changeLine(findings) {
+    const groups = new Map();
+    for (const f of findings) {
+      const key = `${firstNumber(f.raw)}>${f.labelDays}`;
+      const g = groups.get(key) ?? { f, n: 0 };
+      g.n += 1; groups.set(key, g);
+    }
+    return [...groups.values()].map(({ f, n }) => `${firstNumber(f.raw)} days -> ${f.labelDays} days in ${n} ${n === 1 ? 'place' : 'places'}${f.label?.version != null ? `, per FDA label version ${f.label.version}` : ''}`).join('; ');
+  }
+  const pairsOf = (text) => [...String(text ?? '').matchAll(/(\d+)\D{0,12}?->\s*(\d+)/g)].map((m) => `${m[1]}>${m[2]}`);
+  const sameSet = (a, b) => { const x = new Set(a); const y = new Set(b); return x.size === y.size && [...x].every((k) => y.has(k)); };
+  const plainTitle = (t) => String(t ?? '').toLowerCase().replace(/["'\u201c\u201d]/g, '').replace(/\s+/g, ' ').trim();
+  function cardMismatch(payload, record, chosen) {
+    const said = String(payload?.change ?? '').trim();
+    if (said && !sameSet(pairsOf(said), chosen.map((f) => `${firstNumber(f.raw)}>${f.labelDays}`))) return `Nothing was changed: the confirm card said "${said}", but the prepared change is "${changeLine(chosen)}". Ask me to prepare the fix again.`;
+    const title = String(payload?.pageTitle ?? '').trim();
+    if (title && record.title && plainTitle(title) !== plainTitle(record.title)) return `Nothing was changed: the confirm card named the page "${title}", but page ${record.pageId} is "${record.title}". Ask me to prepare the fix again.`;
+    return null;
+  }
+
   // "Fix this page" from Rovo or an outside agent: prepare the change, never make it.
   // The person applies it in the byline, where the fix gate checks it again and saves as them.
   async function rovoPrepareFix(payload) {
@@ -750,7 +836,9 @@ export function makeHandlers({ store, enqueue, asUser, asApp, readPage, pageHist
       ? 'To apply them, ask the Perse agent in Rovo chat to apply them: it changes them as you, after you confirm. Or open the page, click Perse in the byline, press "Use the label\'s ... days" on that row, then "Change it". Either way Perse checks the changed sentence against the label again first and saves the page as you, with the label version in the page history.'
       : 'None of these can be changed from the byline; change them by hand.';
     if (record.olderChecker) return 'This page was last checked by an older version of Perse. It is being checked again now; ask again in a minute for the changes to make.';
-    return `Prepared from Perse's check of ${new Date(record.checkedAt).toISOString().slice(0, 16)} UTC. Nothing was changed.\n\n${lines.join('\n')}\n\n${how}`;
+    const readyOnes = wrong.filter((f) => !f.fixBlocked && Number.isInteger(f.labelDays));
+    const card = readyOnes.length ? `\n\nPage: ${record.title ?? record.pageId}\nChange: ${changeLine(readyOnes)}\nTo apply, call apply-storage-fix with this page id, and pageTitle and change copied word for word from the two lines above, so the confirm card shows them.` : '';
+    return `Prepared from Perse's check of ${new Date(record.checkedAt).toISOString().slice(0, 16)} UTC. Nothing was changed.\n\n${lines.join('\n')}\n\n${how}${card}`;
   }
 
   // "Apply them" from Rovo chat, after Rovo's confirm (an UPDATE action): each
@@ -765,19 +853,18 @@ export function makeHandlers({ store, enqueue, asUser, asApp, readPage, pageHist
     const chosen = asked.length ? ready.filter((f) => asked.includes(f.id)) : ready;
     const unknown = asked.filter((x) => !ready.some((f) => f.id === x));
     if (!chosen.length) return `Nothing was changed: ${asked.length ? `Perse has no change ready for ${asked.join(', ')} on this page` : 'Perse has no change ready on this page'}. Ask me to prepare the changes first.`;
+    const mismatch = cardMismatch(payload, record, chosen);
+    if (mismatch) return mismatch;
     const done = [];
     const failed = [];
-    const started = now();
-    let tried = 0;
-    for (const f of chosen.slice(0, ROVO_FIX_MAX)) {
-      if (tried && now() - started > ROVO_FIX_BUDGET_MS) break;
-      tried += 1;
-      const r = await applyFix(record.pageId, f.id, accountId);
+    const results = await applyFixes(record.pageId, chosen.map((f) => f.id), accountId);
+    for (const { id, r } of results) {
+      const f = chosen.find((x) => x.id === id);
       if (r.ok && !r.already) done.push(`- "${r.from}" -> "${r.to}" for ${r.product ?? 'the product'}, per label version ${r.labelVersion ?? 'today'}`);
       else if (r.ok) done.push(`- "${r.from}" was already changed to "${r.to}"`);
       else failed.push(`- "${f.raw}" for ${f.product?.name ?? 'the product'}: ${r.error}`);
     }
-    const left = chosen.length - tried;
+    const left = chosen.length - results.length;
     return [done.length ? `Changed on "${record.title ?? record.pageId}", as you. Each change is its own page version, and its note names the FDA label version:\n${done.join('\n')}` : 'Nothing was changed.',
       failed.length ? `Not changed:\n${failed.join('\n')}` : '', left ? `${left} more were not changed in this turn; ask again to apply them.` : '',
       unknown.length ? `No change was ready for: ${unknown.join(', ')}.` : '', done.length ? 'Perse is checking the page again now.' : ''].filter(Boolean).join('\n\n');

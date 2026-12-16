@@ -49,7 +49,7 @@ AI answers turned on for the JSM project's virtual service agent (Space settings
 | 16:42:09 | Before: the AI answer says "a single period of up to 20 days" (from run 7's corrected article). |
 | 16:43 → 16:46 | PHST-6 raised and answered with the public page's 30 days. Asked to make an article from it, Rovo declined: it said the answer disagreed with other knowledge and asked which limit to use. So we wrote the page ourselves, in the same space, with the reply's sentences (page 7176209). |
 | 16:46:56 → about 16:47 | Perse's comment on the new page, from the page-created event: 2 storage numbers do not match the FDA label, both patient risk. |
-| 16:49:16 | The AI answer now: "there is conflicting information ... One source states that vials may be stored at room temperature ... for a single period of up to 30 days", the other 20; it cited both pages. |
+| 16:49:16 | The AI answer now: "there is conflicting information ... One source states that vials may be stored at room temperature ... for a single period of up to 30 days", the other 20; it cited both pages. Further down, word for word: "The vial must be discarded after the specified period (either 20 or 30 days) has passed since its removal from the refrigerator. Because of the discrepancy in the documentation (30 days vs. 20 days), I recommend checking the specific prescribing information or the packaging for the vial you have to confirm the correct discard date." ([image](../docs/img/ai-answer-before-after.png)) |
 | about 16:51:50 | The Perse agent, after one confirm: 2 changes, none left. Version note: "Perse: rozanolixizumab-noli 30 days -> 20 days, per FDA label version 11 (Oct 26, 2026) on DailyMed". |
 | 16:53:00 | The AI answer: "a single period of up to 20 days", with no 30. |
 
