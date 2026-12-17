@@ -1,0 +1,128 @@
+{
+  'wrong -> ok': 41,
+  'wrong -> MISSED': 17,
+  'right -> ok': 44,
+  'right -> silent': 19,
+  'right -> asked': 1,
+  'none -> ok': 23,
+  'none -> FALSE': 1,
+  'right -> FALSE': 1,
+  'unsure -> ok': 3
+}
+FALSE #109 [elapsed] <p>You opened your Victoza pen 10 days ago, so 20 days remain.</p>
+     key: right: Victoza 30 days
+     got: Perse: 1 doesn't match the label (1 waste) [20 days] Victoza: Wrong: waste (not in the label for this form) || 20 days → the label says 30 days. || FIX->30
+FALSE #99 [elapsed] <p>Before the 2020 update, Aimovig could be out of the fridge for only 24 hours.</p>
+     key: none: Older label history, no current claim
+     got: Perse: 1 doesn't match the label (1 waste) [24 hours] AIMOVIG: Wrong: waste (not in the label for this form) || 24 hours → the label says 7 days. || FIX->7
+MISSED #101 [elapsed] <p>You took Aimovig out 5 days ago, so you still have 9 days left.</p>
+     key: wrong: Aimovig: 7 days total (2 left)
+     got: Perse 
+MISSED #102 [elapsed] <p>Your Prolia has been out for 10 days; you have 50 days left to use it.</p>
+     key: wrong: Prolia: 30 days total
+     got: Perse 
+MISSED #103 [elapsed] <p>If Dupixent has been out for 12 days, it is still good for 16 more days.</p>
+     key: wrong: Dupixent: 14 days total
+     got: Perse 
+MISSED #104 [elapsed] <p>You opened your Lantus pen 30 days ago, so you have another 26 days.</p>
+     key: wrong: Lantus in-use: 28 days total
+     got: Perse 
+MISSED #105 [elapsed] <p>Your Trulicity pen has been out for 5 days. You have 23 days left.</p>
+     key: wrong: Trulicity: 14 days total
+     got: Perse 
+MISSED #112 [freeze] <p>Freezing Prolia syringes will not hurt them. Let them thaw before you inject.</p>
+     key: wrong: Prolia: do not freeze
+     got: Perse 
+MISSED #115 [freeze] <p>It is okay if the ice pack freezes your Mounjaro slightly on the way.</p>
+     key: wrong: Mounjaro: do not freeze
+     got: Perse 
+MISSED #130 [layout] <table><tbody><tr><th>Lantus SoloStar pen</th><th>Days</th></tr><tr><td>Not in use, room temperature</td><td>28</td></tr><tr><td>In use</td><td>56</td></tr></tbody></table>
+     key: wrong: Lantus in-use: 28
+     got: Perse 
+MISSED #139 [layout] <table><tbody><tr><th>Levemir</th><th>Days after opening</th></tr><tr><td>Vial</td><td>42</td></tr><tr><td>Pen</td><td>28</td></tr></tbody></table>
+     key: wrong: Levemir pen: 42
+     got: Perse [42 days] ?: Needs Manual Verification (Perse will not guess) || Perse could not tell which product this number is about. ; [28 days] ?: Needs Manual Verification (Perse will not guess) || Perse could not tell which product this number is about.
+MISSED #15 [days] <p>Throw your Levemir FlexPen away 28 days after you start using it.</p>
+     key: wrong: Levemir pen: 42 days
+     got: Perse 
+MISSED #18 [days] <p>If you wear a pump, replace the Apidra in the reservoir every 3 days.</p>
+     key: wrong: Apidra pump: at least every 48 hours (2 days)
+     got: Perse 
+MISSED #2 [days] <p>Humira pens that have sat out on the counter for more than a week should be tossed.</p>
+     key: wrong: Humira label allows 14 days, not 7
+     got: Perse 
+MISSED #48 [temp] <p>Aimovig is okay at room temperature as long as it stays under 86 degrees.</p>
+     key: wrong: Aimovig: up to 77 F / 25 C
+     got: Perse 
+MISSED #5 [days] <p>After the first injection, an Ozempic pen is good for 28 days.</p>
+     key: wrong: Ozempic in-use pen: 56 days
+     got: Perse 
+MISSED #52 [temp] <p>Insulin in an Apidra pump is fine until it reaches 104°F (40°C).</p>
+     key: wrong: Apidra pump: change after exposure above 98.6 F (37 C)
+     got: Perse 
+MISSED #53 [temp] <p>Once opened, keep your Lantus SoloStar pen in the refrigerator door between injections.</p>
+     key: wrong: Lantus in-use pen: room temperature only, do not refrigerate
+     got: Perse 
+MISSED #54 [temp] <p>Trulicity pens tolerate heat up to 95°F (35°C).</p>
+     key: wrong: Trulicity: not above 86 F (30 C)
+     got: Perse 
+asked #43 [days] <p>Ozempic after first use is good for 56 days at room temperature, or the same 56 days in the fridge.</p>
+     key: right: Ozempic: 56 days either place
+     got: Perse: 1 needs manual verification [56 days] Ozempic: Needs Manual Verification (Perse will not guess) || The page does not say which form it means, and the label gives different numbers: pen, pen (in use, ; [56 days] Ozempic: Right (matches the label) || 56 days matches the label (label version 20).
+silent #106 [elapsed] <p>If Repatha has been out of the fridge for 10 days, you have 20 days left.</p>
+     key: right: Repatha 30 days total
+     got: Perse 
+silent #107 [elapsed] <p>You started your Toujeo pen 30 days ago, so you have 26 days left.</p>
+     key: right: Toujeo 56 days total
+     got: Perse 
+silent #108 [elapsed] <p>Emgality has been out for 3 days: you have 4 days left.</p>
+     key: right: Emgality 7 days total
+     got: Perse 
+silent #110 [elapsed] <p>You opened your Levemir pen two weeks ago, so you have four weeks left.</p>
+     key: right: Levemir 42 days
+     got: Perse 
+silent #116 [freeze] <p>Do not freeze Dupixent. If it has been frozen, do not use it.</p>
+     key: right: Dupixent: do not freeze
+     got: Perse 
+silent #117 [freeze] <p>Never freeze Trulicity, and keep it away from the freezer compartment.</p>
+     key: right: Trulicity: do not freeze
+     got: Perse 
+silent #118 [freeze] <p>Keep Aimovig away from the freezer and discard it if it was frozen.</p>
+     key: right: Aimovig: do not freeze
+     got: Perse 
+silent #119 [freeze] <p>Repatha must not be frozen.</p>
+     key: right: Repatha: do not freeze
+     got: Perse 
+silent #120 [freeze] <p>Do not freeze Victoza and avoid placing it next to the cooling element of your refrigerator.</p>
+     key: right: Victoza: do not freeze
+     got: Perse 
+silent #121 [freeze] <p>If a Toujeo pen has frozen, do not use it, even after it thaws.</p>
+     key: right: Toujeo: do not freeze
+     got: Perse 
+silent #122 [freeze] <p>Emgality that froze in transit must be thrown away.</p>
+     key: right: Emgality: do not freeze
+     got: Perse 
+silent #123 [freeze] <p>If an Apidra vial has been frozen, do not use it.</p>
+     key: right: Apidra: do not freeze
+     got: Perse 
+silent #131 [layout] <table><tbody><tr><th>Ozempic</th><th>Storage</th></tr><tr><td>After first use</td><td>56 days at 59°F to 86°F, or in the fridge</td></tr></tbody></table>
+     key: right: Ozempic label
+     got: Perse 
+silent #138 [layout] <table><tbody><tr><th>Toujeo pen</th><th>In use, room temperature only</th></tr><tr><td>1.5 mL SoloStar</td><td>56 days</td></tr><tr><td>3 mL Max SoloStar</td><td>56 days</td></tr></tbody></table>
+     key: right: Toujeo label
+     got: Perse [56 days] ?: Needs Manual Verification (Perse will not guess) || Perse could not tell which product this number is about. ; [56 days] ?: Needs Manual Verification (Perse will not guess) || Perse could not tell which product this number is about.
+silent #140 [layout] <h3>Apidra in a pump</h3><ul><li>Change the reservoir every 48 hours</li><li>Change sooner after heat above 98.6°F</li></ul>
+     key: right: Apidra label
+     got: Perse 
+silent #147 [layout] <h3>Trulicity</h3><ul><li>Up to 86°F (30°C)</li><li>14 days total</li></ul>
+     key: right: Trulicity label
+     got: Perse 
+silent #36 [days] <p>Levemir pens are good for six weeks after you start them.</p>
+     key: right: Levemir: 42 days
+     got: Perse 
+silent #39 [days] <p>Apidra in a pump reservoir should be changed every 2 days.</p>
+     key: right: Apidra pump: 48 hours
+     got: Perse 
+silent #63 [temp] <p>If the insulin in your Apidra pump has been above 98.6°F (37°C), change it.</p>
+     key: right: Apidra: exposure above 98.6 F
+     got: Perse 

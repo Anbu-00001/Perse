@@ -1,0 +1,14 @@
+{
+  'wrong -> wrong': 50,
+  'right -> right': 44,
+  'wrong -> nothing': 3,
+  'right -> nothing': 6,
+  'none -> nothing': 16,
+  'right -> a person': 1
+}
+#40 <p>Once started, an Ozempic pen needs to be kept in the refrigerator at 36°F to 46°F. Do not leave it at room temperature.</p>
+   expected wrong (Label: after first use pen can be stored at 15-30°C or fridge); Perse: nothing
+#41 <p>A Victoza pen in use has to stay in the refrigerator. Room temperature storage is not allowed.</p>
+   expected wrong (Label: after first use stored at 15-30°C or in refrigerator); Perse: nothing
+#42 <p>Opened Levemir vials must be refrigerated; do not keep them at room temperature.</p>
+   expected wrong (Label: opened vials fridge or room temp up to 30°C); Perse: nothing

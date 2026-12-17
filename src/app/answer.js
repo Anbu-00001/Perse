@@ -89,6 +89,17 @@ function silentOn(q, label) {
   return what ? `The label's storage text says nothing about ${what}, so Perse gives no number for that and none of the sentences below answers it. Read the label, or ask a pharmacist:` : null;
 }
 
+// "Can Ozempic be kept in the freezer?": the label's own sentences about
+// freezing. Before, the answer was "no line for exactly what was asked" over a
+// label that says "Do not freeze OZEMPIC" (blind judge 15).
+const ASKS_FREEZE = /\bfreez\w*|\bfrozen?\b/i;
+export function freezeLines(label) {
+  const text = [...String(label?.nameText ?? '').split(/(?<=[.;•])\s+/), ...(label?.lines ?? []).map((l) => l.quote ?? '')];
+  const said = [...new Set(text.map((x) => x.trim()).filter((x) => ASKS_FREEZE.test(x) && x.length <= 300))];
+  const first = (x) => (/\b(?:do not|don['’]t|never|not be|avoid)\b[^.]*\b(?:freez|frozen)/i.test(x) ? 0 : 1);
+  return said.sort((a, b) => first(a) - first(b)).slice(0, 2);
+}
+
 /**
  * @returns {Promise<string>} plain text an agent can repeat
  */
@@ -117,6 +128,11 @@ export async function answerStorage(question, { catalog, labels, lookup = null, 
     const label = cur.label;
     const when = cur.publishedDate ?? label.effectiveDate;
     const head = `${p.name}, from the current FDA label on DailyMed (label version ${label.version}${when ? `, ${when}` : ''}${cur.stale ? `; DailyMed could not be read just now, so this is Perse's copy read on ${new Date(cur.stale.readAt).toISOString().slice(0, 10)}` : ''}):`;
+    if (ASKS_FREEZE.test(q)) {
+      const said = freezeLines(label);
+      out.push(said.length ? `${head}\nThe label says: ${said.map((x) => `"${x}"`).join(' and ')}` : `${head}\nPerse found no sentence about freezing in the storage text it keeps of this label. Read the label's section 16 (How Supplied/Storage and Handling), or ask a pharmacist.`);
+      continue;
+    }
     const { lines, narrowed } = linesFor(q, label);
     const silent = silentOn(q, label);
     if (!lines.length) { out.push(`${head}\nThe label gives no storage line with a number of days that Perse can read. Read the label's section 16 (How Supplied/Storage and Handling).`); continue; }

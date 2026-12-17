@@ -1,0 +1,88 @@
+{
+  'wrong -> ok': 38,
+  'right -> ok': 40,
+  'wrong -> MISSED': 13,
+  'right -> silent': 8,
+  'none -> ok': 16,
+  'right -> FALSE': 2,
+  'right -> asked': 1,
+  'wrong -> asked': 2
+}
+FALSE #109 [article] (Your Prolia visit) <p>Prolia is a 60 mg injection given every six months. Your pharmacy may deliver it to the clinic ahead of the visit. Once removed from the refrigerator it must be used within 30 days and kept below 25°C (77°F). Please arrive 10 minutes early for the appointment.</p>
+     key: right: Label: within 30 days, not above 25°C
+     got: Perse: 1 doesn't match the label (1 patient risk) [six months] Prolia: Wrong: patient risk (not in the label for this form) || six months → the label says 30 days. || FIX->30 ; [30 days] Prolia: Right (matches the label) || 30 days matches the label (label version 186).
+FALSE #71 [elapsed] (Dupixent) <p>Dupixent out of the fridge for 6 days still has 8 days to go of the 14 allowed.</p>
+     key: right: Label: 14 days
+     got: Perse: 1 doesn't match the label (1 waste) [6 days] Dupixent: Wrong: waste (not in the label for this form) || 6 days → the label says 14 days. || FIX->14
+MISSED #114 [article] (Trulicity on a trip) <p>Trulicity is injected once a week, any time of day, with or without food. Pack your pens in an insulated bag with a cool pack. A pen can be kept below 86°F for a total of 14 days, and freezing a pen for a short time will not harm it. Bring your prescription label in case of security checks.</p>
+     key: wrong: Label: do not freeze (14 days is correct)
+     got: Perse: 1 right [14 days] Trulicity: Right (matches the label) || 14 days matches the label (label version 63).
+MISSED #36 [temp] (Lantus pens) <p>After you start a Lantus SoloStar pen, you can keep it in the refrigerator or at room temperature, whichever you prefer.</p>
+     key: wrong: Label: in-use SoloStar pen room temperature only (do not refrigerate)
+     got: Perse 
+MISSED #37 [temp] <p>Put your opened Toujeo pen back in the fridge between doses to keep it fresh.</p>
+     key: wrong: Label: in-use Toujeo pens room temperature only (do not refrigerate)
+     got: Perse 
+MISSED #38 [temp] (Trulicity heat) <p>A Trulicity pen can be left in a car on a hot day; anything up to 95°F (35°C) is within its limit.</p>
+     key: wrong: Label: not to exceed 86°F (30°C)
+     got: Perse 
+MISSED #40 [temp] (Ozempic: after first use) <p>Once started, an Ozempic pen needs to be kept in the refrigerator at 36°F to 46°F. Do not leave it at room temperature.</p>
+     key: wrong: Label: after first use pen can be stored at 15-30°C or fridge
+     got: Perse 
+MISSED #41 [temp] (Victoza pen storage) <p>A Victoza pen in use has to stay in the refrigerator. Room temperature storage is not allowed.</p>
+     key: wrong: Label: after first use stored at 15-30°C or in refrigerator
+     got: Perse 
+MISSED #42 [temp] <p>Opened Levemir vials must be refrigerated; do not keep them at room temperature.</p>
+     key: wrong: Label: opened vials fridge or room temp up to 30°C
+     got: Perse 
+MISSED #73 [elapsed] (Victoza) <p>A Victoza pen that was opened 40 days ago is still within its in-use period, so keep going.</p>
+     key: wrong: Label: 30 days after first use
+     got: Perse 
+MISSED #75 [elapsed] (Humira left out) <p>Customer's Humira pen was out for three weeks. Told her this is fine and to use it as normal.</p>
+     key: wrong: Label: up to 14 days at room temp; discard if not used within it
+     got: Perse 
+MISSED #76 [freeze] (Ozempic pen froze) <p>If your Ozempic pen froze, let it thaw in the fridge and use it as normal.</p>
+     key: wrong: Label: do not freeze
+     got: Perse 
+MISSED #79 [freeze] (Dupixent mishap) <p>Dupixent that was frozen by accident works fine once it has thawed. No need to replace it.</p>
+     key: wrong: Label: do not freeze
+     got: Perse 
+MISSED #85 [freeze] (Emgality) <p>Freezing Emgality for a few hours doesn't matter. It will be OK after thawing.</p>
+     key: wrong: Label: do not freeze
+     got: Perse 
+MISSED #99 [layout] (Lantus by form) <table><tr><th>Form</th><th>State</th><th>Days</th></tr><tr><td>10 mL vial</td><td>In use</td><td>28 days</td></tr><tr><td>SoloStar pen</td><td>In use</td><td>28 days, fridge or room temperature</td></tr></table>
+     key: wrong: Label: SoloStar in use is room temp only
+     got: Perse: 2 right [28 days] Lantus: Right (matches the label) || 28 days matches the label (label version 36). ; [28 days] Lantus: Right (matches the label) || 28 days matches the label (label version 36).
+asked #116 [article] (Switching to Toujeo) <p>Your prescriber will tell you your starting dose of Toujeo, often once daily at the same time. Never share pens. The pen in use should be kept with the cap on and, once started, can be refrigerated for the next 56 days if you prefer. Keep a sharps container nearby.</p>
+     key: wrong: Label: in-use Toujeo room temperature only (do not refrigerate)
+     got: Perse: 1 needs manual verification [56 days] TOUJEO: See the label (the label answers in words) || The patient leaflet in the label says 56 days ("Only use your pen for up to 56 days after its first use.")
+asked #90 [layout] (Ozempic) <h3>Ozempic</h3><ul><li>After first use: 56 days</li><li>Room temperature 59°F to 86°F, or fridge 36°F to 46°F</li></ul>
+     key: right: Label: 56 days; 15-30°C or 2-8°C
+     got: Perse: 1 needs manual verification [56 days] Ozempic: Needs Manual Verification (Perse will not guess) || The page does not say which form it means, and the label gives different numbers: pen, pen (in use,
+asked #93 [layout] (FAQ: Lantus) <h3>Can I put my opened Lantus pen back in the fridge?</h3><p>Yes, you can refrigerate it between doses and it stays good for 28 days.</p>
+     key: wrong: Label: in-use pen room temp only (do not refrigerate)
+     got: Perse: 1 needs manual verification [28 days] Lantus: See the label (the label answers in words) || The patient leaflet in the label says 28 days ("Do not use LANTUS after the expiration date stamped on the
+silent #45 [temp] <p>Do not expose Prolia to temperatures above 25°C (77°F) once it has been removed from the refrigerator.</p>
+     key: right: Label: must not be exposed to temperatures above 25°C (77°F)
+     got: Perse 
+silent #47 [temp] <p>Never put an in-use Lantus SoloStar pen in the fridge: room temperature only.</p>
+     key: right: Label: in-use pen room temperature only (Do not refrigerate)
+     got: Perse 
+silent #69 [elapsed] (Ozempic countdown) <p>Pen opened 40 days ago? You still have 16 days left of the 56 days allowed after first use.</p>
+     key: right: Label: 56 days after first use
+     got: Perse 
+silent #70 [elapsed] <p>An Aimovig autoinjector that has been out for 4 days has 3 days left of the 7 days it may stay at room temperature.</p>
+     key: right: Label: used within 7 days
+     got: Perse 
+silent #78 [freeze] (Prolia) <p>Do not freeze Prolia. Keep it away from the freezer compartment of your fridge.</p>
+     key: right: Label: do not freeze
+     got: Perse 
+silent #80 [freeze] (Repatha) <p>Do not freeze Repatha.</p>
+     key: right: Label: do not freeze
+     got: Perse 
+silent #83 [freeze] (Aimovig) <p>Do not freeze Aimovig. If it has been frozen, do not use it.</p>
+     key: right: Label: do not freeze
+     got: Perse 
+silent #84 [freeze] (Victoza) <p>Do not freeze Victoza. Store it away from the cooling element in the fridge.</p>
+     key: right: Label: do not freeze
+     got: Perse 

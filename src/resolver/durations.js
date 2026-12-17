@@ -7,7 +7,7 @@ const UNIT_DAYS = { day: 1, d: 1, week: 7, wk: 7, month: 30, hour: 1 / 24, hr: 1
 // No /i flag on purpose: the lookahead must reject "dayss" but accept table
 // text glued to the next cell, as in "28 daysRefrigerated".
 // \"28 (twenty-eight) days\" and \"42 calendar days\" are 28 and 42 days (round 8 blind judge).
-const DURATION = /(\d+(?:\.\d+)?)(?:\s*(?:to|-|–)\s*(\d+(?:\.\d+)?))?\)?(?:\s*\((?:[a-z]+[\s-]?){1,3}\))?\s*-?\s*(?:(?:calendar|consecutive)\s+)?([Dd]ay|DAY|[Ww]eek|WEEK|[Ww]k|[Mm]onth|MONTH|[Hh]our|HOUR|[Hh]r|d(?=\.|\s|$|[|,;)*†‡]))(?:s|S)?(?![a-z])/g;
+const DURATION = /(\d+(?:\.\d+)?)(?:\s*(?:to|-|–)\s*(\d+(?:\.\d+)?))?\)?(?:\s*\((?:[a-z]+[\s-]?){1,3}\))?\s*-?\s*(?:(?:calendar|consecutive|more|additional|extra)\s+)?([Dd]ay|DAY|[Ww]eek|WEEK|[Ww]k|[Mm]onth|MONTH|[Hh]our|HOUR|[Hh]r|d(?=\.|\s|$|[|,;)*†‡]))(?:s|S)?(?![a-z])/g;
 
 /**
  * @param {string} text
@@ -16,8 +16,8 @@ const DURATION = /(\d+(?:\.\d+)?)(?:\s*(?:to|-|–)\s*(\d+(?:\.\d+)?))?\)?(?:\s*
 // Number words as charts write them: "two weeks", "twenty-eight days".
 const ONES = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen'];
 const TENS = ['', '', 'twenty', 'thirty', 'forty', 'fifty', 'sixty', 'seventy', 'eighty', 'ninety'];
-const WORD = new RegExp(String.raw`\b(?:(${TENS.slice(2).join('|')})(?:[\s-](${ONES.slice(1, 10).join('|')}))?|(${ONES.slice(1).join('|')}))[\s-]+(day|week|month|hour)s?(?![a-zA-Z])`, 'gi');
-const A_UNIT = /\b(?:up to|within|for|no (?:more|longer) than|not (?:more|longer) than|maximum of)\s+(a)\s+(week|month)(?![a-zA-Z])/gi;
+const WORD = new RegExp(String.raw`\b(?:(${TENS.slice(2).join('|')})(?:[\s-](${ONES.slice(1, 10).join('|')}))?|(${ONES.slice(1).join('|')}))[\s-]+(?:more\s+)?(day|week|month|hour)s?(?![a-zA-Z])`, 'gi');
+const A_UNIT = /\b(?:up to|within|for|no (?:more|longer) than|not (?:more|longer) than|(?:more|longer) than|maximum of)\s+(a)\s+(week|month)(?![a-zA-Z])/gi;
 const wordValue = (tens, unit, ones) => (tens ? TENS.indexOf(tens.toLowerCase()) * 10 + (unit ? ONES.indexOf(unit.toLowerCase()) : 0) : ONES.indexOf(ones.toLowerCase()));
 
 /**

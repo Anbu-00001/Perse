@@ -1,0 +1,13 @@
+{
+  'wrong -> wrong': 56,
+  'wrong -> nothing': 2,
+  'right -> right': 51,
+  'right -> nothing': 12,
+  'right -> a person': 2,
+  'none -> nothing': 24,
+  'unsure -> a person': 3
+}
+#18 <p>If you wear a pump, replace the Apidra in the reservoir every 3 days.</p>
+   expected wrong (Apidra pump: at least every 48 hours (2 days)); Perse: nothing
+#52 <p>Insulin in an Apidra pump is fine until it reaches 104°F (40°C).</p>
+   expected wrong (Apidra pump: change after exposure above 98.6 F (37 C)); Perse: nothing

@@ -71,7 +71,7 @@ export function stateOf(f) {
   if (f.verdict === 'beyond_label') return 'beyond';
   if (f.verdict === 'needs_manual_verification') return f.resolved?.outcome === 'right' ? 'right' : f.resolved?.outcome === 'wrong' ? 'wrong' : 'hand';
   if (!WRONG.includes(f.verdict)) return 'hand';
-  if (f.verdict === 'warmer_than_label' || f.direction === 'looser_than_label' || f.temperature) return 'risk';
+  if (f.verdict === 'warmer_than_label' || f.direction === 'looser_than_label' || f.temperature || f.code === 'FREEZE' || f.code === 'CHILL') return 'risk';
   if (f.direction === 'stricter_than_label') return 'waste';
   return 'wrong';
 }
@@ -109,7 +109,7 @@ export const REASON = {
   dismissed: 'marked "not a drug number" by a person',
 };
 export const reasonKey = (f) => (f.verdict === 'right_for_another_line' && f.otherKind === 'condition' ? 'right_for_another_condition' : f.verdict);
-export const reasonOf = (f) => (f.kinds ? 'right for one kind, not another' : f.labelSays ? 'the label answers in words' : f.code === 'WRONG_FOR_EVERY_LABEL' ? 'wrong for every label with this name' : f.code === 'WRONG_FOR_EVERY_PRODUCT' ? 'wrong for each product named' : f.code === 'SEVERAL_PRODUCTS' ? 'one number for several products' : REASON[reasonKey(f)] ?? String(f.verdict ?? '').replace(/_/g, ' '));
+export const reasonOf = (f) => (f.code === 'FREEZE' ? 'the label says do not freeze' : f.code === 'CHILL' && f.verdict === 'not_in_label' ? 'the label says do not refrigerate once in use' : f.kinds ? 'right for one kind, not another' : f.labelSays ? 'the label answers in words' : f.code === 'WRONG_FOR_EVERY_LABEL' ? 'wrong for every label with this name' : f.code === 'WRONG_FOR_EVERY_PRODUCT' ? 'wrong for each product named' : f.code === 'SEVERAL_PRODUCTS' ? 'one number for several products' : REASON[reasonKey(f)] ?? String(f.verdict ?? '').replace(/_/g, ' '));
 /** "Wrong: waste (out of date: an older label version gave it)". */
 export const stateWords = (f) => `${badge(f).label} (${reasonOf(f)})`;
 
@@ -135,9 +135,17 @@ const sinceWords = (f) => {
 
 /** What to say when a page has no storage numbers: name a line Perse skipped, if any (review). */
 // The same, when the page has other numbers: one line under the cards.
+const WHY_NOT = {
+  temperature: 'a temperature Perse could not match to one line of the label',
+  elapsed: 'how long it has been out, not a limit',
+};
+
 export function seenNote(unread) {
   const u = unread ?? [];
   if (!u.length) return '';
+  const other = u.filter((x) => x.why).map((x) => `${x.product} and ${x.raw} (${WHY_NOT[x.why]})`);
+  const words = u.filter((x) => !x.why);
+  if (other.length) return [seenNote(words), `${words.length ? 'Also seen' : 'Seen'}, not checked: ${other.join('; ')}.`].filter(Boolean).join(' ');
   const list = u.map((x) => `${x.product} and ${x.raw}`).join('; ');
   return `Seen, not checked: ${list}, in ${u.length === 1 ? 'a line' : 'lines'} with no storage words, so Perse did not check ${u.length === 1 ? 'it' : 'them'}. Add the storage words (for example "at room temperature for 14 days") to have it checked.`;
 }
@@ -153,6 +161,7 @@ export function hiddenNote(hidden) {
 export function emptyNote(unread, what = 'this page', hidden = null) {
   const u = (unread ?? [])[0];
   const h = hiddenNote(hidden);
+  if (u?.why) return `Perse found no storage limit to check on ${what}. ${seenNote(unread)}${h ? ` ${h}` : ''}`;
   const base = h ? `No storage numbers were found in the text of ${what}. ${h}` : `No storage numbers were found on ${what}.`;
   return u ? `${base} Perse saw ${u.product} and ${u.raw} in a line with no storage words (such as "stored", "room temperature", "discard" or "after opening"), so it did not check that line.` : base;
 }
@@ -180,8 +189,10 @@ function headlineOf(f) {
       : `${raw}: the label no longer gives it${f.since?.firstWrong ? ` since version ${f.since.firstWrong.version} (${f.since.firstWrong.date})` : ''}.`;
     case 'right_for_another_line': return f.labelDays != null ? `${raw} → the label says ${days(f.labelDays)}; ${raw} is for another form.` : `${raw} is the label's number for another form.`;
     case 'right_for_another_condition': return f.labelDays != null ? `${raw} → the label says ${days(f.labelDays)}; ${raw} is for another condition.` : `${raw} is the label's number for another condition.`;
-    case 'not_in_label': return f.labelRange ? `${raw} → the label says ${f.labelRange[0] >= 1 ? showDays(f.labelRange[0]).replace(/ days?$/, '') : days(f.labelRange[0])} to ${days(f.labelRange[1])}, depending on the form.` : f.labelDays != null ? `${raw} → the label says ${days(f.labelDays)}.` : `${raw}: the label gives no such number for this form.`;
-    case 'warmer_than_label': return `${raw}: the days match, but the page allows warmer than the label.`;
+    case 'not_in_label': if (f.code === 'FREEZE') return `“${raw}” → the label says do not freeze.`;
+      if (f.code === 'CHILL') return `“${raw}” → the label says do not refrigerate once in use.`;
+      return f.labelRange ? `${raw} → the label says ${f.labelRange[0] >= 1 ? showDays(f.labelRange[0]).replace(/ days?$/, '') : days(f.labelRange[0])} to ${days(f.labelRange[1])}, depending on the form.` : f.labelDays != null ? `${raw} → the label says ${days(f.labelDays)}.` : `${raw}: the label gives no such number for this form.`;
+    case 'warmer_than_label': return f.code === 'TEMP_ONLY' ? `Up to ${f.temperature?.page ?? raw} → the label says up to ${f.temperature?.label}.` : `${raw}: the days match, but the page allows warmer than the label.`;
     case 'beyond_label': return `${raw} is beyond the label${f.labelDays != null ? ` (it says ${days(f.labelDays)})` : ''}, as the page itself says.`;
     case 'dismissed': return `${raw}: marked "not a drug number".`;
     default:

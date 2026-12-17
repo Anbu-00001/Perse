@@ -509,7 +509,7 @@ export function makeHandlers({ store, enqueue, asUser, asApp, readPage, pageHist
 
     // The products Perse knows, for "Make a storage chart".
     async chartProducts() {
-      return ((await catalog()).entries ?? []).map((e) => ({ setId: e.setId, name: e.names[0] })).sort((a, b) => a.name.localeCompare(b.name));
+      return ((await catalog()).entries ?? []).map((e) => ({ setId: e.setId, name: tidyName(e.names[0], e.generics) })).sort((a, b) => a.name.localeCompare(b.name));
     },
 
     // Reads one product's current label into Perse's store before the chart is

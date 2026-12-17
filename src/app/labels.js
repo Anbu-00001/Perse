@@ -174,6 +174,7 @@ export function labelService({ store, fetch, now = () => Date.now(), copy = null
       const t = traceClaim(claim, [toVersion(cur)]);
       const matched = (t.current?.forms ?? []).flatMap((f) => f.lines.map((l) => l.quote));
       const temperature = checkTemperature(claim, cur.label, matched);
+      if (temperature?.unread) return { ...t, verdict: VERDICT.NEEDS_MANUAL, current: { ...t.current, code: 'TEMPERATURE_UNREAD' }, message: temperature.message, versionsRead: 1 };
       if (temperature) return { ...t, verdict: VERDICT.WARMER_THAN_LABEL, direction: DIRECTION.LOOSER, temperature, message: temperature.message, versionsRead: 1 };
       const other = readsOtherwise(claim, matched);
       if (other) return { ...t, verdict: VERDICT.NEEDS_MANUAL, current: { ...t.current, code: 'READS_OTHERWISE' }, message: `The number matches the label, but the sentence says "${other}", and the label does not. Read it by hand before anyone relies on it.`, versionsRead: 1 };
@@ -288,7 +289,7 @@ export function labelService({ store, fetch, now = () => Date.now(), copy = null
       // The current label's line for this form comes first: Steqeyma's syringe
       // allows 77°F though its vial allows 86°F (CHALLENGE-10, 2026-12-11).
       const warm = checkTemperature(claim, cur.label, (out.current?.forms ?? []).flatMap((f) => f.lines.map((l) => l.quote)));
-      if (warm) {
+      if (warm && !warm.unread) {
         out.temperature = warm;
         out.message = `${out.message} The page also allows up to ${warm.page}; ${warm.own ? 'the label line for this form allows up to' : 'the warmest the label allows is'} ${warm.label}: "${warm.quote}"`;
       }

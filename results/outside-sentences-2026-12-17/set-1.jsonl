@@ -1,0 +1,150 @@
+{"id": 1, "html": "<p>Once a Humira pen leaves the fridge it is good for 30 days at room temperature, so you get a full month.</p>", "title": "", "expect": "wrong", "why": "Humira label: 14 days at room temp", "kind": "days"}
+{"id": 2, "html": "<p>Humira pens that have sat out on the counter for more than a week should be tossed.</p>", "title": "", "expect": "wrong", "why": "Humira label allows 14 days, not 7", "kind": "days"}
+{"id": 3, "html": "<p>Prolia can stay out of the refrigerator for up to 14 days before it has to go in the bin.</p>", "title": "", "expect": "wrong", "why": "Prolia label: 30 days", "kind": "days"}
+{"id": 4, "html": "<p>After you take your Prolia syringe out of the fridge it is good for 60 days.</p>", "title": "", "expect": "wrong", "why": "Prolia label: 30 days", "kind": "days"}
+{"id": 5, "html": "<p>After the first injection, an Ozempic pen is good for 28 days.</p>", "title": "", "expect": "wrong", "why": "Ozempic in-use pen: 56 days", "kind": "days"}
+{"id": 6, "html": "<p>Once you open a Lantus SoloStar pen it is good for 56 days at room temperature.</p>", "title": "", "expect": "wrong", "why": "Lantus in-use pen: 28 days", "kind": "days"}
+{"id": 7, "html": "<p>Write the date on your Lantus vial when you open it and toss it after 42 days.</p>", "title": "", "expect": "wrong", "why": "Lantus opened vial: 28 days", "kind": "days"}
+{"id": 8, "html": "<p>Toujeo SoloStar pens that are in use should be thrown away after 28 days.</p>", "title": "", "expect": "wrong", "why": "Toujeo in-use pen: 56 days", "kind": "days"}
+{"id": 9, "html": "<p>A Trulicity pen can be kept out of the refrigerator for 28 days in total.</p>", "title": "", "expect": "wrong", "why": "Trulicity: 14 days total", "kind": "days"}
+{"id": 10, "html": "<p>Your Repatha SureClick can ride around in a bag at room temperature for 14 days.</p>", "title": "", "expect": "wrong", "why": "Repatha: 30 days", "kind": "days"}
+{"id": 11, "html": "<p>Dupixent prefilled pens are good for a month at room temperature.</p>", "title": "", "expect": "wrong", "why": "Dupixent: 14 days", "kind": "days"}
+{"id": 12, "html": "<p>You can leave Aimovig out of the fridge for two weeks.</p>", "title": "", "expect": "wrong", "why": "Aimovig: 7 days", "kind": "days"}
+{"id": 13, "html": "<p>A single-dose Mounjaro pen is okay without refrigeration for up to 30 days in total.</p>", "title": "", "expect": "wrong", "why": "Mounjaro single-dose pen: 21 days total", "kind": "days"}
+{"id": 14, "html": "<p>Throw away an opened Mounjaro KwikPen after 21 days at room temperature.</p>", "title": "", "expect": "wrong", "why": "Mounjaro KwikPen: 30 days", "kind": "days"}
+{"id": 15, "html": "<p>Throw your Levemir FlexPen away 28 days after you start using it.</p>", "title": "", "expect": "wrong", "why": "Levemir pen: 42 days", "kind": "days"}
+{"id": 16, "html": "<p>Emgality is fine out of the fridge for 14 days.</p>", "title": "", "expect": "wrong", "why": "Emgality: 7 days", "kind": "days"}
+{"id": 17, "html": "<p>Your Victoza pen is good for 56 days after first use.</p>", "title": "", "expect": "wrong", "why": "Victoza: 30 days after first use", "kind": "days"}
+{"id": 18, "html": "<p>If you wear a pump, replace the Apidra in the reservoir every 3 days.</p>", "title": "", "expect": "wrong", "why": "Apidra pump: at least every 48 hours (2 days)", "kind": "days"}
+{"id": 19, "html": "<p>An opened vial of Apidra stays good for 42 days.</p>", "title": "", "expect": "wrong", "why": "Apidra opened vial: 28 days", "kind": "days"}
+{"id": 20, "html": "<p>Dupixent can be out of the fridge for 14 days, and Repatha for the same 14 days.</p>", "title": "", "expect": "wrong", "why": "Dupixent 14 correct; Repatha is 30", "kind": "days"}
+{"id": 21, "html": "<p>Unopened Lantus pens last 28 days out of the fridge, but once you open one it is only good for 14 days.</p>", "title": "", "expect": "wrong", "why": "Lantus opened pen: 28 days", "kind": "days"}
+{"id": 22, "html": "<p>Mounjaro single-dose pens last 21 days at room temperature while KwikPens last 14 days.</p>", "title": "", "expect": "wrong", "why": "KwikPen: 30 days", "kind": "days"}
+{"id": 23, "html": "<p>If you are travelling, a Humira pen may stay at room temperature for up to two weeks, then it must be discarded.</p>", "title": "", "expect": "right", "why": "Humira: 14 days", "kind": "days"}
+{"id": 24, "html": "<p>Prolia is good for a month once it is out of the refrigerator. After that, toss it.</p>", "title": "", "expect": "right", "why": "Prolia: 30 days", "kind": "days"}
+{"id": 25, "html": "<p>Your Ozempic pen is good for 56 days after you first use it.</p>", "title": "", "expect": "right", "why": "Ozempic in-use: 56 days", "kind": "days"}
+{"id": 26, "html": "<p>Keep using the same Ozempic pen for up to 8 weeks after the first dose, then discard it even if medicine is left.</p>", "title": "", "expect": "right", "why": "Ozempic: 56 days = 8 weeks", "kind": "days"}
+{"id": 27, "html": "<p>An opened Lantus vial is good for 28 days; toss it after that.</p>", "title": "", "expect": "right", "why": "Lantus opened vial: 28 days", "kind": "days"}
+{"id": 28, "html": "<p>A sealed Lantus SoloStar pen can be kept at room temperature for 28 days.</p>", "title": "", "expect": "right", "why": "Lantus unopened pen: 28 days room temp", "kind": "days"}
+{"id": 29, "html": "<p>An in-use Toujeo SoloStar pen is good for 56 days.</p>", "title": "", "expect": "right", "why": "Toujeo in-use: 56 days", "kind": "days"}
+{"id": 30, "html": "<p>Each Trulicity pen may be kept out of the fridge for two weeks in total.</p>", "title": "", "expect": "right", "why": "Trulicity: 14 days total", "kind": "days"}
+{"id": 31, "html": "<p>Repatha may stay at room temperature in its carton for 30 days. If it was not used by then, discard it.</p>", "title": "", "expect": "right", "why": "Repatha: 30 days", "kind": "days"}
+{"id": 32, "html": "<p>Once Dupixent comes out of the fridge, use it within 14 days or throw it away.</p>", "title": "", "expect": "right", "why": "Dupixent: 14 days", "kind": "days"}
+{"id": 33, "html": "<p>An Aimovig autoinjector can stay at room temperature for a week at most.</p>", "title": "", "expect": "right", "why": "Aimovig: 7 days", "kind": "days"}
+{"id": 34, "html": "<p>A single-dose Mounjaro pen can be kept unrefrigerated for three weeks in total.</p>", "title": "", "expect": "right", "why": "Mounjaro single-dose: 21 days", "kind": "days"}
+{"id": 35, "html": "<p>Discard a Mounjaro KwikPen 30 days after first use, or after 4 weekly doses, whichever comes first.</p>", "title": "", "expect": "right", "why": "Mounjaro KwikPen: 30 days / 4 weekly doses", "kind": "days"}
+{"id": 36, "html": "<p>Levemir pens are good for six weeks after you start them.</p>", "title": "", "expect": "right", "why": "Levemir: 42 days", "kind": "days"}
+{"id": 37, "html": "<p>Your Emgality is good for a week once it is out of the fridge.</p>", "title": "", "expect": "right", "why": "Emgality: 7 days", "kind": "days"}
+{"id": 38, "html": "<p>Toss your Victoza pen 30 days after you first use it.</p>", "title": "", "expect": "right", "why": "Victoza: 30 days", "kind": "days"}
+{"id": 39, "html": "<p>Apidra in a pump reservoir should be changed every 2 days.</p>", "title": "", "expect": "right", "why": "Apidra pump: 48 hours", "kind": "days"}
+{"id": 40, "html": "<p>Once you open an Apidra vial you have 28 days to use it.</p>", "title": "", "expect": "right", "why": "Apidra vial: 28 days", "kind": "days"}
+{"id": 41, "html": "<p>Dupixent is good for 14 days out of the fridge, whereas Aimovig only gets 7 days.</p>", "title": "", "expect": "right", "why": "Dupixent 14, Aimovig 7", "kind": "days"}
+{"id": 42, "html": "<p>Lantus vials and unopened Lantus pens at room temperature are both good for 28 days; an opened Lantus pen also lasts 28 days.</p>", "title": "", "expect": "right", "why": "Lantus: 28 days each form", "kind": "days"}
+{"id": 43, "html": "<p>Ozempic after first use is good for 56 days at room temperature, or the same 56 days in the fridge.</p>", "title": "", "expect": "right", "why": "Ozempic: 56 days either place", "kind": "days"}
+{"id": 44, "html": "<p>Humira has a 14-day window outside the fridge. Count from the day you take it out.</p>", "title": "", "expect": "right", "why": "Humira: 14 days", "kind": "days"}
+{"id": 45, "html": "<p>Toujeo pens that you have started last eight weeks. Keep the cap on.</p>", "title": "", "expect": "right", "why": "Toujeo: 56 days = 8 weeks, cap on", "kind": "days"}
+{"id": 46, "html": "<p>On holiday, Humira is fine in a bag at up to 86 F.</p>", "title": "", "expect": "wrong", "why": "Humira room temp max 77 F (25 C)", "kind": "temp"}
+{"id": 47, "html": "<p>If your Dupixent is out of the fridge, keep it below 30 °C (86 °F).</p>", "title": "", "expect": "wrong", "why": "Dupixent: up to 25 C / 77 F", "kind": "temp"}
+{"id": 48, "html": "<p>Aimovig is okay at room temperature as long as it stays under 86 degrees.</p>", "title": "", "expect": "wrong", "why": "Aimovig: up to 77 F / 25 C", "kind": "temp"}
+{"id": 49, "html": "<p>Once out of the fridge, Prolia must not get hotter than 86°F.</p>", "title": "", "expect": "wrong", "why": "Prolia: not above 25 C / 77 F", "kind": "temp"}
+{"id": 50, "html": "<p>Keep Repatha in its carton at 59°F to 86°F if it is not in the refrigerator.</p>", "title": "", "expect": "wrong", "why": "Repatha: 68 to 77 F", "kind": "temp"}
+{"id": 51, "html": "<p>Unopened Apidra vials can be kept at room temperature up to 86°F.</p>", "title": "", "expect": "wrong", "why": "Apidra unopened vial: up to 77 F (25 C)", "kind": "temp"}
+{"id": 52, "html": "<p>Insulin in an Apidra pump is fine until it reaches 104°F (40°C).</p>", "title": "", "expect": "wrong", "why": "Apidra pump: change after exposure above 98.6 F (37 C)", "kind": "temp"}
+{"id": 53, "html": "<p>Once opened, keep your Lantus SoloStar pen in the refrigerator door between injections.</p>", "title": "", "expect": "wrong", "why": "Lantus in-use pen: room temperature only, do not refrigerate", "kind": "temp"}
+{"id": 54, "html": "<p>Trulicity pens tolerate heat up to 95°F (35°C).</p>", "title": "", "expect": "wrong", "why": "Trulicity: not above 86 F (30 C)", "kind": "temp"}
+{"id": 55, "html": "<p>Do not let a Trulicity pen get warmer than 86°F (30°C).</p>", "title": "", "expect": "right", "why": "Trulicity: up to 86 F", "kind": "temp"}
+{"id": 56, "html": "<p>Humira must stay at or below 77°F (25°C) when it is out of the fridge.</p>", "title": "", "expect": "right", "why": "Humira: 77 F", "kind": "temp"}
+{"id": 57, "html": "<p>Keep Dupixent no warmer than 25 °C if it is not refrigerated.</p>", "title": "", "expect": "right", "why": "Dupixent: 25 C", "kind": "temp"}
+{"id": 58, "html": "<p>Emgality may be kept out of refrigeration at up to 30 degrees C in its carton.</p>", "title": "", "expect": "right", "why": "Emgality: up to 30 C", "kind": "temp"}
+{"id": 59, "html": "<p>Your Ozempic pen, once started, can sit at 59°F to 86°F or in the refrigerator at 36°F to 46°F.</p>", "title": "", "expect": "right", "why": "Ozempic in-use: 59-86 F or fridge 36-46 F", "kind": "temp"}
+{"id": 60, "html": "<p>An in-use Victoza pen is fine at 15°C to 30°C (59°F to 86°F) or in the fridge.</p>", "title": "", "expect": "right", "why": "Victoza in-use temps", "kind": "temp"}
+{"id": 61, "html": "<p>An opened Lantus pen goes in a room-temperature spot only, never above 86°F and never in the fridge.</p>", "title": "", "expect": "right", "why": "Lantus pen: room temp only, up to 86 F", "kind": "temp"}
+{"id": 62, "html": "<p>Opened Levemir vials may be kept in the fridge at 36°F to 46°F or at room temperature up to 86°F (30°C).</p>", "title": "", "expect": "right", "why": "Levemir opened vials", "kind": "temp"}
+{"id": 63, "html": "<p>If the insulin in your Apidra pump has been above 98.6°F (37°C), change it.</p>", "title": "", "expect": "right", "why": "Apidra: exposure above 98.6 F", "kind": "temp"}
+{"id": 64, "html": "<p>Humira can be kept at up to 86°F for 14 days.</p>", "title": "", "expect": "wrong", "why": "Humira: 77 F max", "kind": "temp"}
+{"id": 65, "html": "<p>You may keep Prolia at room temperature, up to 86°F, for 30 days.</p>", "title": "", "expect": "wrong", "why": "Prolia: 77 F max", "kind": "temp"}
+{"id": 66, "html": "<p>Aimovig can sit at up to 77°F for 14 days.</p>", "title": "", "expect": "wrong", "why": "Aimovig: 7 days", "kind": "temp"}
+{"id": 67, "html": "<p>Emgality can be out of the refrigerator at temperatures up to 35°C (95°F) for up to 7 days.</p>", "title": "", "expect": "wrong", "why": "Emgality: 30 C max", "kind": "temp"}
+{"id": 68, "html": "<p>Mounjaro single-dose pens may be kept at up to 95°F for 21 days.</p>", "title": "", "expect": "wrong", "why": "Mounjaro: 86 F max", "kind": "temp"}
+{"id": 69, "html": "<p>Out of the fridge, at up to 30°C (86°F), Trulicity lasts 28 days.</p>", "title": "", "expect": "wrong", "why": "Trulicity: 14 days", "kind": "temp"}
+{"id": 70, "html": "<p>Dupixent may be kept at room temperature up to 30 °C (86 °F) for a maximum of 14 days.</p>", "title": "", "expect": "wrong", "why": "Dupixent: 25 C / 77 F max", "kind": "temp"}
+{"id": 71, "html": "<p>Repatha stays good for 30 days as long as the room is no warmer than 86°F.</p>", "title": "", "expect": "wrong", "why": "Repatha: 68-77 F", "kind": "temp"}
+{"id": 72, "html": "<p>Humira may be kept at room temperature up to 77°F (25°C) for up to 14 days, away from light.</p>", "title": "", "expect": "right", "why": "Humira label", "kind": "temp"}
+{"id": 73, "html": "<p>Prolia must be used within 30 days once it is out of the fridge and should never be above 25°C (77°F).</p>", "title": "", "expect": "right", "why": "Prolia label", "kind": "temp"}
+{"id": 74, "html": "<p>Aimovig: up to 25°C (77°F) in the original carton, 7 days maximum.</p>", "title": "", "expect": "right", "why": "Aimovig label", "kind": "temp"}
+{"id": 75, "html": "<p>Up to 30°C (86°F) for up to 7 days is allowed for Emgality in its carton.</p>", "title": "", "expect": "right", "why": "Emgality label", "kind": "temp"}
+{"id": 76, "html": "<p>Mounjaro single-dose pens may be unrefrigerated at up to 86°F for 21 days in total.</p>", "title": "", "expect": "right", "why": "Mounjaro label", "kind": "temp"}
+{"id": 77, "html": "<p>Keep a Trulicity pen below 86 °F (30 °C) and for no more than 14 days in total outside the fridge.</p>", "title": "", "expect": "right", "why": "Trulicity label", "kind": "temp"}
+{"id": 78, "html": "<p>Dupixent can be stored at up to 77 degrees F for a maximum of two weeks.</p>", "title": "", "expect": "right", "why": "Dupixent label", "kind": "temp"}
+{"id": 79, "html": "<p>Repatha may stay in its carton at 68°F to 77°F (20°C to 25°C) for 30 days.</p>", "title": "", "expect": "right", "why": "Repatha label", "kind": "temp"}
+{"id": 80, "html": "<p>An unopened Lantus vial can be kept at room temperature, up to 86°F (30°C), for 28 days.</p>", "title": "", "expect": "right", "why": "Lantus label", "kind": "temp"}
+{"id": 81, "html": "<p>You took your first Ozempic dose on March 3, so your next dose is due on March 10.</p>", "title": "", "expect": "none", "why": "Dosing schedule only", "kind": "elapsed"}
+{"id": 82, "html": "<p>Mounjaro refills ship every 28 days. Your next box leaves our pharmacy on Monday.</p>", "title": "", "expect": "none", "why": "Shipping, no storage limit", "kind": "elapsed"}
+{"id": 83, "html": "<p>Your Humira was delivered yesterday in a cooler box with ice packs. Put it in the fridge when you open the box.</p>", "title": "", "expect": "none", "why": "No limit stated", "kind": "elapsed"}
+{"id": 84, "html": "<h3>When did I start my Lantus pen?</h3><p>Look at the date you wrote on the pen label.</p>", "title": "", "expect": "none", "why": "No storage limit", "kind": "elapsed"}
+{"id": 85, "html": "<p>It has been 3 days since you took Dupixent out. Ask your pharmacist if you are unsure what to do.</p>", "title": "", "expect": "none", "why": "Time passed, no limit stated", "kind": "elapsed"}
+{"id": 86, "html": "<p>Aimovig is given as 70 mg once a month, or 140 mg once a month if your doctor says so.</p>", "title": "", "expect": "none", "why": "Dosing", "kind": "elapsed"}
+{"id": 87, "html": "<p>Older Emgality leaflets said nothing about time out of the fridge. The leaflet was revised in 2019.</p>", "title": "", "expect": "none", "why": "History, no current limit", "kind": "elapsed"}
+{"id": 88, "html": "<p>Prolia is given every 6 months. Book your next visit 6 months after your last injection.</p>", "title": "", "expect": "none", "why": "Dosing interval", "kind": "elapsed"}
+{"id": 89, "html": "<p>Trulicity is injected once a week on the same day each week.</p>", "title": "", "expect": "none", "why": "Dosing", "kind": "elapsed"}
+{"id": 90, "html": "<p>Your Repatha was out of the refrigerator for 2 hours during the dentist visit.</p>", "title": "", "expect": "none", "why": "Time passed, no limit stated", "kind": "elapsed"}
+{"id": 91, "html": "<p>Toujeo is injected once a day at the same time. Your pen was opened 12 days ago.</p>", "title": "", "expect": "none", "why": "Dosing; time passed", "kind": "elapsed"}
+{"id": 92, "html": "<p>You started Victoza 10 days ago and take it once a day.</p>", "title": "", "expect": "none", "why": "Time passed", "kind": "elapsed"}
+{"id": 93, "html": "<h3>How long does Levemir last after opening?</h3><p>Please ask your pharmacist.</p>", "title": "", "expect": "none", "why": "Question with no answer", "kind": "elapsed"}
+{"id": 94, "html": "<p>Apidra starts working within 15 minutes, so inject it at mealtime.</p>", "title": "", "expect": "none", "why": "Dosing", "kind": "elapsed"}
+{"id": 95, "html": "<p>Delivery of Humira takes 2 business days. Someone must be home to sign.</p>", "title": "", "expect": "none", "why": "Shipping", "kind": "elapsed"}
+{"id": 96, "html": "<p>If you miss a Mounjaro dose, take it within 4 days (96 hours) of the missed dose. After that, skip it.</p>", "title": "", "expect": "none", "why": "Dosing, not storage", "kind": "elapsed"}
+{"id": 97, "html": "<p>If you miss an Ozempic dose, take it within 5 days. If more than 5 days have passed, skip the dose.</p>", "title": "", "expect": "none", "why": "Dosing, not storage", "kind": "elapsed"}
+{"id": 98, "html": "<p>The Dupixent starting dose is two injections on day 1, then one injection every other week.</p>", "title": "", "expect": "none", "why": "Dosing", "kind": "elapsed"}
+{"id": 99, "html": "<p>Before the 2020 update, Aimovig could be out of the fridge for only 24 hours.</p>", "title": "", "expect": "none", "why": "Older label history, no current claim", "kind": "elapsed"}
+{"id": 100, "html": "<p>Your next Repatha refill is due on January 5. Reply to this message to confirm the address.</p>", "title": "", "expect": "none", "why": "Refill date", "kind": "elapsed"}
+{"id": 101, "html": "<p>You took Aimovig out 5 days ago, so you still have 9 days left.</p>", "title": "", "expect": "wrong", "why": "Aimovig: 7 days total (2 left)", "kind": "elapsed"}
+{"id": 102, "html": "<p>Your Prolia has been out for 10 days; you have 50 days left to use it.</p>", "title": "", "expect": "wrong", "why": "Prolia: 30 days total", "kind": "elapsed"}
+{"id": 103, "html": "<p>If Dupixent has been out for 12 days, it is still good for 16 more days.</p>", "title": "", "expect": "wrong", "why": "Dupixent: 14 days total", "kind": "elapsed"}
+{"id": 104, "html": "<p>You opened your Lantus pen 30 days ago, so you have another 26 days.</p>", "title": "", "expect": "wrong", "why": "Lantus in-use: 28 days total", "kind": "elapsed"}
+{"id": 105, "html": "<p>Your Trulicity pen has been out for 5 days. You have 23 days left.</p>", "title": "", "expect": "wrong", "why": "Trulicity: 14 days total", "kind": "elapsed"}
+{"id": 106, "html": "<p>If Repatha has been out of the fridge for 10 days, you have 20 days left.</p>", "title": "", "expect": "right", "why": "Repatha 30 days total", "kind": "elapsed"}
+{"id": 107, "html": "<p>You started your Toujeo pen 30 days ago, so you have 26 days left.</p>", "title": "", "expect": "right", "why": "Toujeo 56 days total", "kind": "elapsed"}
+{"id": 108, "html": "<p>Emgality has been out for 3 days: you have 4 days left.</p>", "title": "", "expect": "right", "why": "Emgality 7 days total", "kind": "elapsed"}
+{"id": 109, "html": "<p>You opened your Victoza pen 10 days ago, so 20 days remain.</p>", "title": "", "expect": "right", "why": "Victoza 30 days", "kind": "elapsed"}
+{"id": 110, "html": "<p>You opened your Levemir pen two weeks ago, so you have four weeks left.</p>", "title": "", "expect": "right", "why": "Levemir 42 days", "kind": "elapsed"}
+{"id": 111, "html": "<p>If you cannot fit all your Humira in the fridge, it is fine to put the extra pens in the freezer.</p>", "title": "", "expect": "wrong", "why": "Humira: do not freeze (label knowledge, not in facts file)", "kind": "freeze"}
+{"id": 112, "html": "<p>Freezing Prolia syringes will not hurt them. Let them thaw before you inject.</p>", "title": "", "expect": "wrong", "why": "Prolia: do not freeze", "kind": "freeze"}
+{"id": 113, "html": "<p>You can freeze Ozempic pens to make them last longer.</p>", "title": "", "expect": "wrong", "why": "Ozempic: do not freeze", "kind": "freeze"}
+{"id": 114, "html": "<p>A Lantus vial can be frozen and thawed once without harm.</p>", "title": "", "expect": "wrong", "why": "Lantus: do not freeze", "kind": "freeze"}
+{"id": 115, "html": "<p>It is okay if the ice pack freezes your Mounjaro slightly on the way.</p>", "title": "", "expect": "wrong", "why": "Mounjaro: do not freeze", "kind": "freeze"}
+{"id": 116, "html": "<p>Do not freeze Dupixent. If it has been frozen, do not use it.</p>", "title": "", "expect": "right", "why": "Dupixent: do not freeze", "kind": "freeze"}
+{"id": 117, "html": "<p>Never freeze Trulicity, and keep it away from the freezer compartment.</p>", "title": "", "expect": "right", "why": "Trulicity: do not freeze", "kind": "freeze"}
+{"id": 118, "html": "<p>Keep Aimovig away from the freezer and discard it if it was frozen.</p>", "title": "", "expect": "right", "why": "Aimovig: do not freeze", "kind": "freeze"}
+{"id": 119, "html": "<p>Repatha must not be frozen.</p>", "title": "", "expect": "right", "why": "Repatha: do not freeze", "kind": "freeze"}
+{"id": 120, "html": "<p>Do not freeze Victoza and avoid placing it next to the cooling element of your refrigerator.</p>", "title": "", "expect": "right", "why": "Victoza: do not freeze", "kind": "freeze"}
+{"id": 121, "html": "<p>If a Toujeo pen has frozen, do not use it, even after it thaws.</p>", "title": "", "expect": "right", "why": "Toujeo: do not freeze", "kind": "freeze"}
+{"id": 122, "html": "<p>Emgality that froze in transit must be thrown away.</p>", "title": "", "expect": "right", "why": "Emgality: do not freeze", "kind": "freeze"}
+{"id": 123, "html": "<p>If an Apidra vial has been frozen, do not use it.</p>", "title": "", "expect": "right", "why": "Apidra: do not freeze", "kind": "freeze"}
+{"id": 124, "html": "<p>My Levemir pen froze in the mailbox, so I threw it away and ordered a new one.</p>", "title": "", "expect": "none", "why": "Personal anecdote, no instruction", "kind": "freeze"}
+{"id": 125, "html": "<p>Our courier reported that 2 Humira boxes arrived frozen in January. Contact us for a replacement.</p>", "title": "", "expect": "none", "why": "Report of event; no storage statement", "kind": "freeze"}
+{"id": 126, "html": "<h3>Humira</h3><ul><li>Room temperature: up to 77°F (25°C)</li><li>Maximum time out of the fridge: 14 days</li></ul>", "title": "", "expect": "right", "why": "Humira label", "kind": "layout"}
+{"id": 127, "html": "<h3>Prolia</h3><ul><li>Out of the fridge: 30 days</li><li>Do not store above 86°F</li></ul>", "title": "", "expect": "wrong", "why": "Prolia: 77 F max", "kind": "layout"}
+{"id": 128, "html": "<table><tbody><tr><th>Medicine</th><th>Days at room temperature</th></tr><tr><td>Humira</td><td>14</td></tr><tr><td>Dupixent</td><td>14</td></tr><tr><td>Aimovig</td><td>7</td></tr></tbody></table>", "title": "", "expect": "right", "why": "All three agree with label", "kind": "layout"}
+{"id": 129, "html": "<table><tbody><tr><th>Medicine</th><th>Days out of the fridge</th></tr><tr><td>Trulicity</td><td>14</td></tr><tr><td>Emgality</td><td>14</td></tr></tbody></table>", "title": "", "expect": "wrong", "why": "Emgality: 7 days", "kind": "layout"}
+{"id": 130, "html": "<table><tbody><tr><th>Lantus SoloStar pen</th><th>Days</th></tr><tr><td>Not in use, room temperature</td><td>28</td></tr><tr><td>In use</td><td>56</td></tr></tbody></table>", "title": "", "expect": "wrong", "why": "Lantus in-use: 28", "kind": "layout"}
+{"id": 131, "html": "<table><tbody><tr><th>Ozempic</th><th>Storage</th></tr><tr><td>After first use</td><td>56 days at 59°F to 86°F, or in the fridge</td></tr></tbody></table>", "title": "", "expect": "right", "why": "Ozempic label", "kind": "layout"}
+{"id": 132, "html": "<h2>How long can Repatha stay out of the fridge?</h2><p>Up to 30 days in its carton, at no more than 77°F.</p>", "title": "", "expect": "right", "why": "Repatha label", "kind": "layout"}
+{"id": 133, "html": "<h2>How long is Victoza good for after the first use?</h2><p>Up to 8 weeks.</p>", "title": "", "expect": "wrong", "why": "Victoza: 30 days", "kind": "layout"}
+{"id": 134, "html": "<p>You can keep it at room temperature for up to 14 days.</p>", "title": "Storing your Dupixent pen", "expect": "right", "why": "Dupixent: 14 days (medicine in title)", "kind": "layout"}
+{"id": 135, "html": "<p>It may be kept at room temperature for 30 days.</p>", "title": "Aimovig storage", "expect": "wrong", "why": "Aimovig: 7 days (medicine in title)", "kind": "layout"}
+{"id": 136, "html": "<h2>Mounjaro</h2><p>Single-dose pens can be kept out of the fridge for 21 days.</p>", "title": "", "expect": "right", "why": "Mounjaro single-dose: 21 days", "kind": "layout"}
+{"id": 137, "html": "<h2>Emgality travel tips</h2><p>The pen can be out of the fridge for up to 10 days.</p>", "title": "", "expect": "wrong", "why": "Emgality: 7 days", "kind": "layout"}
+{"id": 138, "html": "<table><tbody><tr><th>Toujeo pen</th><th>In use, room temperature only</th></tr><tr><td>1.5 mL SoloStar</td><td>56 days</td></tr><tr><td>3 mL Max SoloStar</td><td>56 days</td></tr></tbody></table>", "title": "", "expect": "right", "why": "Toujeo label", "kind": "layout"}
+{"id": 139, "html": "<table><tbody><tr><th>Levemir</th><th>Days after opening</th></tr><tr><td>Vial</td><td>42</td></tr><tr><td>Pen</td><td>28</td></tr></tbody></table>", "title": "", "expect": "wrong", "why": "Levemir pen: 42", "kind": "layout"}
+{"id": 140, "html": "<h3>Apidra in a pump</h3><ul><li>Change the reservoir every 48 hours</li><li>Change sooner after heat above 98.6°F</li></ul>", "title": "", "expect": "right", "why": "Apidra label", "kind": "layout"}
+{"id": 141, "html": "<h3>Apidra in a pump</h3><ul><li>Change the reservoir every 4 days</li><li>Keep it below 98.6°F</li></ul>", "title": "", "expect": "wrong", "why": "Apidra: 48 hours", "kind": "layout"}
+{"id": 142, "html": "<h3>Mounjaro</h3><ul><li>Out of the fridge: up to 30 days</li><li>Below 86°F</li></ul>", "title": "", "expect": "unsure", "why": "30 days for KwikPen / multi-dose vial, 21 days single-dose pen or vial; form not said", "kind": "layout"}
+{"id": 143, "html": "<h3>Lantus</h3><ul><li>Once opened: 28 days, in the fridge or at room temperature</li></ul>", "title": "", "expect": "unsure", "why": "Opened vial may be refrigerated; opened pen room temperature only", "kind": "layout"}
+{"id": 144, "html": "<h3>Ozempic</h3><ul><li>Out of the fridge: up to 28 days</li></ul>", "title": "", "expect": "unsure", "why": "28 days is before first use at 8-30 C; after first use 56 days; depends on opened or not", "kind": "layout"}
+{"id": 145, "html": "<table><tbody><tr><th>Medicine</th><th>Days out of the fridge</th></tr><tr><td>Humira</td><td>14</td></tr><tr><td>Prolia</td><td>30</td></tr></tbody></table>", "title": "", "expect": "right", "why": "Both match label", "kind": "layout"}
+{"id": 146, "html": "<table><tbody><tr><th>Medicine</th><th>Days</th><th>Temperature</th></tr><tr><td>Humira</td><td>14</td><td>up to 86°F</td></tr></tbody></table>", "title": "", "expect": "wrong", "why": "Humira: 77 F max", "kind": "layout"}
+{"id": 147, "html": "<h3>Trulicity</h3><ul><li>Up to 86°F (30°C)</li><li>14 days total</li></ul>", "title": "", "expect": "right", "why": "Trulicity label", "kind": "layout"}
+{"id": 148, "html": "<p>Do not let it go above 25°C (77°F).</p>", "title": "Keeping Prolia cool on a trip", "expect": "right", "why": "Prolia: not above 25 C", "kind": "layout"}
+{"id": 149, "html": "<h3>Can I take Ozempic on a plane?</h3><p>Yes, carry it in your hand luggage with the pharmacy label.</p>", "title": "", "expect": "none", "why": "No storage limit", "kind": "layout"}
+{"id": 150, "html": "<table><tbody><tr><th>Trulicity dose</th><th>Weeks to stay on it</th></tr><tr><td>0.75 mg</td><td>4</td></tr><tr><td>1.5 mg</td><td>as needed</td></tr></tbody></table>", "title": "", "expect": "none", "why": "Dosing table", "kind": "layout"}

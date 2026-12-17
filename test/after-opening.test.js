@@ -286,7 +286,7 @@ test('C2: a named medicine in a line with no storage words is said even when the
   const { seenNote } = await import('../src/frontend/summary.js');
   const { describe } = await import('../src/app/rovo.js');
   const cat = buildCatalog(JSON.parse((await import('node:fs')).readFileSync(new URL('../src/products/default-catalog.json', import.meta.url), 'utf8')));
-  const body = '<p>Lantus pens: 28 days once opened.</p><p>NovoLog vials are good for 42 days.</p>';
+  const body = '<p>Lantus pens: 28 days once opened.</p><p>NovoLog vials have 42 days.</p>';
   const lines = (await import('../src/page/claims.js')).unreadLines({ title: 'x', body }, cat);
   assert.deepEqual(lines, [{ product: 'NovoLog', raw: '42 days' }]);
   assert.match(seenNote(lines), /^Seen, not checked: NovoLog and 42 days, in a line with no storage words/);

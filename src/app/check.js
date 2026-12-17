@@ -2,7 +2,9 @@
 // and store the result for the byline and the overview.
 
 import { citedLabel, citedSentence } from './cited.js';
-import { findClaims, unreadLines, hiddenParts } from '../page/claims.js';
+import { findClaims, unreadLines, hiddenParts, pageSegments } from '../page/claims.js';
+import { findLimits, judgeLimit } from '../page/limits.js';
+import { softly } from '../page/elapsed.js';
 import { VERDICT, versionStrip, DIRECTION } from '../history/timeline.js';
 
 const excerpt = (text, at, width = 140) => {
@@ -69,9 +71,47 @@ export async function fixGate(c, t, labels) {
   }
 }
 
+/** A finding for a temperature or a freezing line that stands without a number of days. Never a fix: a person rewrites the line. */
+export function limitFinding(c, base, cur) {
+  const j = judgeLimit(c, cur.label);
+  if (!j) return null;
+  const rec = {
+    ...base,
+    message: j.message,
+    direction: null,
+    labelDays: null,
+    since: null,
+    label: { version: cur.label.version, effectiveDate: cur.label.effectiveDate, title: cur.label.title },
+    labelDate: cur.publishedDate ?? null,
+    quotes: [j.quote].filter(Boolean),
+    versionsRead: 1,
+    ...(cur.stale ? { labelStale: cur.stale } : {}),
+  };
+  if (j.state === 'right') return { ...rec, verdict: VERDICT.CURRENT, code: 'TEMP_ONLY' };
+  if (j.state === 'ask') return { ...rec, verdict: VERDICT.NEEDS_MANUAL, code: c.kind === 'chill' ? 'CHILL' : 'TEMP_ONLY' };
+  if (c.kind === 'chill') return { ...rec, verdict: VERDICT.NOT_IN_LABEL, code: 'CHILL' };
+  if (c.kind === 'freeze') return { ...rec, verdict: VERDICT.NOT_IN_LABEL, code: 'FREEZE' };
+  return { ...rec, verdict: VERDICT.WARMER_THAN_LABEL, code: 'TEMP_ONLY', temperature: { page: j.page, label: j.label, quote: j.quote } };
+}
+
+/**
+ * A number that says how long a medicine has been out, in a sentence that draws
+ * a conclusion from it ("out for 20 days: throw it away"). It is not the limit,
+ * so when the label agrees with the conclusion it is left out. When it does not
+ * ("out for 25 days: still good", label 14), the sentence is wrong, but its
+ * number is never changed: a person rewrites it.
+ */
+export function softened(c, f) {
+  const flagged = [VERDICT.STALE, VERDICT.NOT_IN_LABEL, VERDICT.RIGHT_FOR_ANOTHER_LINE, VERDICT.WARMER_THAN_LABEL].includes(f?.verdict);
+  if (!c.soft || !f || !flagged) return f;
+  if (c.soft === 'sum') return { ...f, code: 'TIME_LEFT', fixBlocked: `${c.raw} adds up to ${showDays(c.days)}. Count the days again from the label's number and rewrite the sentence by hand.` };
+  if (softly(c.soft, f.direction) === 'fine') return null;
+  return { ...f, code: 'TIME_PASSED', fixBlocked: `${c.raw} here is how long the medicine has been out, so putting the label's number there would change what the sentence says. Rewrite it by hand.` };
+}
+
 // Raise by one whenever the checker's logic changes: a page record made by an
 // older checker is shown with a note and checked again the next time it is read.
-export const CHECKER_VERSION = 57;
+export const CHECKER_VERSION = 58;
 
 /**
  * A quiet claim (claims.js) is shown only when an older label version gave its number, a person has
@@ -95,7 +135,10 @@ export const FINDINGS_BUDGET = 190 * 1024;
 // and a re-check that started before the next change must not drop it (JSM run 7:
 // the byline listed 4 of 6 changes).
 export async function checkPage(page, { catalog, labels, store, now = () => Date.now(), pageHistory = null, onProgress = null, previous: given = undefined, freshFixes = false }) {
-  const claims = findClaims({ title: page.title, body: page.body }, catalog);
+  const numbers = findClaims({ title: page.title, body: page.body }, catalog);
+  // Temperatures and freezing with no number of days beside them (limits.js).
+  const withDays = new Set(numbers.flatMap((c) => [c.index, ...(c.nearbyAt ?? [])]));
+  const claims = [...numbers, ...findLimits({ segments: pageSegments(page.body), title: page.title }, catalog, withDays)];
   // Progress for the byline's first view: how many of the page's products have
   // had their labels read. A family name counts each product it is checked against.
   const labelsOf = (c) => (c.product?.setId ? [c.product.setId] : (c.product?.candidates ?? []).slice(0, MAX_CANDIDATES).map((k) => k.setId));
@@ -135,6 +178,9 @@ export async function checkPage(page, { catalog, labels, store, now = () => Date
       return anyOf(c, base, labels, products);
     }
     products.add(c.product.setId);
+    if (c.kind) {
+      try { return limitFinding(c, base, await labels.current(c.product.setId)); } catch { return null; } // its line is then named as seen, not checked
+    }
     try {
       const t1 = await labels.verdict(c, c.product.setId);
       // Out of date, and the page cites a dated label: say whether the page was right for it.
@@ -177,10 +223,10 @@ export async function checkPage(page, { catalog, labels, store, now = () => Date
   // the second reuses what the first read.
   const results = new Array(jobs.length);
   await inGroups(jobs, (j) => j.c.product?.setId ?? j.c.product?.name ?? '', LABEL_READERS, async (j, i) => {
-    results[i] = await findingFor(j);
+    results[i] = softened(j.c, await findingFor(j));
     await tell(j.c);
   });
-  const findings = results.filter((f, i) => keepsQuiet(jobs[i].c, f.verdict, previous?.fixes));
+  const findings = results.filter((f, i) => f && keepsQuiet(jobs[i].c, f.verdict, previous?.fixes));
   // When was each flagged number written? Kept from the last check when known;
   // otherwise read from the page's own history (at most a few versions).
   const FLAGGED = [VERDICT.STALE, VERDICT.NOT_IN_LABEL, VERDICT.RIGHT_FOR_ANOTHER_LINE, VERDICT.WARMER_THAN_LABEL];
@@ -243,7 +289,8 @@ export async function checkPage(page, { catalog, labels, store, now = () => Date
     findings: kept,
     // Lines that name a known product and a duration but no storage words:
     // said on every page, so a named medicine is never passed over in silence.
-    unread: unreadLines({ title: page.title, body: page.body }, catalog),
+    // Elapsed time ("out for 25 days") is named only where nothing else was found.
+    unread: unreadLines({ title: page.title, body: page.body }, catalog).filter((u) => (u.why === 'temperature' ? !findings.some((f) => f.days == null && f.raw === u.raw && f.product?.name) : u.why !== 'elapsed' || !findings.length)),
     hidden: hiddenParts(page.body),
     notShown: findings.length - kept.length,
     counts,
