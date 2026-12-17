@@ -201,3 +201,16 @@ test('a fix keeps a non-breaking space; brackets in the other scale and a brand 
   assert.deepEqual(await see('Prolia', p('Prolia can be kept at room temperature up to 77°F (25°C) for up to 30 days.')), ['Prolia 30 days right']);
   assert.deepEqual(await see('GLP-1', p('Semaglutide pens (Ozempic): 56 days after first use.')), ['Ozempic 56 days right']);
 });
+
+// Blind judge 18: a wrong number quoted to deny it was flagged, and its fix would make a right page wrong.
+test('a number quoted to deny it sets no limit; the right number beside it is checked', async () => {
+  for (const body of [
+    'Patients often ask whether Humira can be kept out for 30 days. It cannot.',
+    'Myth: Humira keeps for 30 days at room temperature. Fact: the limit is 14 days.',
+    'Some websites say Humira lasts 30 days out of the fridge. That is wrong: the label says 14 days.',
+    'A common mistake is to keep Humira out for 30 days. The limit is 14 days.',
+    'Humira can be kept out for 30 days. That is not true; it is 14 days.',
+  ]) assert.ok(!(await see('Humira', p(body))).some((x) => x.includes('30 days')), body);
+  assert.deepEqual(await see('Humira', p('Humira can be kept at room temperature for 30 days. It must not be frozen.')), ['Humira 30 days risk']);
+  assert.deepEqual(await see('Humira', p('Keep the carton and 30 days worth of labels.')), []);
+});

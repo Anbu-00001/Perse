@@ -6,11 +6,13 @@ A patient's vial has been out of the fridge for 25 days. [A public drug page](ht
 
 ![Three real screens: Rovo's article gives 30 days; Perse flags it as patient risk 8 seconds after publishing; after one confirm in Rovo the help centre says 20.](docs/img/jsm-vial-loop.png)
 
+**A publisher has already corrected her chart.** Perse flagged three rows of a diabetes educator's public insulin chart against their FDA labels; seven days after our note, her new edition corrected all three ([before and after](results/educator-chart-corrected-2026-12-16.md)). At her request the chart is not linked.
+
 **One loop:**
 
 1. **A page is published, or the FDA label changes.** Perse watches both, with no list of approved values to keep.
 2. **Perse reads each number** and the label sentence it should match, and finds the label version that changed it.
-3. **The reader sees one of three answers** under the page title: Right, Wrong (waste or patient risk), or a person must check (Needs Manual Verification, or its narrower forms Which one? and See the label). A number a person has set aside shows as Beyond the label (stated) or Not a drug number.
+3. **The reader sees one of three answers** under the page title: Right, Wrong (waste or patient risk), or a person must check (Needs Manual Verification, or the narrower Which one? and See the label).
 4. **The Perse agent in Rovo prepares the fix.** You confirm on Rovo's card; only that number changes, saved as you, and page history names the label version.
 
 **Built on Forge, with Rovo at the centre:** a Rovo agent with seven actions and a skill, page events, a daily label watch, an Automation rule an admin sets up once so the agent runs with no one asking, Jira's Agents panel, and four read-only tools on the **Atlassian MCP server** that give outside agents the same check.
@@ -88,7 +90,7 @@ Label-alert services (for example LexisNexis Navigator) say that a label changed
 ## What it has found
 
 - **A patient risk on a page updated in 2026:** [RxList's Rystiggo page](https://www.rxlist.com/rystiggo-drug.htm), the 30 days at the top of this README. Read again on 2026-12-15, it still said 30 ([archived copy](https://web.archive.org/web/20261215102601/https://www.rxlist.com/rystiggo-drug.htm); [results](results/sweep-2026-12-05.md)).
-- **An educator corrected her chart.** Beverly Thomassian of Diabetes Ed Services, on an Apidra row that allowed 86 °F where the label says 77 °F: "You are absolutely correct. I will update the storage sheet" ([results](results/publisher-confirmation-2026-12-01.md), named with her permission). Perse then found three more rows. Her new edition, put online on Dec 15, corrects all three; the Apidra row still sits under the 86 °F heading ([results](results/educator-chart-corrected-2026-12-16.md)).
+- **An educator corrected her chart** (top of this page). Of the first row Perse flagged, Apidra allowing 86 °F where the label says 77 °F, Beverly Thomassian of Diabetes Ed Services wrote: "You are absolutely correct. I will update the storage sheet" ([results](results/publisher-confirmation-2026-12-01.md), named with her permission). That row still sits under the 86 °F heading; we told her so.
 - **Mayo Clinic's Simlandi page** said 14 days; the label has said 30 since July 2024. Mayo Clinic forwarded our report to Merative, which supplies the page's text and opened a case. The page still said 14 days on 2026-12-14 ([results](results/health-system-adalimumab-ryvk-2026-12-02.md), [re-check](results/recheck-2026-12-14.md)).
 - **17 wrong numbers on public US charts,** sealed by hash before publication ([results](results/charts-sealed.md)). Most are stricter than the label, so good medicine is thrown away: an Enbrel syringe thrown away between day 14 and day 30 costs about $2,081 (NADAC, 2026-11-18). Two are looser, which puts patients at risk.
 - **A real pharmacy chart, typed into Confluence as printed:** 20 right, 2 wrong, 3 sent to a person. A Toujeo pen's 42 days has been out of date since label version 10 (2018), which says 56 ([results](results/real-chart-live-2026-12-11.md)).
@@ -130,9 +132,9 @@ Asking Rovo works only when someone thinks to ask, and it can be out of date too
 
 ## How well it works
 
-- **On 60 whole wiki pages it had not seen** (FAQs, tables, call logs, release notes), written by another AI model from the labels, Perse's first run called 79 of 108 wrong statements wrong, 2 of 73 right ones wrong, and 3 of 39 lines that set no limit (an old leaflet, time already out). Most of the rest it sent to a person. On 120 single sentences: 38 of 53 wrong ones, and 2 of the other 67 by mistake. After fixing the causes: 91 of 108 on the pages, 53 of 53 on the sentences ([pages](results/outside-pages-2026-12-17/README.md), [sentences](results/outside-sentences-2026-12-17/README.md); no person has checked the expected answers).
-- `npm test`: 684 tests. Parser and label-history tests read 51 real FDA label files, and the Forge entry points run against fake Confluence, storage, queue and DailyMed.
-- `npm run mutants`: breaks each of 972 rules in a copy of the code ("a vial's number is not a pen's") and checks that a test fails each time. The last full run (641 rules then in the code, 2026-12-12) caught 638; one rule, on a message line no test reaches, is still listed as not caught ([DETAILS](docs/DETAILS.md#checks)).
+- **On 60 whole wiki pages it had not seen** (FAQs, tables, call logs, release notes), written by another AI model from the labels, Perse's first run on the second set (written after the first set's causes were fixed) called 79 of 108 wrong statements wrong, 2 of 73 right ones wrong, and 3 of 39 lines that set no limit (an old leaflet, time already out); on the first set, 62 of 101 wrong and 1 of 68 right. Most of the rest it sent to a person. On 120 single sentences: 38 of 53 wrong ones, and 2 of the other 67 by mistake. After fixing the causes: 91 of 108 on the pages, 53 of 53 on the sentences ([pages](results/outside-pages-2026-12-17/README.md), [sentences](results/outside-sentences-2026-12-17/README.md); no person has checked the expected answers).
+- `npm test`: 685 tests. Parser and label-history tests read 51 real FDA label files, and the Forge entry points run against fake Confluence, storage, queue and DailyMed.
+- `npm run mutants`: breaks each of 976 rules in a copy of the code ("a vial's number is not a pen's") and checks that a test fails each time. The last full run (641 rules then in the code, 2026-12-12) caught 638; one rule, on a message line no test reaches, is still listed as not caught ([DETAILS](docs/DETAILS.md#checks)).
 - Open tests on real labels and ordinary wiki pages, and a pre-registered held-out run on public chart rows that failed its own bar (1 real miss), are in [DETAILS](docs/DETAILS.md#how-well-it-works-moved-from-the-readme-2026-12-13). No pharmacist has checked the chart rows yet; of the page owners we wrote to, one checked the label and agreed, and Mayo Clinic's supplier opened a case.
 
 ## How it is built

@@ -32,6 +32,9 @@ const REFUSED = /\b(?:not|no|never|cannot|if|unless)\b|n['’]t\b|\?/i;
 const LEFT = /^\s*(?:(?:are|is)\s+)?(?:left|remain(?:s|ing)?|to go)\b/i;
 const FORBIDS_FOR = /\b(?:do not|don['’]t|never|must not|mustn['’]t|cannot|can['’]t|should not|shouldn['’]t)\s+(?:be\s+)?(?:keep|kept|store[ds]?|leave|left|use[ds]?|let)\b([^.;:,]*)\bfor\s+$/i;
 
+const QUOTED_TO_DENY = /(?:^|\b)(?:myths?\s*[:\-–]|misconceptions?\s*[:\-–]|(?:a\s+)?(?:common\s+)?(?:myth|misconception|mistake|error|rumou?r)\s+(?:is|says)\b|some\s+(?:websites?|sites|pages|people|sources|leaflets|forums|blogs)\s+(?:say|said|claim|claimed|state|suggest)|(?:patients|people|callers|customers|parents)\s+(?:often\s+|sometimes\s+|may\s+)?(?:ask|asked|think|believe|assume|say)\b|is it true that|it is not true that|many\s+(?:people|patients)\s+(?:think|believe))[^.;]*$/i;
+const DENIED_NEXT = /^(?:It|They|That|This|You)\s+(?:cannot|can['’]t|can not|does not|doesn['’]t|do not|don['’]t|is not|isn['’]t|should not|shouldn['’]t|must not)(?:\s+(?:be|last|keep|stay|work))?(?:\s+(?:that\s+long|so\s+long|that|so))?\s*(?:[.!?]|$)|^(?:That|This)(?:['’]s| is| was)\s+(?:wrong|incorrect|false|not (?:true|right|correct))\b|^(?:Not true|False|Wrong|Incorrect)\b/i;
+
 const sentenceOf = (text, start, end) => {
   let from = 0, to = text.length, ends = '';
   for (const m of text.matchAll(/[.!?](?=\s|$)|;|\s\|\s/g)) {
@@ -74,6 +77,13 @@ export function setsNoLimit(text, d) {
   if (new RegExp(String.raw`\b(?:before|until|prior to)\s+(?:the\s+)?${MONTH}(?:19|20)\d\d\b[^.;]*\b(?:said|allowed|gave|was|were|listed|read|stated|could|had to)\b[^.;]*$`, 'i').test(past)) return 'none';
   // "Trulicity pen out 9 days; limit is 21 days": how long it has been out, in a log's shorthand.
   if (/\bout\s+$/i.test(before) && !/\b(?:can|may|could|be|stays?|kept|keep|up to|max(?:imum)?|limit|allowed|ok(?:ay)?|fine)\b[^.;]*$/i.test(before)) return 'none';
+  // A number quoted to deny it: "Myth: Humira keeps for 30 days. Fact: 14 days", "Some websites say
+  // 30 days. That is wrong", "Patients ask whether it can be kept out for 30 days. It cannot."
+  // Fixing it would make a right page wrong (blind judge 18).
+  if (QUOTED_TO_DENY.test(past)) return 'none';
+  if (DENIED_NEXT.test(text.slice(d.end + after.length).replace(/^[.!?;]\s*/, ''))) return 'none';
+  // "30 days' worth of labels": an amount, not a limit.
+  if (/^\s*['’]?s?\s*worth\b/i.test(after)) return 'none';
   // A question states nothing: "Can a Repatha pen be used after 10 days out of the fridge?"
   if (ends === '?' && !LIMIT.test(before)) return 'none';
 
