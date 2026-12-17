@@ -21,4 +21,4 @@ Only what a person asks for: a fixed number (as that person, after they confirm)
 
 ## Contact
 
-Questions and requests: leave a comment on this page.
+Questions and requests: comment on the Perse project page on Devpost (codegeist.devpost.com).

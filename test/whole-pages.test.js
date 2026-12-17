@@ -214,3 +214,8 @@ test('a number quoted to deny it sets no limit; the right number beside it is ch
   assert.deepEqual(await see('Humira', p('Humira can be kept at room temperature for 30 days. It must not be frozen.')), ['Humira 30 days risk']);
   assert.deepEqual(await see('Humira', p('Keep the carton and 30 days worth of labels.')), []);
 });
+
+test('a supply of doses is not a storage limit (blind judge 19)', async () => {
+  assert.deepEqual(await see('Ozempic', p('Ozempic is injected once weekly; each pen lasts 4 weeks of doses.')), []);
+  assert.deepEqual(await see('Ozempic', p('Ozempic pens can be kept at room temperature for 30 days after first use.')), ['Ozempic 30 days waste']);
+});

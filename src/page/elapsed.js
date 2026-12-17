@@ -82,8 +82,8 @@ export function setsNoLimit(text, d) {
   // Fixing it would make a right page wrong (blind judge 18).
   if (QUOTED_TO_DENY.test(past)) return 'none';
   if (DENIED_NEXT.test(text.slice(d.end + after.length).replace(/^[.!?;]\s*/, ''))) return 'none';
-  // "30 days' worth of labels": an amount, not a limit.
-  if (/^\s*['’]?s?\s*worth\b/i.test(after)) return 'none';
+  // "30 days' worth of labels", "4 weeks of doses", "a 28-day supply": an amount, not a limit (blind judges 18, 19).
+  if (/^\s*['’]?s?\s*worth\b|^\s*of\s+(?:doses|injections|treatment|therapy|medicine|supply)\b|^\s*['’]?s?\s+supply\b/i.test(after)) return 'none';
   // A question states nothing: "Can a Repatha pen be used after 10 days out of the fridge?"
   if (ends === '?' && !LIMIT.test(before)) return 'none';
 
