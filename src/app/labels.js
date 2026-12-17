@@ -3,7 +3,7 @@
 // Parsed labels are cached in storage; the raw XML never is.
 
 import { RETRY_NOTE } from './retry.js';
-import { parseSpl, isStorageQuote } from '../resolver/spl.js';
+import { parseSpl, formsFromSentence, isStorageQuote, unlendForms } from '../resolver/spl.js';
 import { resolveClaim, STATUS } from '../resolver/resolve.js';
 import { traceClaim, VERDICT, DIRECTION } from '../history/timeline.js';
 import { checkTemperature } from '../resolver/temperature.js';
@@ -58,9 +58,12 @@ export function labelService({ store, fetch, now = () => Date.now(), copy = null
   const history = (setId) => once(`hist:${setId}`, () => readHistory(setId));
   // Labels read before 2026-12-12 (stored, or in the dated copy) may still hold
   // a non-storage line (spl.js NOT_STORAGE): drop it wherever a label comes from.
-  const kept = (rec) => (rec?.label?.lines?.some((l) => !isStorageQuote(l.quote))
-    ? { ...rec, label: { ...rec.label, lines: rec.label.lines.filter((l) => isStorageQuote(l.quote)) } }
-    : rec);
+  const kept = (rec) => {
+    if (!rec?.label?.lines) return rec;
+    const lines = rec.label.lines.filter((l) => isStorageQuote(l.quote));
+    const label = formsFromSentence(unlendForms(lines.length === rec.label.lines.length ? rec.label : { ...rec.label, lines }));
+    return label === rec.label ? rec : { ...rec, label };
+  };
   const current = (setId, { refresh = false } = {}) => once(`label:${setId}:${refresh}`, () => readCurrent(setId, { refresh }).then(kept));
   const version = (setId, v, publishedDate) => once(`ver:${setId}:${v}`, () => readVersion(setId, v, publishedDate).then(kept));
 

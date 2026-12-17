@@ -225,7 +225,11 @@ function linesFor(form, cond, label, own = cond) {
     // vial line (no use named) is not covered by its multi-dose vial's "unopened" line.
     const said = ls.filter((l) => l.condition?.use === own.use).flatMap((l) => l.forms);
     const covered = (l) => !l.forms.length || l.forms.every((f) => said.some((g) => compatible(f, g)));
-    const kept = ls.filter((l) => l.condition?.use != null || !covered(l));
+    // A single-dose syringe has no "after first use": Ozempic's 28 days for the syringe is no
+    // rival of the pen's 56 days "after first use".
+    const doses = (k) => (label.inventory ?? []).filter((i) => i.kind === k).map((i) => i.dose).filter(Boolean);
+    const oneUse = (l) => own.use === 'in_use' && l.forms.length > 0 && l.forms.every((f) => (f.dose ?? 'single') === 'single' && doses(f.kind).length > 0 && doses(f.kind).every((x) => x === 'single'));
+    const kept = ls.filter((l) => l.condition?.use != null || !(covered(l) || oneUse(l)));
     if (kept.length < ls.length) kept.setAside = true;
     return kept;
   };
@@ -325,7 +329,17 @@ function silentNote(cond, label) {
   return '';
 }
 
-export function resolveClaim(claim, label) {
+// "Discard if not administered within 8 hours", copied word for word from the part
+// of a label about a mixed dose, does not say "mixed"; the label line it copies does.
+const asQuoted = (claim, label) => {
+  const flat = (t) => String(t).toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+  const page = flat(claim.text);
+  const l = label.lines.find((x) => x.condition?.use === 'reconstituted' && x.values.some((v) => sameDays(v, claim.days)) && flat(x.quote).length >= 25 && page.includes(flat(x.quote)));
+  return l && !detectCondition(claim.text).use ? { ...claim, text: `reconstituted | ${claim.text}`, at: (claim.at ?? findNumber(claim.text, claim.days)) + 16 } : claim;
+};
+
+export function resolveClaim(asked, label) {
+  const claim = asQuoted(asked, label);
   const { text, days } = claim;
   const at = claim.at ?? findNumber(text, days);
   const reasons = [];

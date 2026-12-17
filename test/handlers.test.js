@@ -332,6 +332,18 @@ test('two spaces with one name are told apart by the end of their key; others ke
   assert.deepEqual((await h.ui.mySpaces()).map((s) => s.name), ['Anbu (…0c0ffe)', 'Anbu (…771234)', 'MEDINFO']);
 });
 
+test('the space list reads every page of spaces, in name order', async () => {
+  const asked = [];
+  const asUser = async (url) => {
+    asked.push(url);
+    const at = Number(url.match(/cursor=(\d+)/)?.[1] ?? 0);
+    return { ok: true, json: async () => ({ results: [{ id: at + 1, name: ['Zeta', 'Pharmacy', 'Alpha'][at], key: `K${at}` }], _links: at < 2 ? { next: `/api/v2/spaces?limit=250&cursor=${at + 1}` } : {} }) };
+  };
+  const h = makeHandlers({ store: { get: async () => null, set: async () => {}, list: async () => [] }, enqueue: async () => {}, asUser, readPage: async () => ({}), pageHistory: () => ({}), catalog: async () => ({}), labels: () => ({}) });
+  assert.deepEqual((await h.ui.mySpaces()).map((s) => s.name), ['Alpha', 'Pharmacy', 'Zeta']);
+  assert.equal(asked[1], '/wiki/api/v2/spaces?limit=250&cursor=1');
+});
+
 test('the overview drops the records of pages that no longer exist, and keeps hidden ones that do', async () => {
   const asApp = async (path) => {
     const ids = decodeURIComponent(path.match(/id=([^&]*)/)[1]).split(',');

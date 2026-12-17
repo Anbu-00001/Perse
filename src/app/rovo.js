@@ -92,13 +92,14 @@ export async function checkText(text, { catalog, labels, now = Date.now }) {
   // A number with no medicine Perse holds: say so, and point to the question
   // path, which looks a name up on DailyMed (free-play pass: "Aranesp can be
   // left out for 7 days" got only "no ... known product").
-  if (!inOrder.length) {
-    const n = findDurations(clean)[0];
+  const others = [...new Set(inOrder.map((f) => f.other))];
+  if (!inOrder.length || (others.length && others.every(Boolean))) {
+    const n = inOrder[0] ?? findDurations(clean)[0];
     // A medicine Perse holds, but a number that is not about storage
     // ("Enbrel refills ship within 14 days", blind judge round 11).
-    const held = n && findProducts(catalog, clean)[0];
+    const held = n && !others.length && findProducts(catalog, clean)[0];
     if (held) return `This text names ${held.text}, but "${n.raw}" is not a storage time Perse can check against its label, so nothing was checked.`;
-    if (n) return `Perse found a storage number ("${n.raw}") but no medicine it holds in this text, so nothing was checked. To check a medicine Perse does not hold, ask how long it keeps (for example "How long can it stay at room temperature?" with its name): Perse then looks the name up on DailyMed.`;
+    if (n) return `Perse found a storage number ("${n.raw}") but no medicine it holds in this text${others.length ? ` (it is about ${others.join(', ')})` : ''}, so nothing was checked. To check a medicine Perse does not hold, ask how long it keeps (for example "How long can it stay at room temperature?" with its name): Perse then looks the name up on DailyMed.`;
   }
   return describe(inOrder.map((f) => ({ ...f, message: asText(f.message) })), { unread: rec.unread });
 }

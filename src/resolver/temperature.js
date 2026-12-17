@@ -90,13 +90,14 @@ const show = (c) => `${Math.round((c * 9) / 5 + 32)}°F (${Math.round(c)}°C)`;
  * than the label ever does? Returns null when it does not, or cannot tell.
  */
 export function checkTemperature(claim, label, matched = []) {
-  let page = ownCeilings(claim.text, claim.at);
+  const inApart = (x) => (claim.apart ?? []).some(([a, b]) => x.at >= a && x.at < b);
+  let page = ownCeilings(claim.text, claim.at).filter((x) => !inApart(x));
   // The line gives no limit of its own: one in the heading above it or in the
   // lines right after it ("Up to 14 days at room temperature", "No warmer than 86°F").
   if (!page.length && claim.nearby) page = findCeilings(claim.nearby);
   // A temperature on the line that Perse cannot read as a limit is never passed over as right.
   // (Above 35 °C it is a warning about heat, "98.6°F in a pump", not a room.)
-  const unread = page.length ? [] : ownCeilings(claim.text, claim.at, temperatures(claim.text)).filter((x) => x.c >= ROOM_MIN_C && x.c <= 35);
+  const unread = page.length ? [] : ownCeilings(claim.text, claim.at, temperatures(claim.text)).filter((x) => x.c >= ROOM_MIN_C && x.c <= 35 && !inApart(x));
   if (!page.length && !unread.length) return null;
   const pageMax = [...page, ...unread].reduce((a, b) => (b.c > a.c ? b : a));
   // Storage lines, plus the How Supplied text (it holds limits stated without a day count).

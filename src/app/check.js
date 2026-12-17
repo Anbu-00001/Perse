@@ -5,6 +5,8 @@ import { citedLabel, citedSentence } from './cited.js';
 import { findClaims, unreadLines, hiddenParts, pageSegments } from '../page/claims.js';
 import { findLimits, judgeLimit } from '../page/limits.js';
 import { softly } from '../page/elapsed.js';
+import { placer, cannotChange } from '../page/fix.js';
+import { replacement } from '../page/number.js';
 import { VERDICT, versionStrip, DIRECTION } from '../history/timeline.js';
 
 const excerpt = (text, at, width = 140) => {
@@ -20,7 +22,6 @@ import { showDays } from '../resolver/durations.js';
 import { matchPhrase, wrongCounts } from '../frontend/summary.js';
 
 const FIX_VERDICTS = [VERDICT.STALE, VERDICT.NOT_IN_LABEL, VERDICT.RIGHT_FOR_ANOTHER_LINE];
-const PLAIN_DAYS = /^\d{1,3}(\s|-)?days?$/i;
 
 /**
  * The page says this number is not from the label ("data on file", "not in
@@ -41,6 +42,11 @@ export function beyondLabel(c, t) {
   };
 }
 
+// The line is about something else than the medicines Perse holds: its number is left alone.
+const otherMessage = (x) => (/^(?:insulin|antibiotic|vaccine|tablet|capsule|cream|ointment|patch|eye|ear|gel|ice|cool|cold)/i.test(x)
+  ? `This line is about "${x}", and Perse cannot tell which medicine that is, so it did not check the number.`
+  : `This line is about ${x}, which is not one of the medicines Perse holds, so it did not check the number. A Confluence administrator can add it from DailyMed (Apps, Perse, Products).`);
+
 // Why the label's number alone would not make a sentence right, in words a
 // reader can act on (the card shows it where the fix button would be).
 const STILL = {
@@ -56,9 +62,12 @@ export const stillWrong = (days, verdict) => `Change it by hand: with ${days} da
  * with the label's 30 days put in would allow 30 days at 86°F, warmer than
  * the label. Returns null when the fix holds, else why it is not offered.
  */
-export async function fixGate(c, t, labels) {
-  if (!FIX_VERDICTS.includes(t.verdict) || !t.direction || !Number.isInteger(t.labelDays) || !PLAIN_DAYS.test(c.raw)) return null;
-  const raw = c.raw.replace(/^\d+/, String(t.labelDays));
+export async function fixGate(c, t, labels, place = null) {
+  if (!FIX_VERDICTS.includes(t.verdict) || !t.direction || t.labelDays == null) return null;
+  if (!Number.isInteger(t.labelDays)) return `The label says ${showDays(t.labelDays)}. Change it by hand.`;
+  const cannot = place && cannotChange(place, c, t.labelDays);
+  if (cannot) return cannot;
+  const raw = replacement(c.raw, t.labelDays) ?? c.raw;
   // The resolver reads the day count at the number's place, so the claim with the
   // label's days is the changed sentence as the label check sees it.
   const after = { ...c, raw, days: t.labelDays };
@@ -87,9 +96,11 @@ export function limitFinding(c, base, cur) {
     versionsRead: 1,
     ...(cur.stale ? { labelStale: cur.stale } : {}),
   };
-  if (j.state === 'right') return { ...rec, verdict: VERDICT.CURRENT, code: 'TEMP_ONLY' };
-  if (j.state === 'ask') return { ...rec, verdict: VERDICT.NEEDS_MANUAL, code: c.kind === 'chill' ? 'CHILL' : 'TEMP_ONLY' };
+  if (j.state === 'right') return { ...rec, verdict: VERDICT.CURRENT, code: c.kind === 'return' ? 'RETURN' : 'TEMP_ONLY' };
+  if (j.state === 'ask') return { ...rec, verdict: VERDICT.NEEDS_MANUAL, code: { chill: 'CHILL', return: 'RETURN' }[c.kind] ?? 'TEMP_ONLY' };
   if (c.kind === 'chill') return { ...rec, verdict: VERDICT.NOT_IN_LABEL, code: 'CHILL' };
+  if (c.kind === 'room') return { ...rec, verdict: VERDICT.NOT_IN_LABEL, code: 'ROOM', direction: 'stricter_than_label' };
+  if (c.kind === 'return') return { ...rec, verdict: VERDICT.NOT_IN_LABEL, code: 'RETURN' };
   if (c.kind === 'freeze') return { ...rec, verdict: VERDICT.NOT_IN_LABEL, code: 'FREEZE' };
   return { ...rec, verdict: VERDICT.WARMER_THAN_LABEL, code: 'TEMP_ONLY', temperature: { page: j.page, label: j.label, quote: j.quote } };
 }
@@ -165,6 +176,8 @@ export async function checkPage(page, { catalog, labels, store, now = () => Date
     const id = n > 1 ? `${base0}-${n}` : base0;
     return { c, id, base: { id, raw: c.raw, days: c.days, excerpt: excerpt(c.text.slice(c.own ?? 0), c.at - (c.own ?? 0)), heading: c.heading, product: c.product, productFrom: c.productFrom, ...(c.named ? { named: c.named } : {}) } };
   });
+  // A change is offered only where Perse can make it.
+  const place = placer(page);
   const findingFor = async ({ c, id, base }) => {
     if (dismissed.has(id)) {
       const who = previous?.dismissals?.[id];
@@ -172,6 +185,7 @@ export async function checkPage(page, { catalog, labels, store, now = () => Date
     }
     if (!c.product && c.named) return anyOf(c, base, labels, products);
     if (!c.product) {
+      if (c.other) return { ...base, verdict: VERDICT.NEEDS_MANUAL, code: 'PRODUCT_UNKNOWN', other: c.other, message: otherMessage(c.other) };
       return { ...base, verdict: VERDICT.NEEDS_MANUAL, code: 'PRODUCT_UNKNOWN', message: 'Perse could not tell which product this number is about. If the page names a medicine Perse does not know yet, a Confluence administrator can add it from DailyMed (Apps, Perse, Products).' };
     }
     if (!c.product.setId && c.product.candidates) {
@@ -187,7 +201,7 @@ export async function checkPage(page, { catalog, labels, store, now = () => Date
       const cited = t1.verdict === VERDICT.STALE ? await citedLabel(c, c.product.setId, labels) : null;
       const t0 = cited ? { ...t1, message: `${citedSentence(c.raw, cited, t1.since)} ${t1.message}` } : t1;
       const t = beyondLabel(c, t0);
-      const fixBlocked = await fixGate(c, t, labels);
+      const fixBlocked = await fixGate(c, t, labels, place);
       return {
         ...base,
         verdict: t.verdict,
@@ -290,7 +304,7 @@ export async function checkPage(page, { catalog, labels, store, now = () => Date
     // Lines that name a known product and a duration but no storage words:
     // said on every page, so a named medicine is never passed over in silence.
     // Elapsed time ("out for 25 days") is named only where nothing else was found.
-    unread: unreadLines({ title: page.title, body: page.body }, catalog).filter((u) => (u.why === 'temperature' ? !findings.some((f) => f.days == null && f.raw === u.raw && f.product?.name) : u.why !== 'elapsed' || !findings.length)),
+    unread: unreadLines({ title: page.title, body: page.body }, catalog, 3, new Set(jobs.filter((_, i) => results[i] && findings.includes(results[i])).map((j) => j.c.index))).filter((u) => (u.why === 'temperature' ? !findings.some((f) => f.days == null && f.raw === u.raw && f.product?.name) : u.why !== 'elapsed' || !findings.length)),
     hidden: hiddenParts(page.body),
     notShown: findings.length - kept.length,
     counts,

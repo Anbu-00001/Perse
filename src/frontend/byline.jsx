@@ -222,7 +222,7 @@ function App() {
                 {unnamed.length ? (
                   <Stack space="space.050">
                     <Inline space="space.100" alignBlock="center" shouldWrap>
-                      <Text>{unnamedLine(unnamed.length)}</Text>
+                      <Text>{unnamedLine(unnamed.length, unnamed)}</Text>
                       <Button appearance="subtle" onClick={() => setShowUnnamed(!showUnnamed)}>{showUnnamed ? 'Hide them' : 'Show them'}</Button>
                     </Inline>
                     {showUnnamed ? unnamed.map((f) => <Finding key={f.id} f={f} busy={busy} send={send} />) : null}

@@ -20,7 +20,7 @@ import { replayBody, replayTitle, replayReason } from './replay.js';
 import { resolveClaim, STATUS } from '../resolver/index.js';
 import { auditBody, AUDIT_TITLE } from './audit.js';
 import { writeChart, CHART_TITLE, MAX_CHART_PRODUCTS } from './chart.js';
-import { showDays } from '../resolver/durations.js';
+import { showDays, findDurations } from '../resolver/durations.js';
 import { storageChanges } from '../history/changes.js';
 import { tidyName } from '../products/catalog.js';
 import { genericNamer, mapStrings, dropLoneId } from './generic.js';
@@ -71,6 +71,7 @@ const OLDER_CHECKER = 'This page was last checked by an older version of Perse. 
 const FIXABLE = [VERDICT.STALE, VERDICT.NOT_IN_LABEL, VERDICT.RIGHT_FOR_ANOTHER_LINE];
 // How long a check holds its claim on announcing a number (longer than one check runs).
 const CLAIM_SECONDS = 300;
+const SPACE_LIST_PAGES = 40;
 export const ADMIN_ONLY = 'Only a Confluence administrator can change this.';
 export const EDITORS_ONLY = 'Only people who can edit this page can mark its numbers.';
 const JSON_HEADERS = { 'Content-Type': 'application/json', Accept: 'application/json' };
@@ -413,9 +414,18 @@ export function makeHandlers({ store, enqueue, asUser, asApp, readPage, pageHist
     },
 
     async mySpaces() {
-      const res = await asUser('/wiki/api/v2/spaces?limit=50');
-      if (!res.ok) return [];
-      const all = (await res.json()).results ?? [];
+      const all = [];
+      // Every space the person can see, page by page (a list of 50 left some out).
+      let url = '/wiki/api/v2/spaces?limit=250';
+      for (let i = 0; url && i < SPACE_LIST_PAGES; i += 1) {
+        const res = await asUser(url);
+        if (!res.ok) break;
+        const j = await res.json();
+        all.push(...(j.results ?? []));
+        const next = j._links?.next;
+        url = next ? (next.startsWith('/wiki') ? next : `/wiki${next}`) : null;
+      }
+      all.sort((x, y) => String(x.name).localeCompare(String(y.name)));
       // Two spaces can share a name (two personal spaces of people with one name,
       // judge path 2026-12-12): those get their key, shortened, to tell them apart.
       const count = new Map();
@@ -794,22 +804,26 @@ export function makeHandlers({ store, enqueue, asUser, asApp, readPage, pageHist
 
   // Rovo's confirm card shows an action's inputs, so the agent passes the page title and
   // the change, copied from the prepare reply; Perse refuses if they differ from what it will do.
-  const firstNumber = (raw) => Number((String(raw ?? '').match(/\d+/) ?? [])[0]);
+  const daysIn = (raw) => { const d = findDurations(String(raw ?? '')).at(-1); return d ? d.days : Number((String(raw ?? '').match(/\d+/g) ?? []).at(-1)); };
+  const pairOf = (f) => `${daysIn(f.raw)}>${f.labelDays}`;
+  const CARD_QUOTES = 2; // with more changes than this, the card lists them without their sentences
   function changeLine(findings) {
     const groups = new Map();
     for (const f of findings) {
-      const key = `${firstNumber(f.raw)}>${f.labelDays}`;
+      const key = `${f.product?.name}|${pairOf(f)}`;
       const g = groups.get(key) ?? { f, n: 0 };
       g.n += 1; groups.set(key, g);
     }
-    return [...groups.values()].map(({ f, n }) => `${firstNumber(f.raw)} days -> ${f.labelDays} days in ${n} ${n === 1 ? 'place' : 'places'}${f.label?.version != null ? `, per FDA label version ${f.label.version}` : ''}`).join('; ');
+    const said = (f) => { const x = String(f.excerpt ?? '').replace(/["\u201c\u201d]/g, '').trim(); return x && groups.size <= CARD_QUOTES ? `, in: "${x.length > 110 ? `${x.slice(0, 110).replace(/\s\S*$/, '')}...` : x}"` : ''; };
+    return [...groups.values()].map(({ f, n }) => `${f.product?.name ? `${f.product.name}: ` : ''}${f.raw} -> ${showDays(f.labelDays)} in ${n} ${n === 1 ? 'place' : 'places'}${f.label?.version != null ? `, per FDA label version ${f.label.version}` : ''}${said(f)}`).join('; ');
   }
-  const pairsOf = (text) => [...String(text ?? '').matchAll(/(\d+)\D{0,12}?->\s*(\d+)/g)].map((m) => `${m[1]}>${m[2]}`);
+  // "Prolia: 14 days -> 30 days": the last time before each arrow, the first number after it.
+  const pairsOf = (text) => { const xs = String(text ?? '').split('->'); return xs.slice(1).map((x, i) => `${daysIn(xs[i].slice(-40))}>${(x.match(/\d+/) ?? [])[0]}`); };
   const sameSet = (a, b) => { const x = new Set(a); const y = new Set(b); return x.size === y.size && [...x].every((k) => y.has(k)); };
   const plainTitle = (t) => String(t ?? '').toLowerCase().replace(/["'\u201c\u201d]/g, '').replace(/\s+/g, ' ').trim();
   function cardMismatch(payload, record, chosen) {
     const said = String(payload?.change ?? '').trim();
-    if (said && !sameSet(pairsOf(said), chosen.map((f) => `${firstNumber(f.raw)}>${f.labelDays}`))) return `Nothing was changed: the confirm card said "${said}", but the prepared change is "${changeLine(chosen)}". Ask me to prepare the fix again.`;
+    if (said && !sameSet(pairsOf(said), chosen.map(pairOf))) return `Nothing was changed: the confirm card said "${said}", but the prepared change is "${changeLine(chosen)}". Ask me to prepare the fix again.`;
     const title = String(payload?.pageTitle ?? '').trim();
     if (title && record.title && plainTitle(title) !== plainTitle(record.title)) return `Nothing was changed: the confirm card named the page "${title}", but page ${record.pageId} is "${record.title}". Ask me to prepare the fix again.`;
     return null;

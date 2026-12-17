@@ -18,7 +18,10 @@ export function orderCards(cards = []) {
   return { problems: sorted.filter((f) => stateOf(f) !== 'right'), right: sorted.filter((f) => stateOf(f) === 'right') };
 }
 export const rightLine = (n) => `${plural(n, 'number')} ${n === 1 ? 'matches' : 'match'} the label.`;
-export const unnamedLine = (n) => `${plural(n, 'number')} ${n === 1 ? 'names' : 'name'} no product Perse knows. To check one, name the medicine next to it.`;
+const othersIn = (fs) => [...new Set((fs ?? []).filter((f) => isUnnamed(f) && f.other).map((f) => f.other))];
+/** "about a medicine Perse does not hold (Shingrix)", when every unnamed number is about one. */
+const aboutOther = (n, fs) => { const all = (fs ?? []).filter(isUnnamed); const o = othersIn(fs); return n > 0 && all.length >= n && all.every((f) => f.other) ? `about ${o.length === 1 ? 'a medicine' : 'medicines'} Perse does not hold (${o.slice(0, 3).join(', ')}${o.length > 3 ? ', ...' : ''})` : null; };
+export const unnamedLine = (n, fs = null) => (aboutOther(n, fs) ? `${plural(n, 'number')} ${aboutOther(n, fs)}, so Perse did not check ${n === 1 ? 'it' : 'them'}.` : `${plural(n, 'number')} ${n === 1 ? 'names' : 'name'} no product Perse knows. To check one, name the medicine next to it.`);
 
 // Review, bug 3: the page title, the byline and the overview said the
 // same counts in three ways. All three now use these two functions.
@@ -46,7 +49,7 @@ export function summaryLine(record) {
   const unnamed = record.unknownProducts ?? 0;
   const hand = (c.needs_manual_verification ?? 0) - unnamed;
   if (hand) parts.push(`${hand} ${hand === 1 ? 'needs' : 'need'} manual verification`);
-  if (unnamed) parts.push(`${plural(unnamed, 'number')} with no product named`);
+  if (unnamed) parts.push(`${plural(unnamed, 'number')} ${aboutOther(unnamed, record.findings) ?? 'with no product named'}`);
   if (c.beyond_label) parts.push(`${c.beyond_label} beyond the label (stated by the page)`);
   if (c.current) parts.push(`${c.current} right`);
   return parts.length ? `${parts.join('; ')}.` : 'No storage numbers found.';
@@ -71,7 +74,7 @@ export function stateOf(f) {
   if (f.verdict === 'beyond_label') return 'beyond';
   if (f.verdict === 'needs_manual_verification') return f.resolved?.outcome === 'right' ? 'right' : f.resolved?.outcome === 'wrong' ? 'wrong' : 'hand';
   if (!WRONG.includes(f.verdict)) return 'hand';
-  if (f.verdict === 'warmer_than_label' || f.direction === 'looser_than_label' || f.temperature || f.code === 'FREEZE' || f.code === 'CHILL') return 'risk';
+  if (f.verdict === 'warmer_than_label' || f.direction === 'looser_than_label' || f.temperature || f.code === 'FREEZE' || f.code === 'CHILL' || f.code === 'RETURN') return 'risk';
   if (f.direction === 'stricter_than_label') return 'waste';
   return 'wrong';
 }
@@ -109,7 +112,7 @@ export const REASON = {
   dismissed: 'marked "not a drug number" by a person',
 };
 export const reasonKey = (f) => (f.verdict === 'right_for_another_line' && f.otherKind === 'condition' ? 'right_for_another_condition' : f.verdict);
-export const reasonOf = (f) => (f.code === 'FREEZE' ? 'the label says do not freeze' : f.code === 'CHILL' && f.verdict === 'not_in_label' ? 'the label says do not refrigerate once in use' : f.kinds ? 'right for one kind, not another' : f.labelSays ? 'the label answers in words' : f.code === 'WRONG_FOR_EVERY_LABEL' ? 'wrong for every label with this name' : f.code === 'WRONG_FOR_EVERY_PRODUCT' ? 'wrong for each product named' : f.code === 'SEVERAL_PRODUCTS' ? 'one number for several products' : REASON[reasonKey(f)] ?? String(f.verdict ?? '').replace(/_/g, ' '));
+export const reasonOf = (f) => (f.code === 'ROOM' ? 'the label allows room temperature once in use' : f.code === 'FREEZE' ? 'the label says do not freeze' : f.code === 'RETURN' && f.verdict === 'not_in_label' ? 'the label says it must not go back in the refrigerator' : f.code === 'CHILL' && f.verdict === 'not_in_label' ? 'the label says do not refrigerate once in use' : f.kinds ? 'right for one kind, not another' : f.labelSays ? 'the label answers in words' : f.code === 'WRONG_FOR_EVERY_LABEL' ? 'wrong for every label with this name' : f.code === 'WRONG_FOR_EVERY_PRODUCT' ? 'wrong for each product named' : f.code === 'SEVERAL_PRODUCTS' ? 'one number for several products' : REASON[reasonKey(f)] ?? String(f.verdict ?? '').replace(/_/g, ' '));
 /** "Wrong: waste (out of date: an older label version gave it)". */
 export const stateWords = (f) => `${badge(f).label} (${reasonOf(f)})`;
 
@@ -190,6 +193,8 @@ function headlineOf(f) {
     case 'right_for_another_line': return f.labelDays != null ? `${raw} → the label says ${days(f.labelDays)}; ${raw} is for another form.` : `${raw} is the label's number for another form.`;
     case 'right_for_another_condition': return f.labelDays != null ? `${raw} → the label says ${days(f.labelDays)}; ${raw} is for another condition.` : `${raw} is the label's number for another condition.`;
     case 'not_in_label': if (f.code === 'FREEZE') return `“${raw}” → the label says do not freeze.`;
+      if (f.code === 'ROOM') return `“${raw}” → the label allows room temperature once in use.`;
+      if (f.code === 'RETURN') return `“${raw}” → the label says do not return it to the refrigerator.`;
       if (f.code === 'CHILL') return `“${raw}” → the label says do not refrigerate once in use.`;
       return f.labelRange ? `${raw} → the label says ${f.labelRange[0] >= 1 ? showDays(f.labelRange[0]).replace(/ days?$/, '') : days(f.labelRange[0])} to ${days(f.labelRange[1])}, depending on the form.` : f.labelDays != null ? `${raw} → the label says ${days(f.labelDays)}.` : `${raw}: the label gives no such number for this form.`;
     case 'warmer_than_label': return f.code === 'TEMP_ONLY' ? `Up to ${f.temperature?.page ?? raw} → the label says up to ${f.temperature?.label}.` : `${raw}: the days match, but the page allows warmer than the label.`;

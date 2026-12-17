@@ -9,6 +9,7 @@ import { findCeilings, temperatures, toC, UNIT } from '../resolver/temperature.j
 import { detectCondition } from '../resolver/conditions.js';
 import { findForms } from '../resolver/forms.js';
 import { findDurations } from '../resolver/durations.js';
+import { standsApart } from './claims.js';
 
 const KEEP = /\bstor(?:e|ed|age|ing)\b|\bkeep\b|\bkept\b|\bleave\b|\bleft\b|\bstays?\b|\blet\b|\bcarry\b|room temp|\bprotect\b|\btolerat\w*|\bwithstand\w*|\b(?:good|fine|safe|okay|ok)\b|\bmax(?:imum)?\b|\blimit\b|\bfridge\b|refrigerat/i;
 // What happened to one pen, not what is allowed.
@@ -33,11 +34,17 @@ const FREEZES = [
   /\b(?:(?:you|we|patients?|people|they)\s+(?:can|may|could|should)\s+(?:(?:also|safely|even|still)\s+)*|(?:okay|ok|fine|safe|best|possible)\s+to\s+)(?:freeze\b|(?:store|keep|put|place|leave)\s+(?:[\w-]+\s+){0,6}?in(?:to)?\s+(?:the\s+|a\s+|your\s+)?freezer\b)/i,
   // "Freeze unused pens", "Store spare pens in the freezer"
   /^\W*(?:(?:please|then|always|simply)\s+)?(?:freeze\b|(?:store|keep|put|place)\s+(?:[\w®-]+\s+){0,8}?(?:in(?:to)?\s+(?:the\s+|a\s+|your\s+)?freezer|frozen)\b)/i,
+  // "you can toss it in the freezer", "A short time in the freezer is OK too"
+  /\b(?:can|may|could)\s+(?:(?:also|safely|even|still|just|simply)\s+)*(?:toss|pop|stick|put|place|keep|store|leave)\b[^.;]{0,50}?\bfreezer\b/i,
+  /\b(?:in|into)\s+(?:the|a|your)\s+freezer\b[^.;]{0,30}\b(?:is|are)\s+(?:also\s+|still\s+)?(?:fine|ok(?:ay)?|safe|allowed)\b/i,
+  // "Thaw it in the fridge and use it as normal", "A short freeze is harmless"
+  /^\W*(?:(?:just|simply|then)\s+)?thaw\w*\b[^.;]*\b(?:use|inject)(?: it| them)?\b/i,
+  /\bfreez\w*\b[^.;]{0,30}\b(?:is|are|was)\s+(?:harmless|fine|ok(?:ay)?|safe|no problem)\b/i,
   // "A pen that froze can be used once it has thawed"
   /\b(?:froze|frozen|thaw\w*|freezing)\b[^.;]*\b(?:can|may)\s+(?:still\s+|safely\s+)*be\s+(?:still\s+)?(?:used|injected)\b/i,
-  /\b(?:froze|frozen|thaw\w*)\b[^.;]*\b(?:is|are)\s+(?:still\s+)?(?:good|fine|safe|okay|ok|usable)\b/i,
+  /\b(?:froze|frozen|thaw\w*)\b[^.;]*\b(?:is|are|that['’]s|it['’]s)\s+(?:still\s+)?(?:good|fine|safe|okay|ok|usable)\b/i,
   // "If it froze, let it thaw and use it as normal", "works fine once it has thawed"
-  /\b(?:froze|frozen|freezing)\b[^.;]*\b(?:use (?:it|them) (?:as (?:normal|usual)|anyway)|works? (?:fine|normally|as normal)|still works?)\b/i,
+  /\b(?:froze|frozen|freezing)\b[^.;]*\b(?:(?:use|inject)(?: it| them)? (?:as (?:normal|usual)|anyway)|works? (?:fine|normally|as normal)|still works?)\b/i,
   // "Freezing will not hurt them", "it is okay if it freezes"
   /\bfreez\w*\b[^.;]*\b(?:will not|won['’]t|does not|doesn['’]t)\s+(?:hurt|harm|damage|affect|spoil|ruin|matter)\b/i,
   /\b(?:okay|ok|fine|safe|no problem)\s+if\b[^.;]*\b(?:freezes|is frozen|gets frozen|freeze)\b/i,
@@ -49,6 +56,8 @@ const LAST_TWO = 2; // their "not" belongs to the harm, and an ice pack may be t
 const CHILLS = [
   /\b(?:put|stor(?:e|ed)|keep|kept|place|placed|return|returned|leave|left)\b[^.;]*?\b(?:in|into|to)\s+(?:the\s+|a\s+|your\s+)?(?:refrigerator|fridge)\b/i,
   /\b(?:can|may|could|should|must)\s+(?:(?:also|safely|still)\s+)*(?:be\s+)?refrigerated?\b/i,
+  // "4 wks and fridge ok"
+  /\b(?:fridge|refrigerator)\s+(?:is\s+)?(?:ok(?:ay)?|fine)\b/i,
   /\b(?:fridge|refrigerat\w*)\s+or\s+(?:at\s+)?room temp\w*|\broom temp\w*\s+or\s+(?:in\s+)?(?:the\s+)?(?:fridge|refrigerat\w*)/i,
 ];
 // The words are about a medicine that is not in use yet.
@@ -57,7 +66,7 @@ const NOT_YET = /\b(?:until|before|unopened|unused|sealed|new|spare|extra|not (?
 /** The words that put a medicine in use into the refrigerator, or null. */
 export function chillsInUse(sentence, around = '') {
   if (NOT_YET.test(sentence) || NOT_YET.test(around) || NEGATED.test(sentence)) return null;
-  if (detectCondition(`${around} ${sentence}`).use !== 'in_use') return null;
+  if (detectCondition(`${around} ${sentence}`).use !== 'in_use' && !/\bbetween (?:doses|injections|uses)\b/i.test(sentence)) return null;
   for (const re of CHILLS) {
     const m = re.exec(sentence);
     if (m) return m[0].trim();
@@ -67,6 +76,34 @@ export function chillsInUse(sentence, around = '') {
 
 const SENTENCE = /[^.!?;]+(?:[.](?=\d)[^.!?;]*)*[.!?;]*/g;
 const sentences = (t) => [...String(t).matchAll(SENTENCE)].map((m) => ({ s: m[0], from: m.index, asks: /\?\s*$/.test(m[0]) })).filter((x) => x.s.trim());
+
+// "If you don't use it, you can put it back in the fridge": many labels say
+// "Once stored at room temperature, do not return to the refrigerator".
+const RETURNS = /\b(?:(?:can|may|could)\s+(?:(?:also|safely|still|then|just|simply|always)\s+)*(?:be\s+)?|(?:ok(?:ay)?|fine|safe)\s+to\s+|then\s+|and\s+|^\W*(?:please\s+|just\s+)?)(?:return(?:ed)?|(?:put|placed?|go|moved?)\b[^.;]{0,40}?\bback)\b[^.;]{0,30}?\b(?:in|into|to)\s+(?:the\s+|a\s+|your\s+)?(?:refrigerator|fridge)\b/i;
+
+/** The words that send a medicine back to the refrigerator after room temperature, or null. */
+// "Yes, once you have warmed it up you can put it back" under "Can it go back in the fridge?".
+const BACK_ALONE = /\b(?:(?:can|may|could)\s+(?:(?:also|safely|still|then|just|simply|always)\s+)*|(?:ok(?:ay)?|fine|safe)\s+to\s+|^\W*(?:yes,?\s+)?(?:just\s+)?)(?:put|place|move|return)\s+(?:it|them|the \w+)\s+back\b/i;
+export function goesBack(sentence, heading = '') {
+  const m = RETURNS.exec(sentence) ?? (/\b(?:fridge|refrigerat\w*)\b/i.test(heading) ? BACK_ALONE.exec(sentence) : null);
+  // "Remove one and put any unused autoinjectors back into the refrigerator": the others in the carton (Enbrel's own label).
+  if (m && /\b(?:any|all|the)\s+(?:unused|remaining|other|spare)\b|\bthe (?:rest|others)\b/i.test(m[0])) return null;
+  return m && !NEGATED.test(m[0]) && !NEGATED.test(sentence.slice(Math.max(0, m.index - 30), m.index)) ? m[0].trim() : null;
+}
+
+// "Opened Levemir vials must be refrigerated; do not keep them at room temperature":
+// stricter than a label that allows room temperature once in use.
+const NO_ROOM = [
+  /\b(?:do not|don['’]t|never|must not|should not|shouldn['’]t|cannot|can['’]t)\s+(?:be\s+)?(?:keep|kept|leave|left|store[ds]?)\b[^.;]{0,30}?\b(?:at|in)\s+room temp\w*(?!\s*(?:for|longer|beyond|more|over|after|above|if))/i,
+  /\broom temp\w*(?:\s+storage)?\s+(?:is|are)\s+(?:not|never)\s+(?:allowed|ok(?:ay)?|safe|permitted)\b/i,
+];
+
+/** The words that rule out room temperature for a medicine in use, or null. */
+export function forbidsRoom(sentence, around = '') {
+  if (NOT_YET.test(sentence) || detectCondition(`${around} ${sentence}`).use !== 'in_use' || findDurations(sentence).length) return null;
+  for (const re of NO_ROOM) { const m = re.exec(sentence); if (m) return m[0].trim(); }
+  return null;
+}
 
 /** The words that let a medicine freeze, or null. */
 export function allowsFreezing(sentence) {
@@ -84,7 +121,7 @@ const oneProduct = (ps) => (ps.length && new Set(ps.map((p) => p.setId ?? `gener
 /**
  * @param {{segments:object[], title:string}} page  segments from pageSegments
  * @param {Set<number>} checked   segments whose temperature is read with a day count already
- * @returns {{kind:'temperature'|'freeze', index:number, text:string, at:number, raw:string, c?:number, days:null, product:object, productFrom:string, heading:string}[]}
+ * @returns {{kind:'temperature'|'freeze'|'chill'|'return'|'room', index:number, text:string, at:number, raw:string, c?:number, days:null, product:object, productFrom:string, heading:string}[]}
  */
 export function findLimits({ segments, title }, catalog, checked = new Set()) {
   const out = [];
@@ -94,12 +131,15 @@ export function findLimits({ segments, title }, catalog, checked = new Set()) {
     const heading = findProducts(catalog, seg.heading ?? '');
     const parent = findProducts(catalog, seg.parent ?? '');
     const from = own.length ? 'sentence' : parent.length ? 'parent' : heading.length ? 'heading' : 'title';
-    const p = oneProduct(own.length ? own : parent.length ? parent : heading.length ? heading : named);
-    if (!p) return;
-    const prefix = own.length ? '' : `${p.text} | `;
-    const base = { index, text: prefix + seg.text, ...(prefix ? { own: prefix.length } : {}), days: null, product: { setId: p.setId, name: p.name }, productFrom: from, heading: seg.heading };
+    const whole = oneProduct(own.length ? own : parent.length ? parent : heading.length ? heading : named);
+    // A line naming several medicines: each sentence that names one speaks for it.
+    if (!whole && !(own.length > 1)) return;
     for (const { s, from: at, asks } of sentences(seg.text)) {
       if (asks) continue;
+      const p = whole ?? oneProduct(findProducts(catalog, s));
+      if (!p) continue;
+      const prefix = own.length ? '' : `${p.text} | `;
+      const base = { index, text: prefix + seg.text, ...(prefix ? { own: prefix.length } : {}), days: null, product: { setId: p.setId, name: p.name }, productFrom: whole ? from : 'sentence', heading: seg.heading };
       // A day count beside the freezer is read with its number (resolver/reading.js).
       const froze = allowsFreezing(s);
       const freeze = froze && checked.has(index) && findDurations(s).length && /(?:freezer|frozen|freeze)$/i.test(froze) ? null : froze;
@@ -107,7 +147,14 @@ export function findLimits({ segments, title }, catalog, checked = new Set()) {
       // A form or "opened" in the heading or the question above the answer counts.
       const chills = chillsInUse(s, seg.kind === 'row' ? seg.text : seg.heading ?? '');
       if (chills) out.push({ ...base, kind: 'chill', raw: chills, at: prefix.length + at + s.indexOf(chills), said: s.trim(), forms: findForms(`${seg.heading ?? ''} ${base.text}`).map((f) => f.kind) });
-      if (checked.has(index) || !(KEEP.test(s) || KEEP.test(seg.heading ?? '')) || HAPPENED.test(s.replace(ONCE, ' ')) || DEVICE.test(seg.text)) continue;
+      // "Once opened" may stand in the sentence before: "Once started, keep it in the refrigerator. Do not leave it at room temperature."
+      const room = forbidsRoom(s, seg.kind === 'row' ? seg.text : `${seg.heading ?? ''} ${seg.text.slice(0, at)}`);
+      if (room) out.push({ ...base, kind: 'room', raw: room, at: prefix.length + at + s.indexOf(room), said: s.trim(), forms: findForms(`${seg.heading ?? ''} ${base.text}`).map((f) => f.kind) });
+      const back = chills ? null : goesBack(s, [seg.heading ?? '', ...(seg.above ?? [])].join(' '));
+      if (back) out.push({ ...base, kind: 'return', raw: back.replace(/^\W*(?:then|and)\s+/i, ''), at: prefix.length + at + s.indexOf(back), said: s.trim(), forms: findForms(`${seg.heading ?? ''} ${base.text}`).map((f) => f.kind) });
+      // A sentence that names a medicine and gives no days is read here even beside a day count (claims.js apartOf).
+      const apart = standsApart(s, catalog);
+      if ((checked.has(index) && !apart) || !(KEEP.test(s) || KEEP.test(seg.heading ?? '')) || HAPPENED.test(s.replace(ONCE, ' ')) || DEVICE.test(seg.text)) continue;
       const xs = roomLimits(s).filter((x) => x.c <= 50);
       if (!xs.length) continue;
       const top = xs.reduce((a, b) => (b.c > a.c ? b : a));
@@ -124,6 +171,8 @@ const FRIDGE_RANGE = /(?:36|2)\s*°?\s*[FC]?\s*(?:to|-|–)\s*(?:46|8)\s*°?\s*[
 const NO_FREEZE = /\b(?:do not|don['’]t|never|must not be|not be|not|avoid)\s+(?:\w+\s+){0,3}?(?:freez\w*|frozen)\b|\bin the freezer\b/i;
 const FROZEN_IS_OUT = /\b(?:do not use|discard|throw away)\b[^.]*\b(?:frozen|freez\w*|froze)\b/i;
 const LABEL_FREEZES = /\b(?:stored?|keep|kept|ship\w*)\s+(?:\w+\s+){0,3}?(?:frozen|in (?:a|the) freezer)\b/i;
+const NO_RETURN = /\b(?:do not|don['’]t|should not|must not|cannot|never)\s+(?:be\s+)?(?:return|returned|put|placed?)\b[^.;]{0,60}\b(?:refrigerator|fridge|refrigeration)\b/i;
+const MAY_RETURN = /\b(?:can|may)\s+be\s+(?:returned|put back|placed back)\b[^.;]{0,60}\b(?:refrigerator|fridge|refrigeration)\b/i;
 const quoteOf = (q) => String(q).trim().slice(0, 300);
 
 /**
@@ -146,6 +195,19 @@ export function judgeLimit(claim, label) {
     const q = quoteOf(no[0]);
     if (no.length < mine.length) return { state: 'ask', quote: q, message: `The label says do not refrigerate one form once it is in use: "${q}" Say which form the page means.` };
     return { state: 'risk', quote: q, message: `The page puts the medicine in the refrigerator once it is in use; the label says: "${q}"` };
+  }
+  if (claim.kind === 'room') {
+    const fits = (q) => { const fs = findForms(q).map((f) => f.kind); return !claim.forms.length || !fs.length || fs.some((k) => claim.forms.includes(k)); };
+    const ok = (label.lines ?? []).filter((l) => l.condition?.use === 'in_use' && ['rt', 'any'].includes(l.condition.temp) && fits(l.quote));
+    return ok.length ? { state: 'strict', quote: quoteOf(ok[0].quote), message: `The page rules out room temperature once the medicine is in use; the label allows it: "${quoteOf(ok[0].quote)}"` } : null;
+  }
+  if (claim.kind === 'return') {
+    const mine = all.filter((q) => { const fs = findForms(q).map((f) => f.kind); return !claim.forms.length || !fs.length || fs.some((k) => claim.forms.includes(k)); });
+    const no = mine.filter((q) => NO_RETURN.test(q)), yes = mine.filter((q) => !NO_RETURN.test(q) && MAY_RETURN.test(q));
+    if (!no.length) return yes.length ? { state: 'right', quote: quoteOf(yes[0]), message: `The label says: "${quoteOf(yes[0])}"` } : null;
+    const q = quoteOf(no[0]);
+    if (yes.length) return { state: 'ask', quote: q, message: `The label says both, for different cases: "${q}" and "${quoteOf(yes[0])}" Say which form the page means.` };
+    return { state: 'risk', quote: q, message: `The page lets the medicine go back in the refrigerator; the label says: "${q}"` };
   }
   const lines = all.filter((q) => !SPECIAL.has(detectCondition(q).use));
   const said = detectCondition(claim.said);

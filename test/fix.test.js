@@ -42,16 +42,21 @@ test('the second of two numbers in one sentence can be changed alone', () => {
   assert.equal(out.body, '<p>Toujeo pen, in use: keep at room temperature for 28 days; the vial chart also says 56 days.</p>');
 });
 
-test('refuses when formatting splits the number, or a no-break space joins it', () => {
+test('refuses when formatting splits the number', () => {
   const split = { title: '', body: '<p>Enbrel prefilled syringe: room temperature up to <strong>14</strong> days.</p>' };
   assert.match(fixedBody({ page: split, catalog, id: idOf(split, 'Enbrel', 14), days: 30 }).error, /by hand/);
-  const nbsp = { title: '', body: '<p>Enbrel prefilled syringe: room temperature up to 14&nbsp;days.</p>' };
-  assert.match(fixedBody({ page: nbsp, catalog, id: idOf(nbsp, 'Enbrel', 14), days: 30 }).error, /by hand/);
 });
 
-test('refuses words, a missing number and a nonsense target', () => {
-  const words = { title: '', body: '<p>Enbrel prefilled syringe: room temperature up to two weeks.</p>' };
-  assert.match(fixedBody({ page: words, catalog, id: idOf(words, 'Enbrel', 14), days: 30 }).error, /plain day counts/);
+test('a no-break space, a word and weeks are changed to the label\'s days', () => {
+  for (const [said, to] of [['14&nbsp;days', '30 days'], ['14\u00a0days', '30 days'], ['two weeks', '30 days'], ['2 weeks', '30 days'], ['fourteen days', '30 days'], ['336 hours', '30 days']]) {
+    const page = { title: '', body: `<p>Enbrel prefilled syringe: room temperature up to ${said}.</p>` };
+    assert.equal(fixedBody({ page, catalog, id: idOf(page, 'Enbrel', 14), days: 30 }).body, `<p>Enbrel prefilled syringe: room temperature up to ${to}.</p>`, said);
+  }
+});
+
+test('refuses a range, a missing number and a nonsense target', () => {
+  const words = { title: '', body: '<p>Enbrel prefilled syringe: room temperature up to 10 to 14 days.</p>' };
+  assert.match(fixedBody({ page: words, catalog, id: idOf(words, 'Enbrel', 14), days: 30 }).error, /cannot rewrite "10 to 14 days" safely/);
   const page = { title: '', body: '<p>Enbrel prefilled syringe: room temperature up to 14 days.</p>' };
   assert.match(fixedBody({ page, catalog, id: 'fnothere', days: 30 }).error, /no longer on the page/);
   assert.match(fixedBody({ page, catalog, id: idOf(page, 'Enbrel', 14), days: 0 }).error, /no single number/);
@@ -313,6 +318,22 @@ test('one confirm changes every copy while there is time, and says how many are 
 
 // WIN-6 move 3: Rovo's confirm card shows the action's inputs, so the page and the change
 // are on the card, and Perse refuses when they differ from what it would do.
+// Blind judge 16: the card gave a number to change and not the sentence it stands in.
+test('the confirm card quotes the sentence, reads a word number, and lists without quotes past two changes', async () => {
+  const body = '<p>Enbrel prefilled syringe: may be kept at room temperature up to two weeks.</p>';
+  const checker = (await import('../src/app/check.js')).CHECKER_VERSION;
+  const found = (over) => ({ id: idOf({ title: 'Chart', body }, 'Enbrel', 14), raw: 'two weeks', verdict: VERDICT.STALE, direction: 'stricter_than_label', labelDays: 30, excerpt: 'Enbrel prefilled syringe: may be kept at "room" temperature up to two weeks.', product: { name: 'ENBREL', setId: ENBREL }, label: { version: 219 }, ...over });
+  const make = (findings) => { const s = setup(body); s.m.set('page:10', { pageId: '10', title: 'Chart', checkedAt: '2026-11-27T00:00:00Z', checker, findings }); return s; };
+  const prepared = await make([found()]).h.rovoPrepareFix({ pageId: '10' });
+  const change = prepared.match(/\nChange: (.*)/)[1];
+  assert.equal(change, 'ENBREL: two weeks -> 30 days in 1 place, per FDA label version 219, in: "Enbrel prefilled syringe: may be kept at room temperature up to two weeks."');
+  const s = make([found()]);
+  assert.match(await s.h.rovoApplyFix({ pageId: '10', pageTitle: 'Chart', change: 'ENBREL: 14 days -> 30 days' }, 'a'), /^Changed on "Chart"/, 'the same time in figures is the same change');
+  assert.match(await make([found({ excerpt: 'word '.repeat(40) })]).h.rovoPrepareFix({ pageId: '10' }), /, in: "(?:word ){21}word\.\.\."/);
+  const many = await make([found(), ...['HUMIRA', 'AIMOVIG'].map((name, i) => found({ id: `x${i}`, product: { name, setId: ENBREL } }))]).h.rovoPrepareFix({ pageId: '10' });
+  assert.doesNotMatch(many.match(/\nChange: (.*)/)?.[1] ?? '', /, in: "/);
+});
+
 test('the confirm card names the page and the change, and a card that differs changes nothing', async () => {
   const body = '<p>Enbrel prefilled syringe: may be kept at room temperature up to 14 days.</p>';
   const make = async () => {
@@ -325,11 +346,11 @@ test('the confirm card names the page and the change, and a card that differs ch
   const puts = (calls) => calls.filter((c) => c.init?.method === 'PUT' && !c.path.startsWith('/wiki/api/v2/pages?id=')).length;
   let s = await make();
   const prepared = await s.h.rovoPrepareFix({ pageId: '10' });
-  assert.match(prepared, /\n\nPage: Chart\nChange: 14 days -> 30 days in 1 place, per FDA label version 219\nTo apply, call apply-storage-fix/);
+  assert.match(prepared, /\n\nPage: Chart\nChange: ENBREL: 14 days -> 30 days in 1 place, per FDA label version 219\nTo apply, call apply-storage-fix/);
   assert.match(await s.h.rovoApplyFix({ pageId: '10', pageTitle: 'chart', change: '14 days -> 30 days in 1 place, per FDA label version 219' }, 'a'), /^Changed on "Chart"/);
   assert.equal(puts(s.calls), 1);
   s = await make();
-  assert.equal(await s.h.rovoApplyFix({ pageId: '10', change: '14 days -> 28 days in 1 place' }, 'a'), 'Nothing was changed: the confirm card said "14 days -> 28 days in 1 place", but the prepared change is "14 days -> 30 days in 1 place, per FDA label version 219". Ask me to prepare the fix again.');
+  assert.equal(await s.h.rovoApplyFix({ pageId: '10', change: '14 days -> 28 days in 1 place' }, 'a'), 'Nothing was changed: the confirm card said "14 days -> 28 days in 1 place", but the prepared change is "ENBREL: 14 days -> 30 days in 1 place, per FDA label version 219". Ask me to prepare the fix again.');
   assert.equal(puts(s.calls), 0, 'a wrong number on the card writes nothing');
   assert.match(await s.h.rovoApplyFix({ pageId: '10', pageTitle: 'Another page' }, 'a'), /^Nothing was changed: the confirm card named the page "Another page", but page 10 is "Chart"/);
   assert.equal(puts(s.calls), 0, 'a wrong title writes nothing');

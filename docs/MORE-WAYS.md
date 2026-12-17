@@ -14,7 +14,7 @@ Two more are notes, not checks: **Beyond the label (stated)**, when the page nam
 
 | Number on a sample page | What the popup shows |
 |---|---|
-| Enbrel 14 days, Prolia 14 days (until step 5 fixes it) | **Wrong: waste**: the labels say 30, with the version that changed it |
+| Enbrel 14 days, Prolia 14 days (until you fix it) | **Wrong: waste**: the labels say 30, with the version that changed it |
 | Humulin 70/30 KwikPen 31 days | **Wrong: patient risk**: the pen's number is 10 days; 31 is the vial's |
 | Apidra up to 86°F | **Wrong: patient risk**: warmer than the label allows |
 | "Lantus and Toujeo pens: 28 days" | **Needs Manual Verification**: right for Lantus, wrong for Toujeo; give each product its own number (a person marks it Checked: right or wrong) |

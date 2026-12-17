@@ -256,3 +256,39 @@ export function parseSpl(xml) {
     : [];
   return { ...meta, nameText, lines, inventory: [...inventory.values()], ...(ambientText ? { ambientText: ambientText.slice(0, 400) } : {}), ...(singleUse ? { singleUse: singleUse.slice(0, 300) } : {}), ...(leaflet.length ? { leaflet } : {}) };
 }
+
+// "KESIMPTA Prefilled Syringe: carton of one ... If necessary, KESIMPTA may be stored for up
+// to 7 days at room temperature": the last lead-in of a list of packs held for the sentence
+// after the list, so the pen looked as if the label gave it no number (Kesimpta, Plegridy,
+// Rebif; blind judge 16). A sentence about the brand itself, where no line covers another
+// form the label lists, is about every form.
+const BRAND_STORED = /\b[A-Z]{4,}\b(?:\s+\w+)?\s+(?:may|can|should|must)\s+(?:\w+\s+)?be\s+(?:stored|kept)\b/;
+/**
+ * A storage table's row with no form of its own repeats a sentence beside it:
+ * "Until expiration date | Room Temperature | 28 days" under Ozempic's syringe
+ * table says what "the syringe can be kept ... up to 28 days" says. Read without
+ * the form, it gave the pen the syringe's 28 days (own pages, 2026-12-17).
+ */
+export function formsFromSentence(label) {
+  const said = label.lines.filter((l) => l.source === 'sentence');
+  let changed = false;
+  const lines = label.lines.map((l) => {
+    // "Discard if not administered within 8 hours" beside "not used within 8 hours of reconstitution": the mixed dose's time (Nucala).
+    if (!l.condition.use && !l.condition.temp && Math.max(...l.values) < 1 && label.lines.some((x) => x.condition.use === 'reconstituted' && x.values.join() === l.values.join())) { changed = true; return { ...l, condition: { ...l.condition, use: 'reconstituted' } }; }
+    if (l.source !== 'table' || l.forms.length || !/expiration date/i.test(l.formText ?? '')) return l;
+    const same = said.filter((x) => x.values.join() === l.values.join() && x.forms.length && (x.condition.temp === l.condition.temp || x.condition.temp === 'any') && (x.condition.use ?? null) === (l.condition.use ?? null));
+    if (!same.length || new Set(same.flatMap((x) => x.forms.map((f) => f.kind))).size !== 1) return l;
+    changed = true;
+    return { ...l, forms: same[0].forms };
+  });
+  return changed ? { ...label, lines } : label;
+}
+
+export function unlendForms(label) {
+  const lines = label?.lines ?? [];
+  const plain = (l) => l.source === 'sentence' && l.forms.length > 0 && !findForms(l.quote).length && BRAND_STORED.test(l.quote);
+  if (!lines.some(plain)) return label;
+  const warm = lines.filter((l) => ['rt', 'any'].includes(l.condition?.temp) && !['reconstituted', 'shipping'].includes(l.condition?.use));
+  const left = (label.inventory ?? []).some((f) => ['pen', 'syringe', 'vial', 'cartridge'].includes(f.kind) && !warm.some((l) => !l.forms.length || l.forms.some((g) => g.kind === f.kind)));
+  return left ? { ...label, lines: lines.map((l) => (plain(l) ? { ...l, forms: [] } : l)) } : label;
+}

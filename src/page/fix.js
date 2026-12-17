@@ -5,11 +5,13 @@
 
 import { pageSegments, findClaims } from './claims.js';
 import { findingId } from '../app/ids.js';
+import { replacement, BY_HAND } from './number.js';
 
-// Only plain day counts are changed: "14 days", "14 day", "14-day".
-const PLAIN_DAYS = /^(\d{1,3})(\s|-)?(days?)$/i;
-
-const count = (s, raw) => (raw ? s.split(raw).length - 1 : 0);
+// A number as the page may hold it: "14 days" is also "14&nbsp;days".
+const spaced = (raw, gap) => new RegExp(String(raw).split(/\s+/).map((x) => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join(gap), 'g');
+const inText = (raw) => spaced(raw, '\\s+');
+const inHtml = (raw) => spaced(raw, '(?:\\s|&nbsp;|&#160;|&#xa0;)+');
+const count = (s, raw) => (raw ? [...String(s).matchAll(inText(raw))].length : 0);
 function textNodes(node, out = []) {
   for (const c of Array.from(node.childNodes ?? [])) {
     if (c.nodeType === 3 || c.nodeType === 4) out.push(c);
@@ -38,36 +40,50 @@ export const placesOf = (page, catalog) => new Map(claimsWithIds(page, catalog).
 export function placeFinding(page, catalog, id, nth = null) {
   const c = nth === null ? claimsWithIds(page, catalog).find((x) => x.id === id) : findClaims(page, catalog)[nth];
   if (!c) return { error: 'This number is no longer on the page. Open the page again.' };
-  const seg = pageSegments(page.body)[c.index];
-  const nodes = seg?.nodes ?? [];
-  if (!nodes.length) return { error: 'Perse cannot place this number safely. Change it by hand.' };
-  const prefix = c.text.length - seg.text.length;
-  const local = count(seg.text.slice(0, c.at - prefix), c.raw);
-  const mine = nodes.flatMap((n) => textNodes(n));
-  // The number must sit inside one piece of text, as many times as the
-  // segment shows it; otherwise markup splits it and a string edit could miss.
-  if (mine.reduce((a, t) => a + count(t.nodeValue, c.raw), 0) !== count(seg.text, c.raw)) {
-    return { error: 'Perse cannot place this number safely (it is split by formatting). Change it by hand.' };
-  }
-  const all = textNodes(nodes[0].ownerDocument.documentElement);
-  const first = all.indexOf(mine[0]);
-  const before = all.slice(0, first).reduce((a, t) => a + count(t.nodeValue, c.raw), 0);
-  const total = all.reduce((a, t) => a + count(t.nodeValue, c.raw), 0);
-  return { claim: c, ordinal: before + local, total };
+  return { claim: c, ...placer(page)(c) };
 }
 
-/** Occurrences of `raw` outside tags in a storage string, as start offsets. */
-export function textOccurrences(html, raw) {
-  const out = [];
-  let inTag = false;
-  for (let i = 0; i < html.length; i += 1) {
-    const ch = html[i];
-    if (inTag) { if (ch === '>') inTag = false; continue; }
-    if (ch === '<') { inTag = true; continue; }
-    if (html.startsWith(raw, i)) { out.push(i); i += raw.length - 1; }
-  }
-  return out;
+/** A function that finds where a claim's number sits: { ordinal, total } or { error }. The page is read once. */
+export function placer(page) {
+  const segments = pageSegments(page.body);
+  let all = null;
+  return (c) => {
+    const seg = segments[c.index];
+    const nodes = seg?.nodes ?? [];
+    if (!nodes.length) return { error: 'Perse cannot place this number safely. Change it by hand.' };
+    const prefix = c.text.length - seg.text.length;
+    const local = count(seg.text.slice(0, c.at - prefix), c.raw);
+    const mine = nodes.flatMap((n) => textNodes(n));
+    // The number must sit inside one piece of text, as many times as the
+    // segment shows it; otherwise markup splits it and a string edit could miss.
+    if (mine.reduce((a, t) => a + count(t.nodeValue, c.raw), 0) !== count(seg.text, c.raw)) {
+      return { error: 'Perse cannot place this number safely (it is split by formatting). Change it by hand.' };
+    }
+    all ??= textNodes(nodes[0].ownerDocument.documentElement);
+    const first = all.indexOf(mine[0]);
+    const before = all.slice(0, first).reduce((a, t) => a + count(t.nodeValue, c.raw), 0);
+    return { ordinal: before + local, total: all.reduce((a, t) => a + count(t.nodeValue, c.raw), 0) };
+  };
 }
+
+/** Why the number cannot be changed to `days` on this page, or null: asked before the change is offered. */
+export function cannotChange(place, c, days) {
+  if (replacement(c.raw, days) === null) return BY_HAND(c.raw);
+  // "14 days (2 weeks)": the bracketed repeat would keep the old number.
+  const own = c.text.slice(c.at + c.raw.length);
+  if (/^\s*\((?:[^)]*\b)?(?:\d+|one|two|three|four|five|six|eight|ten|twelve)[\s-]*(?:days?|weeks?|months?|hours?)\b/i.test(own)) return 'The page gives this time twice ("14 days (2 weeks)"). Change both by hand.';
+  return place(c).error ?? null;
+}
+
+/** Occurrences of `raw` outside tags in a storage string: [start, length]. */
+function spans(html, raw) {
+  return [...html.matchAll(inHtml(raw))]
+    // Inside a tag: the last "<" before it is not closed yet.
+    .filter((m) => html.lastIndexOf('<', m.index) <= html.lastIndexOf('>', m.index))
+    .map((m) => [m.index, m[0].length]);
+}
+/** The same, as start offsets. */
+export const textOccurrences = (html, raw) => spans(html, raw).map(([at]) => at);
 
 /**
  * The page body with one finding's number changed to `days`.
@@ -78,16 +94,13 @@ export function fixedBody({ page, catalog, id, days, nth = null }) {
   const place = placeFinding(page, catalog, id, nth);
   if (place.error) return place;
   const { claim, ordinal, total } = place;
-  const m = claim.raw.match(PLAIN_DAYS);
-  if (!m) return { error: `Perse only changes plain day counts like "14 days"; change "${claim.raw}" by hand.` };
-  if (Number(m[1]) === days) return { error: 'The page already says that.' };
-  const at = textOccurrences(page.body, claim.raw);
+  const to = replacement(claim.raw, days);
+  if (to === null) return { error: BY_HAND(claim.raw) };
+  if (claim.days === days) return { error: 'The page already says that.' };
+  const at = spans(page.body, claim.raw);
   if (at.length !== total || ordinal >= at.length) return { error: 'Perse cannot place this number safely. Change it by hand.' };
-  // "1 day" becomes "7 days" and "14 days" becomes "1 day" (blind judge round 11);
-  // "14-day" stays as typed, since "a 30-day supply" is singular.
-  const unit = m[2] === '-' ? m[3] : `${m[3].replace(/s$/i, '')}${days === 1 ? '' : (m[3] === m[3].toUpperCase() ? 'S' : 's')}`;
-  const to = `${days}${m[2] ?? ''}${unit}`;
-  const body = page.body.slice(0, at[ordinal]) + to + page.body.slice(at[ordinal] + claim.raw.length);
+  const [start, length] = at[ordinal];
+  const body = page.body.slice(0, start) + to + page.body.slice(start + length);
   if (!onlyThisChanged({ page, body, claim, days, catalog })) return { error: 'Perse cannot place this number safely. Change it by hand.' };
   return { body, from: claim.raw, to, index: claim.index };
 }

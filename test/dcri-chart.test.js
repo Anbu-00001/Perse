@@ -99,9 +99,9 @@ test('a line set aside is not claimed as "any form"; a line for another form is 
   const g = await check('<p>Symlin storage: once opened, keep at room temperature for up to 30 days.</p>');
   assert.equal(stateOf(g[0]), 'right', show(g));
   assert.match(g[0].message, /for pen \(in use/);
-  // Ozempic's prefilled syringe line names no use but is its own form: it stays in play.
+  // Ozempic's prefilled syringe is single-dose, so "once open" cannot mean it: its 28 days is no rival (2026-12-17).
   const f = await check(row('Semaglutide (Ozempic)', 'Once open store at room temp for up to 56 days'));
-  assert.equal(stateOf(f[0]), 'hand', show(f));
+  assert.equal(stateOf(f[0]), 'right', show(f));
   const lev = await check(row('LEVEMIR FlexPen', '42 days - Room Temp. Do not refrigerate'));
   assert.deepEqual(lev.map(stateOf), ['right'], 'the vial in-use line does not hide the pen line');
 });

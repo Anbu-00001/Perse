@@ -23,7 +23,7 @@ const PASSED = [
   new RegExp(String.raw`(?<!\b(?:be|been|is|are|if|when|once|or|and|not)\s)\b(?:left|kept|stored)\s+(?:their|the|my|her|his|an?|it|them|your|our)\b([^.;:]*?)\bfor\s+${ABOUT}$`, 'i'),
 ];
 // Between "was taken out" and the number, words that start a new statement: "... and can be kept for 30 days".
-const RESTART = /\b(?:can|may|must|should|could|will|is|are|keeps?|use|discard|throw|store|within|since|limit|stable|good)\b/i;
+const RESTART = /\b(?:can|may|must|should|could|will|is|are|keeps?|use|discard|throw|store|within|since|limit|stable|good|you(?:['’]ve| have| get| got))\b/i;
 const THROWN = /\b(?:discard\w*|throw\w*|thrown|dispos\w*|toss(?:ed)?|replace[ds]?|get rid|(?:do not|don['’]t|never|must not|should not|shouldn['’]t|cannot|can['’]t|can no longer|no longer) (?:be )?(?:use|used|inject|injected|safe|good))\b/i;
 const USABLE = /\b(?:can|may|could)\s+(?:still\s+|safely\s+)*(?:be\s+)?(?:still\s+)?(?:used?|inject(?:ed)?|given|kept|return(?:ed)?)\b|\bstill\s+(?:good|fine|safe|usable|ok(?:ay)?)\b|\bis\s+(?:fine|ok(?:ay)?|safe|usable)\b|\bstill\s+within\b|\buse it as normal\b|\bkeep (?:going|using)\b/i;
 // "... was out for three weeks. Told her this is fine": the conclusion is in the next sentence.
@@ -44,7 +44,9 @@ const sentenceOf = (text, start, end) => {
 /** @param {string} text @param {{start:number,end:number,raw:string}} d */
 export function setsNoLimit(text, d) {
   const { s, at, ends } = sentenceOf(text, d.start, d.end);
+  // "used to be 14 days, now 45 days": the words about the past end at "now".
   const before = s.slice(0, at);
+  const past = before.slice(before.search(/\bnow\b(?!.*\bnow\b)/i) + 1);
   const after = s.slice(at + (d.end - d.start));
   // "opened 40 days ago is still within its in-use period": a conclusion, when no other number is near.
   if (/^\s*(?:ago|earlier)\b/i.test(after) && USABLE.test(after) && !THROWN.test(s) && !REFUSED.test(s) && ends !== '?' && findDurations(s).length === 1) return 'permits';
@@ -60,9 +62,18 @@ export function setsNoLimit(text, d) {
   if (/\b(?:does not|doesn['’]t|do not|don['’]t|need not)\s+(?:need to|have to|be)\b[^.;]*$/i.test(before) && /\b(?:discard\w*|throw\w*)\b/i.test(before)) return 'none';
   // What a label said before: "changed from 14 days to 30 days", "used to keep only 14 days", "Before May 2025 the label allowed 14 days".
   if (/\bfrom\s+$/i.test(before) && /^\s*to\s+\S+/i.test(after) && /\b(?:chang|increas|extend|rais|lengthen|short|reduc|cut|lower|updat|went|mov)\w*/i.test(before)) return 'none';
-  if (/\bused to\s+(?:be|keep|last|allow|say|give|have|stay|read)\b/i.test(before)) return 'none';
-  if (/\b(?:previously|formerly|originally)\s+(?:said|allowed|gave|was|listed|read|stated)\b/i.test(before)) return 'none';
-  if (new RegExp(String.raw`\b(?:before|until|prior to)\s+(?:the\s+)?${MONTH}(?:19|20)\d\d\b[^.;]*\b(?:said|allowed|gave|was|were|listed|read|stated|could|had to)\b[^.;]*$`, 'i').test(before)) return 'none';
+  if (/\bused to\s+(?:be|keep|last|allow|say|give|have|stay|read)\b/i.test(past)) return 'none';
+  // "previously 14 days, now 30 days".
+  if (/\b(?:previously|formerly|originally|once|was)\s+(?:up to\s+)?$/i.test(before) && /^\s*[,;(–-]?\s*(?:but\s+|and\s+)?(?:it is\s+|is\s+)?now\b/i.test(after)) return 'none';
+  // "We were told 30 days but the label says 20"; "some old leaflets say 42 days, ignore those".
+  if (/\b(?:told|thought|believed|assumed|heard|old(?:er)?|earlier|previous|last year)\b[^.;]*$/i.test(past) && /^[^.;]*?\b(?:but|however|yet|although|whereas)\b[^.;]*\b(?:label|now|actually|FDA|correct|really|it['’]s|is|says?)\b/i.test(after) && findDurations(after).length) return 'none';
+  if (/^[^.;]*\b(?:ignore|disregard|outdated|out of date|(?:is|are|was|were) (?:wrong|incorrect)|no longer (?:right|correct|true|current|valid))\b/i.test(after) && !findDurations(after).length) return 'none';
+  if (/\b(?:previously|formerly|originally)\s+(?:said|allowed|gave|was|listed|read|stated)\b/i.test(past)) return 'none';
+  // "The old Victoza leaflet said 14 days", "Our handout (pre-2020) said 14 days": what an old paper said.
+  if (/\b(?:old(?:er)?|previous|earlier|former|outdated|superseded|(?:pre-?)?(?:19|20)\d\d)\b[^.;]*\b(?:leaflets?|labels?|handouts?|inserts?|sheets?|versions?|polic(?:y|ies)|cards?|guides?|charts?|instructions)\b[^.;]*\b(?:said|stated|gave|allowed|listed|read|had|used)\s+(?:up to\s+|only\s+|just\s+)?$/i.test(past)) return 'none';
+  if (new RegExp(String.raw`\b(?:before|until|prior to)\s+(?:the\s+)?${MONTH}(?:19|20)\d\d\b[^.;]*\b(?:said|allowed|gave|was|were|listed|read|stated|could|had to)\b[^.;]*$`, 'i').test(past)) return 'none';
+  // "Trulicity pen out 9 days; limit is 21 days": how long it has been out, in a log's shorthand.
+  if (/\bout\s+$/i.test(before) && !/\b(?:can|may|could|be|stays?|kept|keep|up to|max(?:imum)?|limit|allowed|ok(?:ay)?|fine)\b[^.;]*$/i.test(before)) return 'none';
   // A question states nothing: "Can a Repatha pen be used after 10 days out of the fridge?"
   if (ends === '?' && !LIMIT.test(before)) return 'none';
 
