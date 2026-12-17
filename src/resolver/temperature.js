@@ -54,8 +54,16 @@ export function findCeilings(text) {
       if (c >= ROOM_MIN_C) out.push({ c, raw: m[0], at: m.index });
     }
   }
-  return out;
+  // "up to 77°F (30°C)": the two scales disagree (77°F is 25°C). The page then allows the
+  // warmer one, so that is the limit read (blind judge 17: a wrong 30°C was passed as right).
+  return out.map((x) => {
+    const b = BRACKET.exec(text.slice(x.at + x.raw.length));
+    const c = b ? toC(Number(b[1]), b[2]) : null;
+    return c != null && c > x.c + MIXED_SCALE_C ? { ...x, c, raw: x.raw + b[0] } : x;
+  });
 }
+const BRACKET = /^\s*[(\[]\s*(\d{2,3}(?:\.\d)?)\s*(?:°|º|˚|degrees?)?\s*([CF])\b[^)\]]{0,4}[)\]]/i;
+const MIXED_SCALE_C = 1; // more than rounding between the scales
 
 // Every temperature in a piece of text, read as a limit or not.
 const ANY_TEMP = new RegExp(String.raw`(?<![\d.])(\d{2,3}(?:\.\d)?)` + UNIT, 'g');

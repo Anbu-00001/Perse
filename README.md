@@ -1,6 +1,6 @@
 # Perse
 
-**Perse checks the medicine storage times and temperatures in Confluence and JSM articles against the FDA label: when a page is published, and again whenever the label changes. It names the label version that made a number wrong, and its Rovo agent corrects it once you confirm.**
+**Perse checks medicine storage times in Confluence and JSM articles against the FDA label, again whenever the label changes, and its Rovo agent fixes a wrong number once you confirm.**
 
 A patient's vial has been out of the fridge for 25 days. [A public drug page](https://www.rxlist.com/rystiggo-drug.htm) says it keeps for 30. The FDA label has said 20 since May 2025 ([label versions](results/sweep-2026-12-05.md)). In our JSM test project we answered a test request with that 30, and Rovo turned the reply into a help-centre article. **Perse flagged all six copies as a patient risk 8 seconds after publishing; one confirm in Rovo corrected all six** ([the run](results/jsm-vial-live-2026-12-15.md)).
 
@@ -10,10 +10,10 @@ A patient's vial has been out of the fridge for 25 days. [A public drug page](ht
 
 1. **A page is published, or the FDA label changes.** Perse watches both, with no list of approved values to keep.
 2. **Perse reads each number** and the label sentence it should match, and finds the label version that changed it.
-3. **The reader sees one of three answers** under the page title: Right, Wrong (waste or patient risk), or a question for a person.
+3. **The reader sees one of three answers** under the page title: Right, Wrong (waste or patient risk), or a person must check (Needs Manual Verification, or its narrower forms Which one? and See the label). A number a person has set aside shows as Beyond the label (stated) or Not a drug number.
 4. **The Perse agent in Rovo prepares the fix.** You confirm on Rovo's card; only that number changes, saved as you, and page history names the label version.
 
-**Built on Forge, with Rovo at the centre:** a Rovo agent with seven actions and a skill, page events, a daily label watch, an Automation flow that runs the agent with no one asking, Jira's Agents panel, and four read-only tools on the **Atlassian MCP server** that give outside agents the same check.
+**Built on Forge, with Rovo at the centre:** a Rovo agent with seven actions and a skill, page events, a daily label watch, an Automation rule an admin sets up once so the agent runs with no one asking, Jira's Agents panel, and four read-only tools on the **Atlassian MCP server** that give outside agents the same check.
 
 **Who it is for:** help-centre and patient-support teams at pharmacy, telehealth, device and health-app companies. Such questions already arrive in JSM: a national pharmacy services company takes requests from its employees and the pharmacies it supplies with medicines through a JSM portal ([its Atlassian partner's case study](https://blog.isostech.com/pharmacy-services-leader-partners-with-isos-technology-to-optimize-jira-software-and-implement-jira-service-management); that company does not use Perse).
 
@@ -57,7 +57,7 @@ You need a Confluence Cloud site where you can install apps, with Rovo on (about
 2. **Publish a page with this paragraph,** typed or pasted: "Rozanolixizumab-noli vials can be kept at room temperature for up to 30 days. Discard the vial 30 days after it was taken out of the refrigerator." Seconds later, reload: the line under the title says two numbers don't match the label, both a patient risk.
 3. **Click that line.** 30 days → the label says 20 days since version 5 (May 08, 2025). **Why** shows the label sentence before and after the change.
    ![Perse's popup on that page: 2 numbers don't match the label, both patient risk; 30 days, and the label says 20 days since version 5 (May 08, 2025).](docs/img/popup-two-places.png)
-4. **Click "Ask the Perse agent in Rovo",** then send "Fix it." and "Apply it." Rovo's card names the page and the change; you confirm once, and both numbers change. Page history says "Perse: rozanolixizumab-noli 30 days -> 20 days, per FDA label version 11 (Oct 26, 2026) on DailyMed" ([the run](results/fix-both-ways-live-2026-12-16.md)). Without Rovo, **Use the label's 20 days** in the popup does the same.
+4. **Click "Ask the Perse agent in Rovo",** then send "Fix it." and "Apply it." Rovo's card names the page and the change; you confirm once, and both numbers change. The card cites version 11, today's label; the 20 days came in version 5. Page history says "Perse: rozanolixizumab-noli 30 days -> 20 days, per FDA label version 11 (Oct 26, 2026) on DailyMed" ([the run](results/fix-both-ways-live-2026-12-16.md)). Without Rovo, **Use the label's 20 days** in the popup does the same.
    ![Rovo's confirm card, "Please review: Apply storage fix". Change: 30 days to 20 days in 2 places, per FDA label version 11. Page: Rovo test: rozanolixizumab-noli vial.](docs/img/confirm-card.png)
 5. **See a label change happen.** Apps → Perse → Label changes → **Replay** runs the daily watch on a real past change and flags a page again ([the run](results/replay-live-2026-12-12.md)). The list holds every storage number the FDA labels changed for the products Perse knows (34 changes in 24 products in the saved copy).
 
@@ -131,8 +131,8 @@ Asking Rovo works only when someone thinks to ask, and it can be out of date too
 ## How well it works
 
 - **On 60 whole wiki pages it had not seen** (FAQs, tables, call logs, release notes), written by another AI model from the labels, Perse's first run called 79 of 108 wrong statements wrong, 2 of 73 right ones wrong, and 3 of 39 lines that set no limit (an old leaflet, time already out). Most of the rest it sent to a person. On 120 single sentences: 38 of 53 wrong ones, and 2 of the other 67 by mistake. After fixing the causes: 91 of 108 on the pages, 53 of 53 on the sentences ([pages](results/outside-pages-2026-12-17/README.md), [sentences](results/outside-sentences-2026-12-17/README.md); no person has checked the expected answers).
-- `npm test`: 683 tests. Parser and label-history tests read 51 real FDA label files, and the Forge entry points run against fake Confluence, storage, queue and DailyMed.
-- `npm run mutants`: breaks each of 968 rules in a copy of the code ("a vial's number is not a pen's") and checks that a test fails each time. The last full run (641 rules then in the code, 2026-12-12) caught 638; one rule, on a message line no test reaches, is still listed as not caught ([DETAILS](docs/DETAILS.md#checks)).
+- `npm test`: 684 tests. Parser and label-history tests read 51 real FDA label files, and the Forge entry points run against fake Confluence, storage, queue and DailyMed.
+- `npm run mutants`: breaks each of 972 rules in a copy of the code ("a vial's number is not a pen's") and checks that a test fails each time. The last full run (641 rules then in the code, 2026-12-12) caught 638; one rule, on a message line no test reaches, is still listed as not caught ([DETAILS](docs/DETAILS.md#checks)).
 - Open tests on real labels and ordinary wiki pages, and a pre-registered held-out run on public chart rows that failed its own bar (1 real miss), are in [DETAILS](docs/DETAILS.md#how-well-it-works-moved-from-the-readme-2026-12-13). No pharmacist has checked the chart rows yet; of the page owners we wrote to, one checked the label and agreed, and Mayo Clinic's supplier opened a case.
 
 ## How it is built

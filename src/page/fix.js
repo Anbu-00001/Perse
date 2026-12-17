@@ -100,7 +100,9 @@ export function fixedBody({ page, catalog, id, days, nth = null }) {
   const at = spans(page.body, claim.raw);
   if (at.length !== total || ordinal >= at.length) return { error: 'Perse cannot place this number safely. Change it by hand.' };
   const [start, length] = at[ordinal];
-  const body = page.body.slice(0, start) + to + page.body.slice(start + length);
+  // "14&nbsp;days" keeps its non-breaking space: only the number changes (blind judge 17).
+  const nbsp = page.body.slice(start, start + length).match(/&nbsp;|&#160;|\u00a0/)?.[0];
+  const body = page.body.slice(0, start) + (nbsp ? to.replace(/ /g, nbsp) : to) + page.body.slice(start + length);
   if (!onlyThisChanged({ page, body, claim, days, catalog })) return { error: 'Perse cannot place this number safely. Change it by hand.' };
   return { body, from: claim.raw, to, index: claim.index };
 }

@@ -190,3 +190,14 @@ test('each medicine keeps its own temperature after a semicolon; warming up and 
   assert.deepEqual(await see('Prep', p('Remove the Darzalex Faspro vial from refrigerated storage and equilibrate to ambient temperature [15°C to 30°C]. Store the unpunctured vial at ambient temperature for a maximum of 24 hours.')), ['Darzalex Faspro 24 hours right']);
   assert.deepEqual(await see('Enbrel', '<h3>Enbrel SureClick</h3><p>Take one out and put any unused autoinjectors back into the refrigerator.</p>'), []);
 });
+
+// Blind judge 17.
+test('a fix keeps a non-breaking space; brackets in the other scale and a brand after a generic are read', async () => {
+  const body = '<p>Enbrel syringes keep at room temperature up to 14&nbsp;days.</p>';
+  const [f] = await check('Enbrel', body);
+  const out = fixedBody({ page: { title: 'Enbrel', body }, catalog, id: f.id, days: 30 });
+  assert.equal(out.body, '<p>Enbrel syringes keep at room temperature up to 30&nbsp;days.</p>');
+  assert.deepEqual(await see('Prolia', p('Prolia can be kept at room temperature up to 77°F (30°C) for up to 30 days.')), ['Prolia 30 days risk']);
+  assert.deepEqual(await see('Prolia', p('Prolia can be kept at room temperature up to 77°F (25°C) for up to 30 days.')), ['Prolia 30 days right']);
+  assert.deepEqual(await see('GLP-1', p('Semaglutide pens (Ozempic): 56 days after first use.')), ['Ozempic 56 days right']);
+});

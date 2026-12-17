@@ -76,7 +76,7 @@ export function traceClaim(claim, versions) {
   // Today's label gives no number of days anywhere in its storage lines.
   const noDaysToday = !(versions.reduce((a, b) => (b.version > a.version ? b : a)).label?.lines ?? []).some((l) => (l.values ?? []).length);
   const history = runs.map((r) => ({ version: r.version, date: r.date, status: r.result.status, code: r.result.code }));
-  const held = `the ${runs.length} label version${runs.length > 1 ? 's' : ''} we hold (${runs[0].date} to ${current.date})`;
+  const held = `the ${runs.length} label version${runs.length > 1 ? 's' : ''} Perse read (${runs[0].date} to ${current.date})`;
   const base = { days: claim.days, current: current.result, history };
 
   if (current.result.status === STATUS.CURRENT) {

@@ -815,7 +815,7 @@ export function makeHandlers({ store, enqueue, asUser, asApp, readPage, pageHist
       g.n += 1; groups.set(key, g);
     }
     const said = (f) => { const x = String(f.excerpt ?? '').replace(/["\u201c\u201d]/g, '').trim(); return x && groups.size <= CARD_QUOTES ? `, in: "${x.length > 110 ? `${x.slice(0, 110).replace(/\s\S*$/, '')}...` : x}"` : ''; };
-    return [...groups.values()].map(({ f, n }) => `${f.product?.name ? `${f.product.name}: ` : ''}${f.raw} -> ${showDays(f.labelDays)} in ${n} ${n === 1 ? 'place' : 'places'}${f.label?.version != null ? `, per FDA label version ${f.label.version}` : ''}${said(f)}`).join('; ');
+    return [...groups.values()].map(({ f, n }) => `${f.product?.name ? `${f.product.name}: ` : ''}${f.raw} -> ${showDays(f.labelDays)} in ${n} ${n === 1 ? 'place' : 'places'}${f.label?.version != null ? `, per FDA label version ${f.label.version} (current${f.since?.firstWrong?.version != null && f.since.firstWrong.version !== f.label.version ? `; changed in version ${f.since.firstWrong.version}` : ''})` : ''}${said(f)}`).join('; ');
   }
   // "Prolia: 14 days -> 30 days": the last time before each arrow, the first number after it.
   const pairsOf = (text) => { const xs = String(text ?? '').split('->'); return xs.slice(1).map((x, i) => `${daysIn(xs[i].slice(-40))}>${(x.match(/\d+/) ?? [])[0]}`); };

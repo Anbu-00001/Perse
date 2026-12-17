@@ -355,7 +355,7 @@ export function findClaims(page, catalog) {
     const quiet = seg.kind !== 'row' && !STORAGE.test(seg.text) && !context && !shortUnderStorage() && !usedAndLeft(seg.text);
     if (seg.kind === 'row' ? !(STORAGE.test(seg.text) || STORAGE.test(seg.heading ?? '') || titleSaysStorage) : quiet && !oneMedicinePage) return;
     const found = notAnotherBrands(findProducts(catalog, seg.text), seg.text);
-    const products = seg.kind === 'row' ? sameDrugOnce(found, seg.text) : found;
+    const products = seg.kind === 'row' ? sameDrugOnce(found, seg.text) : brandInBrackets(found, seg.text);
     const headingProducts = brandOverGeneric(findProducts(catalog, seg.heading));
     const parentProducts = seg.parent ? findProducts(catalog, seg.parent) : [];
     // Only a line that names no medicine of its own (products, heading) can lean on the title.
@@ -556,6 +556,13 @@ function notAnotherBrands(products, text) {
 function brandOverGeneric(products) {
   // "Ustekinumab biosimilar: handling for Starjemza" is about Starjemza.
   return products.filter((p) => p.setId || !products.some((b) => b.setId && (p.candidates ?? []).some((c) => (c?.setId ?? c) === b.setId)));
+}
+
+// "Semaglutide pens (Ozempic)": the brand in brackets right after the generic says which of
+// its products (blind judge 17). "Prolia and other denosumab products" names both.
+function brandInBrackets(products, text) {
+  return products.filter((p) => p.setId || !products.some((b) => b.setId && b.start > p.start && (p.candidates ?? []).some((c) => (c?.setId ?? c) === b.setId)
+    && /^[\w\s-]{0,20}\(\s*$/.test(text.slice(p.start + String(p.text ?? '').length, b.start))));
 }
 
 function sameDrugOnce(products, text) {

@@ -1,6 +1,6 @@
 # Chart writer against live DailyMed, 2026-11-30 (about 03:00 UTC)
 
-Run: `node scratch/chart-live.mjs etanercept lantus toujeo ozempic humira prolia` (the same `writeChart` the app runs, with live DailyMed; nothing written to Confluence). The script is not in the repo; it calls `src/app/chart.js` directly.
+Run: `node scripts/chart-live.mjs etanercept lantus toujeo ozempic humira prolia` (the same `writeChart` the app runs, with live DailyMed; nothing written to Confluence). The script was added to the repo on 2026-12-17; the run above used the same code from outside it.
 
 Result: 16 rows written, 2 listed as "see the label", 0 labels failed, 11.3 s. Checking the whole written page again: 32 numbers current (the 16 rows and the 16 label sentences quoted in them), 2 to check by hand (the 2 "see the label" sentences).
 
