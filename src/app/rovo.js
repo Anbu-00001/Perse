@@ -89,7 +89,9 @@ export async function checkText(text, { catalog, labels, now = Date.now }) {
     const i = clean.indexOf(e.slice(0, 40));
     return i < 0 ? Infinity : i + Math.max(0, e.indexOf(f.raw));
   };
-  const inOrder = [...rec.findings].sort((x, y) => at(x) - at(y));
+  // Two numbers with the same words ("Humira ... 14 days; Enbrel ... 14 days") tie: the medicine named first goes first (blind judge 22).
+  const named = (f) => { const w = String(f.product?.name ?? '').split(/\s+/)[0].toLowerCase(); const i = w ? clean.toLowerCase().indexOf(w) : -1; return i < 0 ? Infinity : i; };
+  const inOrder = [...rec.findings].sort((x, y) => at(x) - at(y) || named(x) - named(y));
   // A number with no medicine Perse holds: say so, and point to the question
   // path, which looks a name up on DailyMed (free-play pass: "Aranesp can be
   // left out for 7 days" got only "no ... known product").

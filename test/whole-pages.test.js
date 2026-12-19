@@ -280,3 +280,12 @@ test('time already out is explained as time out, in the finding and in Rovo, wit
   assert.match(said, /No fix is offered: 20 days here is how long the medicine has been out/);
   assert.doesNotMatch(said, /is not in any of/);
 });
+
+test('time already out has its own reason words, and Rovo keeps the order of tied numbers (blind judge 22)', async () => {
+  const { checkText } = await import('../src/app/rovo.js');
+  const [f] = await check('', p('Her Humira pen was left out for 20 days, which is fine.'));
+  assert.match(reasonOf(f), /^time already out/);
+  const labels = labelService({ store: memoryStore(), copy, fetch: async () => { throw new Error('offline'); } });
+  const out = JSON.stringify(await checkText('Humira pens can be kept at room temperature for up to 14 days; Enbrel syringes for 14 days.', { catalog, labels }));
+  assert.ok(out.indexOf('Humira') < out.indexOf('ENBREL') && out.indexOf('ENBREL') > 0, out.slice(0, 300));
+});
