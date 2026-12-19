@@ -57,7 +57,7 @@ function Finding({ f, send, busy, ids = [f.id] }) {
         ) : null}
         {fixed ? null : mode === 'fix' ? (
           <Inline space="space.100" alignBlock="center" shouldWrap>
-            <Text>Change “{f.raw}” to {f.labelDays} days {n > 1 ? `${inPlaces(n)} ` : ''}on this page, as you? The page history keeps the old version.</Text>
+            <Text>Change “{f.raw}” to {f.labelDays} days {n > 1 ? `${inPlaces(n)} ` : ''}on this page, as you? The page history keeps the old version.{f.citedSaid ? ` The page also says it follows the ${f.citedSaid} label; this does not change that line, so update it by hand.` : ''}</Text>
             <Button appearance="primary" isDisabled={busy} onClick={() => (n > 1 ? submit('fixNumbers', { findingIds: ids }) : submit('fixNumber', { findingId: f.id }))}>{n > 1 ? 'Change all' : 'Change it'}</Button>
             <Button appearance="subtle" onClick={() => { setMode(null); setErr(''); }}>Cancel</Button>
           </Inline>

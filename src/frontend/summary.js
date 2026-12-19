@@ -291,7 +291,8 @@ export function whereOnPage(list) {
 }
 
 /** The overview's one "Next:" line: the next thing to try, from data already loaded. */
-export function nextStep(data) {
+export function nextStep(data, made = null) {
+  if (!data?.numbers && made?.ok) return `Perse is checking the ${made.pages ?? 'new'} sample pages now (about a minute); this page reads the counts again by itself.${made.start?.title ? ` Meanwhile, open “${made.start.title}”.` : ''}`;
   if (!data?.numbers) return 'Create the sample below. It writes six short pages and tells you which one to open first.';
   if (data.open?.length) return "Open a page under Needs attention and click Perse under its title: it shows why the number is out of date and offers the label's number.";
   return 'Label changes → Replay shows what happens to your pages the day an FDA label changes.';

@@ -72,11 +72,14 @@ export function setsNoLimit(text, d) {
   if (/\b(?:previously|formerly|originally|once|was)\s+(?:up to\s+)?$/i.test(before) && /^\s*[,;(–-]?\s*(?:but\s+|and\s+)?(?:it is\s+|is\s+)?now\b/i.test(after)) return 'none';
   // "We were told 30 days but the label says 20"; "some old leaflets say 42 days, ignore those".
   if (/\b(?:told|thought|believed|assumed|heard|old(?:er)?|earlier|previous|last year)\b[^.;]*$/i.test(past) && /^[^.;]*?\b(?:but|however|yet|although|whereas)\b[^.;]*\b(?:label|now|actually|FDA|correct|really|it['’]s|is|says?)\b/i.test(after) && findDurations(after).length) return 'none';
-  if (/^[^.;]*\b(?:ignore|disregard|outdated|out of date|(?:is|are|was|were) (?:wrong|incorrect)|no longer (?:right|correct|true|current|valid))\b/i.test(after) && !findDurations(after).length) return 'none';
+  if (/^[^.;]*\b(?:ignore|disregard|outdated|out of date|(?:is|are|was|were) (?:wrong|incorrect)|no longer (?:right|correct|true|current|valid|appl(?:y|ies)|holds?|stands?|in (?:effect|force)))\b/i.test(after) && !findDurations(after).length) return 'none';
   if (/\b(?:previously|formerly|originally)\s+(?:said|allowed|gave|was|listed|read|stated)\b/i.test(past)) return 'none';
   // "The old Victoza leaflet said 14 days", "Our handout (pre-2020) said 14 days": what an old paper said.
-  if (/\b(?:old(?:er)?|previous|earlier|former|outdated|superseded|(?:pre-?)?(?:19|20)\d\d)\b[^.;]*\b(?:leaflets?|labels?|handouts?|inserts?|sheets?|versions?|polic(?:y|ies)|cards?|guides?|charts?|instructions)\b[^.;]*\b(?:said|stated|gave|allowed|listed|read|had|used)\s+(?:up to\s+|only\s+|just\s+)?$/i.test(past)) return 'none';
+  if (/\b(?:old(?:er)?|previous|earlier|former|outdated|superseded|(?:pre-?)?(?:19|20)\d\d)\b[^.;]*\b(?:leaflets?|labels?|handouts?|inserts?|sheets?|versions?|polic(?:y|ies)|cards?|guides?|guidance|advice|charts?|instructions|FAQs?|articles?)\b[^.;]*\b(?:said|stated|gave|allowed|listed|read|had|used)\s+(?:up to\s+|only\s+|just\s+)?$/i.test(past)) return 'none';
   if (new RegExp(String.raw`\b(?:before|until|prior to)\s+(?:the\s+)?${MONTH}(?:19|20)\d\d\b[^.;]*\b(?:said|allowed|gave|was|were|listed|read|stated|could|had to)\b[^.;]*$`, 'i').test(past)) return 'none';
+  // "the old limit of 30 days no longer applies", "it was 30 days before May 2025": a change note, right as written (blind judge 23).
+  if (/\b(?:old(?:er)?|previous|earlier|former|outdated|superseded)\s+(?:\w+\s+){0,2}?(?:limit|rule|guidance|advice|number|figure|window|wording|instruction)s?\s+(?:of|was|were|said|stated|gave|allowed)\s+(?:up to\s+|only\s+)?$/i.test(past) && !/^[^.;]*\bstill\b/i.test(after)) return 'none';
+  if (/\b(?:was|were|used to be)\s+(?:up to\s+|only\s+)?$/i.test(before) && new RegExp(String.raw`^\s*(?:before|until|prior to)\s+(?:the\s+)?(?:${MONTH}(?:19|20)\d\d|(?:19|20)\d\d\s+label|label version \d+)\b`, 'i').test(after)) return 'none';
   // "Trulicity pen out 9 days; limit is 21 days": how long it has been out, in a log's shorthand.
   if (/\bout\s+$/i.test(before) && !/\b(?:can|may|could|be|stays?|kept|keep|up to|max(?:imum)?|limit|allowed|ok(?:ay)?|fine)\b[^.;]*$/i.test(before)) return 'none';
   // A number quoted to deny it: "Myth: Humira keeps for 30 days. Fact: 14 days", "Some websites say

@@ -136,3 +136,21 @@ test('a headline too long for the popup heading is shown as wrapping text', asyn
   assert.match(byline, /const line = rec \? summaryLine\(rec\) : data\.title;/, 'the popup opens on the summary line');
   assert.match(byline, /headingFits\(line\) \? <Heading as="h3">\{line\}<\/Heading> : <Text><Strong>\{line\}<\/Strong><\/Text>/);
 });
+
+// Outside test (Sam, 2026-12-19): right after Create the sample the counts still said 0 pages.
+test('after Create the sample, the next step says the pages are being checked and which to open', async () => {
+  const { nextStep } = await import('../src/frontend/summary.js');
+  const made = { ok: true, pages: 6, start: { title: 'Acme call guide CG-07: Prolia at room temperature' } };
+  assert.equal(nextStep({ numbers: 0, open: [] }, made), 'Perse is checking the 6 sample pages now (about a minute); this page reads the counts again by itself. Meanwhile, open “Acme call guide CG-07: Prolia at room temperature”.');
+  assert.match(nextStep({ numbers: 0, open: [] }, { error: 'x' }), /^Create the sample/);
+  assert.match(nextStep({ numbers: 12, open: [{}] }, made), /^Open a page under Needs attention/);
+});
+
+test('the byline fix and the overview say what a cited label and "beyond the label" mean (outside test, 2026-12-19)', async () => {
+  const fs = await import('node:fs');
+  const byline = fs.readFileSync(new URL('../src/frontend/byline.jsx', import.meta.url), 'utf8');
+  assert.match(byline, /\{f\.citedSaid \? ` The page also says it follows the \$\{f\.citedSaid\} label; this does not change that line/);
+  const overview = fs.readFileSync(new URL('../src/frontend/overview.jsx', import.meta.url), 'utf8');
+  assert.match(overview, /go beyond the label on purpose \(the page itself says so\)/);
+  assert.match(overview, /<Sample onCreated=\{sampleMade\} \/>/);
+});

@@ -180,7 +180,7 @@ function Audit() {
   );
 }
 
-function Sample() {
+function Sample({ onCreated }) {
   const [spaces, setSpaces] = useState([]);
   const [space, setSpace] = useState(null);
   const [out, setOut] = useState(null);
@@ -191,7 +191,7 @@ function Sample() {
   // 404 from one space stayed on screen after the sample was made in another).
   const create = async () => {
     setBusy(true); setOut(null);
-    try { setOut(await invoke('createSample', { spaceId: space })); }
+    try { const r = await invoke('createSample', { spaceId: space }); setOut(r); if (r?.ok) onCreated?.(r); }
     catch (e) { setOut({ error: NO_ANSWER }); }
     finally { setBusy(false); }
   };
@@ -340,18 +340,22 @@ function App() {
   // The Label changes list reads every page record again, so it loads when its tab is first opened.
   const [historyOpen, setHistoryOpen] = useState(false);
   const load = () => invoke('overview').then(setData);
+  // Right after Create the sample the counts are still 0 (outside test, 2026-12-19): say the pages are being
+  // checked, and read the overview once more a minute later (one extra read, not a poll).
+  const [made, setMade] = useState(null);
+  const sampleMade = (r) => { setMade(r); setTimeout(load, 60000); };
   useEffect(() => { view.getContext().then((c) => { site = c.siteUrl ?? ''; }, () => {}).then(load); }, []);
   if (!data) return <Spinner label="Loading" />;
   return (
     <Stack space="space.200">
       <Heading as="h1">Perse</Heading>
       <Text>Storage and handling numbers in this site, checked against the FDA label version they came from.</Text>
-      <SectionMessage appearance="discovery"><Text><Strong>Next: </Strong>{nextStep(data)}</Text></SectionMessage>
+      <SectionMessage appearance="discovery"><Text><Strong>Next: </Strong>{nextStep(data, made)}</Text></SectionMessage>
       <Inline space="space.300" rowSpace="space.050" alignBlock="baseline" shouldWrap>
         <Text><Strong>{data.pages}</Strong> {data.pages === 1 ? 'page' : 'pages'}</Text>
         <Text><Strong>{data.numbers}</Strong> numbers</Text>
         <Text><Strong>{data.current}</Strong> right</Text>
-        <Text><Strong>{data.open.length}</Strong> {matchPhrase(data.open.length, data)}{data.beyond ? `; ${data.beyond} beyond the label, as their pages say` : ''}</Text>
+        <Text><Strong>{data.open.length}</Strong> {matchPhrase(data.open.length, data)}{data.beyond ? `; ${data.beyond} go beyond the label on purpose (the page itself says so)` : ''}</Text>
         <Text><Strong>{data.manual.length}</Strong> {data.manual.length === 1 ? 'needs' : 'need'} manual verification{data.unnamed ? ` (and ${data.unnamed} name no product; see each page)` : ''}</Text>
         <Text><Strong>{data.checkedByHand ?? 0}</Strong> checked by hand</Text>
       </Inline>
@@ -363,7 +367,7 @@ function App() {
       {note ? <SectionMessage appearance="information"><Text>{note}</Text></SectionMessage> : null}
       {data.cut ? <SectionMessage appearance="warning"><Text>{data.cut}</Text></SectionMessage> : null}
       {/* A new site has nothing checked yet: the sample is the first thing to try. */}
-      {data.numbers === 0 ? <Sample /> : null}
+      {data.numbers === 0 ? <Sample onCreated={sampleMade} /> : null}
       <Tabs id="perse-overview" onChange={(i) => { if (i === 1) setHistoryOpen(true); }}>
         <TabList>
           <Tab>{`Needs attention (${data.open.length + data.manual.length})`}</Tab>
@@ -415,7 +419,7 @@ function App() {
           <Box paddingBlockStart="space.200">
           <Stack space="space.200">
             <CheckText />
-            {data.numbers === 0 ? null : <Sample />}
+            {data.numbers === 0 ? null : <Sample onCreated={sampleMade} />}
             <MoreTools />
           </Stack>
           </Box>

@@ -1,6 +1,6 @@
 # Perse
 
-**Perse checks medicine storage times in Confluence and JSM articles against the FDA label, again whenever the label changes, and its Rovo agent fixes a wrong number once you confirm.**
+**Perse checks medicine storage times in Confluence and JSM against the FDA label, again when the label changes, and Rovo fixes wrong ones once you confirm.**
 
 A patient's vial has been out of the fridge for 25 days. [A public drug page](https://www.rxlist.com/rystiggo-drug.htm) says it keeps for 30. The FDA label has said 20 since May 2025 ([label versions](results/sweep-2026-12-05.md)). In our JSM test project we answered a test request with that 30, and Rovo turned the reply into a help-centre article. **Perse flagged all six copies as a patient risk 8 seconds after publishing; one confirm in Rovo corrected all six** ([the run](results/jsm-vial-live-2026-12-15.md)).
 
@@ -12,7 +12,7 @@ A patient's vial has been out of the fridge for 25 days. [A public drug page](ht
 
 1. **A page is published, or the FDA label changes.** Perse watches both, with no list of approved values to keep.
 2. **Perse reads each number** and the label sentence it should match, and finds the label version that changed it.
-3. **The reader sees one of three answers** under the page title: Right, Wrong (waste or patient risk), or Needs Manual Verification, when a person must check. The popup and Rovo then name the reason in a narrower word ([all nine](docs/DETAILS.md#what-it-does)).
+3. **The reader sees one of three answers** under the page title: Right, Wrong (waste or patient risk), or Needs Manual Verification, when a person must check. The line, the popup and Rovo may add a narrower word ([all nine](docs/DETAILS.md#what-it-does)).
 4. **The Perse agent in Rovo prepares the fix.** You confirm on Rovo's card; only that number changes, saved as you, and page history names the label version.
 
 **Built on Forge, with Rovo at the centre:** a Rovo agent with seven actions and a skill, page events, a daily label watch, an Automation rule an admin sets up once so the agent runs with no one asking, Jira's Agents panel, and four read-only tools on the **Atlassian MCP server** that give outside agents the same check.
@@ -132,9 +132,18 @@ Asking Rovo works only when someone thinks to ask, and it can be out of date too
 
 ## How well it works
 
-- **On 60 whole wiki pages it had not seen** (FAQs, tables, call logs, release notes), written by another AI model from the labels, Perse's first run on the second set (written after the first set's causes were fixed) called 79 of 108 wrong statements wrong, 2 of 73 right ones wrong, and 3 of 39 lines that set no limit (an old leaflet, time already out); on the first set, 62 of 101 wrong and 1 of 68 right. Of the rest, it sent 12 (second set) and 16 (first set) to a person and gave no answer on 17 and 19; on the first set it called 4 wrong statements right. On 120 single sentences: 38 of 53 wrong ones, and 2 of the other 67 by mistake. After fixing the causes: 91 of 108 on the pages, 53 of 53 on the sentences ([pages](results/outside-pages-2026-12-17/README.md), [sentences](results/outside-sentences-2026-12-17/README.md); no person has checked the expected answers).
-- `npm test`: 694 tests. Parser and label-history tests read 51 real FDA label files, and the Forge entry points run against fake Confluence, storage, queue and DailyMed.
-- `npm run mutants`: breaks each of 991 rules in a copy of the code ("a vial's number is not a pen's") and checks that a test fails each time. The last full run (641 rules then in the code, 2026-12-12) caught 638 of 641; two of the other 3 now have tests and are caught, and the third, on a message line no test reaches, is still listed as not caught ([DETAILS](docs/DETAILS.md#checks)).
+Unseen tests, written by another AI model from the labels and hashed before the run ([pages](results/outside-pages-2026-12-17/README.md), [sentences](results/outside-sentences-2026-12-17/README.md); no person has checked the expected answers):
+
+| First run on | Wrong statements called wrong | Right ones called wrong | Of the wrong ones missed |
+|---|---|---|---|
+| 60 wiki pages, set 2 (FAQs, tables, call logs) | 79 of 108 | 2 of 73 | 12 sent to a person, 17 no answer |
+| 60 wiki pages, set 1 | 62 of 101 | 1 of 68 | 16 to a person, 19 no answer, 4 called right |
+| 120 single sentences | 38 of 53 | 2 of 67 | |
+
+After fixing the causes: 91 of 108 on the set 2 pages, 53 of 53 on the sentences. Lines that set no limit (an old leaflet, time already out) flagged on the first run: 3 of 39 in set 2, 2 of 41 in set 1, plus 3 numbers in set 1 that the answer key did not list.
+
+- `npm test`: 699 tests. Parser and label-history tests read 51 real FDA label files, and the Forge entry points run against fake Confluence, storage, queue and DailyMed.
+- `npm run mutants`: breaks each of 999 rules in a copy of the code ("a vial's number is not a pen's") and checks that a test fails each time. The last full run (641 rules then in the code, 2026-12-12) caught 638 of 641; two of the other 3 now have tests and are caught, and the third, on a message line no test reaches, is still listed as not caught ([DETAILS](docs/DETAILS.md#checks)).
 - Open tests on real labels and ordinary wiki pages, and a pre-registered held-out run on public chart rows that failed its own bar (1 real miss), are in [DETAILS](docs/DETAILS.md#how-well-it-works-moved-from-the-readme-2026-12-13). No pharmacist has checked the chart rows yet; of the page owners we wrote to, one checked the label and agreed, and Mayo Clinic's supplier opened a case.
 
 ## How it is built

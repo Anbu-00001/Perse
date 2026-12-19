@@ -214,6 +214,7 @@ export async function checkPage(page, { catalog, labels, store, now = () => Date
         direction: t.direction ?? null,
         labelDays: t.labelDays ?? null,
         since: t.since ?? null,
+        ...(cited ? { citedSaid: cited.said } : {}),
         ...(versionStrip(t) ? { strip: versionStrip(t) } : {}),
         label: t.current?.label ?? null,
         // The date DailyMed published the current version, as the byline shows it.

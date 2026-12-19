@@ -852,7 +852,10 @@ export function makeHandlers({ store, enqueue, asUser, asApp, readPage, pageHist
     if (record.olderChecker) return 'This page was last checked by an older version of Perse. It is being checked again now; ask again in a minute for the changes to make.';
     const readyOnes = wrong.filter((f) => !f.fixBlocked && Number.isInteger(f.labelDays));
     const card = readyOnes.length ? `\n\nPage: ${record.title ?? record.pageId}\nChange: ${changeLine(readyOnes)}\nTo apply, call apply-storage-fix with this page id, and pageTitle and change copied word for word from the two lines above, so the confirm card shows them.` : '';
-    return `Prepared from Perse's check of ${new Date(record.checkedAt).toISOString().slice(0, 16)} UTC. Nothing was changed.\n\n${lines.join('\n')}\n\n${how}${card}`;
+    // "Copied from the Prolia Prescribing Information, revised 03/2024" stays on the page after the fix (blind judge 23).
+    const cites = [...new Set(readyOnes.map((f) => f.citedSaid).filter(Boolean))];
+    const citeNote = cites.length ? `\n\nThe page also says it follows the ${cites.join(' and ')} label. The fix does not change that line; update it by hand.` : '';
+    return `Prepared from Perse's check of ${new Date(record.checkedAt).toISOString().slice(0, 16)} UTC. Nothing was changed.\n\n${lines.join('\n')}\n\n${how}${citeNote}${card}`;
   }
 
   // "Apply them" from Rovo chat, after Rovo's confirm (an UPDATE action): each

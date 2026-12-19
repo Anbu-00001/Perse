@@ -374,3 +374,16 @@ test('fixNumbers changes every copy in one call and stops at the first refusal',
   assert.ok(r.error && !/^Changed/.test(r.error), 'the first refusal stops the run');
   assert.deepEqual(await h.ui.fixNumbers({ payload: { findingIds: [] }, context: ctx }), { error: 'No number named.' });
 });
+
+// Blind judge 23: "Copied from the Prolia Prescribing Information, revised 03/2024" stays after the fix; say so.
+test('preparing a fix says when the page cites a dated label that the fix leaves as it is', async () => {
+  const body = '<p>Enbrel prefilled syringe: may be kept at room temperature up to 14 days.</p>';
+  const { h, m } = setup(body);
+  const id = idOf({ title: 'Chart', body }, 'Enbrel', 14);
+  const f = { id, raw: '14 days', verdict: VERDICT.STALE, direction: 'stricter_than_label', labelDays: 30, product: { name: 'ENBREL', setId: ENBREL }, label: { version: 219 } };
+  const checker = (await import('../src/app/check.js')).CHECKER_VERSION;
+  m.set('page:10', { pageId: '10', title: 'Chart', checkedAt: '2026-11-27T00:00:00Z', checker, findings: [{ ...f, citedSaid: '03/2024' }] });
+  assert.match(await h.rovoPrepareFix({ pageId: '10' }), /The page also says it follows the 03\/2024 label\. The fix does not change that line; update it by hand\./);
+  m.set('page:10', { pageId: '10', title: 'Chart', checkedAt: '2026-11-27T00:00:00Z', checker, findings: [f] });
+  assert.doesNotMatch(await h.rovoPrepareFix({ pageId: '10' }), /follows the/);
+});

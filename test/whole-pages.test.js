@@ -289,3 +289,19 @@ test('time already out has its own reason words, and Rovo keeps the order of tie
   const out = JSON.stringify(await checkText('Humira pens can be kept at room temperature for up to 14 days; Enbrel syringes for 14 days.', { catalog, labels }));
   assert.ok(out.indexOf('Humira') < out.indexOf('ENBREL') && out.indexOf('ENBREL') > 0, out.slice(0, 300));
 });
+
+test('a change note that names the old number is right as written (blind judge 23)', async () => {
+  assert.deepEqual(await see('', p('Rystiggo: the old limit of 30 days at room temperature no longer applies; it is now 20 days.')), ['RYSTIGGO 20 days right']);
+  assert.deepEqual(await see('', p('Rystiggo vials: 20 days at room temperature (it was 30 days before May 2025).')), ['RYSTIGGO 20 days right']);
+  assert.deepEqual(await see('', p('Prolia can be kept at room temperature for up to 30 days; older guidance said 14 days.')), ['Prolia 30 days right']);
+  assert.deepEqual(await see('', p('For Rystiggo, keeping vials at room temperature for 30 days no longer applies; use 20 days.')), ['RYSTIGGO 20 days right']);
+  assert.deepEqual(await see('', p('The old Rystiggo limit of 30 days at room temperature was replaced by 20 days in May 2025.')), ['RYSTIGGO 20 days right']);
+  assert.deepEqual(await see('', p('Prolia keeps 30 days at room temperature; the older FAQ said 14 days.')), ['Prolia 30 days right']);
+  // Said as today's limit, it is still checked.
+  assert.deepEqual(await see('', p('Rystiggo vials can be kept at room temperature for up to 30 days.')), ['RYSTIGGO 30 days risk']);
+});
+
+test('the sample call guide cites its dated label, and the finding carries it (blind judge 23)', async () => {
+  const [f] = (await check('Acme call guide CG-07', p('Prolia prefilled syringe: once out of the refrigerator, use within 14 days. Do not freeze.', 'Copied from the Prolia Prescribing Information, revised 03/2024.'))).filter((x) => x.raw === '14 days');
+  assert.equal(f.citedSaid, 'March 2024');
+});
