@@ -111,7 +111,7 @@ const supplyNotLimit = (clause, d) => {
   return /^\s*of\s+(?:\w+\s+)?(?:support|coverage|cover|therapy|treatment|help|access)\b/i.test(clause.text.slice(at + String(d.raw).length))
     || /^\s*(?:supply|supplies|kits?|packs?|(?:worth\s+)?of\s+(?:your\s+)?[A-Z][a-z]+\b(?!\s+being))/.test(clause.text.slice(at + String(d.raw).length))
     // "inject it every 2 weeks", "30 days before that".
-    || (/\bevery\s*$/i.test(clause.text.slice(0, at)) && /\b(?:inject|one (?:pen|injection|syringe)|take|given)\b/i.test(clause.text.slice(0, at)) && !/\b(?:discard|throw|replace|change|toss|new pen)\b/i.test(clause.text.slice(0, at)))
+    || (/\bevery\s*$/i.test(clause.text.slice(0, at)) && /\b(?:inject\w*|one (?:pen|injection|syringe)|tak(?:e|es|en|ing)|took|giv(?:e|es|en)|dos(?:e|ed|ing)|administer\w*|used)\b/i.test(clause.text.slice(0, at)) && !/\b(?:discard|throw|replace|change|toss|new pen)\b/i.test(clause.text.slice(0, at)))
     || /^\s*(?:before that|ahead|in advance)\b/i.test(clause.text.slice(at + String(d.raw).length))
     // "Let us know within 2 days if your Taltz was left out": the time is for the call.
     || /\b(?:let us know|tell us|contact us|call us)\s+(?:within|in)\s*$/i.test(clause.text.slice(0, at));

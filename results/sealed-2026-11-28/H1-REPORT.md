@@ -7,7 +7,7 @@ How I read each one:
 - No excluded source is used. The Wisconsin, Memorial Hermann, PharMerica, meded101, Vaya, Pharmacist's Letter/IEHP/Alameda, SCHSA, Drugs.com, Iowa DOC, ASPR TRACIE, Alberta and Cureus sources are not used.
 
 ## Doc 1: Insulin Storage and Dispensing Info (v4 2025)
-- URL: https://diabetesed.net/wp-content/uploads/2024/12/Insulin-Storage-Recommendations-2025.pdf
+- URL: a diabetes educator's public chart (not linked, at her request)
 - Publisher: Diabetes Education Services (US diabetes education organisation)
 - Date printed on the document: "Copyright Diabetes Education Services© v4 2025". Search results also showed 2026 versions of this file, which I did not read.
 - Column header for all rows: "Expiration when opened, stored at room temp up to 86 F"

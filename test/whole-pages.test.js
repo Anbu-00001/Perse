@@ -256,3 +256,27 @@ test('a wrong line with no number is not called a number (blind judge 20)', asyn
   assert.match(summaryLine(rec(freeze)), /^1 storage line doesn't match/);
   assert.match(summaryLine(rec(days)), /^1 number doesn't match/);
 });
+
+test('a dosing interval beside a storage time is not a storage limit, however the dose is said (blind judge 21)', async () => {
+  assert.deepEqual(await see('', p('Taltz is injected every 4 weeks and can be kept at room temperature for up to 5 days.')), ['TALTZ 5 days right']);
+  assert.deepEqual(await see('', p('Repatha is taken every 2 weeks and can be kept at room temperature for up to 30 days.')), ['REPATHA 30 days right']);
+  assert.deepEqual(await see('', p('Trulicity is given every 7 days and can be kept at room temperature for up to 14 days.')), ['Trulicity 14 days right']);
+  assert.deepEqual(await see('', p('Ozempic is administered every 7 days and the pen can be used for 56 days after first use.')), ['Ozempic 56 days right']);
+  // A pen replaced on a schedule is still a limit.
+  assert.deepEqual(await see('', p('Throw away the Lantus pen and start a new one every 28 days.')), ['Lantus 28 days right']);
+});
+
+test('"can go back in the fridge" puts an opened pen back in the fridge (blind judge 21)', async () => {
+  assert.deepEqual(await see('', p('An opened Lantus pen can go back in the fridge.')), ['Lantus go back in the fridge risk']);
+});
+
+test('time already out is explained as time out, in the finding and in Rovo, with why there is no fix (blind judge 21)', async () => {
+  const { describe } = await import('../src/app/rovo.js');
+  const [f] = await check('', p('Her Humira pen was left out for 20 days, which is fine.'));
+  assert.equal(f.code, 'TIME_PASSED');
+  assert.match(f.message, /can still be used after 20 days out; the label allows 14 days/);
+  const said = JSON.stringify(describe([f]));
+  assert.match(said, /can still be used after 20 days out/);
+  assert.match(said, /No fix is offered: 20 days here is how long the medicine has been out/);
+  assert.doesNotMatch(said, /is not in any of/);
+});

@@ -118,7 +118,10 @@ export function softened(c, f) {
   if (!c.soft || !f || !flagged) return f;
   if (c.soft === 'sum') return { ...f, code: 'TIME_LEFT', fixBlocked: `${c.raw} adds up to ${showDays(c.days)}. Count the days again from the label's number and rewrite the sentence by hand.` };
   if (softly(c.soft, f.direction) === 'fine') return null;
-  return { ...f, code: 'TIME_PASSED', fixBlocked: `${c.raw} here is how long the medicine has been out, so putting the label's number there would change what the sentence says. Rewrite it by hand.` };
+  // Said as what it is, time already out, not as a limit the label lacks (blind judge 21: Rovo read it as a limit).
+  const allows = Number.isInteger(f.labelDays) ? `the label allows ${f.labelDays} days` : 'the label does not agree';
+  const message = c.soft === 'permits' ? `The page says the medicine can still be used after ${c.raw} out; ${allows}.` : `The page says to throw the medicine away after ${c.raw} out; ${allows}.`;
+  return { ...f, code: 'TIME_PASSED', message, fixBlocked: `${c.raw} here is how long the medicine has been out, so putting the label's number there would change what the sentence says. Rewrite it by hand.` };
 }
 
 // Raise by one whenever the checker's logic changes: a page record made by an

@@ -54,7 +54,7 @@ const LAST_TWO = 2; // their "not" belongs to the harm, and an ice pack may be t
 // "Put your opened Toujeo pen back in the fridge": some labels say "Do not
 // refrigerate" once a pen is in use (unseen sentences, 2026-12-17).
 const CHILLS = [
-  /\b(?:put|stor(?:e|ed)|keep|kept|place|placed|return|returned|leave|left)\b[^.;]*?\b(?:in|into|to)\s+(?:the\s+|a\s+|your\s+)?(?:refrigerator|fridge)\b/i,
+  /\b(?:put|stor(?:e|ed)|keep|kept|place|placed|return|returned|leave|left|go(?:es)?\s+back|moved?\s+back)\b[^.;]*?\b(?:in|into|to)\s+(?:the\s+|a\s+|your\s+)?(?:refrigerator|fridge)\b/i,
   /\b(?:can|may|could|should|must)\s+(?:(?:also|safely|still)\s+)*(?:be\s+)?refrigerated?\b/i,
   // "4 wks and fridge ok"
   /\b(?:fridge|refrigerator)\s+(?:is\s+)?(?:ok(?:ay)?|fine)\b/i,

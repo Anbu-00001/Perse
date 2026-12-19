@@ -58,6 +58,7 @@ function paragraph(f, n) {
   const parts = [`"${f.raw}" for ${productName(f, 'an unidentified product')}${n > 1 ? ` (written ${n} times)` : ''}: ${head}.`];
   if (relay(f)) parts.push(relay(f));
   if (f.message) parts.push(f.message);
+  if (f.code === 'TIME_PASSED' || f.code === 'TIME_LEFT') parts.push(`No fix is offered: ${f.fixBlocked}`);
   // The label message often states the effect already; say it once.
   const said = /thrown away|after it should be/.test(f.message ?? '');
   if (f.verdict === 'warmer_than_label' || f.temperature) parts.push(WARM_EFFECT);
