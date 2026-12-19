@@ -305,3 +305,25 @@ test('the sample call guide cites its dated label, and the finding carries it (b
   const [f] = (await check('Acme call guide CG-07', p('Prolia prefilled syringe: once out of the refrigerator, use within 14 days. Do not freeze.', 'Copied from the Prolia Prescribing Information, revised 03/2024.'))).filter((x) => x.raw === '14 days');
   assert.equal(f.citedSaid, 'March 2024');
 });
+
+test('"14 days or longer", "or more", "and beyond" and "14+ days" are open-ended, never right (blind judge 24)', async () => {
+  for (const t of ['Humira pens can be kept at room temperature for 14 days or longer.', 'Humira pens can be kept at room temperature for 14 days or more.', 'Humira pens can stay out of the fridge for 14 days and beyond.', 'Humira pens can be kept at room temperature for 14+ days.']) {
+    const fs = await check('', p(t));
+    assert.equal(fs.length, 1, t);
+    assert.equal(stateOf(fs[0]), 'hand', t);
+  }
+  assert.deepEqual(await see('', p('Opened Lantus vials can be used for 28 days or longer.')), ['Lantus 28 days hand']);
+  // "up to 14 days, or more than 14 days" names two groups, not an open end.
+  assert.deepEqual(await see('', p('Humira pens can be kept at room temperature for up to 14 days, or more than 14 days if refrigerated first.')).then((x) => x[0]), 'Humira 14 days right');
+  // A discard line keeps its plain reading.
+  assert.deepEqual(await see('', p('Throw Humira pens away if they were kept at room temperature for 14 days or longer.')), ['Humira 14 days right']);
+  assert.deepEqual(await see('', p('Humira pens can be kept at room temperature for 14 days.')), ['Humira 14 days right']);
+});
+
+test('the DailyMed name search skips a person before a verb or after a title (blind judge 24)', async () => {
+  const { lookupWords } = await import('../src/app/answer.js');
+  assert.deepEqual(lookupWords('How long can Maria keep Aranesp out of the fridge?'), ['Aranesp']);
+  assert.deepEqual(lookupWords('Can Mr Patel leave Aranesp at room temperature?'), ['Aranesp']);
+  assert.deepEqual(lookupWords('How long does Aranesp keep at room temperature?'), ['Aranesp']);
+  assert.deepEqual(lookupWords('Is Aranesp safe for Mrs Kumar at room temperature?'), ['Aranesp']);
+});

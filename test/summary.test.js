@@ -154,3 +154,9 @@ test('the byline fix and the overview say what a cited label and "beyond the lab
   assert.match(overview, /go beyond the label on purpose \(the page itself says so\)/);
   assert.match(overview, /<Sample onCreated=\{sampleMade\} \/>/);
 });
+
+test('a page with only numbers seen but not checked does not say none were found (blind judge 24)', async () => {
+  const { summaryLine } = await import('../src/frontend/summary.js');
+  assert.equal(summaryLine({ counts: {}, findings: [], unread: [{ product: 'Taltz', raw: '6 days' }] }), '1 number seen, not checked.');
+  assert.equal(summaryLine({ counts: {}, findings: [], unread: [] }), 'No storage numbers found.');
+});

@@ -55,6 +55,9 @@ export function summaryLine(record) {
   if (unnamed) parts.push(`${plural(unnamed, 'number')} ${aboutOther(unnamed, record.findings) ?? 'with no product named'}`);
   if (c.beyond_label) parts.push(`${c.beyond_label} beyond the label (stated by the page)`);
   if (c.current) parts.push(`${c.current} right`);
+  // A number seen but not checked is not "none found" (blind judge 24: "Taltz: 6 days").
+  const unread = (record.unread ?? []).length;
+  if (!parts.length && unread) return `${plural(unread, 'number')} seen, not checked.`;
   return parts.length ? `${parts.join('; ')}.` : 'No storage numbers found.';
 }
 

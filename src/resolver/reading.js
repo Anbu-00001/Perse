@@ -53,6 +53,11 @@ export function readsOtherwise(claim, quotes = []) {
     const forbids = NOT.test(before.slice(0, past.index));
     if (!forbids) return `${past[0].trim()} ${claim.raw ?? ''}`.trim();
   }
+  // "14 days or longer", "28 days or more", "14 days and beyond": the same open end, after the number (blind judge 24).
+  const after = s.slice(at + String(claim.raw ?? '').length);
+  // "14+ days" carries its open end inside the number.
+  const openEnd = /^\d+\+/.test(String(claim.raw ?? '')) ? [''] : /^\s*(?:\+|,?\s*(?:or|and)\s+(?:longer|more|beyond|over|above|greater|after)\b(?!\s+(?:than|\d)))/i.exec(after);
+  if (openEnd && !DISCARD.test(s) && PERMITS.test(s) && !NOT.test(before)) return `${claim.raw ?? ''}${openEnd[0].replace(/^\s*,?/, ' ').replace(/^\s+\+/, '+')}`.trim();
   // "must not be stored at room temperature for 14 days": no limit word between, so it denies the label's number.
   const deny = /(?:\bnot|\bnever|\bcannot|n['’]t)\s+(?:be\s+)?(?:stored?|kept|keep|left|leave|used?|stay|last)\b([^,:]*)$/i.exec(before);
   if (deny && !/\b(?:more|longer|beyond|exceed\w*|past|over|after|within|until|unless|except|outside|above|than|back|return\w*|and|but|or)\b/i.test(deny[1]) && !/^\S+\s*(?:days?|weeks?|months?|hours?)?\s*(?:after|from|past|later|or more|or longer)\b/i.test(s.slice(at))) {

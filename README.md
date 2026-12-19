@@ -17,6 +17,8 @@ A patient's vial has been out of the fridge for 25 days. [A public drug page](ht
 
 **Built on Forge, with Rovo at the centre:** a Rovo agent with seven actions and a skill, page events, a daily label watch, an Automation rule an admin sets up once so the agent runs with no one asking, Jira's Agents panel, and four read-only tools on the **Atlassian MCP server** that give outside agents the same check.
 
+**Someone outside our team has run it.** Sam (Modelpin for Jira), another Codegeist entrant, installed Perse on his own Confluence site, without Rovo. The sample took about 10 seconds; a minute later the call guide's 14 days was flagged with the label version that changed it ("which is what I'd want to see before changing a number"), and one confirm made it right. [His notes, and what we changed](results/outside-install-2026-12-19.md).
+
 **Who it is for:** help-centre and patient-support teams at pharmacy, telehealth, device and health-app companies. Such questions already arrive in JSM: a national pharmacy services company takes requests from its employees and the pharmacies it supplies with medicines through a JSM portal ([its Atlassian partner's case study](https://blog.isostech.com/pharmacy-services-leader-partners-with-isos-technology-to-optimize-jira-software-and-implement-jira-service-management); that company does not use Perse).
 
 **What it covers:** 180 US medicines, nearly all of them kept in the fridge, where a wrong number costs a dose or a patient's safety. It says so when a page names a medicine it does not hold.
@@ -142,8 +144,8 @@ Unseen tests, written by another AI model from the labels and hashed before the 
 
 After fixing the causes: 91 of 108 on the set 2 pages, 53 of 53 on the sentences. Lines that set no limit (an old leaflet, time already out) flagged on the first run: 3 of 39 in set 2, 2 of 41 in set 1, plus 3 numbers in set 1 that the answer key did not list.
 
-- `npm test`: 699 tests. Parser and label-history tests read 51 real FDA label files, and the Forge entry points run against fake Confluence, storage, queue and DailyMed.
-- `npm run mutants`: breaks each of 999 rules in a copy of the code ("a vial's number is not a pen's") and checks that a test fails each time. The last full run (641 rules then in the code, 2026-12-12) caught 638 of 641; two of the other 3 now have tests and are caught, and the third, on a message line no test reaches, is still listed as not caught ([DETAILS](docs/DETAILS.md#checks)).
+- `npm test`: 702 tests. Parser and label-history tests read 51 real FDA label files, and the Forge entry points run against fake Confluence, storage, queue and DailyMed.
+- `npm run mutants`: breaks each of 1005 rules in a copy of the code ("a vial's number is not a pen's") and checks that a test fails each time. The last full run (641 rules then in the code, 2026-12-12) caught 638 of 641; two of the other 3 now have tests and are caught, and the third, on a message line no test reaches, is still listed as not caught ([DETAILS](docs/DETAILS.md#checks)).
 - Open tests on real labels and ordinary wiki pages, and a pre-registered held-out run on public chart rows that failed its own bar (1 real miss), are in [DETAILS](docs/DETAILS.md#how-well-it-works-moved-from-the-readme-2026-12-13). No pharmacist has checked the chart rows yet; of the page owners we wrote to, one checked the label and agreed, and Mayo Clinic's supplier opened a case.
 
 ## How it is built

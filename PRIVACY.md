@@ -12,7 +12,7 @@ Perse keeps this data while it is installed on your site.
 
 ## What leaves Atlassian
 
-- Perse calls one outside service, DailyMed (dailymed.nlm.nih.gov, run by the US National Library of Medicine). It sends only a label's id and version number. When an administrator adds a product, it also sends the drug name they typed. When someone asks about a medicine Perse does not hold, it sends at most two words of the question to DailyMed's name search: never question words, and never a word that reads as a person ("Maria asked", "Maria's"). A Confluence administrator can turn that lookup off in Apps → Perse. It sends no page text and no account IDs.
+- Perse calls one outside service, DailyMed (dailymed.nlm.nih.gov, run by the US National Library of Medicine). It sends only a label's id and version number. When an administrator adds a product, it also sends the drug name they typed. When someone asks about a medicine Perse does not hold, it sends at most two words of the question to DailyMed's name search: never question words, and it skips a word that reads as a person ("Maria asked", "Maria's", "Can Maria keep", "Mr Patel"). These are word rules, so an unusual phrasing could still let a name through: write questions about a medicine, not about a named patient. A Confluence administrator can turn that lookup off in Apps → Perse. It sends no page text and no account IDs.
 - If a site administrator turns on Perse's MCP tools, an outside AI agent that a person connects through the Atlassian MCP server receives Perse's findings, which quote the page, for pages that person can open.
 
 ## What Perse writes to your site

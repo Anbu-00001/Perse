@@ -47,6 +47,11 @@ const ASK_WORDS = new Set(['how', 'long', 'can', 'could', 'does', 'stay', 'kept'
 // A word that reads as a person, not a medicine, is never sent to DailyMed:
 // "Maria asked how long her Ryzodeg pen lasts" sends "Ryzodeg" only (WIN-3, 2026-12-11).
 const PERSON_NEXT = /^(?:asked|asks|said|says|told|tells|wants|wanted|wrote|writes|called|calls|needs|wonders|wondered|has|had|is|was|and|from)$/i;
+// "Can Maria keep Aranesp out?": a word before a verb is a person when another word to look up follows the verb.
+// ("How long does Aranesp keep?" still looks up Aranesp: nothing follows.)
+const ACT_NEXT = /^(?:keep|keeps|kept|leave|leaves|left|store|stores|stored|use|uses|used|take|takes|took|inject|injects|give|gives|gave|get|gets|got|put|puts|bring|brings|carry|carries)$/i;
+// "Can Mr Patel leave Aranesp out?": a word after a title is a person (blind judge 24).
+const TITLE = /^(?:mr|mrs|ms|miss|mx|dr|nurse|patient|caller)\.?$/i;
 const FORM_NEXT = /^(?:pens?|vials?|syringes?|cartridges?|autoinjectors?|kwikpens?|flextouch|solostar|injections?|inhalers?|tablets?|bottles?|drops|cream|solution)$/i;
 const OWNED = /^(?:my|her|his|their|your|our|a|an|the|of|about|for)$/i;
 export function lookupWords(q) {
@@ -55,7 +60,8 @@ export function lookupWords(q) {
   toks.forEach((t, i) => {
     const w = t.replace(/['’]s?$/, '');
     if (w.length < 4 || ASK_WORDS.has(w.toLowerCase())) return;
-    if (/['’]s?$/.test(t) || PERSON_NEXT.test(toks[i + 1] ?? '')) { score.set(w, -1); return; }
+    const objectLater = ACT_NEXT.test(toks[i + 1] ?? '') && toks.slice(i + 2).some((x) => x.length >= 4 && !ASK_WORDS.has(x.toLowerCase()) && /^[A-Z]/.test(x));
+    if (/['’]s?$/.test(t) || PERSON_NEXT.test(toks[i + 1] ?? '') || TITLE.test(toks[i - 1] ?? '') || objectLater) { score.set(w, -1); return; }
     if (score.get(w) === -1) return;
     const v = (FORM_NEXT.test(toks[i + 1] ?? '') ? 2 : 0) + (OWNED.test(toks[i - 1] ?? '') ? 1 : 0) + (/^[A-Z]/.test(w) ? 0.5 : 0);
     score.set(w, Math.max(score.get(w) ?? 0, v));
