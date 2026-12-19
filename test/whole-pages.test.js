@@ -219,3 +219,40 @@ test('a supply of doses is not a storage limit (blind judge 19)', async () => {
   assert.deepEqual(await see('Ozempic', p('Ozempic is injected once weekly; each pen lasts 4 weeks of doses.')), []);
   assert.deepEqual(await see('Ozempic', p('Ozempic pens can be kept at room temperature for 30 days after first use.')), ['Ozempic 30 days waste']);
 });
+
+test('a conclusion passed on in the next sentence or clause is read, whoever passed it on (blind judge 20)', async () => {
+  for (const t of ['The Rystiggo vial was out for 25 days. Told the patient this is fine.', 'The Rystiggo vial was out for 25 days. We said it can still be used.', 'The Rystiggo vial was out for 25 days; we told them it is still fine to use.', 'The Rystiggo vial was out for 25 days. The pharmacist said it can still be used.']) {
+    assert.deepEqual(await see('', p(t)), ['RYSTIGGO 25 days risk'], t);
+  }
+  // Inside the label's 20 days, or told to throw it away: nothing to flag.
+  assert.deepEqual(await see('', p('The Rystiggo vial was out for 15 days. Told the patient this is fine.')), []);
+  assert.deepEqual(await see('', p('The Rystiggo vial was out for 25 days. Told the patient to throw it away.')), []);
+  assert.deepEqual(await see('', p('The Rystiggo vial was out for 25 days. Our office is open daily.')), []);
+});
+
+test('"must not be exposed to temperatures above" is a room limit, with or without a day count (blind judge 20)', async () => {
+  assert.deepEqual(await see('', p('Prolia should not be exposed to temperatures above 30°C.')), ['Prolia 30°C risk']);
+  assert.deepEqual(await see('', p('Prolia must not be exposed to temperatures above 25°C.')), ['Prolia 25°C right']);
+  assert.deepEqual(await see('', p('Prolia must be used within 30 days and should not be exposed to temperatures above 30°C.')), ['Prolia 30 days risk']);
+  assert.deepEqual(await see('', p('Do not expose Humira to direct sunlight.')), []);
+  // Above 35 °C it is a heat warning (a pump, the body), not a room.
+  assert.deepEqual(await see('', p('Prolia can be kept for up to 30 days and must not be exposed to temperatures above 98.6°F.')), ['Prolia 30 days right']);
+});
+
+test('no fix for a limit whose sentence also says what to do after time already out (blind judge 20)', async () => {
+  const fs = await check('', p('The Rystiggo vial was left out for 25 days, which is within the 30-day limit, so the patient may still use it.'));
+  const limit = fs.find((f) => f.raw === '30-day');
+  assert.equal(stateOf(limit), 'risk');
+  assert.match(String(limit.fixBlocked), /by hand/);
+  const plain = await check('', p('Rystiggo vials can be kept at room temperature for up to 30 days.'));
+  assert.equal(plain[0].fixBlocked ?? null, null);
+});
+
+test('a wrong line with no number is not called a number (blind judge 20)', async () => {
+  const { summaryLine } = await import('../src/frontend/summary.js');
+  const freeze = await check('', p('Lantus pens may be frozen if needed.'));
+  const days = await check('', p('Rystiggo vials can be kept at room temperature for up to 30 days.'));
+  const rec = (findings) => ({ findings, counts: { not_in_label: findings.length } });
+  assert.match(summaryLine(rec(freeze)), /^1 storage line doesn't match/);
+  assert.match(summaryLine(rec(days)), /^1 number doesn't match/);
+});

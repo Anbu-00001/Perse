@@ -12,7 +12,7 @@ A patient's vial has been out of the fridge for 25 days. [A public drug page](ht
 
 1. **A page is published, or the FDA label changes.** Perse watches both, with no list of approved values to keep.
 2. **Perse reads each number** and the label sentence it should match, and finds the label version that changed it.
-3. **The reader sees one of three answers** under the page title: Right, Wrong (waste or patient risk), or a person must check (Needs Manual Verification, or the narrower Which one? and See the label).
+3. **The reader sees one of three answers** under the page title: Right, Wrong (waste or patient risk), or Needs Manual Verification, when a person must check.
 4. **The Perse agent in Rovo prepares the fix.** You confirm on Rovo's card; only that number changes, saved as you, and page history names the label version.
 
 **Built on Forge, with Rovo at the centre:** a Rovo agent with seven actions and a skill, page events, a daily label watch, an Automation rule an admin sets up once so the agent runs with no one asking, Jira's Agents panel, and four read-only tools on the **Atlassian MCP server** that give outside agents the same check.
@@ -65,7 +65,7 @@ You need a Confluence Cloud site where you can install apps, with Rovo on (about
 
 **Then try your own words,** or a whole space: Apps → Perse → pick a space → **Create the sample** writes six pages to check, one of them a real pharmacy's insulin chart typed as printed. **Ask Perse in Rovo: what is out of date here?** lists the space's wrong numbers, patient risk first, each with its page and label version.
 
-More: [what each sample page shows](docs/MORE-WAYS.md#what-each-sample-page-shows) (15 of 15 against an answer key sealed before the sample existed), [from an agent outside Atlassian](docs/MORE-WAYS.md#from-an-agent-outside-atlassian-mcp), [from a Jira work item](docs/MORE-WAYS.md#from-a-jira-work-item), [on your whole site](docs/MORE-WAYS.md#on-your-whole-site).
+More: [what each sample page shows](docs/MORE-WAYS.md#what-each-sample-page-shows) (15 of 15 numbers on the five made-up pages, against an answer key sealed before the sample existed), [from an agent outside Atlassian](docs/MORE-WAYS.md#from-an-agent-outside-atlassian-mcp), [from a Jira work item](docs/MORE-WAYS.md#from-a-jira-work-item), [on your whole site](docs/MORE-WAYS.md#on-your-whole-site).
 
 ## When a label changes
 
@@ -133,8 +133,8 @@ Asking Rovo works only when someone thinks to ask, and it can be out of date too
 ## How well it works
 
 - **On 60 whole wiki pages it had not seen** (FAQs, tables, call logs, release notes), written by another AI model from the labels, Perse's first run on the second set (written after the first set's causes were fixed) called 79 of 108 wrong statements wrong, 2 of 73 right ones wrong, and 3 of 39 lines that set no limit (an old leaflet, time already out); on the first set, 62 of 101 wrong and 1 of 68 right. Most of the rest it sent to a person. On 120 single sentences: 38 of 53 wrong ones, and 2 of the other 67 by mistake. After fixing the causes: 91 of 108 on the pages, 53 of 53 on the sentences ([pages](results/outside-pages-2026-12-17/README.md), [sentences](results/outside-sentences-2026-12-17/README.md); no person has checked the expected answers).
-- `npm test`: 686 tests. Parser and label-history tests read 51 real FDA label files, and the Forge entry points run against fake Confluence, storage, queue and DailyMed.
-- `npm run mutants`: breaks each of 977 rules in a copy of the code ("a vial's number is not a pen's") and checks that a test fails each time. The last full run (641 rules then in the code, 2026-12-12) caught 638; one rule, on a message line no test reaches, is still listed as not caught ([DETAILS](docs/DETAILS.md#checks)).
+- `npm test`: 690 tests. Parser and label-history tests read 51 real FDA label files, and the Forge entry points run against fake Confluence, storage, queue and DailyMed.
+- `npm run mutants`: breaks each of 985 rules in a copy of the code ("a vial's number is not a pen's") and checks that a test fails each time. The last full run (641 rules then in the code, 2026-12-12) caught 638 of 641; two of the other 3 now have tests and are caught, and the third, on a message line no test reaches, is still listed as not caught ([DETAILS](docs/DETAILS.md#checks)).
 - Open tests on real labels and ordinary wiki pages, and a pre-registered held-out run on public chart rows that failed its own bar (1 real miss), are in [DETAILS](docs/DETAILS.md#how-well-it-works-moved-from-the-readme-2026-12-13). No pharmacist has checked the chart rows yet; of the page owners we wrote to, one checked the label and agreed, and Mayo Clinic's supplier opened a case.
 
 ## How it is built

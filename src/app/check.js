@@ -65,6 +65,7 @@ export const stillWrong = (days, verdict) => `Change it by hand: with ${days} da
 export async function fixGate(c, t, labels, place = null) {
   if (!FIX_VERDICTS.includes(t.verdict) || !t.direction || t.labelDays == null) return null;
   if (!Number.isInteger(t.labelDays)) return `The label says ${showDays(t.labelDays)}. Change it by hand.`;
+  if (c.besideElapsed) return 'Change it by hand: the same sentence says how long the medicine has been out and what to do, and that part would still disagree with the label.';
   const cannot = place && cannotChange(place, c, t.labelDays);
   if (cannot) return cannot;
   const raw = replacement(c.raw, t.labelDays) ?? c.raw;
@@ -122,7 +123,7 @@ export function softened(c, f) {
 
 // Raise by one whenever the checker's logic changes: a page record made by an
 // older checker is shown with a note and checked again the next time it is read.
-export const CHECKER_VERSION = 58;
+export const CHECKER_VERSION = 59;
 
 /**
  * A quiet claim (claims.js) is shown only when an older label version gave its number, a person has

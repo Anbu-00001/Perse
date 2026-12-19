@@ -5,24 +5,24 @@
 // so the fix path, page history dating and label history never see them.
 
 import { findProducts } from '../products/catalog.js';
-import { findCeilings, temperatures, toC, UNIT } from '../resolver/temperature.js';
+import { findCeilings, temperatures, exposedLimits, EXPOSED } from '../resolver/temperature.js';
+
+export { EXPOSED };
 import { detectCondition } from '../resolver/conditions.js';
 import { findForms } from '../resolver/forms.js';
 import { findDurations } from '../resolver/durations.js';
 import { standsApart } from './claims.js';
 
-const KEEP = /\bstor(?:e|ed|age|ing)\b|\bkeep\b|\bkept\b|\bleave\b|\bleft\b|\bstays?\b|\blet\b|\bcarry\b|room temp|\bprotect\b|\btolerat\w*|\bwithstand\w*|\b(?:good|fine|safe|okay|ok)\b|\bmax(?:imum)?\b|\blimit\b|\bfridge\b|refrigerat/i;
+const KEEP = /\bstor(?:e|ed|age|ing)\b|\bkeep\b|\bkept\b|\bleave\b|\bleft\b|\bstays?\b|\blet\b|\bcarry\b|room temp|\bprotect\b|\btolerat\w*|\bwithstand\w*|\b(?:good|fine|safe|okay|ok)\b|\bmax(?:imum)?\b|\blimit\b|\bfridge\b|refrigerat|\bexpos(?:e|ed|ure)\b/i;
 // What happened to one pen, not what is allowed.
 // An electronic autoinjector's own working range and error screens are about the device.
 const DEVICE = /\b(?:battery|symbols?|errors?|operat\w*|too hot|too cold|status button|reusable|AutoTouch|dry, safe place|dry place\b[^.]*\b104)\b/i;
 const HAPPENED = /\b(?:was|were|has been|have been|had|got|reached|sat|hit|stayed|went)\b/i;
 // "... once it has been removed from the refrigerator" says when the limit starts.
 const ONCE = /\b(?:once|after|when|if)\b[^,.;]*/gi;
-// "must not be exposed to temperatures above 25°C": a room limit, unless it is the heat line of a pump (98.6°F).
-export const EXPOSED = new RegExp(String.raw`\b(?:expos\w*\s+(?:\w+\s+){0,3}?(?:to\s+)?|protect(?:ed)?\s+(?:\w+\s+){0,3}?from\s+)(?:temperatures?\s+|heat\s+)?(?:that\s+)?(?:above|over|exceed(?:ing)?|greater than|higher than|warmer than)\s*(\d{2,3}(?:\.\d)?)` + UNIT, 'gi');
 export const roomLimits = (text) => [
   ...findCeilings(text),
-  ...[...String(text).matchAll(EXPOSED)].map((m) => ({ c: toC(Number(m[1]), m[2]), raw: m[0], at: m.index })).filter((x) => x.c >= 10 && x.c <= 35),
+  ...exposedLimits(text),
 ];
 
 const NEGATED = /\b(?:not|never|no|avoid|without|cannot|don['’]?t|can['’]?t|shouldn['’]?t|mustn['’]?t|isn['’]?t|aren['’]?t|won['’]?t)\b/i;

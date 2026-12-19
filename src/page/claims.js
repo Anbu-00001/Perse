@@ -10,7 +10,7 @@ import { findProducts } from '../products/catalog.js';
 import { findForms } from '../resolver/forms.js';
 import { detectCondition } from '../resolver/conditions.js';
 import { findCeilings, temperatures } from '../resolver/temperature.js';
-import { setsNoLimit, usedAndLeft } from './elapsed.js';
+import { setsNoLimit, usedAndLeft, elapsedBeside } from './elapsed.js';
 import { otherMedicines, ownerElsewhere } from './others.js';
 
 // A table row whose first cell names something other than a form ("Novolin R",
@@ -488,6 +488,7 @@ export function findClaims(page, catalog) {
         heading: seg.heading,
         ...(quiet ? { quiet: true } : {}),
         ...(soft ? { soft } : {}),
+        ...(prose && !soft && elapsedBeside(seg.text, d) ? { besideElapsed: true } : {}),
         ...nearbyLimit(segments, index, seg, catalog),
         ...(beyond ? { statedBeyond: beyond } : {}),
       });

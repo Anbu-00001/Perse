@@ -62,6 +62,14 @@ export function findCeilings(text) {
     return c != null && c > x.c + MIXED_SCALE_C ? { ...x, c, raw: x.raw + b[0] } : x;
   });
 }
+// "must not be exposed to temperatures above 25°C": a room limit, unless it is the heat line of a pump (98.6°F).
+export const EXPOSED = new RegExp(String.raw`\b(?:expos\w*\s+(?:\w+\s+){0,3}?(?:to\s+)?|protect(?:ed)?\s+(?:\w+\s+){0,3}?from\s+)(?:temperatures?\s+|heat\s+)?(?:that\s+)?(?:above|over|exceed(?:ing)?|greater than|higher than|warmer than)\s*(\d{2,3}(?:\.\d)?)` + UNIT, 'gi');
+export const exposedLimits = (text) => [...String(text).matchAll(EXPOSED)].map((m) => ({ c: toC(Number(m[1]), m[2]), raw: m[0], at: m.index })).filter((x) => x.c <= 35 && x.c >= ROOM_MIN_C);
+// A page's own limits, "exposed to temperatures above" included (blind judge 20). Labels keep findCeilings.
+const pageCeilings = (text) => {
+  const all = findCeilings(text);
+  return [...all, ...exposedLimits(text).filter((x) => !all.some((y) => x.at < y.at + y.raw.length && x.at + x.raw.length > y.at))];
+};
 const BRACKET = /^\s*[(\[]\s*(\d{2,3}(?:\.\d)?)\s*(?:°|º|˚|degrees?)?\s*([CF])\b[^)\]]{0,4}[)\]]/i;
 const MIXED_SCALE_C = 1; // more than rounding between the scales
 
@@ -99,7 +107,7 @@ const show = (c) => `${Math.round((c * 9) / 5 + 32)}°F (${Math.round(c)}°C)`;
  */
 export function checkTemperature(claim, label, matched = []) {
   const inApart = (x) => (claim.apart ?? []).some(([a, b]) => x.at >= a && x.at < b);
-  let page = ownCeilings(claim.text, claim.at).filter((x) => !inApart(x));
+  let page = ownCeilings(claim.text, claim.at, pageCeilings(claim.text)).filter((x) => !inApart(x));
   // The line gives no limit of its own: one in the heading above it or in the
   // lines right after it ("Up to 14 days at room temperature", "No warmer than 86°F").
   if (!page.length && claim.nearby) page = findCeilings(claim.nearby);

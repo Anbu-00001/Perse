@@ -45,7 +45,10 @@ export function summaryLine(record) {
   const c = record.counts ?? {};
   const { wrong, risk, waste } = wrongCounts(record);
   const parts = [];
-  if (wrong) parts.push(`${plural(wrong, 'number')} ${matchPhrase(wrong, { risk, waste })}`);
+  // "Lantus pens may be frozen" is a wrong line with no number in it (blind judge 20).
+  const bad = (record.findings ?? []).filter((f) => ['risk', 'waste', 'wrong'].includes(stateOf(f)) && !(record.dismissed ?? []).includes(f.id));
+  const noun = bad.length && bad.every((f) => f.raw != null && !/\d/.test(f.raw)) ? 'storage line' : 'number';
+  if (wrong) parts.push(`${plural(wrong, noun)} ${matchPhrase(wrong, { risk, waste })}`);
   const unnamed = record.unknownProducts ?? 0;
   const hand = (c.needs_manual_verification ?? 0) - unnamed;
   if (hand) parts.push(`${hand} ${hand === 1 ? 'needs' : 'need'} manual verification`);

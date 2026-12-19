@@ -26,8 +26,10 @@ const PASSED = [
 const RESTART = /\b(?:can|may|must|should|could|will|is|are|keeps?|use|discard|throw|store|within|since|limit|stable|good|you(?:['’]ve| have| get| got))\b/i;
 const THROWN = /\b(?:discard\w*|throw\w*|thrown|dispos\w*|toss(?:ed)?|replace[ds]?|get rid|(?:do not|don['’]t|never|must not|should not|shouldn['’]t|cannot|can['’]t|can no longer|no longer) (?:be )?(?:use|used|inject|injected|safe|good))\b/i;
 const USABLE = /\b(?:can|may|could)\s+(?:still\s+|safely\s+)*(?:be\s+)?(?:still\s+)?(?:used?|inject(?:ed)?|given|kept|return(?:ed)?)\b|\bstill\s+(?:good|fine|safe|usable|ok(?:ay)?)\b|\bis\s+(?:fine|ok(?:ay)?|safe|usable)\b|\bstill\s+within\b|\buse it as normal\b|\bkeep (?:going|using)\b/i;
-// "... was out for three weeks. Told her this is fine": the conclusion is in the next sentence.
-const NEXT_SAYS = /^[.!?]?\s*(?:(?:told|advised)\s+\w+\s+)?(?:that\s+)?(?:this|that|it|it['’]s|they)\b[^.!?]*/i;
+// "... was out for three weeks. Told the patient this is fine", "...; we said it can still be used":
+// the conclusion is in the next sentence or clause, whoever passed it on (blind judge 20).
+const TELLER = String.raw`(?:(?:we|i|you|they|she|he|staff|the\s+\w+|our\s+\w+)\s+)?(?:told|advised|said|informed|reassured|assured|confirmed)(?:\s+(?:to\s+)?(?:the\s+|our\s+|a\s+|this\s+)?\w+)?\s+`;
+const NEXT_SAYS = new RegExp(String.raw`^[.!?;,]?\s*(?:(?:so|and|then)\s+)?(?:${TELLER})?(?:that\s+)?(?:this|that|it|it['’]s|they|the\s+(?:vial|pen|syringe|medicine|insulin|product|dose|cartridge))\b[^.!?;]*`, 'i');
 const REFUSED = /\b(?:not|no|never|cannot|if|unless)\b|n['’]t\b|\?/i;
 const LEFT = /^\s*(?:(?:are|is)\s+)?(?:left|remain(?:s|ing)?|to go)\b/i;
 const FORBIDS_FOR = /\b(?:do not|don['’]t|never|must not|mustn['’]t|cannot|can['’]t|should not|shouldn['’]t)\s+(?:be\s+)?(?:keep|kept|store[ds]?|leave|left|use[ds]?|let)\b([^.;:,]*)\bfor\s+$/i;
@@ -100,6 +102,17 @@ export function setsNoLimit(text, d) {
   const no = FORBIDS_FOR.exec(before);
   if (no && !/\b(?:keep|store|use|can|may|discard|back|return|and|but|or|than|outside|above|until|unless)\b/i.test(no[1]) && !/^\s*(?:after|from|or (?:more|longer))\b/i.test(after)) return 'discards';
   return null;
+}
+
+/**
+ * "left out for 25 days, which is within the 30-day limit, so it may still be used": the 30 is a
+ * limit, but changing it alone leaves "within the 20-day limit, so it may still be used". True when
+ * another number in the same sentence says what to do after time already out (blind judge 20).
+ */
+export function elapsedBeside(text, d) {
+  const { s, at } = sentenceOf(text, d.start, d.end);
+  const from = d.start - at;
+  return findDurations(text).some((o) => o.start !== d.start && o.start >= from && o.end <= from + s.length && ['permits', 'discards'].includes(setsNoLimit(text, o)));
 }
 
 /**
