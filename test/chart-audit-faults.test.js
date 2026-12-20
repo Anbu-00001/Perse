@@ -136,14 +136,14 @@ test('checked text with a number but no medicine Perse holds says so and points 
   assert.match(out, /DailyMed/);
 });
 
-test('a held medicine with a number that is not a storage time is not called "no medicine it holds" (blind judge round 11)', async () => {
+test('a held medicine with a number that is not a storage time is not called "no medicine it holds" (review 11)', async () => {
   const { checkText } = await import('../src/app/rovo.js');
   const out = await checkText('Enbrel refills ship within 14 days of the request.', { catalog, labels: labels(), now: () => Date.parse('2026-12-10T12:00:00Z') });
   assert.doesNotMatch(out, /no medicine it holds/);
   assert.match(out, /names Enbrel, but "14 days" is not a storage time/);
 });
 
-test('pasted text is not promised a retry it never gets (blind judge round 11)', async () => {
+test('pasted text is not promised a retry it never gets (review 11)', async () => {
   const { checkText } = await import('../src/app/rovo.js');
   // labels() cannot reach DailyMed, so the check uses the saved copy and says so.
   const out = await checkText('Enbrel pens can be kept at room temperature for up to 30 days.', { catalog, labels: labels(), now: () => Date.parse('2026-12-10T12:00:00Z') });
@@ -151,7 +151,7 @@ test('pasted text is not promised a retry it never gets (blind judge round 11)',
   assert.match(out, /Ask again in a few minutes/);
 });
 
-test('an older label published again names the version that already gave the new number (Enbrel 198 after 197; blind judge round 11)', async () => {
+test('an older label published again names the version that already gave the new number (Enbrel 198 after 197; review 11)', async () => {
   const { checkText } = await import('../src/app/rovo.js');
   const out = await checkText('Enbrel prefilled syringe: may be kept at room temperature for up to 14 days.', { catalog, labels: labels(), now: () => Date.parse('2026-12-10T12:00:00Z') });
   assert.match(out, /Version 198 was an older label \(dated 2021-04-03\) published again; version 197 \(Dec 20, 2021\) had already given 30 days/);

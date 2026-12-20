@@ -16,5 +16,5 @@ test('the byline polls on shouldPoll and starts counting again after an action',
   const { readFile } = await import('node:fs/promises');
   const src = await readFile(new URL('../src/frontend/byline.jsx', import.meta.url), 'utf8');
   assert.match(src, /if \(!shouldPoll\(data\) \|\| tries >= WAIT_TRIES\) return undefined;/);
-  assert.match(src, /await fn\(\); setTries\(0\); await load\(\);/);
+  assert.match(src, /await ask\(name, payload\); setTries\(0\); await load\(\);/);
 });

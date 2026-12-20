@@ -5,7 +5,7 @@
 export const OTHER_NAMES = new Set(`
 abacavir abecma abeparvovec abilify abiraterone abrysvo absorica acarbose accrufer accucaine acetaminophen acetazolamide acetylcysteine aciphex
 acitretin acthib acticlate activase activella actonel actoplus actos acular acuvail acyclovir adacel adakveo adasuve adcetris adcirca adderall addyi
-adempas adenosine adenovirus adjuvanted adrenalin adsol adstiladrin advate advil adynovate adzenys adzynma aerosphere aerowash afinitor aflibercept
+adempas betaferon eculizumab soliris adenosine adenovirus adjuvanted adrenalin adsol adstiladrin advate advil adynovate adzenys adzynma aerosphere aerowash afinitor aflibercept
 afrezza afstyla agalsidase agamree aggrastat agrositis agrylin ahzantive airduo airsupra akeega akovaz akten akynzeo alanine alaway albendazole
 albenza albuked albuminex alburx albutein alcaftadine alcaine alcon aldactone aldurazyme alecensa alemtuzumab alendronate aleve alfuzosin
 alglucosidase alhemo alkindi allbiz allegra allograft allopurinol alphagan alphanate alphanine alprazolam alprolix alrex altachlore altafluor altalube

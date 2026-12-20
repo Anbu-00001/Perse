@@ -41,7 +41,7 @@ test('under a storage question naming one medicine, a bare answer is its number;
   assert.deepEqual(claims('Prolia out of the fridge', '<p>Your nurse will call within 3 days.</p>'), [], 'no heading: a line must still name its medicine');
 });
 
-test('a number about logs is not the medicine\'s when the medicine is named only after the "and" (blind judge 13)', () => {
+test('a number about logs is not the medicine\'s when the medicine is named only after the "and" (review 13)', () => {
   const one = (line) => claims('Notes', `<p>${line}</p>`);
   assert.deepEqual(one('Our logs are stored for 30 days and the Prolia team meets weekly.'), []);
   assert.deepEqual(one('Prolia and its log are stored for 30 days and the team meets weekly.'), [['30 days', 'Prolia']], 'the medicine comes first');

@@ -156,7 +156,7 @@ test('W2: one word for a right number on every screen', async () => {
   const byline = readFileSync(new URL('../src/frontend/byline.jsx', import.meta.url), 'utf8');
   const summary = readFileSync(new URL('../src/frontend/summary.js', import.meta.url), 'utf8');
   assert.match(summary, /right: \{ label: 'Right', appearance: 'success' \}/);
-  // Blind judge 12: the popup had a second, older set of state words; it uses the badge's only.
+  // Review 12: the popup had a second, older set of state words; it uses the badge's only.
   assert.doesNotMatch(byline, /label: '(Current|Out of date)'/);
   assert.doesNotMatch(byline, /are current and not listed/);
   // C2: the byline shows the skipped line under the cards too, not only on an empty page.

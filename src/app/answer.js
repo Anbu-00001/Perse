@@ -10,6 +10,7 @@ import { detectCondition, describeCondition } from '../resolver/conditions.js';
 import { showDays } from '../resolver/durations.js';
 import { silentAxes } from '../resolver/resolve.js';
 import { rowMatchesLabel } from './chart.js';
+import { returnLines } from '../page/limits.js';
 
 const MAX_PRODUCTS = 3;
 const MAX_LINES = 6;
@@ -50,7 +51,7 @@ const PERSON_NEXT = /^(?:asked|asks|said|says|told|tells|wants|wanted|wrote|writ
 // "Can Maria keep Aranesp out?": a word before a verb is a person when another word to look up follows the verb.
 // ("How long does Aranesp keep?" still looks up Aranesp: nothing follows.)
 const ACT_NEXT = /^(?:keep|keeps|kept|leave|leaves|left|store|stores|stored|use|uses|used|take|takes|took|inject|injects|give|gives|gave|get|gets|got|put|puts|bring|brings|carry|carries)$/i;
-// "Can Mr Patel leave Aranesp out?": a word after a title is a person (blind judge 24).
+// "Can Mr Patel leave Aranesp out?": a word after a title is a person (review 24).
 const TITLE = /^(?:mr|mrs|ms|miss|mx|dr|nurse|patient|caller)\.?$/i;
 const FORM_NEXT = /^(?:pens?|vials?|syringes?|cartridges?|autoinjectors?|kwikpens?|flextouch|solostar|injections?|inhalers?|tablets?|bottles?|drops|cream|solution)$/i;
 const OWNED = /^(?:my|her|his|their|your|our|a|an|the|of|about|for)$/i;
@@ -97,7 +98,7 @@ function silentOn(q, label) {
 
 // "Can Ozempic be kept in the freezer?": the label's own sentences about
 // freezing. Before, the answer was "no line for exactly what was asked" over a
-// label that says "Do not freeze OZEMPIC" (blind judge 15).
+// label that says "Do not freeze OZEMPIC" (review 15).
 const ASKS_FREEZE = /\bfreez\w*|\bfrozen?\b/i;
 export function freezeLines(label) {
   const text = [...String(label?.nameText ?? '').split(/(?<=[.;•])\s+/), ...(label?.lines ?? []).map((l) => l.quote ?? '')];
@@ -105,6 +106,13 @@ export function freezeLines(label) {
   const first = (x) => (/\b(?:do not|don['’]t|never|not be|avoid)\b[^.]*\b(?:freez|frozen)/i.test(x) ? 0 : 1);
   return said.sort((a, b) => first(a) - first(b)).slice(0, 2);
 }
+
+// "Can Emgality be put back in the refrigerator?": the label's own sentence about that. Before, the
+// answer was "no line for exactly what was asked" over a label that says "do not place back in the
+// refrigerator" (review 30).
+const ASKS_RETURN = /\b(?:(?:go|goes|put|place[ds]?|placing|putting|pop|return(?:ed|ing)?|move[ds]?|stick)\b[^?.;]{0,40}?\b(?:back\s+)?(?:in|into|to|inside)|back\s+(?:in|into|to))\s+(?:the\s+|a\s+|my\s+|your\s+)?(?:refrigerat\w*|fridge)|\bre-?(?:refrigerat|chill|cool)\w*|\brefrigerated?\s+(?:it\s+)?again\b/i;
+const SAYS_BACK = /\bback\b|\breturn|\bre-?(?:refrigerat|chill|cool)|\bagain\b/i;
+const ASKS_TIME = /\bhow (?:long|many)\b|\b(?:days?|hours?|weeks?|months?)\b/i;
 
 /**
  * @returns {Promise<string>} plain text an agent can repeat
@@ -139,8 +147,16 @@ export async function answerStorage(question, { catalog, labels, lookup = null, 
       out.push(said.length ? `${head}\nThe label says: ${said.map((x) => `"${x}"`).join(' and ')}` : `${head}\nPerse found no sentence about freezing in the storage text it keeps of this label. Read the label's section 16 (How Supplied/Storage and Handling), or ask a pharmacist.`);
       continue;
     }
-    const { lines, narrowed } = linesFor(q, label);
-    const silent = silentOn(q, label);
+    const asksBack = ASKS_RETURN.test(q) && SAYS_BACK.test(q);
+    let back = null;
+    if (asksBack) {
+      const said = returnLines(label);
+      back = said.length ? `On going back in the refrigerator, the label says: ${said.map((x) => `"${x}"`).join(' and ')}` : 'On going back in the refrigerator, Perse found no sentence in the storage text it keeps of this label. Read the label\'s section 16 (How Supplied/Storage and Handling), or ask a pharmacist.';
+      if (said.length && !ASKS_TIME.test(q)) { out.push(`${head}\n${back}`); continue; }
+    }
+    const about = asksBack ? q.replace(ASKS_RETURN, ' ') : q;
+    const { lines, narrowed } = linesFor(about, label);
+    const silent = silentOn(about, label);
     if (!lines.length) { out.push(`${head}\nThe label gives no storage line with a number of days that Perse can read. Read the label's section 16 (How Supplied/Storage and Handling).`); continue; }
     // Two sentences giving the same form, condition and days are one item that quotes both.
     const groups = new Map();
@@ -161,7 +177,7 @@ export async function answerStorage(question, { catalog, labels, lookup = null, 
       items.push(`- ${g.form}, ${g.how === 'any condition' ? 'condition not named in the sentence' : g.how}: ${says}The label says: ${g.quotes.slice(0, 2).map((x) => `"${x}"`).join(' and ')}`);
     }
     if (groups.size > MAX_LINES) items.push(`- ${groups.size - MAX_LINES} more storage lines in the label.`);
-    out.push([head, silent ?? (narrowed ? null : 'The label has no line for exactly what was asked, so these are all its storage lines for this product:'), ...items].filter(Boolean).join('\n'));
+    out.push([head, back, silent ?? (narrowed ? null : 'The label has no line for exactly what was asked, so these are all its storage lines for this product:'), ...items].filter(Boolean).join('\n'));
   }
   if (products.length > MAX_PRODUCTS) out.push(`Ask about the other ${products.length - MAX_PRODUCTS} medicines separately.`);
   out.push('These are the label\'s own words for the US label. A number is given only where Perse\'s check of that line agrees; otherwise read the quoted sentence. This is not medical advice.');

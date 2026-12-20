@@ -1,6 +1,6 @@
 // A sentence can hold the label's own number and still say something the label
 // does not: "Store Humira in the freezer for up to 14 days", "for more than 14
-// days", "must not be stored ... for 14 days" (blind judge, round 8,
+// days", "must not be stored ... for 14 days" (review 8,
 // 2026-12-07: all three were called right). Perse does not call such a line
 // right; a person reads it.
 
@@ -53,11 +53,19 @@ export function readsOtherwise(claim, quotes = []) {
     const forbids = NOT.test(before.slice(0, past.index));
     if (!forbids) return `${past[0].trim()} ${claim.raw ?? ''}`.trim();
   }
-  // "14 days or longer", "28 days or more", "14 days and beyond": the same open end, after the number (blind judge 24).
+  // "14 days or longer", "28 days or more", "14 days and beyond": the same open end, after the number (review 24).
   const after = s.slice(at + String(claim.raw ?? '').length);
   // "14+ days" carries its open end inside the number.
   const openEnd = /^\d+\+/.test(String(claim.raw ?? '')) ? [''] : /^\s*(?:\+|,?\s*(?:or|and)\s+(?:longer|more|beyond|over|above|greater|after)\b(?!\s+(?:than|\d)))/i.exec(after);
   if (openEnd && !DISCARD.test(s) && PERMITS.test(s) && !NOT.test(before)) return `${claim.raw ?? ''}${openEnd[0].replace(/^\s*,?/, ' ').replace(/^\s+\+/, '+')}`.trim();
+  // "14 days, then put back in the fridge and used for another 14 days": the label's number, twice over.
+  const again = /\b(?:for|and|then)\s+(?:then\s+)?(?:for\s+)?(?:another|a further|an additional|an extra)\s+(?:\d+|[a-z]+)\s+(?:hours?|days?|weeks?|months?)\b/i.exec(s);
+  const first = again ? s.slice(0, again.index) : '';
+  // Only a number given before it in the sentence: "opened 10 days ago ... another 18 days" is time used and left.
+  if (again && at < again.index + again[0].length && (at < again.index || !/\b(?:ago|already)\b/i.test(s)) && /\d\s*-?(?:hours?|days?|weeks?|months?)\b/i.test(first) && !NOT.test(first) && !/\b(?:discard|throw\w*|dispos\w*)\b/i.test(s)) return again[0];
+  // "up to 30 days, as many times as you like": the label allows one period, not any number of them (review 33).
+  const often = /\b(?:as (?:many times|often) as|any number of times|over and over|again and again|repeatedly)\b/i.exec(s);
+  if (often && PERMITS.test(s) && !NOT.test(s.slice(0, often.index))) return often[0];
   // "must not be stored at room temperature for 14 days": no limit word between, so it denies the label's number.
   const deny = /(?:\bnot|\bnever|\bcannot|n['’]t)\s+(?:be\s+)?(?:stored?|kept|keep|left|leave|used?|stay|last)\b([^,:]*)$/i.exec(before);
   if (deny && !/\b(?:more|longer|beyond|exceed\w*|past|over|after|within|until|unless|except|outside|above|than|back|return\w*|and|but|or)\b/i.test(deny[1]) && !/^\S+\s*(?:days?|weeks?|months?|hours?)?\s*(?:after|from|past|later|or more|or longer)\b/i.test(s.slice(at))) {

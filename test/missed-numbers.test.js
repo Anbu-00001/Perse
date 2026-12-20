@@ -1,4 +1,4 @@
-// Round 8 blind judge, B3 and B5: numbers Perse passed over in silence.
+// Round 8 review, B3 and B5: numbers Perse passed over in silence.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { findClaims } from '../src/page/claims.js';

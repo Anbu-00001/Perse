@@ -35,7 +35,7 @@ const GENERIC = [
   [/pen[- ]injectors?/, 'pen'],
   [/(?:pre-?filled\s+)?pens?/, 'pen'],
   [/vials?|MDVs?|SDVs?/, 'vial'], // charts write MDV / SDV for multiple- / single-dose vials
-  [/cartridges?/, 'cartridge'],
+  [/cartridges?|(?<=\benbrel®?\s+)mini(?![^.;|]{0,30}cartridge)/, 'cartridge'], // "Enbrel Mini: 30 days"
   [/bottles?/, 'bottle'],
 ].map(([re, kind]) => [new RegExp(`\\b(?:${re.source})${FN}`, 'gi'), kind]);
 
@@ -80,6 +80,12 @@ export function findForms(text) {
     if (NOT_A_PRODUCT_FORM.test(before)) continue; // "diluent syringe" is packaging, not a form
     if (DOSE_MULTI.test(before)) h.dose = 'multiple';
     else if (DOSE_SINGLE.test(before)) h.dose = 'single';
+    else {
+      // "vials (single-dose)"
+      const behind = text.slice(h.end).match(/^\s*\(([^()]{0,30})\)/)?.[1] ?? '';
+      if (DOSE_MULTI.test(behind)) h.dose = 'multiple';
+      else if (DOSE_SINGLE.test(behind)) h.dose = 'single';
+    }
     kept.push(h);
   }
 

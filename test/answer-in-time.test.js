@@ -76,7 +76,7 @@ test('the "Check any text" spinner ends even when the call fails', () => {
   const src = readFileSync(new URL('../src/frontend/overview.jsx', import.meta.url), 'utf8');
   const run = src.slice(src.indexOf('function CheckText'), src.indexOf('function LabelHistory'));
   assert.match(run, /try \{ setOut\(await invoke\('checkAnyText'[^]*?catch \(e\) \{ setOut\(\{ error: [^]*?finally \{ setBusy\(false\); \}/);
-  const sample = src.slice(src.indexOf('function Sample'), src.indexOf('export const NO_ANSWER'));
+  const sample = src.slice(src.indexOf('function Sample'), src.indexOf('export const STARTERS'));
   assert.match(sample, /onChange=\{\(o\) => \{ setSpace\(o\?\.value \?\? null\); setOut\(null\); \}\}/, 'a new space clears the old result');
   assert.match(sample, /isDisabled=\{!space \|\| busy\} onClick=\{create\}/, 'no second click while the first is writing');
 });

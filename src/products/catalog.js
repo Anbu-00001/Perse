@@ -62,6 +62,16 @@ export function buildCatalog(entries) {
       generic.get(k).labels.set(e.setId, tidyName(e.names[0], e.generics));
     }
   }
+  // "erenumab" for a label that only says "erenumab-aooe" (review 30): when no product holds the plain
+  // name, it names the labels that carry it with the FDA's four-letter ending.
+  for (const e of entries) {
+    for (const g of e.generics ?? []) {
+      const plain = g.toLowerCase().trim().replace(/-[a-z]{4}$/, '');
+      if (plain === g.toLowerCase().trim() || plain.length < 4 || brands.has(plain) || (generic.has(plain) && !generic.get(plain).plain)) continue;
+      if (!generic.has(plain)) generic.set(plain, { name: plain, labels: new Map(), plain: true });
+      generic.get(plain).labels.set(e.setId, tidyName(e.names[0], e.generics));
+    }
+  }
   for (const { name, labels } of generic.values()) {
     const candidates = [...labels].map(([setId, brand]) => ({ setId, name: brand }));
     names.push({ name, generic: true, setId: candidates.length === 1 ? candidates[0].setId : null, candidates: candidates.length > 1 ? candidates : null, re: pattern(name) });

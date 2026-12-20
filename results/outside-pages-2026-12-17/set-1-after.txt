@@ -2,10 +2,10 @@
   'wrong -> wrong': 76,
   'right -> nothing': 29,
   'none -> nothing': 28,
-  'right -> right': 32,
-  'wrong -> nothing': 7,
-  'wrong -> a person': 14,
-  'right -> a person': 7,
+  'right -> right': 33,
+  'wrong -> nothing': 6,
+  'wrong -> a person': 15,
+  'right -> a person': 6,
   'not listed -> wrong': 2,
   'none -> a person': 7,
   'none -> wrong': 2,
@@ -19,10 +19,10 @@ page 4 (Prolia - delayed delivery macro) "e.g. 30°C for a day, that is still fi
 page 5 (Pen training for new nurses - Forteo) "leave the pen on the counter with the white cap on" [Forteo] expected wrong (Store under refrigeration at all times except when administering.); Perse: nothing
 page 6 (Insulin lispro storage by container (internal cheat sheet)) "10 mL vial 28 days 14 days, fridge or room temp" [Humalog] expected wrong (10 mL multiple-dose vial in-use: 28 days Refrigerated or room temperature.); Perse: insulin lispro Which one? (Perse will not guess): 28 days is right for 3 of 4 products named "insulin lispro": which does the page mean?
 page 6 (Insulin lispro storage by container (internal cheat sheet)) "KwikPen 28 days 28 days, fridge or room temp" [Humalog] expected wrong (KwikPen in-use: 28 days Room temperature only (Do not refrigerate).); Perse: insulin lispro Which one? (Perse will not guess): 28 days is right for 1 of 4 products named "insulin lispro": which does the page mean?
-page 6 (Insulin lispro storage by container (internal cheat sheet)) "Tempo Pen 42 days" [Humalog] expected wrong (Tempo Pen unopened at room temperature: 28 days.); Perse: insulin lispro Which one? (Perse will not guess): 42 days is right for 0 of 4 products named "insulin lispro": which does the page mean?
+page 6 (Insulin lispro storage by container (internal cheat sheet)) "Tempo Pen 42 days" [Humalog] expected wrong (Tempo Pen unopened at room temperature: 28 days.); Perse: insulin lispro Needs Manual Verification (Perse will not guess): 42 days is wrong for 1 of 4 products named "insulin lispro", and Perse could not settle the rest: check by hand.
 page 7 (Phone script - Lantus questions) "keep it in the fridge after the first injection so it lasts 28 days" [Lantus] expected wrong (SoloStar in-use: 28 days Room temperature only (Do not refrigerate).); Perse: Lantus See the label (the label answers in words): The patient leaflet in the label says 28 days ("Do not use LANTUS after the expiration date stamped on the label or 28 days after you first use it.").
 page 7 (Phone script - Lantus questions) not listed: Lantus Wrong: patient risk (the label says do not refrigerate once in use): “keep it in the fridge” → the label says do not refrigerate once in use.
-page 10 (Aimovig and Repatha - what to tell patients) "it can go back in the fridge for the rest of the week" [Aimovig] expected wrong (AIMOVIG at room temperature (up to 25°C [77°F]) in the original carton must be used within 7 days; do not put it back in the refrigerator.); Perse: nothing
+page 10 (Aimovig and Repatha - what to tell patients) "it can go back in the fridge for the rest of the week" [Aimovig] expected wrong (AIMOVIG at room temperature (up to 25°C [77°F]) in the original carton must be used within 7 days; do not put it back in the refrigerator.); Perse: AIMOVIG Needs Manual Verification (Perse will not guess): The page lets the medicine go back in the refrigerator, and the storage text Perse keeps of this label does not say whether it may.
 page 13 (Entyvio - prep times by step) "Reconstituted, in the vial fridge 2-8°C 12 hours" [Entyvio] expected wrong (Reconstituted solution in vial, refrigeration: 8 hours.); Perse: Entyvio Needs Manual Verification (Perse will not guess): The page does not say enough about the condition for vial, and the label gives different numbers: vial (prepared or in a pump, in the refrigerator): 1 day; vial (prepared or in a pump, in the refrigerator): 8 hours …
 page 13 (Entyvio - prep times by step) "Diluted in Lactated Ringer's fridge 2-8°C 24 hours" [Entyvio] expected wrong (Lactated Ringer's, refrigerated: 6 hours.); Perse:  Needs Manual Verification (Perse will not guess): Perse could not tell which product this number is about.
 page 15 (App release notes 2.4 (pharmacy tool)) "timer is 48 hours" [Cosentyx] expected wrong (Under refrigeration at 2°C to 8°C for no more than 24 hours from the start of preparation.); Perse: COSENTYX Needs Manual Verification (Perse will not guess): The label gives no number for any form prepared or in a pump, in the refrigerator.

@@ -12,7 +12,7 @@ Perse is a Forge app. It runs only on Atlassian's Forge platform; its developer 
 
 - **Seeing results:** every site view (overview, space answer, audit, label changes) lists only pages the person can open, checked as that person (`asUser`) on each request.
 - **Changing a number:** only a person who can edit the page, checked as that person, and only after they confirm. Before saving, Perse reads the page and the label again, checks the changed sentence against the label, and refuses if any other number would move (`src/page/fix.js` `onlyThisChanged`). The edit is saved as that person, so Confluence's own permissions and page history apply.
-- **Settings and site-wide actions** (adding or removing products, generic names, the name lookup, "Tell page owners", "Check every page"): site administrators only, checked on each call.
+- **Settings and site-wide actions** (adding or removing products, generic names, the name lookup, "Tell page owners", "Check every page"): Confluence administrators only, checked on each call.
 - **Heavy actions** ("Check labels for changes now"): at most once per 10 minutes per site.
 
 ## Page text is data
@@ -23,4 +23,4 @@ The Perse Rovo agent is a language model, so what it says in chat is its own. It
 
 ## Reporting a problem
 
-Leave a comment on this repository's page, or on the Perse listing. Please do not include patient information.
+Open an issue on this repository, or comment on the Perse project page on Devpost. Please do not include patient information.

@@ -71,6 +71,8 @@ const OLDER_CHECKER = 'This page was last checked by an older version of Perse. 
 const FIXABLE = [VERDICT.STALE, VERDICT.NOT_IN_LABEL, VERDICT.RIGHT_FOR_ANOTHER_LINE];
 // How long a check holds its claim on announcing a number (longer than one check runs).
 const CLAIM_SECONDS = 300;
+// Lines a person must still read that Rovo lists after a change.
+const STILL_ASKED = 5;
 const SPACE_LIST_PAGES = 40;
 export const ADMIN_ONLY = 'Only a Confluence administrator can change this.';
 export const EDITORS_ONLY = 'Only people who can edit this page can mark its numbers.';
@@ -258,25 +260,26 @@ export function makeHandlers({ store, enqueue, asUser, asApp, readPage, pageHist
     },
 
     async overview() {
-      const listed = await store.list('page:');
+      // The same reads as before, side by side: the page shows nothing until the last one is back.
+      const [listed, reopened, watch, runs, cat, index] = await Promise.all([store.list('page:'), store.list('reopen:'), store.get('watch:last'), store.list('watchrun:'), catalog(), labelIndex(store, store.list)]);
       const all = listed.map((r) => r.value);
       const canSee = await visible(all.map((p) => p.pageId));
       await prune(all, canSee);
-      const reopens = new Map((await store.list('reopen:')).map((r) => [r.key.slice('reopen:'.length), r.value]));
+      const reopens = new Map(reopened.map((r) => [r.key.slice('reopen:'.length), r.value]));
       return {
         ...overviewOf(all, canSee),
         ...(listed.truncated ? { cut: cutNote(listed.length) } : {}),
-        watch: (await store.get('watch:last')) ?? null,
-        reopened: reopenHistory(await store.list('watchrun:'), new Map(all.map((p) => [String(p.pageId), p])), canSee, reopens),
-        productCount: new Set(((await catalog())?.entries ?? []).map((e) => e.setId)).size,
-        labels: (await labelIndex(store, store.list)).map((l) => ({ setId: l.setId, version: l.version, title: labelName(l.title), publishedDate: l.publishedDate, checkedAt: l.checkedAt })),
+        watch: watch ?? null,
+        reopened: reopenHistory(runs, new Map(all.map((p) => [String(p.pageId), p])), canSee, reopens),
+        productCount: new Set((cat?.entries ?? []).map((e) => e.setId)).size,
+        labels: index.map((l) => ({ setId: l.setId, version: l.version, title: labelName(l.title), publishedDate: l.publishedDate, checkedAt: l.checkedAt })),
       };
     },
 
     // Every storage number the FDA labels changed, from Perse's dated copy of
     // DailyMed, with the pages this person can open that still give the old one.
     // "Check any text" on the Perse page: the same check as a page, on text a
-    // person pastes; nothing is stored. Up to 4,000 characters.
+    // person pastes; nothing is stored. Up to TEXT_MAX characters; the answer says when more was sent.
     async checkAnyText({ payload }) {
       const text = String(payload?.text ?? '').trim();
       if (!text) return { text: 'Paste a line with a medicine name and a number of days.' };
@@ -352,7 +355,7 @@ export function makeHandlers({ store, enqueue, asUser, asApp, readPage, pageHist
     async fixNumbers({ payload = {}, context }) {
       const pageId = contentId(context);
       if (!pageId) return { error: 'No page in context.' };
-      const ids = (Array.isArray(payload.findingIds) ? payload.findingIds : []).map(String).slice(0, ROVO_FIX_MAX);
+      const ids = (Array.isArray(payload.findingIds) ? payload.findingIds : []).map(String);
       if (!ids.length) return { error: 'No number named.' };
       const results = await applyFixes(pageId, ids, context?.accountId, { stopAtError: true });
       const good = results.filter((x) => x.r.ok);
@@ -398,7 +401,7 @@ export function makeHandlers({ store, enqueue, asUser, asApp, readPage, pageHist
     }),
 
     // Anyone may ask, so at most once in 10 minutes per site: a run reads the
-    // version list of every label the site holds (BLIND-10).
+    // version list of every label the site holds (review 10).
     async watchNow() {
       if (store.claim && !(await store.claim('watchnow', WATCH_NOW_SECONDS))) return { queued: false, recent: true };
       await enqueue({ kind: 'watch' });
@@ -558,7 +561,7 @@ export function makeHandlers({ store, enqueue, asUser, asApp, readPage, pageHist
       const pageId = contentId(context);
       if (!pageId) return { error: 'No page in context.' };
       const body = await named(commentBody(await store.get(`page:${pageId}`)));
-      if (!body) return { error: 'Nothing on this page is out of date.' };
+      if (!body) return { error: 'Nothing on this page is wrong.' };
       const res = await asUser('/wiki/api/v2/footer-comments', { method: 'POST', headers: JSON_HEADERS, body: JSON.stringify({ pageId, body: { representation: 'storage', value: body } }) });
       log(`comment on page ${pageId}: ${res.status}`);
       return res.ok ? { ok: true } : { error: `Confluence returned ${res.status}.` };
@@ -722,10 +725,13 @@ export function makeHandlers({ store, enqueue, asUser, asApp, readPage, pageHist
     const record = await pageForAgent(payload);
     if (typeof record === 'string') return record;
     const dismissed = new Set(record.dismissed ?? []);
-    const shown = record.findings.filter((f) => !dismissed.has(f.id));
+    const shown = record.findings.filter((f) => !dismissed.has(f.id) && !f.fixed);
+    // Changed a moment ago, and the page is being checked again: not told as still wrong (review 26).
+    const changed = record.findings.filter((f) => f.fixed && !dismissed.has(f.id)).map((f) => `${f.product?.name ?? 'This number'} ${f.fixed.from} -> ${f.fixed.to}`);
+    const changedLine = changed.length ? `Changed since that check, and being checked again now: ${[...new Set(changed)].join('; ')}.\n\n` : '';
     // The byline's two watch lines, so the agent tells what the daily label watch did (2 reads).
     const watchLines = [reopenLine(await store.get(`reopen:${record.pageId}`), record), freshLine(freshness(record, await store.get('watch:last')))].filter(Boolean);
-    return `${record.olderChecker ? `${OLDER_CHECKER}\n\n` : ''}Checked ${new Date(record.checkedAt).toISOString().slice(0, 16)} UTC against FDA labels on DailyMed.${watchLines.length ? ` ${watchLines.join(' ')}` : ''}\n\n${describe(shown, { unread: record.unread, hidden: record.hidden })}`;
+    return `${record.olderChecker ? `${OLDER_CHECKER}\n\n` : ''}Checked ${new Date(record.checkedAt).toISOString().slice(0, 16)} UTC against FDA labels on DailyMed.${watchLines.length ? ` ${watchLines.join(' ')}` : ''}\n\n${changedLine}${changed.length && !shown.length ? 'No other number was found.' : describe(shown, { unread: record.unread, hidden: record.hidden })}`;
   }
 
   // "What is out of date in this space?" (review): every number on the
@@ -764,7 +770,7 @@ export function makeHandlers({ store, enqueue, asUser, asApp, readPage, pageHist
     rows.sort((a, b) => RANK[a.st] - RANK[b.st]);
     const shown = rows.slice(0, SPACE_ROWS_MAX);
     const more = rows.length > shown.length ? `\n\n${rows.length - shown.length} more; the Perse page (Apps, Perse) lists them all.` : '';
-    return `${head}; ${rows.length} ${rows.length === 1 ? 'needs' : 'need'} attention, worst first:\n\n${shown.map((r, i) => `${i + 1}. ${r.line}`).join('\n')}${more}${later ? `\n\n${later}` : ''}\n\nTo fix one, open the page and use the Perse byline, or ask me to prepare the changes for that page.${watched}`;
+    return `${head}; ${rows.length} ${rows.length === 1 ? 'needs' : 'need'} attention, worst first:\n\n${shown.map((r, i) => `${i + 1}. ${r.line}`).join('\n')}${more}${later ? `\n\n${later}` : ''}\n\nTo fix one, open the page and click Perse under its title, or ask me to prepare the changes for that page.${watched}`;
   }
 
   // How many pages in this space Perse is still checking: queued single pages (one
@@ -818,7 +824,8 @@ export function makeHandlers({ store, enqueue, asUser, asApp, readPage, pageHist
     return [...groups.values()].map(({ f, n }) => `${f.product?.name ? `${f.product.name}: ` : ''}${f.raw} -> ${showDays(f.labelDays)} in ${n} ${n === 1 ? 'place' : 'places'}${f.label?.version != null ? `, per FDA label version ${f.label.version} (current${f.since?.firstWrong?.version != null && f.since.firstWrong.version !== f.label.version ? `; changed in version ${f.since.firstWrong.version}` : ''})` : ''}${said(f)}`).join('; ');
   }
   // "Prolia: 14 days -> 30 days": the last time before each arrow, the first number after it.
-  const pairsOf = (text) => { const xs = String(text ?? '').split('->'); return xs.slice(1).map((x, i) => `${daysIn(xs[i].slice(-40))}>${(x.match(/\d+/) ?? [])[0]}`); };
+  const arrows = (text) => String(text ?? '').replace(/\*+/g, '').replace(/→|=>|–>/g, '->').replace(/\b(\d+\s*(?:days?|weeks?|hours?|months?))\s+(?:to|with)\s+(?=\d+\s*(?:days?|weeks?|hours?|months?)\b)/gi, '$1 -> ');
+  const pairsOf = (text) => { const xs = arrows(text).split('->'); return xs.slice(1).map((x, i) => `${daysIn(xs[i].slice(-40))}>${(x.match(/\d+/) ?? [])[0]}`); };
   const sameSet = (a, b) => { const x = new Set(a); const y = new Set(b); return x.size === y.size && [...x].every((k) => y.has(k)); };
   const plainTitle = (t) => String(t ?? '').toLowerCase().replace(/["'\u201c\u201d]/g, '').replace(/\s+/g, ' ').trim();
   function cardMismatch(payload, record, chosen) {
@@ -847,12 +854,12 @@ export function makeHandlers({ store, enqueue, asUser, asApp, readPage, pageHist
     });
     const ready = wrong.filter((f) => !f.fixBlocked && Number.isInteger(f.labelDays)).length;
     const how = ready
-      ? 'To apply them, ask the Perse agent in Rovo chat to apply them: it changes them as you, after you confirm. Or open the page, click Perse in the byline, press "Use the label\'s ... days" on that row, then "Change it". Either way Perse checks the changed sentence against the label again first and saves the page as you, with the label version in the page history.'
-      : 'None of these can be changed from the byline; change them by hand.';
+      ? 'To apply them, ask the Perse agent in Rovo chat to apply them: it changes them as you, after you confirm. Or open the page, click Perse under its title, press "Use the label\'s ... days" on that row, then "Change it". Either way Perse checks the changed sentence against the label again first and saves the page as you, with the label version in the page history.'
+      : 'Perse cannot change any of these for you; change them by hand.';
     if (record.olderChecker) return 'This page was last checked by an older version of Perse. It is being checked again now; ask again in a minute for the changes to make.';
     const readyOnes = wrong.filter((f) => !f.fixBlocked && Number.isInteger(f.labelDays));
-    const card = readyOnes.length ? `\n\nPage: ${record.title ?? record.pageId}\nChange: ${changeLine(readyOnes)}\nTo apply, call apply-storage-fix with this page id, and pageTitle and change copied word for word from the two lines above, so the confirm card shows them.` : '';
-    // "Copied from the Prolia Prescribing Information, revised 03/2024" stays on the page after the fix (blind judge 23).
+    const card = readyOnes.length ? `\n\nPage: ${record.title ?? record.pageId}\nChange: ${changeLine(readyOnes)}\nTo apply in Rovo chat, call apply-storage-fix with this page id, and pageTitle and change copied word for word from the two lines above, so the confirm card shows them. An agent without that action (any agent outside Atlassian) cannot change the page: give the person the steps above.` : '';
+    // "Copied from the Prolia Prescribing Information, revised 03/2024" stays on the page after the fix (review 23).
     const cites = [...new Set(readyOnes.map((f) => f.citedSaid).filter(Boolean))];
     const citeNote = cites.length ? `\n\nThe page also says it follows the ${cites.join(' and ')} label. The fix does not change that line; update it by hand.` : '';
     return `Prepared from Perse's check of ${new Date(record.checkedAt).toISOString().slice(0, 16)} UTC. Nothing was changed.\n\n${lines.join('\n')}\n\n${how}${citeNote}${card}`;
@@ -882,8 +889,14 @@ export function makeHandlers({ store, enqueue, asUser, asApp, readPage, pageHist
       else failed.push(`- "${f.raw}" for ${f.product?.name ?? 'the product'}: ${r.error}`);
     }
     const left = chosen.length - results.length;
+    // Wrong numbers this action cannot change are still on the page: say so (review 31).
+    const byHand = record.findings.filter((f) => !dismissed.has(f.id) && FIXABLE.includes(f.verdict) && !f.fixed && !ready.includes(f)).map((f) => `- "${f.raw}" for ${f.product?.name ?? 'an unidentified product'}${f.fixBlocked ? `: ${f.fixBlocked.replace(/^C/, 'c')}` : ''}`);
+    // A number Perse could not place ("Discard the vial 30 days after removal", two medicines on the page) stays too (review 32).
+    const ask = record.findings.filter((f) => !dismissed.has(f.id) && f.verdict === VERDICT.NEEDS_MANUAL && !f.fixed).map((f) => `- "${f.raw}"${f.excerpt ? `, in: "${f.excerpt.slice(0, 120)}"` : ''}`);
     return [done.length ? `Changed on "${record.title ?? record.pageId}", as you. Each change is its own page version, and its note names the FDA label version:\n${done.join('\n')}` : 'Nothing was changed.',
       failed.length ? `Not changed:\n${failed.join('\n')}` : '', left ? `${left} more were not changed in this turn; ask again to apply them.` : '',
+      byHand.length ? `Still wrong on this page; change by hand:\n${byHand.join('\n')}` : '',
+      ask.length ? `Not settled, and still on this page; a person must check:\n${ask.slice(0, STILL_ASKED).join('\n')}${ask.length > STILL_ASKED ? `\n- and ${ask.length - STILL_ASKED} more, in the popup` : ''}` : '',
       unknown.length ? `No change was ready for: ${unknown.join(', ')}.` : '', done.length ? 'Perse is checking the page again now.' : ''].filter(Boolean).join('\n\n');
   }
 

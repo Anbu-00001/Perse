@@ -4,7 +4,7 @@ Each claim in the README, and where to check it without installing anything. Res
 
 | Claim | Evidence |
 |---|---|
-| A public chart matched Prolia's label (14 days) in 2020 and has been wrong since the label changed to 30 days in May 2025 | [results/stale-age-2026-12-12.md](../results/stale-age-2026-12-12.md) |
+| A US health plan's list matched Prolia's label (14 days) in 2020 and has been wrong since the label changed to 30 days in May 2025 (label versions 178 and 180) | [results/stale-age-2026-12-12.md](../results/stale-age-2026-12-12.md) |
 | 17 wrong storage numbers in public US charts, listed and sealed before they were published | [results/charts-sealed.md](../results/charts-sealed.md), [results/sealed-2026-11-28/](../results/sealed-2026-11-28/) |
 | A real pharmacy chart typed into Confluence: 20 right, 2 wrong, 3 sent to a person; the Toujeo change dated to label version 10 (2018); one cell changed after a confirm | [results/real-chart-live-2026-12-11.md](../results/real-chart-live-2026-12-11.md), [screen](img/real-chart-history.png) |
 | A help-centre article Rovo wrote from a test request copying a public drug page's 30 days (the label says 20 since May 2025): flagged as patient risk 8 s after publishing; one Rovo confirm let the Perse agent change 5 of 6 copies (limit raised the same day); a second article that named the medicine only in its opening lines went unflagged until 2.115.0; run 7 on 2.117.0: flagged 8 s after publishing, all 6 copies changed by one confirm, the help centre says 20 (the byline listed 4 of the 6 changes until 2.118.0) | [results/jsm-vial-live-2026-12-15.md](../results/jsm-vial-live-2026-12-15.md) |
@@ -23,7 +23,7 @@ Each claim in the README, and where to check it without installing anything. Res
 | The README steps work on the production install, as a user who is not an administrator, and on a second, fresh site; the MCP tools work from an outside agent | [results/live-production-2026-12-05.md](../results/live-production-2026-12-05.md), [results/live-nonadmin-2026-12-03.md](../results/live-nonadmin-2026-12-03.md), [results/live-fresh-site-2026-12-03.md](../results/live-fresh-site-2026-12-03.md) |
 | A pre-registered held-out test of how people really write storage numbers; it missed its own bar and says so | [results/heldout-phrasing-2026-12-05.md](../results/heldout-phrasing-2026-12-05.md) |
 | Page text cannot talk Perse into a verdict | `test/chart-audit-faults.test.js` (the planted-note test), [SECURITY.md](../SECURITY.md) |
-| Every test passes, and every rule of the code is broken on purpose to check a test notices | `npm ci && npm test`; mutation results in [DETAILS.md](DETAILS.md#checks) |
+| Every test passes; rules of the code are broken on purpose to check that a test notices (last full run: the 641 rules there were on 2026-12-12; later rules were each run when added) | `npm ci && npm test`; mutation results in [DETAILS.md](DETAILS.md#checks) |
 
 ## Where each step ran
 
@@ -37,7 +37,7 @@ Screens from runs of these steps: the verdict and why on 2026-12-06, "is this pa
 |---|---|---|
 | ![Perse panel on the Enbrel standard response: 14 days, label says 30 since version 199 (Jul 2022)](img/verdicts.png) | ![Why: the page matched label version 198; version 199 changed it to 30 days](img/why.png) | ![After "Use the label's 30 days": Perse asks before changing the page, then "Changed 14 days to 30 days"](img/fix.png) |
 | **The page history** | **A wrong number that risks the patient** | **The whole site** |
-| ![Page history: the new version's note names FDA label version 219](img/history.png) | ![App reminder spec: Humulin 70/30 KwikPen 31 days, the label says 10; 31 days is for the vial. Four rows right](img/app-spec.png) | ![Overview on 2026-12-12 (version 2.101.0), on the test site that holds every earlier test run, generic names on: the Next line, then every number that does not match the label, with the version that changed it and the day the page was written](img/overview.png) |
+| ![Page history: the new version's note names FDA label version 219](img/history.png) | ![App reminder spec: Humulin 70/30 KwikPen 31 days, the label says 10; 31 days is for the vial. Four rows right](img/app-spec.png) | ![Overview on 2026-12-12 (version 2.101.0), on the test site that holds every earlier test run, generic names on: the Next line, then every number that does not match the label, with the version that changed it and the day the page was written](img/overview.png)<br>Since then the page opens with three counts, and each row is one line. |
 | **Rovo: is this page right?** | **Rovo: what should I change?** | **Rovo: the plain question** |
 | ![Rovo's Perse agent answers "Is this page right?": "No, this page is Wrong: waste". The page says 14 days for Enbrel; the label says 30 days (version 219, and since version 199, Jul 2022)](img/rovo-check.png) | ![Rovo prepares the change and the steps to apply it; nothing changed](img/rovo-fix.png) | ![Rovo answers "How long can an opened Lantus pen stay out of the fridge?" with the label line and version](img/rovo-answer.png) |
 | **Rovo writes a JSM knowledge-base article from a resolved request** | **Perse flags its out-of-date number on publish** | **The help-centre article after one confirm per number** |
@@ -50,7 +50,3 @@ Screens from runs of these steps: the verdict and why on 2026-12-06, "is this pa
 | The Perse agent reviews the real chart | After one confirm, the fix and its history note |
 |---|---|
 | ![Rovo Chat with the Perse agent on a page holding a pharmacy's insulin chart: Toujeo 42 days is Wrong: waste, the label says 56 days since version 10 (2018); Novolin N vial 28 days is Wrong: waste, the label says 42](img/real-chart-agent.png) | ![Version history: Toujeo 42 days changed to 56, note "Perse: TOUJEO 42 days -> 56 days, per FDA label version 25 (Jun 12, 2025) on DailyMed"](img/real-chart-history.png) |
-
-| The verdict on a page | The fix, after a confirm | The page history |
-|---|---|---|
-| ![Perse on a page: Enbrel 14 days is Wrong: waste; the label says 30 since version 199 (Jul 2022)](img/verdicts.png) | ![Use the label's 30 days, then Change it](img/fix.png) | ![The new page version's note names FDA label version 219](img/history.png) |

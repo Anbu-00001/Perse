@@ -1,4 +1,4 @@
-import { findDurations } from '../resolver/durations.js';
+import { findDurations, showDays } from '../resolver/durations.js';
 import { findProducts } from '../products/catalog.js';
 import { RETRY_NOTE } from './retry.js';
 // Rovo actions: answer in plain text an agent can quote. Each line names the
@@ -6,7 +6,7 @@ import { RETRY_NOTE } from './retry.js';
 
 import { checkPage } from './check.js';
 import { VERDICT } from '../history/timeline.js';
-import { stateWords, stateOf, productName, emptyNote, seenNote, hiddenNote } from '../frontend/summary.js';
+import { WORST_FIRST, stateWords, stateOf, productName, emptyNote, seenNote, hiddenNote } from '../frontend/summary.js';
 
 // A too-warm number has the right days; its risk is heat, not time.
 const WARM_EFFECT = 'The medicine may be kept warmer than the label allows.';
@@ -24,8 +24,13 @@ export function describe(findings, { limit = 12, unread = [], hidden = null } = 
     groups.set(key, [groups.get(key)?.[0] ?? f, (groups.get(key)?.[1] ?? 0) + 1]);
   }
   const unique = [...groups.values()];
+  // When not all fit, the ones that can hurt a patient come first (review 26: 12 waste rows hid one).
+  if (unique.length > limit) unique.sort(([a], [b]) => WORST_FIRST.indexOf(stateOf(a)) - WORST_FIRST.indexOf(stateOf(b)));
   const out = unique.slice(0, limit).map(([f, n]) => paragraph(f, n));
-  if (unique.length > limit) out.push(`${unique.length - limit} more not listed.`);
+  if (unique.length > limit) {
+    const risky = unique.slice(limit).filter(([f]) => stateOf(f) === 'risk').length;
+    out.push(`${unique.length - limit} more not listed${risky ? `, ${risky} of them a patient risk` : ''}; the line under the page title opens the full list.`);
+  }
   if (seen) out.push(seen);
   return out.join('\n\n');
 }
@@ -45,7 +50,7 @@ export function relay(f) {
   if (s === 'hand') return 'Do not repeat it until a person checks.';
   if (s === 'beyond' || s === 'dismissed') return null;
   if (f.verdict === 'warmer_than_label' || f.temperature) return `Do not repeat it: the label allows a lower room temperature${per}.`;
-  if (Number.isInteger(f.labelDays)) return `Do not repeat it: the label says ${f.labelDays} days${per}.`;
+  if (Number.isInteger(f.labelDays)) return `Do not repeat it: the label says ${showDays(f.labelDays)}${per}.`;
   return `Do not repeat it${per}.`;
 }
 
@@ -73,13 +78,41 @@ function paragraph(f, n) {
   return parts.join(' ');
 }
 
+// A long draft is read in full up to here; anything past it is said, never dropped in silence (review 26).
+export const TEXT_MAX = 20000;
+// Assistants write in Markdown: "**30** days", "| Humira | 30 days |".
+const plain = (l) => l.replace(/(\*\*|__|`)(?=\S)(.*?)(?<=\S)\1/g, '$2').replace(/^\s*#{1,6}\s+/, '').replace(/^\s*[*+-]\s+/, '');
+const RULE_ROW = /^\s*\|?(?:\s*:?-{2,}:?\s*\|)+\s*(?::?-{2,}:?\s*)?$/;
+function markdownBody(text) {
+  const lines = text.split(/\n+/);
+  const out = [];
+  let rows = [];
+  const flush = () => {
+    if (rows.length) out.push(`<table><tbody>${rows.map(({ cells, head }) => `<tr>${cells.map((x) => (head ? `<th>${esc(plain(x))}</th>` : `<td>${esc(plain(x))}</td>`)).join('')}</tr>`).join('')}</tbody></table>`);
+    rows = [];
+  };
+  for (const [i, l] of lines.entries()) {
+    if (/^\s*\|.*\|\s*$/.test(l) || RULE_ROW.test(l) || RULE_ROW.test(lines[i + 1] ?? '') || (rows.length && l.includes('|'))) {
+      if (!RULE_ROW.test(l)) rows.push({ cells: l.trim().replace(/^\||\|$/g, '').split('|').map((x) => x.trim()), head: RULE_ROW.test(lines[i + 1] ?? '') });
+      continue;
+    }
+    flush();
+    const h = /^\s*#{1,6}\s+\S/.test(l);
+    out.push(h ? `<h3>${esc(plain(l))}</h3>` : `<p>${esc(plain(l))}</p>`);
+  }
+  flush();
+  return out.join('');
+}
+
 /** Check a sentence someone pasted (or an AI wrote). Nothing is stored. */
 export async function checkText(text, { catalog, labels, now = Date.now }) {
-  const clean = String(text ?? '').trim().slice(0, 4000);
+  const whole = String(text ?? '').trim();
+  const clean = whole.slice(0, TEXT_MAX);
+  const cut = whole.length > TEXT_MAX ? `\n\nOnly the first ${TEXT_MAX.toLocaleString('en-US')} characters were read; send the rest as a second text.` : '';
   if (!clean) return 'Give me the sentence to check, with the product name and the number of days.';
   const m = new Map();
   const scratch = { get: async (k) => m.get(k), set: async (k, v) => { m.set(k, v); }, delete: async (k) => { m.delete(k); } };
-  const rec = await checkPage({ pageId: 'rovo', title: '', body: clean.split(/\n+/).map((l) => `<p>${esc(l)}</p>`).join('') }, { catalog, labels, store: scratch, now });
+  const rec = await checkPage({ pageId: 'rovo', title: '', body: markdownBody(clean) }, { catalog, labels, store: scratch, now });
   // Pasted text is not a page: say "the text" in the label messages.
   // Pasted text is never checked again, so it is not promised a retry.
   const asText = (msg) => (msg ? msg.replace(RETRY_NOTE, 'Ask again in a few minutes.').replace(/\b([Tt])he page\b/g, (_, t) => `${t}he text`) : msg);
@@ -89,7 +122,7 @@ export async function checkText(text, { catalog, labels, now = Date.now }) {
     const i = clean.indexOf(e.slice(0, 40));
     return i < 0 ? Infinity : i + Math.max(0, e.indexOf(f.raw));
   };
-  // Two numbers with the same words ("Humira ... 14 days; Enbrel ... 14 days") tie: the medicine named first goes first (blind judge 22).
+  // Two numbers with the same words ("Humira ... 14 days; Enbrel ... 14 days") tie: the medicine named first goes first (review 22).
   const named = (f) => { const w = String(f.product?.name ?? '').split(/\s+/)[0].toLowerCase(); const i = w ? clean.toLowerCase().indexOf(w) : -1; return i < 0 ? Infinity : i; };
   const inOrder = [...rec.findings].sort((x, y) => at(x) - at(y) || named(x) - named(y));
   // A number with no medicine Perse holds: say so, and point to the question
@@ -99,10 +132,10 @@ export async function checkText(text, { catalog, labels, now = Date.now }) {
   if (!inOrder.length || (others.length && others.every(Boolean))) {
     const n = inOrder[0] ?? findDurations(clean)[0];
     // A medicine Perse holds, but a number that is not about storage
-    // ("Enbrel refills ship within 14 days", blind judge round 11).
+    // ("Enbrel refills ship within 14 days", review 11).
     const held = n && !others.length && findProducts(catalog, clean)[0];
-    if (held) return `This text names ${held.text}, but "${n.raw}" is not a storage time Perse can check against its label, so nothing was checked.`;
-    if (n) return `Perse found a storage number ("${n.raw}") but no medicine it holds in this text${others.length ? ` (it is about ${others.join(', ')})` : ''}, so nothing was checked. To check a medicine Perse does not hold, ask how long it keeps (for example "How long can it stay at room temperature?" with its name): Perse then looks the name up on DailyMed.`;
+    if (held) return `This text names ${held.text}, but "${n.raw}" is not a storage time Perse can check against its label, so nothing was checked.${cut}`;
+    if (n) return `Perse found a storage number ("${n.raw}") but no medicine it holds in this text${others.length ? ` (it is about ${others.join(', ')})` : ''}, so nothing was checked. To check a medicine Perse does not hold, ask how long it keeps (for example "How long can it stay at room temperature?" with its name): Perse then looks the name up on DailyMed.${cut}`;
   }
-  return describe(inOrder.map((f) => ({ ...f, message: asText(f.message) })), { unread: rec.unread });
+  return describe(inOrder.map((f) => ({ ...f, message: asText(f.message) })), { unread: rec.unread }) + cut;
 }

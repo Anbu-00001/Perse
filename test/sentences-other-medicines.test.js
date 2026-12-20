@@ -1,4 +1,4 @@
-// Blind judge 16 (2026-12-17): another medicine's number read as the known one's
+// Review 16 (2026-12-17): another medicine's number read as the known one's
 // and "fixed"; a fix offered on "two weeks" and then refused; returns and savings
 // cards called wrong; a list under "Room temperature limits:" passed over.
 import { test } from 'node:test';
@@ -89,7 +89,7 @@ test('a lead-in line is read as a heading; a line that was checked is not "not c
   assert.deepEqual((await page(`<h2>How long out of the fridge?</h2>${list}`)).unread, []);
 });
 
-test('everyday wordings the judge tried', async () => {
+test('everyday wordings a reviewer tried', async () => {
   for (const [s, out] of [
     ['A Saxenda pen lasts two months once you have given the first injection.', ['two months Saxenda risk']],
     ['Taltz can stay out of the fridge for 5 days but Emgality can stay out for 14.', ['14 EMGALITY risk', '5 days TALTZ right']],

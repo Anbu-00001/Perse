@@ -7,8 +7,17 @@ import { showDays } from '../resolver/durations.js';
 export function rowLine(f) {
   const fw = f.since?.firstWrong;
   if (fw && f.labelDays != null && !f.resolved && !f.temperature) return `${f.raw} → ${showDays(f.labelDays)} · label version ${fw.version}, ${fw.date}`;
-  return headline(f);
+  return brief(headline(f));
 }
+
+// A cell of the site table holds one thought; the whole sentence is in the page's popup.
+const CELL_MAX = 130;
+const brief = (s) => {
+  if (s.length <= CELL_MAX) return s;
+  const cut = s.slice(0, CELL_MAX);
+  const at = Math.max(cut.lastIndexOf('. '), cut.lastIndexOf('; '), cut.lastIndexOf(': '));
+  return `${(at > 60 ? cut.slice(0, at) : cut.slice(0, cut.lastIndexOf(' '))).replace(/[,;:.]$/, '')} …`;
+};
 
 /**
  * The sentence saying DailyMed could not be read and which copy answered. It sits at the end of

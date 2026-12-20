@@ -4,7 +4,7 @@ Perse is a Forge app for Confluence Cloud. It runs on Atlassian's Forge platform
 
 ## What Perse stores (in Forge storage, on Atlassian's platform, for your site only)
 
-- For each page it checks: the storage numbers it found, its verdicts, the FDA label versions it relied on, and the quoted text around each number.
+- For each page it checks: the page's id, title and version, the id of its space, the storage numbers it found, its verdicts, the FDA label versions it relied on, and the quoted text around each number.
 - The Confluence account ID of the person behind each action Perse records for its audit page, for example who turned "Tell page owners" on, who marked a number as not a drug number, and who added or removed a product. Perse keeps these so the audit page can say who did what, and when.
 - Copies of public FDA label text read from DailyMed.
 
@@ -21,4 +21,4 @@ Only what a person asks for: a fixed number (as that person, after they confirm)
 
 ## Contact
 
-Questions and requests: comment on the Perse project page on Devpost (codegeist.devpost.com).
+Questions and requests: open an issue on this repository, or comment on the Perse project page on Devpost.

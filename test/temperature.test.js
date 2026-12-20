@@ -7,6 +7,9 @@ import { labelService } from '../src/app/labels.js';
 import { checkPage, bylineTitle } from '../src/app/check.js';
 import { buildCatalog } from '../src/products/catalog.js';
 import { VERDICT, DIRECTION } from '../src/history/timeline.js';
+import { headline, stateOf } from '../src/frontend/summary.js';
+import defaultCatalog from '../src/products/default-catalog.json' with { type: 'json' };
+import copy from '../src/products/label-copy.json' with { type: 'json' };
 
 const fx = (f) => readFileSync(new URL(`./fixtures/labels/${f}`, import.meta.url), 'utf8');
 const APIDRA = parseSpl(fx('apidra-v28.xml'));
@@ -144,4 +147,62 @@ test('a limit in its own cell still applies to every number in the row', () => {
 test("in one sentence, a limit goes with the nearest day count: the pump's 98.6 °F is the 48 hours'", () => {
   const text = 'Apidra vial: either 28 days at room temperature up to 77°F (25°C) or 48 hours in insulin pump up to 98.6°F (37°C).';
   assert.equal(checkTemperature({ text, at: text.indexOf('28 days') }, APIDRA), null);
+});
+
+const everyLabel = buildCatalog(defaultCatalog);
+const oneLine = async (line) => {
+  const m = new Map();
+  const store = { get: async (k) => m.get(k), set: async (k, v) => { m.set(k, v); }, delete: async (k) => { m.delete(k); } };
+  const labels = labelService({ store, copy, fetch: async () => { throw new Error('offline'); } });
+  return (await checkPage({ pageId: 'p', title: 'Team notes', body: `<p>${line}</p>` }, { catalog: everyLabel, labels, store })).findings;
+};
+
+// Review 25 (2026-12-19): "Which one?" for the days, and nothing about the 95°F.
+test('too warm for every form is a patient risk even when the page does not say which form it means', async () => {
+  for (const line of [
+    'Mounjaro pens can be unrefrigerated for up to 21 days at up to 95°F.',
+    'Mounjaro pens can be unrefrigerated for up to 30 days at up to 95°F.',
+    'Mounjaro pens can be kept for up to 21 days below 35°C.',
+    'Enbrel: may store at room temperature (up to 95°F) for up to 14 days.',
+    'Humulin N: 31 days at room temperature up to 95°F.',
+    // The label gives no number of days for this use, so its older versions are read first.
+    'Trulicity pens after first use: 20 days at up to 95°F.',
+  ]) {
+    const [f, ...more] = await oneLine(line);
+    assert.equal(more.length, 0);
+    assert.equal(f.verdict, VERDICT.WARMER_THAN_LABEL, line);
+    assert.equal(stateOf(f), 'risk', line);
+    assert.equal(f.labelDays, null, 'no number is offered: which form is meant is still open');
+    assert.match(headline(f), /^Too warm: the page allows up to 95°F \(35°C\); the label never allows more than (?:86°F \(30°C\)|77°F \(25°C\))\.$/);
+  }
+  const [f] = await oneLine('Mounjaro pens can be unrefrigerated for up to 21 days at up to 95°F.');
+  assert.match(f.message, /the warmest the label allows anywhere is 86°F \(30°C\).*The number of days needs a look too: 21 days is right only for single-dose pen/);
+  assert.ok(!/days match/.test(f.message));
+});
+
+test('within the label\'s warmest limit, an unclear form is still a question for a person', async () => {
+  for (const line of ['Mounjaro pens can be unrefrigerated for up to 21 days at up to 86°F.', 'Mounjaro pens can be unrefrigerated for up to 21 days.', 'Enbrel: may store at room temperature (up to 77°F) for up to 14 days.']) {
+    assert.equal((await oneLine(line))[0].verdict, VERDICT.NEEDS_MANUAL, line);
+  }
+});
+
+test('too warm for every label a generic name could mean is a patient risk', async () => {
+  for (const line of ['Adalimumab pens may be kept at room temperature up to 95°F for 14 days.', 'Insulin glargine pens: 28 days at up to 95°F.']) {
+    const [f] = await oneLine(line);
+    assert.equal(f.code, 'WRONG_FOR_EVERY_LABEL', line);
+    assert.equal(stateOf(f), 'risk', line);
+    assert.match(headline(f), /no label it could mean allows more than 86°F/);
+  }
+  const [a] = await oneLine('Adalimumab pens may be kept at room temperature up to 95°F for 14 days.');
+  assert.match(a.message, /label: no warmer than 77°F/);
+  assert.equal((await oneLine('Adalimumab pens may be kept at room temperature up to 77°F for 14 days.'))[0].code, 'PRODUCT_AMBIGUOUS');
+});
+
+test('a label that does not cover the page\'s strength says nothing about its temperature', async () => {
+  const svc = labelService({ store: { get: async () => undefined, set: async () => {} }, copy, fetch: async () => { throw new Error('offline'); } });
+  const toujeo = everyLabel.names.find((n) => n.name.toLowerCase() === 'toujeo').setId;
+  const text = 'U-100 pen: 28 days at up to 95°F.';
+  const v = await svc.verdict({ text, days: 28, raw: '28 days', at: text.indexOf('28') }, toujeo);
+  assert.equal(v.current.code, 'PRODUCT_VARIANT_NOT_IN_LABEL');
+  assert.equal(v.verdict, VERDICT.NEEDS_MANUAL);
 });

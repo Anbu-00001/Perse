@@ -5,7 +5,7 @@ const GROUPED = ['stale', 'not_in_label', 'right_for_another_line', 'warmer_than
 
 export function groupKey(f) {
   if (!GROUPED.includes(f.verdict) || f.fixed || f.resolved || !f.direction) return null;
-  return [f.product?.setId ?? f.product?.name ?? '', String(f.raw ?? '').toLowerCase(), f.verdict, f.labelDays ?? '', f.since?.firstWrong?.version ?? '', f.fixBlocked ? 'blocked' : ''].join('|');
+  return [f.pageId ?? '', f.product?.setId ?? f.product?.name ?? '', String(f.raw ?? '').toLowerCase(), f.verdict, f.labelDays ?? '', f.since?.firstWrong?.version ?? '', f.fixBlocked ?? ''].join('|');
 }
 
 // [{ f, ids }] in the order the first of each group appears.

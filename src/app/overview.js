@@ -1,7 +1,7 @@
 // The site overview, limited to the pages the viewing person can open.
 
 import { VERDICT } from '../history/timeline.js';
-import { stateOf, labelChanges } from '../frontend/summary.js';
+import { WORST_FIRST, stateOf, labelChanges } from '../frontend/summary.js';
 
 const OPEN = [VERDICT.STALE, VERDICT.NOT_IN_LABEL, VERDICT.RIGHT_FOR_ANOTHER_LINE, VERDICT.WARMER_THAN_LABEL];
 const BATCH = 200;
@@ -28,7 +28,9 @@ export function overviewOf(records, canSee) {
   const pages = records.filter((p) => canSee.has(String(p.pageId)));
   const rows = [];
   for (const p of pages) for (const f of p.findings ?? []) rows.push({ pageId: p.pageId, pageTitle: p.title, checkedAt: p.checkedAt, ...f });
-  const open = rows.filter((r) => OPEN.includes(r.verdict) || r.resolved?.outcome === 'wrong');
+  const open = rows.filter((r) => OPEN.includes(r.verdict) || r.resolved?.outcome === 'wrong')
+    // What can hurt a patient comes first (review 28: two risks sat among the waste rows).
+    .sort((a, b) => WORST_FIRST.indexOf(stateOf(a)) - WORST_FIRST.indexOf(stateOf(b)));
   return {
     pages: pages.length,
     numbers: rows.filter((r) => r.verdict !== 'dismissed').length,

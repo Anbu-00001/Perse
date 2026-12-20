@@ -12,7 +12,7 @@ export function splitUnnamed(findings = []) {
 }
 // Problems first (review P4): wrong numbers, then those a
 // person must check, then the rest; right numbers are folded under one line.
-const RANK = { risk: 0, waste: 1, wrong: 2, hand: 3, beyond: 4, dismissed: 5, right: 6 };
+const RANK = Object.fromEntries(['risk', 'wrong', 'waste', 'hand', 'beyond', 'dismissed', 'right'].map((s, i) => [s, i])); // as WORST_FIRST, with right folded last
 export function orderCards(cards = []) {
   const sorted = [...cards].sort((a, b) => (RANK[stateOf(a)] ?? 9) - (RANK[stateOf(b)] ?? 9));
   return { problems: sorted.filter((f) => stateOf(f) !== 'right'), right: sorted.filter((f) => stateOf(f) === 'right') };
@@ -40,12 +40,19 @@ export function matchPhrase(n, { risk = 0, waste = 0 } = {}) {
   return `${n === 1 ? "doesn't" : "don't"} match the label${why ? ` (${why})` : ''}`;
 }
 
+/** The Perse page's other counts, under its lists: the top names only wrong, needs a person and right (review 32). */
+export function countedLine({ numbers = 0, pages = 0, beyond = 0, unnamed = 0, checkedByHand = 0 } = {}) {
+  const more = [beyond ? `${beyond} ${beyond === 1 ? 'goes' : 'go'} beyond the label on purpose (the page itself says so)` : '',
+    unnamed ? `${unnamed} ${unnamed === 1 ? 'names' : 'name'} no product (see each page)` : '', checkedByHand ? `${checkedByHand} checked by hand` : ''].filter(Boolean);
+  return `Perse read ${plural(numbers, 'number')} on ${plural(pages, 'page')}${more.length ? `: ${more.join('; ')}` : ''}.`;
+}
+
 export function summaryLine(record) {
   if (!record) return '';
   const c = record.counts ?? {};
   const { wrong, risk, waste } = wrongCounts(record);
   const parts = [];
-  // "Lantus pens may be frozen" is a wrong line with no number in it (blind judge 20).
+  // "Lantus pens may be frozen" is a wrong line with no number in it (review 20).
   const bad = (record.findings ?? []).filter((f) => ['risk', 'waste', 'wrong'].includes(stateOf(f)) && !(record.dismissed ?? []).includes(f.id));
   const noun = bad.length && bad.every((f) => f.raw != null && !/\d/.test(f.raw)) ? 'storage line' : 'number';
   if (wrong) parts.push(`${plural(wrong, noun)} ${matchPhrase(wrong, { risk, waste })}`);
@@ -55,7 +62,7 @@ export function summaryLine(record) {
   if (unnamed) parts.push(`${plural(unnamed, 'number')} ${aboutOther(unnamed, record.findings) ?? 'with no product named'}`);
   if (c.beyond_label) parts.push(`${c.beyond_label} beyond the label (stated by the page)`);
   if (c.current) parts.push(`${c.current} right`);
-  // A number seen but not checked is not "none found" (blind judge 24: "Taltz: 6 days").
+  // A number seen but not checked is not "none found" (review 24: "Taltz: 6 days").
   const unread = (record.unread ?? []).length;
   if (!parts.length && unread) return `${plural(unread, 'number')} seen, not checked.`;
   return parts.length ? `${parts.join('; ')}.` : 'No storage numbers found.';
@@ -73,6 +80,9 @@ export const STATE = {
   beyond: { label: 'Beyond the label (stated)', appearance: 'new' },
   dismissed: { label: 'Not a drug number', appearance: 'default' },
 };
+
+/** The order a list of findings is read in: what can hurt a patient first. */
+export const WORST_FIRST = ['risk', 'wrong', 'waste', 'hand', 'beyond', 'right', 'dismissed'];
 
 export function stateOf(f) {
   if (f.verdict === 'dismissed') return 'dismissed';
@@ -93,7 +103,7 @@ export function stateOf(f) {
 export function badge(f) {
   const s = stateOf(f);
   if (s !== 'hand') return STATE[s];
-  if (f.kinds || (f.code === 'PRODUCT_AMBIGUOUS' && f.family && f.family.right.length + f.family.wrong.length)) return { ...STATE.hand, label: 'Which one?' };
+  if (f.kinds || (f.code === 'PRODUCT_AMBIGUOUS' && f.family?.right.length)) return { ...STATE.hand, label: 'Which one?' };
   return f.labelSays ? { ...STATE.hand, label: 'See the label' } : STATE.hand;
 }
 
@@ -146,12 +156,18 @@ const sinceWords = (f) => {
 // The same, when the page has other numbers: one line under the cards.
 const WHY_NOT = {
   temperature: 'a temperature Perse could not match to one line of the label',
-  elapsed: 'how long it has been out, not a limit',
+  elapsed: 'a length of time, not a storage limit',
+  abroad: 'from another country\'s label; Perse checks FDA labels',
 };
 
+const SEEN_SHOWN = 3;
+
 export function seenNote(unread) {
-  const u = unread ?? [];
+  const u = (unread ?? []).slice(0, SEEN_SHOWN);
+  const left = (unread ?? []).length - u.length;
+  if (left > 0) return `${seenNote(u)} And ${plural(left, 'more line')} like ${left === 1 ? 'it' : 'these'}.`;
   if (!u.length) return '';
+  if (u[0].why === 'nameless') return `Perse saw ${u.map((x) => x.raw).join(', ')} in ${u.length === 1 ? 'a line' : 'lines'} about storage, but no medicine it knows by name there, so it did not check ${u.length === 1 ? 'it' : 'them'}.`;
   const other = u.filter((x) => x.why).map((x) => `${x.product} and ${x.raw} (${WHY_NOT[x.why]})`);
   const words = u.filter((x) => !x.why);
   if (other.length) return [seenNote(words), `${words.length ? 'Also seen' : 'Seen'}, not checked: ${other.join('; ')}.`].filter(Boolean).join(' ');
@@ -183,6 +199,7 @@ export function headline(f) {
   const line = headlineOf(f);
   const t = f.temperature;
   if (!t || f.resolved || f.direction === 'looser_than_label' || ['current', 'warmer_than_label', 'beyond_label', 'dismissed'].includes(f.verdict)) return line;
+  if (/^WRONG_FOR_EVERY_/.test(f.code ?? '')) return `Too warm: the page allows up to ${t.page}; no label it could mean allows more than ${t.label}.`;
   return `Too warm: the page allows up to ${t.page}; the label, up to ${t.label}. ${line}`;
 }
 
@@ -203,12 +220,14 @@ function headlineOf(f) {
       if (f.code === 'RETURN') return `“${raw}” → the label says do not return it to the refrigerator.`;
       if (f.code === 'CHILL') return `“${raw}” → the label says do not refrigerate once in use.`;
       return f.labelRange ? `${raw} → the label says ${f.labelRange[0] >= 1 ? showDays(f.labelRange[0]).replace(/ days?$/, '') : days(f.labelRange[0])} to ${days(f.labelRange[1])}, depending on the form.` : f.labelDays != null ? `${raw} → the label says ${days(f.labelDays)}.` : `${raw}: the label gives no such number for this form.`;
-    case 'warmer_than_label': return f.code === 'TEMP_ONLY' ? `Up to ${f.temperature?.page ?? raw} → the label says up to ${f.temperature?.label}.` : `${raw}: the days match, but the page allows warmer than the label.`;
+    case 'warmer_than_label': if (f.code === 'TOO_WARM_FOR_ANY') return `Too warm: the page allows ${f.temperature?.over ? 'above' : 'up to'} ${f.temperature?.page}; the label never allows more than ${f.temperature?.label}.`;
+      return f.code === 'TEMP_ONLY' ? `${f.temperature?.over ? 'Above' : 'Up to'} ${f.temperature?.page ?? raw} → the label says up to ${f.temperature?.label}.` : `${raw}: the days match, but the page allows warmer than the label.`;
     case 'beyond_label': return `${raw} is beyond the label${f.labelDays != null ? ` (it says ${days(f.labelDays)})` : ''}, as the page itself says.`;
     case 'dismissed': return `${raw}: marked "not a drug number".`;
     default:
       if (f.code === 'PRODUCT_AMBIGUOUS' && f.family) {
         const n = f.family.right.length + f.family.wrong.length + f.family.unsure.length;
+        if (!f.family.right.length) return `${raw} is wrong for ${f.family.wrong.length} of ${n} products named "${f.product?.name ?? 'this'}", and Perse could not settle the rest: check by hand.`;
         return `${raw} is right for ${f.family.right.length} of ${n} products named "${f.product?.name ?? 'this'}": which does the page mean?`;
       }
       if (f.code === 'SEVERAL_PRODUCTS' && f.family) {
@@ -293,10 +312,20 @@ export function whereOnPage(list) {
   return list.map((f) => (n.get(key(f)) > 1 && f.excerpt ? `In "${f.excerpt}": ` : null));
 }
 
+/** Ask an administrator about comments to page owners, until someone has chosen either way. */
+export const asksOwners = (settings) => settings?.canAdmin === true && settings.notify?.on !== true && !settings.notify?.at;
+
 /** The overview's one "Next:" line: the next thing to try, from data already loaded. */
 export function nextStep(data, made = null) {
   if (!data?.numbers && made?.ok) return `Perse is checking the ${made.pages ?? 'new'} sample pages now (about a minute); this page reads the counts again by itself.${made.start?.title ? ` Meanwhile, open “${made.start.title}”.` : ''}`;
   if (!data?.numbers) return 'Create the sample below. It writes six short pages and tells you which one to open first.';
-  if (data.open?.length) return "Open a page under Needs attention and click Perse under its title: it shows why the number is out of date and offers the label's number.";
+  if (data.open?.length) return "Open a page under Needs attention and click Perse under its title: it shows why the number is wrong and offers the label's number.";
   return 'Label changes → Replay shows what happens to your pages the day an FDA label changes.';
+}
+
+/** Numbers past the stored list: never called right when some are not (review 26). */
+export function notShownLine(rec) {
+  const n = rec.notShown, w = rec.notShownWrong ?? 0;
+  if (!w) return `${n} more ${n === 1 ? 'number' : 'numbers'} on this page ${n === 1 ? 'is' : 'are'} not listed; none of them ${n === 1 ? 'is' : 'are'} wrong.`;
+  return `${n} more ${n === 1 ? 'number' : 'numbers'} on this page ${n === 1 ? 'is' : 'are'} not listed, and ${w} of them ${w === 1 ? "doesn't" : "don't"} match the label. Fix the ones above, and the rest appear after the next check.`;
 }

@@ -1,6 +1,7 @@
 // The pre-registered three-arm Rovo run (results/three-arm-plan-2026-12-06.md),
 // 2026-12-06: lines Rovo wrote, word for word, checked against real FDA labels
 // saved from DailyMed that day. Each number was read by hand on DailyMed first.
+import { countedLine } from '../src/frontend/summary.js';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -90,7 +91,7 @@ test('two names of one label, the second in brackets, are one product: "Simlandi
   assert.deepEqual(findClaims({ title: 'KB', body }, catalog).map((c) => c.product.name), ['Simlandi', 'Simlandi']);
 });
 
-// Blind judge, round 8 (2026-12-07): the Simlandi rule dropped the brand while
+// Review 8 (2026-12-07): the Simlandi rule dropped the brand while
 // the older rule dropped the generic, so 120 pairs found no medicine at all.
 test('"generic (Brand)" and "Brand (generic)" both name the brand, for every pair that shares a label', () => {
   const generics = catalog.names.filter((n) => n.generic && n.setId);
@@ -110,6 +111,7 @@ test('"generic (Brand)" and "Brand (generic)" both name the brand, for every pai
 
 test('the overview says "1 page", not "1 pages"', () => {
   const src = readFileSync(new URL('../src/frontend/overview.jsx', import.meta.url), 'utf8');
-  assert.match(src, /data\.pages === 1 \? 'page' : 'pages'/);
+  assert.match(src, /\{countedLine\(data\)\}/);
+  assert.match(countedLine({ numbers: 2, pages: 1 }), / on 1 page\.$/);
   assert.match(src, /data\.manual\.length === 1 \? 'needs' : 'need'/);
 });

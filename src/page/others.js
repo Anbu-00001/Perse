@@ -18,7 +18,7 @@ const NOT_NAMES = new Set(`unpunctured punctured undiluted diluted reconstituted
   customer pharmacy storage temperature from have does will what which where whose there here about between during under over inside outside into onto give given inject injecting remove
   removed open close closed bring move moved some several two three four five maximum minimum low high new old click easy smart sure auto ultra flex kwik solo touch medication medicine medicines
   medications drug drugs biologic biologics injectable injectables regular long short rapid fast subcutaneous intravenous standard prescription prescribed replacement office free same full half
-  carton boxed wrapped clear cloudy current former dear please note important warning caution tip tips good bad safe unsafe cool dark dry light unrefrigerated chilled`.split(/\s+/));
+  carton boxed wrapped clear cloudy current former dear please note important warning caution tip tips good bad safe unsafe cool dark dry light unrefrigerated chilled mixed prepared capped uncapped`.split(/\s+/));
 
 // "Tablets" beside an injectable is another product, except for the two medicines here that come that way.
 const SOLID = /^(?:tablet|capsule|eyedrop|cream|patch)/;

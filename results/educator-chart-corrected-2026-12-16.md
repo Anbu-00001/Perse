@@ -1,6 +1,6 @@
 # A public insulin chart corrected the three rows Perse flagged, 2026-12-16
 
-**What Perse found (2026-12-08, [educator-chart-2026-12-08.md](educator-chart-2026-12-08.md)):** typed into a test page, the October 2026 edition of a diabetes educator's public insulin storage chart had rows that did not match their FDA labels. Three were new since her first reply:
+**What Perse found (2026-12-08, [educator-chart-2026-12-08.md](educator-chart-2026-12-08.md)):** typed into a test page, the "v4 2025" edition of a diabetes educator's public insulin storage chart had rows that did not match their FDA labels. The October 2026 edition, the one online that week, printed the same rows. Three were new since her first reply:
 - Novolin R vial: chart allowed up to 86°F once opened; label version 19 says "42 days up to 77°F (25°C)".
 - Novolin N vial: the same; label version 18.
 - Humulin N vial: chart said 42 days; label version 50 says 31 days in all.

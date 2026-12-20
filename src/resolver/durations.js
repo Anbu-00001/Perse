@@ -6,8 +6,8 @@ const UNIT_DAYS = { day: 1, d: 1, week: 7, wk: 7, fortnight: 14, month: 30, hour
 
 // No /i flag on purpose: the lookahead must reject "dayss" but accept table
 // text glued to the next cell, as in "28 daysRefrigerated".
-// \"28 (twenty-eight) days\" and \"42 calendar days\" are 28 and 42 days (round 8 blind judge).
-const DURATION = /(\d+(?:\.\d+)?)\+?(?:\s*(?:to|-|–)\s*(\d+(?:\.\d+)?))?\)?(?:\s*\((?:[a-z]+[\s-]?){1,3}\))?\s*-?\s*(?:(?:calendar|consecutive|more|additional|extra)\s+)?([Dd]ay|DAY|[Ww]eek|WEEK|[Ww]k|[Mm]onth|MONTH|[Hh]our|HOUR|[Hh]r|h(?=\.|\s|$|[|,;)*†‡])|d(?=\.|\s|$|[|,;)*†‡]))(?:s|S)?(?![a-z])/g;
+// \"28 (twenty-eight) days\" and \"42 calendar days\" are 28 and 42 days (review 8).
+const DURATION = /(\d+(?:\.\d+)?)\+?(?:\s*(?:to|-|–)\s*(\d+(?:\.\d+)?))?\)?(?:\s*\((?:[a-z]+[\s-]?){1,3}\))?\s*[-‐‑–]?\s*(?:(?:calendar|consecutive|more|additional|extra)\s+)?([Dd]ay|DAY|[Ww]eek|WEEK|[Ww]k|[Mm]onth|MONTH|[Hh]our|HOUR|[Hh]r|h(?=\.|\s|$|[|,;)*†‡])|d(?=\.|\s|$|[|,;)*†‡]))(?:s|S)?(?![a-z])/g;
 
 /**
  * @param {string} text
@@ -16,9 +16,15 @@ const DURATION = /(\d+(?:\.\d+)?)\+?(?:\s*(?:to|-|–)\s*(\d+(?:\.\d+)?))?\)?(?:
 // Number words as charts write them: "two weeks", "twenty-eight days".
 const ONES = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen'];
 const TENS = ['', '', 'twenty', 'thirty', 'forty', 'fifty', 'sixty', 'seventy', 'eighty', 'ninety'];
-const WORD = new RegExp(String.raw`\b(?:(${TENS.slice(2).join('|')})(?:[\s-](${ONES.slice(1, 10).join('|')}))?|(${ONES.slice(1).join('|')}))[\s-]+(?:more\s+)?(day|week|month|hour)s?(?![a-zA-Z])`, 'gi');
+const WORD = new RegExp(String.raw`\b(?:(${TENS.slice(2).join('|')})(?:[\s-](${ONES.slice(1, 10).join('|')}))?|(${ONES.slice(1).join('|')}))[\s‐‑–-]+(?:more\s+)?(day|week|month|hour)s?(?![a-zA-Z])`, 'gi');
 const SPELLED = new RegExp(String.raw`\b(?:(?:${TENS.slice(2).join('|')})(?:[\s-](?:${ONES.slice(1, 10).join('|')}))?|(?:${ONES.slice(1).join('|')}))\s*\($`, 'i');
-const A_UNIT = /\b(?:up to|within|for|no (?:more|longer) than|not (?:more|longer) than|(?:more|longer) than|maximum of)\s+(a)\s+(week|month|fortnight)(?![a-zA-Z])/gi;
+const A_WEEK = /^\s*(?:a|per|each|every|\/)\s*(?:day|week|wk|month|year)\b/i;
+const COUPLE = /\b(a couple of)\s+(day|week|month|fortnight)s\b/gi;
+// "A month at room temperature is fine" (a phone team's page, review 26); "once a week" is dosing.
+const A_UNIT_OUT = /(?<!\b(?:once|twice|times|for|to|than|within|doses?|every)\s)\b(a|one)\s(month|week|fortnight)(?=\s+(?:at room temp|out of the (?:fridge|refrigerator)|outside the (?:fridge|refrigerator)|unrefrigerated|on the (?:shelf|counter)))/gi;
+// "About a month." as a whole answer (review 33).
+const A_UNIT_ALONE = /^\W*(?:(?:yes|no)\b[,.]?\s+)?(?:(?:for|about|around|roughly|just|only)\s+)*(a|one)\s(month|week|fortnight)(?=\W*$)/gi;
+const A_UNIT = /\b(?:up to|within|for|no (?:more|longer) than|not (?:more|longer) than|(?:more|longer) than|maximum of)\s+(a(?:\s+(?:full|whole))?)\s+(week|month|fortnight)(?![a-zA-Z])/gi;
 const wordValue = (tens, unit, ones) => (tens ? TENS.indexOf(tens.toLowerCase()) * 10 + (unit ? ONES.indexOf(unit.toLowerCase()) : 0) : ONES.indexOf(ones.toLowerCase()));
 
 /**
@@ -28,6 +34,8 @@ const wordValue = (tens, unit, ones) => (tens ? TENS.indexOf(tens.toLowerCase())
 export function findDurations(text) {
   const found = [];
   for (const m of text.matchAll(DURATION)) {
+    // "Open 7 days a week", "24 hours a day": how often, not how long.
+    if (A_WEEK.test(text.slice(m.index + m[0].length))) continue;
     let n = Number(m[2] ?? m[1]); // a range counts as its upper end ("up to")
     const unit = m[3].toLowerCase();
     // "1/6 day (4 hours)": a fraction, not 6 days.
@@ -48,17 +56,35 @@ export function findDurations(text) {
   }
   // "up to a month", "for a month": only after a limit word or "for", so "once a
   // week" (dosing) is not read (free-play pass, critical judge round 9).
-  for (const m of text.matchAll(A_UNIT)) {
+  for (const m of [...text.matchAll(A_UNIT), ...text.matchAll(A_UNIT_OUT), ...text.matchAll(A_UNIT_ALONE)]) {
     const start = m.index + m[0].length - m[1].length - m[2].length - 1;
+    if (found.some((f) => f.start === start)) continue;
     found.push({ days: UNIT_DAYS[m[2].toLowerCase()], raw: `${m[1]} ${m[2]}`, start, end: m.index + m[0].length });
   }
+  for (const m of text.matchAll(COUPLE)) found.push({ days: 2 * UNIT_DAYS[m[2].toLowerCase()], raw: m[0], start: m.index, end: m.index + m[0].length });
   for (const m of text.matchAll(WORD)) {
+    if (A_WEEK.test(text.slice(m.index + m[0].length))) continue;
+    // "up to one month" was read above already: one number, not two (review 31).
+    if (found.some((f) => f.start === m.index && f.end === m.index + m[0].length)) continue;
     found.push({ days: wordValue(m[1], m[2], m[3]) * UNIT_DAYS[m[4].toLowerCase()], raw: m[0], start: m.index, end: m.index + m[0].length });
   }
   // "discard on day 42", "good until day 28".
-  for (const m of text.matchAll(/\b(?:discard|throw|toss|until|through|by|on|after)\b[^.;\d]{0,25}?\b(day\s+(\d{1,3}))(?!\d|\s*(?:of|and|to|,)\b)/gi)) {
+  for (const m of text.matchAll(/\b(?:discard|throw|toss|until|up to|through|by|on|after)\b[^.;\d]{0,25}?\b(day\s+(\d{1,3}))(?!\d|\s*(?:of|and|to|,)\b)/gi)) {
     const start = m.index + m[0].length - m[1].length;
-    if (/\b(?:discard|throw|toss|good|use)\b/i.test(m[0] + text.slice(Math.max(0, m.index - 20), m.index))) found.push({ days: Number(m[2]), raw: m[1], start, end: start + m[1].length });
+    if (/\b(?:discard|throw|toss|good|used?)\b/i.test(m[0] + text.slice(Math.max(0, m.index - 20), m.index)) || (/^until\b/i.test(m[0]) && /\b(?:room temp\w*|fridge|refrigerat\w*)\b[^.;]*$/i.test(text.slice(0, m.index)))) found.push({ days: Number(m[2]), raw: m[1], start, end: start + m[1].length });
+  }
+  // "Remind the user on day 35 after it leaves the fridge"; a table cell "Day 28: discard" (review 34).
+  for (const m of text.matchAll(/\bday\s+(\d{1,3})(?=\s+after\s+(?:it|they|the (?:pen|vial|syringe)s?)\s+(?:leaves?|left|comes?|came|is|are|was|were)\b|\s*[:,–-]\s*(?:discard|throw|toss|bin|dispose)\b)|(?<=\bremind[^.;:]{0,60}\s(?:on|at|by)\s)day\s+(\d{1,3})\b/gi)) {
+    if (!found.some((x) => x.start === m.index)) found.push({ days: Number(m[1] ?? m[2]), raw: m[0], start: m.index, end: m.index + m[0].length });
+  }
+  // "hard stop at day 14", "expires on day 28": a timer's last day.
+  for (const m of text.matchAll(/\b(?:stops?|ends?|expires?|cut-?off|runs? out)\s+(?:(?:is|at|on|after)\s+)+(day\s+(\d{1,3}))\b(?!\s*(?:of|and|to)\b)/gi)) {
+    const start = m.index + m[0].length - m[1].length;
+    if (!found.some((x) => x.start === start)) found.push({ days: Number(m[2]), raw: m[1], start, end: start + m[1].length });
+  }
+  // "Day 25 out of the fridge is still OK".
+  for (const m of text.matchAll(/\bday\s+(\d{1,3})(?=\s+(?:out(?:side)?\b|unrefrigerated|at room temp|after opening|after (?:the )?first use))/gi)) {
+    if (!found.some((x) => x.start === m.index)) found.push({ days: Number(m[1]), raw: m[0], start: m.index, end: m.index + m[0].length });
   }
   found.sort((a, b) => a.start - b.start);
   // "Taltz can stay out for 5 days but Emgality for 14.": days again.

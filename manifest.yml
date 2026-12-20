@@ -141,12 +141,12 @@ modules:
         pageTitle:
           title: Page
           type: string
-          required: false
+          required: true
           description: The page title, word for word from the "Page:" line of prepare-storage-fix. Shown on the confirm card; Perse refuses if it is not this page's title.
         change:
           title: Change
           type: string
-          required: false
+          required: true
           description: The "Change:" line of prepare-storage-fix, word for word, for example 30 days -> 20 days in 6 places, per FDA label version 11. Shown on the confirm card; Perse refuses if it does not match the prepared change.
   confluence:contentBylineItem:
     - key: perse-byline

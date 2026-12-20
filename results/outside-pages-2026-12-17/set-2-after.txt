@@ -1,15 +1,14 @@
 {
   'wrong -> wrong': 91,
-  'right -> nothing': 24,
+  'right -> nothing': 25,
   'none -> nothing': 34,
   'right -> right': 35,
   'wrong -> a person': 11,
   'wrong -> nothing': 6,
-  'ask -> a person': 10,
+  'ask -> a person': 11,
   'right -> wrong': 1,
-  'right -> a person': 13,
-  'none -> a person': 5,
-  'ask -> nothing': 1
+  'right -> a person': 12,
+  'none -> a person': 5
 }
 page 5 (Wegovy delay reply) "within 28 days of the first injection" [Wegovy] expected wrong (After first use, WEGOVY FlexTouch can be stored for 56 days at 15°C to 30°C or in a refrigerator.); Perse: WEGOVY Needs Manual Verification (Perse will not guess): The page does not say which kind of pen it means, and the label gives different numbers: pen, prefilled syringe, pen (at room temperature): 28 days; FlexTouch (in use, refrigerated or at room temperature): 56 days.
 page 6 (Insulin pump module 3 notes (nurse training)) "at least every 14 days, or sooner if it was above 98.6 F" [Novolog] expected wrong (Change the NOVOLOG in the pump reservoir at least every 7 days or per pump manual, whichever is shorter, or after exposure above 37°C (98.6°F).); Perse: NOVOLOG Needs Manual Verification (Perse will not guess): The label gives more than one number here (prepared or in a pump), and the page does not say which one it means: all forms (prepared or in a pump): 19 days / 7 days; all forms (prepared or in a pump): 7 days …

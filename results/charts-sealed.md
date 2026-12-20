@@ -10,4 +10,4 @@ On 2026-12-12, after the charts are checked again on Dec 4 and Dec 11, the list 
 
 ## Published 2026-12-12
 
-The list and the two reports are in [sealed-2026-11-28/](sealed-2026-11-28/), unchanged. Check: `sha256sum results/sealed-2026-11-28/*` gives `2c5f923c…9ebf` for the list, `f58c24fb…6322` for S1-REPORT.md and `2baac6eb…139a` for H1-REPORT.md. Which charts were corrected after the note, and how old each wrong number is: [stale-age-2026-12-12.md](stale-age-2026-12-12.md). None was corrected by 2026-12-11.
+The list and the two reports are in [sealed-2026-11-28/](sealed-2026-11-28/), unchanged. Check: `sha256sum results/sealed-2026-11-28/*` gives `2c5f923c…9ebf` for the list, `f58c24fb…6322` for S1-REPORT.md and `2baac6eb…139a` for H1-REPORT.md as published that day (commit `e44d018`). On 2026-12-19 we took one link out of H1-REPORT.md at the chart author's request, and changed nothing else, so the file now gives `b5126c81…e5a7`. Which charts were corrected after the note, and how old each wrong number is: [stale-age-2026-12-12.md](stale-age-2026-12-12.md). None was corrected by 2026-12-11.

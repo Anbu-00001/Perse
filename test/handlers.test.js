@@ -173,7 +173,7 @@ test('Rovo prepare fix: proposes the label number with its version, changes noth
   // Only blocked numbers: no byline instructions that would lead nowhere.
   m.set('page:10', record([{ id: 'b', verdict: VERDICT.NOT_IN_LABEL, direction: 'looser_than_label', raw: '42 days', labelDays: 28, product: { name: 'Lantus' }, fixBlocked: 'Change it by hand.' }]));
   const blocked = await h.rovoPrepareFix({ pageId: '10' });
-  assert.match(blocked, /None of these can be changed from the byline/);
+  assert.match(blocked, /Perse cannot change any of these for you/);
   assert.doesNotMatch(blocked, /Change it"/);
   m.set('page:10', record([{ id: 'e', verdict: VERDICT.CURRENT, raw: '28 days', product: { name: 'Ozempic' } }]));
   assert.match(await h.rovoPrepareFix({ pageId: '10' }), /no number on this page to change/);
@@ -357,7 +357,7 @@ test('the overview drops the records of pages that no longer exist, and keeps hi
   assert.deepEqual([...m.keys()].filter((k) => /^(page|use):/.test(k)).sort(), ['page:10', 'page:11', 'use:s:10', 'use:s:11']);
 });
 
-test('a page list cut at the 5,000-key cap is said in the overview, not hidden (blind judge round 11)', async () => {
+test('a page list cut at the 5,000-key cap is said in the overview, not hidden (review 11)', async () => {
   const { h, m } = setup();
   m.set('page:10', record([]));
   assert.equal((await h.ui.overview()).cut, undefined);

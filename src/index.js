@@ -78,7 +78,7 @@ const rawStore = {
       out.push(...page.results);
       cursor = page.nextCursor;
     } while (cursor && out.length < 5000);
-    // The list stops at 5,000 keys; callers say so rather than leave pages out quietly (blind judge round 11).
+    // The list stops at 5,000 keys; callers say so rather than leave pages out quietly (review 11).
     if (cursor) out.truncated = true;
     noteRead(`list ${prefix} (${out.length} keys)`, out.reduce((n, r) => n + sizeOf(r.value), 0));
     if (prefix === SUM) pageList = { at: Date.now(), rows: out };
@@ -202,7 +202,7 @@ async function work(event) {
     if (retry) console.log(`page ${body.pageId}: label retry ${retry}`);
   } else if (body.kind === 'check-space') {
     // 1,000 pages per run; a bigger space continues in a queued follow-up from the
-    // same cursor, so no page is left out without a word (blind judge 12).
+    // same cursor, so no page is left out without a word (review 12).
     const nextRoute = (next) => assumeTrustedRoute(next.startsWith('/wiki') ? next : `/wiki${next}`);
     let url = body.next ? nextRoute(body.next) : route`/wiki/api/v2/spaces/${body.spaceId}/pages?limit=100&status=current`;
     let next = null;
@@ -259,7 +259,7 @@ const handlers = makeHandlers({
   labels: (opts = {}) => labelService({ store, fetch, copy: labelCopy, ...opts }),
   lookup: (name) => searchLabels(fetch, name),
   copy: labelCopy,
-  // A check the agent starts gets the same retry as a queued one (blind judge round 11).
+  // A check the agent starts gets the same retry as a queued one (review 11).
   checkNow: async (pageId, reason) => {
     const rec = await checkOne(pageId, reason);
     await afterCheckRetry({ record: rec, store, enqueue }).catch((e) => console.log(`page ${pageId}: retry not queued (${e.message})`));

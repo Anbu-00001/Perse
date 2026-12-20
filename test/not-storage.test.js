@@ -4,6 +4,11 @@ import { parseSpl } from '../src/resolver/index.js';
 import { isStorageQuote } from '../src/resolver/spl.js';
 import { labelService } from '../src/app/labels.js';
 import { storageChanges } from '../src/history/changes.js';
+import { checkPage } from '../src/app/check.js';
+import { findClaims } from '../src/page/claims.js';
+import { buildCatalog } from '../src/products/catalog.js';
+import defaultCatalog from '../src/products/default-catalog.json' with { type: 'json' };
+import copy from '../src/products/label-copy.json' with { type: 'json' };
 
 // Found 2026-12-12 while writing a test chart: the LEQEMBI label's "Infuse ...
 // over approximately one hour" was read as a 1-hour storage limit (a right
@@ -39,4 +44,48 @@ test('a label stored before the fix loses its non-storage lines when read', asyn
     { version: 3, publishedDate: 'Jul 27, 2026', label: { setId: 's1', version: 3, lines: [line(INFUSE, [1 / 24])] } },
   ] } } };
   assert.deepEqual(storageChanges(copy, (s) => s), []);
+});
+
+const catalog = buildCatalog(defaultCatalog);
+const offline = () => { const m = new Map(); const store = { get: async (k) => m.get(k), set: async (k, v) => { m.set(k, v); }, delete: async (k) => { m.delete(k); } }; return { catalog, store, labels: labelService({ store, copy, fetch: async () => { throw new Error('offline'); } }) }; };
+const numbers = (line) => findClaims({ title: 'Team notes', body: `<p>${line}</p>` }, catalog).map((c) => c.raw);
+
+// Review 25 (2026-12-19): "keep the carton for 30 days for your records" was
+// called a patient risk, and its number offered for change.
+test('paper, data and empty packs kept for a number of days are not storage limits', () => {
+  for (const line of [
+    'Rystiggo: keep the carton for 30 days for your records.',
+    'Keep the Rystiggo box for 30 days as proof of purchase.',
+    'Rystiggo: keep the packaging for 30 days in case of a recall.',
+    'Rystiggo: keep the receipt for 30 days.',
+    'Rystiggo: keep a copy of the invoice for 30 days.',
+    'Rystiggo: keep the empty vial for 30 days.',
+    'Rystiggo: the empty carton should be kept for 30 days.',
+    'Rystiggo: records are kept for 30 days.',
+    'Backups of the pharmacy wiki are stored for 30 days.',
+    'Patient messages are kept for 30 days.',
+    'Pharmacist accounts expire after 90 days.',
+  ]) assert.deepEqual(numbers(line), [], line);
+});
+
+test('the medicine itself is still read beside such words: a line skipped here is a missed patient risk', async () => {
+  for (const line of [
+    'Rystiggo: keep the carton at room temperature for 30 days, and note the date for your records.',
+    'Rystiggo: keep in the carton for 30 days for your records.',
+    'Rystiggo: keep the carton for up to 30 days.',
+    'For reference, keep the Rystiggo box for 30 days.',
+    'Keep the receipt and keep Rystiggo vials for 30 days.',
+    'Keep the receipt, Rystiggo vials for 30 days.',
+    'Rystiggo: keep the receipt, the vials for 30 days.',
+    'Rystiggo: keep the receipt and store for 30 days.',
+    'Our records show Rystiggo can be stored for 30 days.',
+    'Rystiggo, see links, can be stored for 30 days.',
+    'Rystiggo vials in closed accounts are stored for 30 days.',
+    'Rystiggo: records say it can be kept for 30 days.',
+    'Rystiggo: patients can log in to the portal and keep the vial for 30 days.',
+  ]) {
+    const { findings } = await checkPage({ pageId: 'p', title: 'Team notes', body: `<p>${line}</p>` }, offline());
+    assert.deepEqual(findings.map((f) => `${f.raw} ${f.direction}`), ['30 days looser_than_label'], line);
+  }
+  assert.deepEqual(numbers('The pharmacy stores opened vials for 28 days.'), ['28 days']);
 });

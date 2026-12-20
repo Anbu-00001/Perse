@@ -72,7 +72,7 @@ test('every page the Perse screen names is a link to that page', () => {
   const src = readFileSync(new URL('../src/frontend/overview.jsx', import.meta.url), 'utf8');
   assert.equal(src.match(/<PageLink /g).length, 4, 'the findings table, the label changes, the dismissed list and the pages checked again after a label change');
   assert.doesNotMatch(src, /content: \w+\.pageTitle|p\.title\)\.join/, 'no page title as plain text in a table');
-  assert.match(src, /site = c\.siteUrl[^\n]*\.then\(load\)/, 'the address is known before the rows are drawn');
+  assert.match(src, /const \[d\] = await Promise\.all\(\[ask\('overview'\), where\]\);[\s\S]*const where = [^\n]*site = c\.siteUrl[^\n]*\n\s*load\(where\);/, 'the address is known before the rows are drawn');
 });
 
 test('the Tools tab opens on Check any text and the sample; the chart writer and audit wait behind More tools', async () => {

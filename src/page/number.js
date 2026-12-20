@@ -2,9 +2,9 @@
 // "30-day", "two weeks" -> "30 days", "day 42" -> "day 28". Null for a shape a
 // person has to rewrite ("5 to 7 days", "16 more days"). One function for the
 // offer and for the edit: the pop-up offered "Use the label's 30 days" on "two
-// weeks" and then refused it (blind judge 16).
+// weeks" and then refused it (review 16).
 
-const DAY = /^(\d{1,3})(\s|-)?(days?)$/i;
+const DAY = /^(\d{1,3})(\s|[-‐‑–])?(days?)$/i;
 const OTHER = /^(?:\d{1,4}|a|[a-z]+(?:[\s-][a-z]+)?)([\s-])(days?|weeks?|wks?|months?|hours?|hrs?)$/i;
 const HOURS = /^\d{1,3}\s?h$/;
 
@@ -14,9 +14,9 @@ export function replacement(raw, days) {
   const s = days === 1 ? '' : 's';
   const m = DAY.exec(r);
   if (m) {
-    // "1 day" becomes "7 days" and "14 days" becomes "1 day" (blind judge round 11);
+    // "1 day" becomes "7 days" and "14 days" becomes "1 day" (review 11);
     // "14-day" stays as typed, since "a 30-day supply" is singular.
-    const unit = m[2] === '-' ? m[3] : `${m[3].replace(/s$/i, '')}${s && (m[3] === m[3].toUpperCase() ? 'S' : 's')}`;
+    const unit = /[-‐‑–]/.test(m[2] ?? '') ? m[3] : `${m[3].replace(/s$/i, '')}${s && (m[3] === m[3].toUpperCase() ? 'S' : 's')}`;
     return `${days}${m[2] ?? ''}${unit}`;
   }
   // "Max 30d RT".

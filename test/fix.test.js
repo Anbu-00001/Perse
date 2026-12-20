@@ -200,7 +200,9 @@ test('the agent applies the prepared fixes as the person, through the same gate'
   const out = await h.rovoApplyFix({ pageId: '10' }, 'acct-7');
   assert.match(out, /Changed on "Chart", as you\./);
   assert.match(out, /"14 days" -> "30 days" for ENBREL, per label version 219/);
-  assert.doesNotMatch(out, /42 days/, 'a blocked number is never applied');
+  assert.doesNotMatch(out, /"42 days" ->/, 'a blocked number is never applied');
+  assert.match(out, /Still wrong on this page; change by hand:\n- "42 days" for Lantus/, 'and the reply says it is still there (review 31)');
+  assert.doesNotMatch(out, /Still wrong[^]*ENBREL/, 'a changed number is not listed as left');
   const puts = realCalls.filter((c) => c.init?.method === 'PUT' && !see(c.path));
   assert.equal(puts.length, 1);
   assert.match(JSON.parse(puts[0].init.body).version.message, /14 days -> 30 days, per FDA label version 219/);
@@ -286,7 +288,7 @@ test('after a fix, Perse answers under its own comment on that number, and only 
   assert.equal((await run(false)).length, 1, 'turned off: no reply');
 });
 
-test('the unit word follows the new number: "1 day" becomes "30 days" and "14 days" becomes "1 day" (blind judge round 11)', () => {
+test('the unit word follows the new number: "1 day" becomes "30 days" and "14 days" becomes "1 day" (review 11)', () => {
   const one = { title: '', body: '<p>Enbrel prefilled syringe: may be kept at room temperature up to 1 day.</p>' };
   assert.equal(fixedBody({ page: one, catalog, id: idOf(one, 'Enbrel', 1), days: 30 }).to, '30 days');
   const many = { title: '', body: '<p>Enbrel prefilled syringe: may be kept at room temperature up to 14 days.</p>' };
@@ -318,7 +320,7 @@ test('one confirm changes every copy while there is time, and says how many are 
 
 // WIN-6 move 3: Rovo's confirm card shows the action's inputs, so the page and the change
 // are on the card, and Perse refuses when they differ from what it would do.
-// Blind judge 16: the card gave a number to change and not the sentence it stands in.
+// Review 16: the card gave a number to change and not the sentence it stands in.
 test('the confirm card quotes the sentence, reads a word number, and lists without quotes past two changes', async () => {
   const body = '<p>Enbrel prefilled syringe: may be kept at room temperature up to two weeks.</p>';
   const checker = (await import('../src/app/check.js')).CHECKER_VERSION;
@@ -348,15 +350,34 @@ test('the confirm card names the page and the change, and a card that differs ch
   const puts = (calls) => calls.filter((c) => c.init?.method === 'PUT' && !c.path.startsWith('/wiki/api/v2/pages?id=')).length;
   let s = await make();
   const prepared = await s.h.rovoPrepareFix({ pageId: '10' });
-  assert.match(prepared, /\n\nPage: Chart\nChange: ENBREL: 14 days -> 30 days in 1 place, per FDA label version 219 \(current\)\nTo apply, call apply-storage-fix/);
+  assert.match(prepared, /\n\nPage: Chart\nChange: ENBREL: 14 days -> 30 days in 1 place, per FDA label version 219 \(current\)\nTo apply in Rovo chat, call apply-storage-fix/);
   assert.match(await s.h.rovoApplyFix({ pageId: '10', pageTitle: 'chart', change: '14 days -> 30 days in 1 place, per FDA label version 219' }, 'a'), /^Changed on "Chart"/);
   assert.equal(puts(s.calls), 1);
+  // Rovo rewords the card: bold numbers, "to", "with" (review 31).
+  for (const change of ['**14 days** to **30 days** in 1 place', 'Replace 14 days with 30 days']) {
+    s = await make();
+    await s.h.rovoPrepareFix({ pageId: '10' });
+    assert.match(await s.h.rovoApplyFix({ pageId: '10', pageTitle: 'Chart', change }, 'a'), /^Changed on "Chart"/, change);
+  }
   s = await make();
   assert.equal(await s.h.rovoApplyFix({ pageId: '10', change: '14 days -> 28 days in 1 place' }, 'a'), 'Nothing was changed: the confirm card said "14 days -> 28 days in 1 place", but the prepared change is "ENBREL: 14 days -> 30 days in 1 place, per FDA label version 219 (current)". Ask me to prepare the fix again.');
   assert.equal(puts(s.calls), 0, 'a wrong number on the card writes nothing');
   assert.match(await s.h.rovoApplyFix({ pageId: '10', pageTitle: 'Another page' }, 'a'), /^Nothing was changed: the confirm card named the page "Another page", but page 10 is "Chart"/);
   assert.equal(puts(s.calls), 0, 'a wrong title writes nothing');
   assert.match(await s.h.rovoApplyFix({ pageId: '10' }, 'a'), /^Changed on "Chart"/, 'no card inputs: as before');
+});
+
+test('after a change, Rovo also lists the numbers a person must still read', async () => {
+  const body = '<p>Enbrel prefilled syringe: may be kept at room temperature up to 14 days.</p><p>Discard the vial 30 days after removal.</p>';
+  const s = setup(body);
+  const id = idOf({ title: 'Chart', body }, 'Enbrel', 14);
+  const ask = (n) => ({ id: `a${n}`, raw: `${n} days`, verdict: VERDICT.NEEDS_MANUAL, direction: null, labelDays: null, product: null, excerpt: 'Discard the vial 30 days after removal.' });
+  s.m.set('page:10', { pageId: '10', title: 'Chart', checkedAt: '2026-11-27T00:00:00Z', checker: (await import('../src/app/check.js')).CHECKER_VERSION, dismissed: ['a39'], findings: [
+    { id, raw: '14 days', verdict: VERDICT.STALE, direction: 'stricter_than_label', labelDays: 30, product: { name: 'ENBREL', setId: ENBREL }, label: { version: 219 } }, ...[30, 31, 32, 33, 34, 35, 39].map(ask)] });
+  const out = await s.h.rovoApplyFix({ pageId: '10' }, 'a');
+  assert.match(out, /Not settled, and still on this page; a person must check:\n- "30 days", in: "Discard the vial 30 days after removal\."\n/);
+  assert.match(out, /- "34 days"[^\n]*\n- and 1 more, in the popup/);
+  assert.doesNotMatch(out, /39 days/, 'a dismissed line is settled');
 });
 
 // WIN-6 move 4: "Use the label's 30 days in both places" changes every copy in one call.
@@ -375,7 +396,7 @@ test('fixNumbers changes every copy in one call and stops at the first refusal',
   assert.deepEqual(await h.ui.fixNumbers({ payload: { findingIds: [] }, context: ctx }), { error: 'No number named.' });
 });
 
-// Blind judge 23: "Copied from the Prolia Prescribing Information, revised 03/2024" stays after the fix; say so.
+// Review 23: "Copied from the Prolia Prescribing Information, revised 03/2024" stays after the fix; say so.
 test('preparing a fix says when the page cites a dated label that the fix leaves as it is', async () => {
   const body = '<p>Enbrel prefilled syringe: may be kept at room temperature up to 14 days.</p>';
   const { h, m } = setup(body);

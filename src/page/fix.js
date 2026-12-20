@@ -20,6 +20,11 @@ function textNodes(node, out = []) {
   return out;
 }
 
+const mergedCell = (node) => {
+  for (let n = node; n; n = n.parentNode) if (/^t[dh]$/i.test(n.localName ?? n.nodeName ?? '')) return Number.parseInt(n.getAttribute('rowspan') ?? '1', 10) > 1;
+  return false;
+};
+
 /** The claims on a page with the ids checkPage gives them (repeats numbered). */
 function claimsWithIds(page, catalog) {
   const seen = new Map();
@@ -57,21 +62,31 @@ export function placer(page) {
     // The number must sit inside one piece of text, as many times as the
     // segment shows it; otherwise markup splits it and a string edit could miss.
     if (mine.reduce((a, t) => a + count(t.nodeValue, c.raw), 0) !== count(seg.text, c.raw)) {
+      if (seg.kind === 'row' && /^\d+ [a-z]+$/i.test(c.raw) && !mine.map((t) => t.nodeValue).join('').replace(/\s+/g, ' ').includes(c.raw) && !mine.some((t) => count(t.nodeValue, c.raw))) return { error: 'The cell holds only the number; its unit is in the column heading. Change the cell by hand.' };
       return { error: 'Perse cannot place this number safely (it is split by formatting). Change it by hand.' };
     }
     all ??= textNodes(nodes[0].ownerDocument.documentElement);
-    const first = all.indexOf(mine[0]);
-    const before = all.slice(0, first).reduce((a, t) => a + count(t.nodeValue, c.raw), 0);
-    return { ordinal: before + local, total: all.reduce((a, t) => a + count(t.nodeValue, c.raw), 0) };
+    // The piece of text that holds it: a merged cell stands earlier on the page than the rest of its row.
+    let inNode = local;
+    const at = mine.find((t) => { const n = count(t.nodeValue, c.raw); if (inNode < n) return true; inNode -= n; return false; });
+    if (!at) return { error: 'Perse cannot place this number safely. Change it by hand.' };
+    if (mergedCell(at)) return { error: 'This number is in a merged cell that covers several rows, so changing it would change them all. Change it by hand.' };
+    const before = all.slice(0, all.indexOf(at)).reduce((a, t) => a + count(t.nodeValue, c.raw), 0);
+    return { ordinal: before + inNode, total: all.reduce((a, t) => a + count(t.nodeValue, c.raw), 0) };
   };
 }
 
+const A_DATE = String.raw`(?:(?:jan|feb|mar|apr|may|june?|july?|aug|sep|oct|nov|dec)[a-z]*\.?\s+\d{1,2}|\d{1,2}\s+(?:jan|feb|mar|apr|may|june?|july?|aug|sep|oct|nov|dec)[a-z]*)\b`;
+const WORKED_OUT = new RegExp(String.raw`\b${A_DATE}[^.]*\b(?:throw|discard|until|expires?|by)\b[^.]*\b${A_DATE}`, 'i');
 /** Why the number cannot be changed to `days` on this page, or null: asked before the change is offered. */
 export function cannotChange(place, c, days) {
   if (replacement(c.raw, days) === null) return BY_HAND(c.raw);
   // "14 days (2 weeks)": the bracketed repeat would keep the old number.
   const own = c.text.slice(c.at + c.raw.length);
-  if (/^\s*\((?:[^)]*\b)?(?:\d+|one|two|three|four|five|six|eight|ten|twelve)[\s-]*(?:days?|weeks?|months?|hours?)\b/i.test(own)) return 'The page gives this time twice ("14 days (2 weeks)"). Change both by hand.';
+  const again = /^\s*\((?:[^)]*\b)?(?:\d+|an?|one|two|three|four|five|six|eight|ten|twelve)[\s-]*(?:days?|weeks?|fortnight|months?|hours?)\b[^)]{0,30}\)?/i.exec(own);
+  if (again) return `The page gives a time twice here ("${c.raw}${again[0]}"). Change it by hand.`;
+  // "... on June 1, throw it away on July 1": a date worked out from the old number.
+  if (WORKED_OUT.test(c.text.slice(c.own ?? 0))) return 'The same paragraph works out a date from this time. Change both by hand.';
   return place(c).error ?? null;
 }
 
@@ -100,7 +115,7 @@ export function fixedBody({ page, catalog, id, days, nth = null }) {
   const at = spans(page.body, claim.raw);
   if (at.length !== total || ordinal >= at.length) return { error: 'Perse cannot place this number safely. Change it by hand.' };
   const [start, length] = at[ordinal];
-  // "14&nbsp;days" keeps its non-breaking space: only the number changes (blind judge 17).
+  // "14&nbsp;days" keeps its non-breaking space: only the number changes (review 17).
   const nbsp = page.body.slice(start, start + length).match(/&nbsp;|&#160;|\u00a0/)?.[0];
   const body = page.body.slice(0, start) + (nbsp ? to.replace(/ /g, nbsp) : to) + page.body.slice(start + length);
   if (!onlyThisChanged({ page, body, claim, days, catalog })) return { error: 'Perse cannot place this number safely. Change it by hand.' };

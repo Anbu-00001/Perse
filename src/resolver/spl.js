@@ -260,7 +260,7 @@ export function parseSpl(xml) {
 // "KESIMPTA Prefilled Syringe: carton of one ... If necessary, KESIMPTA may be stored for up
 // to 7 days at room temperature": the last lead-in of a list of packs held for the sentence
 // after the list, so the pen looked as if the label gave it no number (Kesimpta, Plegridy,
-// Rebif; blind judge 16). A sentence about the brand itself, where no line covers another
+// Rebif; review 16). A sentence about the brand itself, where no line covers another
 // form the label lists, is about every form.
 const BRAND_STORED = /\b[A-Z]{4,}\b(?:\s+\w+)?\s+(?:may|can|should|must)\s+(?:\w+\s+)?be\s+(?:stored|kept)\b/;
 /**

@@ -57,7 +57,7 @@ test('the popup says whether the out-of-date numbers were wrong from the first d
   assert.equal(inPlaces(2), 'in both places');
   assert.equal(inPlaces(6), 'in all 6 places');
   const byline = readFileSync(new URL('../src/frontend/byline.jsx', import.meta.url), 'utf8');
-  assert.match(byline, /Use the label's \{f\.labelDays\} days\{n > 1 \? ` \$\{inPlaces\(n\)\}` : ''\}<\/Button>/);
+  assert.match(byline, /Use the label's \{showDays\(f\.labelDays\)\}\{n > 1 \? ` \$\{inPlaces\(n\)\}` : ''\}<\/Button>/);
   assert.match(byline, /\{startLine\(rec\.findings\) \? <Text>\{startLine\(rec\.findings\)\}<\/Text> : null\}/);
 });
 
@@ -68,4 +68,13 @@ test('after the sample, the overview offers the Perse agent with the space alrea
   assert.match(manifest, /rovo:agent:\s+- key: perse-agent\n/, 'the key the button opens is the agent the manifest ships');
   const src = readFileSync(new URL('../src/frontend/overview.jsx', import.meta.url), 'utf8');
   assert.match(src, /out\?\.ok && rovoOn && out\.spaceKey \? .*rovo\.open\(askSpace\(out\.spaceKey\)\)/);
+});
+
+test('a long message is cut at a clause in the site table; the popup keeps all of it', () => {
+  const long = { raw: '30 days', verdict: 'needs_manual_verification', message: '30 days is right only for single-dose prefilled syringe, SureClick, single-dose vial, cartridge; the label gives 14 days for dose tray, multiple-dose vial. Name the form.' };
+  assert.ok(headline(long).length > 130);
+  assert.equal(rowLine(long), '30 days is right only for single-dose prefilled syringe, SureClick, single-dose vial, cartridge …');
+  const noStop = { ...long, message: `${'word '.repeat(40)}end` };
+  assert.ok(rowLine(noStop).length <= 132);
+  assert.match(rowLine(noStop), /word …$/);
 });

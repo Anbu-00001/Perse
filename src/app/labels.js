@@ -4,9 +4,12 @@
 
 import { RETRY_NOTE } from './retry.js';
 import { parseSpl, formsFromSentence, isStorageQuote, unlendForms } from '../resolver/spl.js';
-import { resolveClaim, STATUS } from '../resolver/resolve.js';
+import { resolveClaim, pageConditionOf, STATUS } from '../resolver/resolve.js';
 import { traceClaim, VERDICT, DIRECTION } from '../history/timeline.js';
 import { checkTemperature } from '../resolver/temperature.js';
+import { detectCondition, conditionFits } from '../resolver/conditions.js';
+import { findForms, compatible } from '../resolver/forms.js';
+import { sameDays, showDays } from '../resolver/durations.js';
 import { readsOtherwise } from '../resolver/reading.js';
 import { currentLabelXml, versionHistory, archivedVersionXml } from '../dailymed/client.js';
 import { slim, copyLookup } from './labelcopy.js';
@@ -39,11 +42,18 @@ export const MAX_VERSIONS_BACK = 12;
 export const MAX_IN_FORCE = 6;
 
 
+// The page is about a strength, mix or form this label does not cover: its temperatures say nothing about it.
+const OTHER_PRODUCT = new Set(['PRODUCT_VARIANT_NOT_IN_LABEL', 'FORM_NOT_IN_LABEL']);
+
 /**
  * @param {{store: {get:Function, set:Function}, fetch: Function, now?: () => number, deadline?: number}} deps
  *   deadline: a time (ms) after which no more older versions are read, for
  *   callers that must answer within Forge's 25-second limit (a person waiting).
  */
+/** The label line names one of these forms, or either side names none. */
+const formFits = (forms, l) => !forms.length || !l.forms?.length || l.forms.some((a) => forms.some((b) => compatible(a, b)));
+const SPECIAL_USE = new Set(['reconstituted', 'shipping']);
+
 export function labelService({ store, fetch, now = () => Date.now(), copy = null, deadline = null }) {
   const memo = new Map(); // per invocation
   const fromCopy = copyLookup(copy);
@@ -160,12 +170,58 @@ export function labelService({ store, fetch, now = () => Date.now(), copy = null
    * match and the next version read form a true window.
    */
   async function verdict(claim, setId, opts = {}) {
-    const out = await verdictOn(claim, setId, opts);
-    const cur = memo.get(`label:${setId}`);
-    if (!cur?.stale) return out;
+    const cur = await current(setId);
+    const out = givenUnclearly(await verdictOn(claim, setId, opts), claim, cur.label);
+    if (!cur.stale) return out;
     const day = new Date(cur.stale.readAt).toISOString().slice(0, 10);
     const whose = cur.stale.fromCopy ? `Perse's dated copy of DailyMed, built on ${day}` : `Perse's copy of the label read on ${day}`;
     return { ...out, labelStale: cur.stale, message: `${out.message} DailyMed could not be read just now, so this used ${whose}. ${RETRY_NOTE}` };
+  }
+
+  /**
+   * Which form the page means is not clear, or its number is wrong in a way that
+   * names no side, but the page also allows a room warmer than any line of the
+   * label does: that is a patient risk whichever form is meant ("Mounjaro pens
+   * ... 21 days at up to 95°F" used to ask only "Which one?", review 25).
+   */
+  function warmer(t, claim, label, code) {
+    if (OTHER_PRODUCT.has(code) || t.verdict === VERDICT.CURRENT) return t;
+    const warm = checkTemperature(claim, label);
+    if (!warm || warm.unread) return t;
+    const says = `The page allows ${warm.allows}; the warmest the label allows anywhere is ${warm.label}: "${warm.quote}"`;
+    if (t.verdict !== VERDICT.NEEDS_MANUAL) return { ...t, temperature: warm, message: `${t.message} ${says}` };
+    return {
+      ...t,
+      verdict: VERDICT.WARMER_THAN_LABEL,
+      direction: DIRECTION.LOOSER,
+      temperature: warm,
+      current: { ...t.current, code: 'TOO_WARM_FOR_ANY' },
+      message: `${says} The number of days needs a look too: ${t.message}`,
+    };
+  }
+
+  /**
+   * "Administer within 8 hours after removal from the carton" was called waste and changed to
+   * the carton's 7 days: the label's "Discard if not administered within 8 hours" had been read
+   * as the mixed dose's only (Nucala, review 26). A line that gives the page's own number and does
+   * not say which case it means is read by a person before a limit is made longer.
+   */
+  function givenUnclearly(t, claim, label) {
+    if (t.direction !== DIRECTION.STRICTER || t.temperature) return t;
+    // "Putting it back will not extend its life beyond those 28 days" (Wegovy): the label gives 28 days
+    // for one pen and 56 for the other once used; with no pen named, 56 is not put in its place.
+    const forms = findForms(claim.text ?? '');
+    const other = t.verdict === VERDICT.RIGHT_FOR_ANOTHER_LINE && !forms.some((f) => f.device)
+      && label.lines.find((l) => formFits(forms, l) && !SPECIAL_USE.has(l.condition?.use) && l.values.some((v) => sameDays(v, claim.days)));
+    const theirs = other && label.lines.find((l) => l.values.some((v) => sameDays(v, t.labelDays)) && l.forms?.some((f) => f.device));
+    if (theirs) return { ...t, verdict: VERDICT.NEEDS_MANUAL, direction: null, labelDays: null, since: null, current: { ...t.current, code: 'GIVEN_FOR_ANOTHER_KIND' }, message: `The label gives ${showDays(claim.days)} in "${other.quote}" and ${showDays(t.labelDays)} in "${theirs.quote}" The page does not say which one it means: name it, or check by hand.` };
+    const line = label.lines.find((l) => l.condition?.use === 'reconstituted' && !detectCondition(l.quote).use && l.values.some((v) => sameDays(v, claim.days)));
+    // "12 hours once it is out of the box": the label's 7 days are for the unopened carton.
+    const boxed = /\b(?:out of|from|(?:after|of|once|on) opening|once you(?:'ve)? open(?:ed)?|opened) (?:the|its) (?:carton|box)\b/i.test(claim.text) && t.labelDays != null
+      && label.lines.find((l) => /\bunopened (?:\w+ ){0,2}carton\b/i.test(l.quote) && l.values.some((v) => sameDays(v, t.labelDays)));
+    if (!line && boxed) return { ...t, verdict: VERDICT.NEEDS_MANUAL, direction: null, labelDays: null, since: null, current: { ...t.current, code: 'CARTON_ONLY' }, message: `The label's ${showDays(t.labelDays)} are for the unopened carton, and the page speaks of the medicine out of it: "${boxed.quote}" Check this one by hand.` };
+    if (!line) return t;
+    return { ...t, verdict: VERDICT.NEEDS_MANUAL, direction: null, labelDays: null, since: null, current: { ...t.current, code: 'GIVEN_FOR_A_CASE_NOT_NAMED' }, message: `The label gives ${showDays(claim.days)} in a line that does not say which case it means: "${line.quote}" Read it by hand; Perse does not call the number wrong or offer a longer one.` };
   }
 
   async function verdictOn(claim, setId, { currentOnly = false } = {}) {
@@ -186,7 +242,7 @@ export function labelService({ store, fetch, now = () => Date.now(), copy = null
     // One of several products a generic name could mean: today's label is
     // enough to say right or wrong; dating the change is for a named product.
     if ((today.status === STATUS.NEEDS_MANUAL && !formGone) || currentOnly) {
-      return { ...traceClaim(claim, [toVersion(cur)]), versionsRead: 1 };
+      return warmer({ ...traceClaim(claim, [toVersion(cur)]), versionsRead: 1 }, claim, cur.label, today.code);
     }
     const held = [toVersion(cur)];
     const listed = (await history(setId)).versions.filter((v) => v.version < cur.label.version).sort((a, b) => a.version - b.version);
@@ -273,7 +329,7 @@ export function labelService({ store, fetch, now = () => Date.now(), copy = null
     }
     // An older label published again (Enbrel 198, dated April 2021, published
     // May 2022): read the version before it too, so the verdict can name the
-    // one that had already given the new number (blind judge round 11: the walk
+    // one that had already given the new number (review 11: the walk
     // read 196, 198 and 199, so the note never appeared).
     if (lo > 0 && !tried.has(lo - 1)) {
       const eff = Date.parse(held.find((h) => h.version === listed[lo].version)?.effectiveDate ?? '');
@@ -288,13 +344,14 @@ export function labelService({ store, fetch, now = () => Date.now(), copy = null
     const out = { ...traceClaim(claim, held), versionsRead: held.length, versionsTried: tries + 1 };
     // Too few days and too warm a room: the days alone say waste, but the room
     // is a risk to the patient, and risk is what the reader must see first.
-    if (out.direction === DIRECTION.STRICTER) {
+    if (out.verdict === VERDICT.NEEDS_MANUAL || out.direction == null) Object.assign(out, warmer(out, claim, cur.label, today.code));
+    else if (out.direction === DIRECTION.STRICTER) {
       // The current label's line for this form comes first: Steqeyma's syringe
       // allows 77°F though its vial allows 86°F (CHALLENGE-10, 2026-12-11).
       const warm = checkTemperature(claim, cur.label, (out.current?.forms ?? []).flatMap((f) => f.lines.map((l) => l.quote)));
       if (warm && !warm.unread) {
         out.temperature = warm;
-        out.message = `${out.message} The page also allows up to ${warm.page}; ${warm.own ? 'the label line for this form allows up to' : 'the warmest the label allows is'} ${warm.label}: "${warm.quote}"`;
+        out.message = `${out.message} The page also allows ${warm.allows}; ${warm.own ? 'the label line for this form allows up to' : 'the warmest the label allows is'} ${warm.label}: "${warm.quote}"`;
       }
     }
     if (outOfTime) {
@@ -366,5 +423,19 @@ export function labelService({ store, fetch, now = () => Date.now(), copy = null
     return { known: Boolean(start) && versions.every((v) => !v.missing), versions };
   }
 
-  return { current, history, version, verdict, asOf, inForce };
+  /**
+   * The line of today's label that gives the claim's own number for a case the sentence may
+   * mean: its form, or no form named. A stricter number the label also gives is not waste.
+   */
+  async function alsoGives(claim, setId) {
+    const { label } = await current(setId);
+    const forms = findForms(claim.text ?? '');
+    const cond = pageConditionOf(claim.text ?? '', claim.at ?? 0);
+    const line = label.lines.find((l) => l.values.some((v) => sameDays(v, claim.days))
+      && formFits(forms, l)
+      && conditionFits(cond, l.condition ?? {}));
+    return line?.quote ?? null;
+  }
+
+  return { current, history, version, verdict, asOf, inForce, alsoGives };
 }

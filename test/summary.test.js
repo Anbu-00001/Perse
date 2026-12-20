@@ -151,11 +151,13 @@ test('the byline fix and the overview say what a cited label and "beyond the lab
   const byline = fs.readFileSync(new URL('../src/frontend/byline.jsx', import.meta.url), 'utf8');
   assert.match(byline, /\{f\.citedSaid \? ` The page also says it follows the \$\{f\.citedSaid\} label; this does not change that line/);
   const overview = fs.readFileSync(new URL('../src/frontend/overview.jsx', import.meta.url), 'utf8');
-  assert.match(overview, /go beyond the label on purpose \(the page itself says so\)/);
+  const { countedLine } = await import('../src/frontend/summary.js');
+  assert.match(overview, /\{countedLine\(data\)\}/);
+  assert.match(countedLine({ beyond: 2 }), /2 go beyond the label on purpose \(the page itself says so\)/);
   assert.match(overview, /<Sample onCreated=\{sampleMade\} \/>/);
 });
 
-test('a page with only numbers seen but not checked does not say none were found (blind judge 24)', async () => {
+test('a page with only numbers seen but not checked does not say none were found (review 24)', async () => {
   const { summaryLine } = await import('../src/frontend/summary.js');
   assert.equal(summaryLine({ counts: {}, findings: [], unread: [{ product: 'Taltz', raw: '6 days' }] }), '1 number seen, not checked.');
   assert.equal(summaryLine({ counts: {}, findings: [], unread: [] }), 'No storage numbers found.');

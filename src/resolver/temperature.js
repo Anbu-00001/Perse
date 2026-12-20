@@ -16,11 +16,61 @@ export const UNIT = String.raw`\s*(?:(?:°|º|˚|degrees?|deg\.?)?\s*([CF])(?:el
 // "68°F to 77°F", "8°C to 30°C", "46 - 86 F": the upper end is the limit.
 const RANGE = new RegExp(String.raw`(\d{2,3}(?:\.\d)?)\s*(?:(?:°|º|˚|degrees?|deg\.?)?\s*([CF])(?:elsius|ahrenheit)?\b|°|º|˚|degrees\b)?\s*(?:to|-|–|and)\s*(\d{2,3}(?:\.\d)?)` + UNIT, 'g');
 // "up to 86 F", "below 25°C", "not above 30°C", "at or below 77°F", "at 86°F".
-const CEILING = new RegExp(String.raw`(?:[≤<]=?|\b(?:up to|below|under|not above|not exceeding|not to exceed|no (?:warmer|higher|more) than|not more than|(?<!\b(?:no|not) )less than|as warm as|cooler than|at or below|at(?: about| around)?|maximum(?: of)?|max(?:imum)?\.?|(?:max(?:imum)?\.? )?(?:room )?temp(?:erature)?\.?(?: limit| maximum| max)?(?: (?:of|is))?\s*[:(]?))\s*(\d{2,3}(?:\.\d)?)` + UNIT, 'gi');
+const CEILING = new RegExp(String.raw`(?:[≤<]=?|\b(?:up to|below|under|not above|not exceeding|not to exceed|no (?:warmer|hotter|higher|more) than|not more than|(?<!\b(?:no|not) )less than|as warm as|cooler than|at or below|at(?: about| around)?|maximum(?: of)?|max(?:imum)?\.?|(?:max(?:imum)?\.? )?(?:room )?temp(?:erature)?\.?(?: limit| maximum| max)?(?: (?:of|is))?\s*[:(]?))\s*:?\s*(\d{2,3}(?:\.\d)?)` + UNIT, 'gi');
 // "Do not store above 86°F", "must not go above", "never over": the forbidden side starts at
 // the limit. Only words about keeping a medicine: "do not expose to temperatures above 98.6°F"
-// is a pump's line (blind judge 15: 17 of 28 ways to allow 86°F were called right).
+// is a pump's line (review 15: 17 of 28 ways to allow 86°F were called right).
 const FORBIDS = new RegExp(String.raw`(?:\b(?:not|never|cannot)|n['’]t)\s+(?:(?!expos)[\w'’-]+\s+){0,7}?(?:above|over|warmer than|hotter than|higher than|exceed)\s*(?:a temperature of\s+)?(\d{2,3}(?:\.\d)?)` + UNIT, 'gi');
+// "above 86°F", "at more than 30°C": the side a limit forbids. A line that allows it ("can be kept above
+// 86°F for 14 days") is a patient risk, and one that says what to do about it ("call us if it was above
+// 86°F for 1 hour") is no storage limit (review 32: the first was called right, and the second got a fix).
+const OVER = new RegExp(String.raw`\b(?:above|over|beyond|past|in excess of|(?:more|greater|warmer|hotter|higher) than|exceed(?:s|ed|ing)?)\s*(?:(?:a )?temperatures? of\s+)?(\d{2,3}(?:\.\d)?)` + UNIT, 'gi');
+// "can handle 100°F heat for two weeks", "survives temperatures as high as 95°F": a page's ways to say "up to".
+const BEARS = new RegExp(String.raw`\b(?:as (?:high|hot|warm) as|(?:handles?|withstands?|survives?|tolerates?|takes?|stands?)(?:\s+(?:heat|temperatures?))?(?:\s+(?:of|up to|at))?)\s*(\d{2,3}(?:\.\d)?)` + UNIT, 'gi');
+const BORNE_MAX_C = 50;
+// "left at 90°F for 3 hours: call the nurse line": someone asks, the hours are no limit.
+const REACHED = new RegExp(String.raw`\b(?:at|reached|hit)\s*(\d{2,3}(?:\.\d)?)` + UNIT, 'gi');
+const ASKS = /\b(?:calls?|contact\w*|ask(?:s|ing|ed)?|report\w*|quarantin\w*|phone|notify|escalat\w*)\b/i;
+/** A patient's own heat, not a medicine's: "fever up to 100°F for 2 days", "shower at 100°F". */
+export const bodyHeat = (s) => /\b(?:fever\w*|body temperature|shower\w*|baths?|bathing|hot tubs?|saunas?)\b/i.test(s) && !/\b(?:stor(?:e|ed|age|ing)|keep|kept|room temp\w*|fridge|refrigerat\w*)\b/i.test(s);
+/** "Call the pharmacy if Enbrel was left at 80°F": what happened, and whom to ask. */
+export const happenedSoAsk = (s) => ASKS.test(s) && /\b(?:left|was|were|been|reached|hit|got|sat)\b[^.;]{0,40}\d/i.test(s);
+const NOT_OVER = /(?:\b(?:not?|never|cannot|avoid\w*|without|protect\w*|prevent\w*|stop\w*|from \w+ing)\b|n['’]t\b)[^,;|]*$/i;
+const TIME_AFTER = /^\s*(?:[(\[][^)\]]{0,14}[)\]]\s*)?,?\s*(?:for|during)?\s*(?:(?:a total of|up to|(?:no |not )?(?:more|longer|less) than|over|at least|as long as|about|even|the first)\s+)*$/i;
+const TIME_BEFORE = /^\s*(?:(?:out|at|in|of|spent|kept|stored|left|being|when|while|if|room|the|a|air|it|is|was)\s+)*(?:(?:temperatures?|temps?|conditions|heat|anything|places?|cars?)\s*)?(?:that (?:is|are|was|were)\s*|of\s*)?$/i;
+const WHAT_TO_DO = /\b(?:calls?|contact\w*|ask(?:s|ing|ed)?|whether|report\w*|quarantin\w*|phone|notify|escalat\w*|set (?:it |them )?aside|discard\w*|throw\w*|toss\w*|bin|dispos\w*|destroy\w*|replac\w*|do not use|don['’]t use|must not be used|(?:speak|talk|check) (?:to|with)|(?:tell|told) (?:the|your|a|an|us|our|his|her|their)\b[^.;]{0,20}\b(?:pharmac\w+|nurse|doctor|us|team))\b/i;
+const SPOILS = /\b(?:degrad\w*|spoil\w*|damag\w*|ruin\w*|los(?:e|es|ing)|unsafe|no longer|harm\w*|ineffective|weaken\w*|not|never|cannot)\b|n['’]t\b/i;
+const ALLOWS = /\b(?:can|may|could|okay|ok|fine|safe|good|usable|lasts?|keeps?|stays?|stored?|kept)\b/i;
+/**
+ * @returns {{c:number, raw:string, at:number, says:'allows'|'to_do', times:{start:number,days:number,long:boolean}[]}[]}
+ *   'allows' the page lets the medicine be warmer than c; 'to_do' what to do once it has been.
+ */
+export function overLimits(text) {
+  const out = [];
+  for (const m of String(text).matchAll(OVER)) {
+    const c = toC(Number(m[1]), m[2]);
+    if (c < ROOM_MIN_C || c > 35) continue;
+    const from = Math.max(0, ...[...text.slice(0, m.index).matchAll(/[.;!?]\s| \| /g)].map((x) => x.index + x[0].length));
+    const rest = text.slice(m.index + m[0].length);
+    const s = text.slice(from, m.index) + m[0] + rest.slice(0, /[.;!?](?=\s|$)| \| |$/.exec(rest).index);
+    const asks = ASKS.test(rest.slice(0, /[.!?](?=\s|$)| \| |$/.exec(rest).index)); // "over 86°F for 2 hours; asked the pharmacist"
+    const end = m.index + m[0].length;
+    const times = findDurations(text).filter((d) => d.start >= from && d.end <= from + s.length
+      && (d.start >= end ? TIME_AFTER.test(text.slice(end, d.start)) : d.end <= m.index && TIME_BEFORE.test(text.slice(d.end, m.index))))
+      .map((d) => ({ start: d.start, days: d.days, long: d.start >= end && /\b(?:more|longer) than\s+$|\bover\s+$/i.test(text.slice(end, d.start)) }));
+    const denied = NOT_OVER.test(text.slice(from, m.index));
+    if (times.length && (WHAT_TO_DO.test(s) || asks || (denied ? times.some((t) => t.long) : SPOILS.test(s)))) out.push({ c, raw: m[0], at: m.index, says: 'to_do', times });
+    else if (!denied && !WHAT_TO_DO.test(s) && !SPOILS.test(s) && (times.length || ALLOWS.test(s)) && !/\b(?:if|when)\b[^.;]*$/i.test(times.length ? '' : text.slice(from, m.index))) out.push({ c, raw: m[0], at: m.index, says: 'allows', times });
+  }
+  return out;
+}
+/** "Call us if it was above 86°F for more than 1 hour": the hour is no storage limit. */
+export const tooWarmRule = (text, d) => d.days <= 2 && (overLimits(text).some((x) => x.says === 'to_do' && x.times.some((t) => t.start === d.start))
+  || [...text.matchAll(REACHED)].some((m) => {
+    const from = Math.max(0, ...[...text.slice(0, m.index).matchAll(/[.!?]\s| \| /g)].map((x) => x.index + x[0].length));
+    const s = text.slice(from).split(/[.!?](?=\s|$)| \| /)[0];
+    return toC(Number(m[1]), m[2]) >= 25 && d.start >= m.index && TIME_AFTER.test(text.slice(m.index + m[0].length, d.start)) && ASKS.test(s);
+  }));
 // "86°F or below", "86°F (30°C) maximum".
 const AFTER = new RegExp(String.raw`(\d{2,3}(?:\.\d)?)` + UNIT + String.raw`(?:\s*[(\[][^)\]]{0,12}[)\]])?,?\s*(?:or|and)?\s*(?:below|less|lower|cooler|colder|under|max(?:imum)?|at most)\b`, 'gi');
 // A chart's own column: "Max °F: 86".
@@ -55,7 +105,7 @@ export function findCeilings(text) {
     }
   }
   // "up to 77°F (30°C)": the two scales disagree (77°F is 25°C). The page then allows the
-  // warmer one, so that is the limit read (blind judge 17: a wrong 30°C was passed as right).
+  // warmer one, so that is the limit read (review 17: a wrong 30°C was passed as right).
   return out.map((x) => {
     const b = BRACKET.exec(text.slice(x.at + x.raw.length));
     const c = b ? toC(Number(b[1]), b[2]) : null;
@@ -65,9 +115,15 @@ export function findCeilings(text) {
 // "must not be exposed to temperatures above 25°C": a room limit, unless it is the heat line of a pump (98.6°F).
 export const EXPOSED = new RegExp(String.raw`\b(?:expos\w*\s+(?:\w+\s+){0,3}?(?:to\s+)?|protect(?:ed)?\s+(?:\w+\s+){0,3}?from\s+)(?:temperatures?\s+|heat\s+)?(?:that\s+)?(?:above|over|exceed(?:ing)?|greater than|higher than|warmer than)\s*(\d{2,3}(?:\.\d)?)` + UNIT, 'gi');
 export const exposedLimits = (text) => [...String(text).matchAll(EXPOSED)].map((m) => ({ c: toC(Number(m[1]), m[2]), raw: m[0], at: m.index })).filter((x) => x.c <= 35 && x.c >= ROOM_MIN_C);
-// A page's own limits, "exposed to temperatures above" included (blind judge 20). Labels keep findCeilings.
+// A page's own limits, "exposed to temperatures above" included (review 20). Labels keep findCeilings.
 const pageCeilings = (text) => {
-  const all = findCeilings(text);
+  // "Above 86°F" allowed is warmer than 86°F: one degree more, so the label's own number is too low for it.
+  const over = overLimits(text).map((x) => ({ ...x, c: x.c + 1, over: x.c }));
+  const all = [...findCeilings(text).filter((x) => !over.some((y) => x.at < y.at + y.raw.length && x.at + x.raw.length > y.at)), ...over];
+  for (const m of String(text).matchAll(BEARS)) {
+    const c = toC(Number(m[1]), m[2]);
+    if (c >= ROOM_MIN_C && c <= BORNE_MAX_C && !NOT_OVER.test(text.slice(Math.max(0, m.index - 30), m.index)) && !all.some((y) => m.index < y.at + y.raw.length && m.index + m[0].length > y.at)) all.push({ c, raw: m[0], at: m.index });
+  }
   return [...all, ...exposedLimits(text).filter((x) => !all.some((y) => x.at < y.at + y.raw.length && x.at + x.raw.length > y.at))];
 };
 const BRACKET = /^\s*[(\[]\s*(\d{2,3}(?:\.\d)?)\s*(?:°|º|˚|degrees?)?\s*([CF])\b[^)\]]{0,4}[)\]]/i;
@@ -144,17 +200,21 @@ export function checkTemperature(claim, label, matched = []) {
   if (!labelMax) return null;
   // 0.6 °C of slack for rounding between scales (86 °F is 30.0 °C, 30 °C is 86 °F).
   if (pageMax.c <= labelMax.c + 0.6) return null;
+  if (pageMax.says === 'to_do') return { unread: true, page: show(pageMax.over), label: show(labelMax.c), message: `The line is about time spent above ${show(pageMax.over)}, which the label does not allow for any time. The label allows up to ${show(labelMax.c)}: "${labelMax.quote}" Read the line by hand.` };
   if (unread.length) {
     // A temperature the label's own storage text gives too ("98.6°F" for a pump) raises no question.
     if (sources.concat(matched, label.ambientText ?? '').some((q) => temperatures(q).some((x) => Math.abs(x.c - pageMax.c) <= 0.6))) return null;
     return { unread: true, page: show(pageMax.c), label: show(labelMax.c), message: `The days match the label, but the page also gives ${show(pageMax.c)}, and Perse cannot tell whether it is a limit. The label allows up to ${show(labelMax.c)}: "${labelMax.quote}" Read the line by hand.` };
   }
+  const allows = pageMax.over != null ? `storage above ${show(pageMax.over)}` : `up to ${show(pageMax.c)}`;
   return {
-    page: show(pageMax.c),
+    page: show(pageMax.over ?? pageMax.c),
+    ...(pageMax.over != null ? { over: true } : {}),
+    allows,
     label: show(labelMax.c),
     pageWords: pageMax.raw,
     quote: labelMax.quote,
     own: Boolean(labelMax.own),
-    message: `The days match the label, but the page allows up to ${show(pageMax.c)}; ${labelMax.own ? 'the label line for this form allows up to' : 'the warmest the label allows anywhere is'} ${show(labelMax.c)}: "${labelMax.quote}"`,
+    message: `The days match the label, but the page allows ${allows}; ${labelMax.own ? 'the label line for this form allows up to' : 'the warmest the label allows anywhere is'} ${show(labelMax.c)}: "${labelMax.quote}"`,
   };
 }

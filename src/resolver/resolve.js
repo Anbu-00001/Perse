@@ -47,13 +47,22 @@ function pageCondition(text, at) {
   return own ? { use: cond.use, temp: own.temp } : cond;
 }
 
-function pageConditionOf(text, at, cellOnly = false) {
+// "Prolia - 14 days RT ; Forteo - 28 days from first use" (line breaks): a later item with its own
+// number speaks for itself, not for this one.
+const TIMED = /\b\d+\s*(?:days?|weeks?|months?|hours?|hrs?|d|h)\b/i;
+const withoutLaterItems = (text, at) => {
+  const end = text.indexOf(' ; ', at);
+  return end < 0 ? text : text.slice(0, end) + text.slice(end).split(' ; ').filter((x) => !TIMED.test(x)).join(' ; ');
+};
+
+export function pageConditionOf(text, at, cellOnly = false) {
   const segs = segmentsOf(text);
   const i = Math.max(0, segs.findIndex(([s, e]) => at >= s && at <= e));
   const [s, e] = segs[i];
   const seg = text.slice(s, e);
   const local = at - s;
-  const clauses = seg.split(/,|;|:|\bor\b/);
+  // "RT: 30d - fridge: until expiry": a dash before the next "name:" ends the first value.
+  const clauses = seg.replace(/ [-–] (?=[\w ]{2,20}:)/g, ' ; ').split(/,|;|:|\bor\b/);
   let pos = 0;
   let clause = seg;
   for (const c of clauses) {
@@ -80,7 +89,7 @@ function pageConditionOf(text, at, cellOnly = false) {
     return fillCondition(cond, w);
   };
   if (i > 0) cond = lend(text.slice(...segs[i - 1]));
-  return lend(text);
+  return lend(withoutLaterItems(text, at));
 }
 
 /** Strengths named nearest the number: its clause, then its cell, then the cell before, then the whole text. */

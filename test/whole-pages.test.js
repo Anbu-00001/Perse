@@ -137,6 +137,10 @@ test('the unseen pages and sentences score as their results files say, and no ri
     const rightWrong = pages.split('\n').filter((l) => /expected right/.test(l));
     assert.ok(rightWrong.every((l) => /page 15 .*"30 days" \[Byetta\]/.test(l)), rightWrong.join('\n'));
   }
+  // Set 3, written on 2026-12-20: no right number is called wrong after the fixes.
+  const three = run('scripts/outside-pages.mjs', 'results/outside-pages-2026-12-20/set-3.jsonl');
+  assert.equal(three, read8('../results/outside-pages-2026-12-20/set-3-after.txt'));
+  assert.doesNotMatch(three, /'right -> wrong'/);
   for (const n of [1, 2]) {
     const out = run('scripts/outside.mjs', `results/outside-sentences-2026-12-17/set-${n}.jsonl`);
     assert.equal(out, read8(`../results/outside-sentences-2026-12-17/set-${n}-after.txt`));
@@ -191,7 +195,7 @@ test('each medicine keeps its own temperature after a semicolon; warming up and 
   assert.deepEqual(await see('Enbrel', '<h3>Enbrel SureClick</h3><p>Take one out and put any unused autoinjectors back into the refrigerator.</p>'), []);
 });
 
-// Blind judge 17.
+// Review 17.
 test('a fix keeps a non-breaking space; brackets in the other scale and a brand after a generic are read', async () => {
   const body = '<p>Enbrel syringes keep at room temperature up to 14&nbsp;days.</p>';
   const [f] = await check('Enbrel', body);
@@ -202,7 +206,7 @@ test('a fix keeps a non-breaking space; brackets in the other scale and a brand 
   assert.deepEqual(await see('GLP-1', p('Semaglutide pens (Ozempic): 56 days after first use.')), ['Ozempic 56 days right']);
 });
 
-// Blind judge 18: a wrong number quoted to deny it was flagged, and its fix would make a right page wrong.
+// Review 18: a wrong number quoted to deny it was flagged, and its fix would make a right page wrong.
 test('a number quoted to deny it sets no limit; the right number beside it is checked', async () => {
   for (const body of [
     'Patients often ask whether Humira can be kept out for 30 days. It cannot.',
@@ -215,12 +219,12 @@ test('a number quoted to deny it sets no limit; the right number beside it is ch
   assert.deepEqual(await see('Humira', p('Keep the carton and 30 days worth of labels.')), []);
 });
 
-test('a supply of doses is not a storage limit (blind judge 19)', async () => {
+test('a supply of doses is not a storage limit (review 19)', async () => {
   assert.deepEqual(await see('Ozempic', p('Ozempic is injected once weekly; each pen lasts 4 weeks of doses.')), []);
   assert.deepEqual(await see('Ozempic', p('Ozempic pens can be kept at room temperature for 30 days after first use.')), ['Ozempic 30 days waste']);
 });
 
-test('a conclusion passed on in the next sentence or clause is read, whoever passed it on (blind judge 20)', async () => {
+test('a conclusion passed on in the next sentence or clause is read, whoever passed it on (review 20)', async () => {
   for (const t of ['The Rystiggo vial was out for 25 days. Told the patient this is fine.', 'The Rystiggo vial was out for 25 days. We said it can still be used.', 'The Rystiggo vial was out for 25 days; we told them it is still fine to use.', 'The Rystiggo vial was out for 25 days. The pharmacist said it can still be used.']) {
     assert.deepEqual(await see('', p(t)), ['RYSTIGGO 25 days risk'], t);
   }
@@ -230,7 +234,7 @@ test('a conclusion passed on in the next sentence or clause is read, whoever pas
   assert.deepEqual(await see('', p('The Rystiggo vial was out for 25 days. Our office is open daily.')), []);
 });
 
-test('"must not be exposed to temperatures above" is a room limit, with or without a day count (blind judge 20)', async () => {
+test('"must not be exposed to temperatures above" is a room limit, with or without a day count (review 20)', async () => {
   assert.deepEqual(await see('', p('Prolia should not be exposed to temperatures above 30°C.')), ['Prolia 30°C risk']);
   assert.deepEqual(await see('', p('Prolia must not be exposed to temperatures above 25°C.')), ['Prolia 25°C right']);
   assert.deepEqual(await see('', p('Prolia must be used within 30 days and should not be exposed to temperatures above 30°C.')), ['Prolia 30 days risk']);
@@ -239,7 +243,7 @@ test('"must not be exposed to temperatures above" is a room limit, with or witho
   assert.deepEqual(await see('', p('Prolia can be kept for up to 30 days and must not be exposed to temperatures above 98.6°F.')), ['Prolia 30 days right']);
 });
 
-test('no fix for a limit whose sentence also says what to do after time already out (blind judge 20)', async () => {
+test('no fix for a limit whose sentence also says what to do after time already out (review 20)', async () => {
   const fs = await check('', p('The Rystiggo vial was left out for 25 days, which is within the 30-day limit, so the patient may still use it.'));
   const limit = fs.find((f) => f.raw === '30-day');
   assert.equal(stateOf(limit), 'risk');
@@ -248,7 +252,7 @@ test('no fix for a limit whose sentence also says what to do after time already 
   assert.equal(plain[0].fixBlocked ?? null, null);
 });
 
-test('a wrong line with no number is not called a number (blind judge 20)', async () => {
+test('a wrong line with no number is not called a number (review 20)', async () => {
   const { summaryLine } = await import('../src/frontend/summary.js');
   const freeze = await check('', p('Lantus pens may be frozen if needed.'));
   const days = await check('', p('Rystiggo vials can be kept at room temperature for up to 30 days.'));
@@ -257,7 +261,7 @@ test('a wrong line with no number is not called a number (blind judge 20)', asyn
   assert.match(summaryLine(rec(days)), /^1 number doesn't match/);
 });
 
-test('a dosing interval beside a storage time is not a storage limit, however the dose is said (blind judge 21)', async () => {
+test('a dosing interval beside a storage time is not a storage limit, however the dose is said (review 21)', async () => {
   assert.deepEqual(await see('', p('Taltz is injected every 4 weeks and can be kept at room temperature for up to 5 days.')), ['TALTZ 5 days right']);
   assert.deepEqual(await see('', p('Repatha is taken every 2 weeks and can be kept at room temperature for up to 30 days.')), ['REPATHA 30 days right']);
   assert.deepEqual(await see('', p('Trulicity is given every 7 days and can be kept at room temperature for up to 14 days.')), ['Trulicity 14 days right']);
@@ -266,11 +270,11 @@ test('a dosing interval beside a storage time is not a storage limit, however th
   assert.deepEqual(await see('', p('Throw away the Lantus pen and start a new one every 28 days.')), ['Lantus 28 days right']);
 });
 
-test('"can go back in the fridge" puts an opened pen back in the fridge (blind judge 21)', async () => {
+test('"can go back in the fridge" puts an opened pen back in the fridge (review 21)', async () => {
   assert.deepEqual(await see('', p('An opened Lantus pen can go back in the fridge.')), ['Lantus go back in the fridge risk']);
 });
 
-test('time already out is explained as time out, in the finding and in Rovo, with why there is no fix (blind judge 21)', async () => {
+test('time already out is explained as time out, in the finding and in Rovo, with why there is no fix (review 21)', async () => {
   const { describe } = await import('../src/app/rovo.js');
   const [f] = await check('', p('Her Humira pen was left out for 20 days, which is fine.'));
   assert.equal(f.code, 'TIME_PASSED');
@@ -281,7 +285,7 @@ test('time already out is explained as time out, in the finding and in Rovo, wit
   assert.doesNotMatch(said, /is not in any of/);
 });
 
-test('time already out has its own reason words, and Rovo keeps the order of tied numbers (blind judge 22)', async () => {
+test('time already out has its own reason words, and Rovo keeps the order of tied numbers (review 22)', async () => {
   const { checkText } = await import('../src/app/rovo.js');
   const [f] = await check('', p('Her Humira pen was left out for 20 days, which is fine.'));
   assert.match(reasonOf(f), /^time already out/);
@@ -290,7 +294,7 @@ test('time already out has its own reason words, and Rovo keeps the order of tie
   assert.ok(out.indexOf('Humira') < out.indexOf('ENBREL') && out.indexOf('ENBREL') > 0, out.slice(0, 300));
 });
 
-test('a change note that names the old number is right as written (blind judge 23)', async () => {
+test('a change note that names the old number is right as written (review 23)', async () => {
   assert.deepEqual(await see('', p('Rystiggo: the old limit of 30 days at room temperature no longer applies; it is now 20 days.')), ['RYSTIGGO 20 days right']);
   assert.deepEqual(await see('', p('Rystiggo vials: 20 days at room temperature (it was 30 days before May 2025).')), ['RYSTIGGO 20 days right']);
   assert.deepEqual(await see('', p('Prolia can be kept at room temperature for up to 30 days; older guidance said 14 days.')), ['Prolia 30 days right']);
@@ -301,12 +305,12 @@ test('a change note that names the old number is right as written (blind judge 2
   assert.deepEqual(await see('', p('Rystiggo vials can be kept at room temperature for up to 30 days.')), ['RYSTIGGO 30 days risk']);
 });
 
-test('the sample call guide cites its dated label, and the finding carries it (blind judge 23)', async () => {
+test('the sample call guide cites its dated label, and the finding carries it (review 23)', async () => {
   const [f] = (await check('Acme call guide CG-07', p('Prolia prefilled syringe: once out of the refrigerator, use within 14 days. Do not freeze.', 'Copied from the Prolia Prescribing Information, revised 03/2024.'))).filter((x) => x.raw === '14 days');
   assert.equal(f.citedSaid, 'March 2024');
 });
 
-test('"14 days or longer", "or more", "and beyond" and "14+ days" are open-ended, never right (blind judge 24)', async () => {
+test('"14 days or longer", "or more", "and beyond" and "14+ days" are open-ended, never right (review 24)', async () => {
   for (const t of ['Humira pens can be kept at room temperature for 14 days or longer.', 'Humira pens can be kept at room temperature for 14 days or more.', 'Humira pens can stay out of the fridge for 14 days and beyond.', 'Humira pens can be kept at room temperature for 14+ days.']) {
     const fs = await check('', p(t));
     assert.equal(fs.length, 1, t);
@@ -320,7 +324,7 @@ test('"14 days or longer", "or more", "and beyond" and "14+ days" are open-ended
   assert.deepEqual(await see('', p('Humira pens can be kept at room temperature for 14 days.')), ['Humira 14 days right']);
 });
 
-test('the DailyMed name search skips a person before a verb or after a title (blind judge 24)', async () => {
+test('the DailyMed name search skips a person before a verb or after a title (review 24)', async () => {
   const { lookupWords } = await import('../src/app/answer.js');
   assert.deepEqual(lookupWords('How long can Maria keep Aranesp out of the fridge?'), ['Aranesp']);
   assert.deepEqual(lookupWords('Can Mr Patel leave Aranesp at room temperature?'), ['Aranesp']);

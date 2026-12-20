@@ -10,4 +10,4 @@ Platform limits we hit and what we chose. Dated; newest first.
 | 2026-12-08 | Changes to the Rovo agent's instructions were often refused at deploy with no reason given; the same unchanged file also failed and then passed. | New guidance for the agent goes into the replies of Perse's actions, which deploy normally. |
 | 2026-12-08 | Teamwork Graph was considered. | Not used: Perse's inputs are the page and the FDA label. |
 | From the start | An AI model could check numbers, but its answers are hard to repeat and to audit. | Verdicts come from code: a label parser, a walk through label versions, and fixed state words. Rovo and the MCP tools relay those results; they do not make them. |
-| From the start | Atlassian lists its MCP server as not HIPAA-compliant. | The README tells HIPAA sites to use the Perse agent inside Confluence or JSM, not the outside-agent tools. |
+| From the start | Atlassian lists its MCP server as not HIPAA-compliant. | The README tells sites under HIPAA to leave the outside-agent tools off, and to ask their own compliance team about the Rovo agent. |

@@ -19,7 +19,9 @@ A browser agent clicked and confirmed on our instructions. The FDA label (versio
 
 Both page versions from Rovo carry the note "Perse: rozanolixizumab-noli 30 days -> 20 days, per FDA label version 11 (Oct 26, 2026) on DailyMed".
 
-![Rovo's confirm card: Apply storage fix. Change: 30 days to 20 days in 2 places, per FDA label version 11. Page: Rovo test: rozanolixizumab-noli vial.](../docs/img/confirm-card.png)
+The card as it looks since the next day's run, on another test page ([that run](card-live-2026-12-17.md)):
+
+![Rovo's confirm card on Dec 17: Apply storage fix. Change: 30 days to 20 days in 2 places, according to FDA label version 11 (current; changed in version 5). Page: Rovo test 4: rozanolixizumab-noli vial.](../docs/img/confirm-card.png)
 
 ![Perse's popup: 2 numbers don't match the label. One card, rozanolixizumab-noli, 2 places, with the button Use the label's 20 days in all 2.](../docs/img/popup-two-places.png)
 

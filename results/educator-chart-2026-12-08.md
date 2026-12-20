@@ -15,4 +15,4 @@
 | Humulin N vial, 42 days | Wrong: patient risk (not in the label for this form) | "HUMULIN N vial can only be used for a total of 31 days", Humulin N label version 50 |
 | Fiasp vial and pen, Novolin R FlexPen, Humulin N pen, Novolin N FlexPen, Tresiba pen | Right | |
 
-The Apidra rows are the catch the publisher confirmed. The other three are not yet confirmed by anyone outside; they are read from the saved label text quoted above. Whether the current (2026) edition still prints them was not checked here.
+The Apidra rows are the catch the publisher confirmed. The other three are not yet confirmed by anyone outside; they are read from the saved label text quoted above. Whether the 2026 edition still prints them was not part of this test; it was read separately the same week and does ([the note on what changed](educator-chart-corrected-2026-12-16.md)).

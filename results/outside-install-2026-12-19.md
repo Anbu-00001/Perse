@@ -16,7 +16,7 @@ Sam (Modelpin for Jira), another Codegeist 2026 entrant, offered a swap of insta
 
 | His pause | What we did |
 |---|---|
-| The Perse page took about 18 s to show anything the first time, about 30 s the second | Not changed. Most of it is the app starting and reading its saved results. |
+| The Perse page took about 18 s to show anything the first time, about 30 s the second | Changed on 2026-12-20, not yet timed on a live site: the page shows its name and what it is doing from the first moment, and reads its saved results side by side instead of one after another. The app's own start-up time stays. |
 | Right after Create the sample, the Next box still said "Create the sample below" and the counts showed 0 pages | Fixed: the Next box now says the pages are being checked and which one to open, and the overview reads its counts once more a minute later (`nextStep` in `src/frontend/summary.js`). |
 | The space picker's list is narrow, so names wrap | Not changed: we could not check a layout change by eye before the code freeze. |
 | After the fix, the page still ends "Copied from the Prolia Prescribing Information, revised 03/2024" | Fixed: the fix and the Rovo agent now say the page cites a dated label and that this line is left for a person to update (`citedSaid`). |

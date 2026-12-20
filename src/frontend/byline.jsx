@@ -1,13 +1,18 @@
 import React, { useEffect, useState } from 'react';
 import ForgeReconciler, { Box, Button, DatePicker, Heading, Inline, Lozenge, SectionMessage, Spinner, Stack, Strong, Text, Textfield, User } from '@forge/react';
 import { invoke, rovo } from '@forge/bridge';
-import { emptyNote, hiddenNote, seenNote, orderCards, rightLine, summaryLine, badge, splitUnnamed, unnamedLine, progressLine, headline, reasonOf, productChoices, productName } from './summary.js';
+import { emptyNote, hiddenNote, notShownLine, seenNote, orderCards, rightLine, summaryLine, badge, splitUnnamed, unnamedLine, progressLine, headline, reasonOf, productChoices, productName } from './summary.js';
 import { headingFits } from './fit.js';
 import { LEAVES } from './leaves.js';
 import { groupRepeats } from './group.js';
 import { shouldPoll } from './poll.js';
 import { inPlaces, staleNote, startLine } from './rows.js';
 import { ASK_PAGE } from './agent.js';
+import { showDays } from '../resolver/durations.js';
+import { asker } from './ask.js';
+
+// Every call goes through this: a failed one says so instead of leaving a spinner (review 30).
+const ask = asker(invoke);
 
 // Shown only where Rovo is turned on (rovo.isEnabled).
 function AskAgent() {
@@ -46,7 +51,7 @@ function Finding({ f, send, busy, ids = [f.id] }) {
             {f.resolved.by ? <User accountId={f.resolved.by} /> : null}
           </Inline>
         ) : null}
-        {fixed ? <Text><Strong>Changed “{fixed.from}” to {fixed.to} on the page{fixed.changed > 1 ? ` in ${fixed.changed} places` : ''}.</Strong> Perse is checking the page again; this card updates when that check is done. The line under the page title updates when you reload the page.</Text> : null}
+        {fixed ? <Text><Strong>Changed “{fixed.from}” to {fixed.to} on the page{fixed.changed > 1 ? ` in ${fixed.changed}${fixed.of > fixed.changed ? ` of ${fixed.of}` : ''} places` : ''}.</Strong>{fixed.of > fixed.changed ? ` ${fixed.of - fixed.changed} are left: when the check is done, use the same button again.` : ''} Perse is checking the page again; this card updates when that check is done. The line under the page title updates when you reload the page.</Text> : null}
         {choices.length && !mode ? (
           <Stack space="space.050">
             <Text>{f.kinds ? `Which ${f.product?.name ?? 'one'} does this page mean? Perse already knows what the label says for each.` : 'Which product does this page mean? Perse already knows what each label says.'}</Text>
@@ -57,7 +62,7 @@ function Finding({ f, send, busy, ids = [f.id] }) {
         ) : null}
         {fixed ? null : mode === 'fix' ? (
           <Inline space="space.100" alignBlock="center" shouldWrap>
-            <Text>Change “{f.raw}” to {f.labelDays} days {n > 1 ? `${inPlaces(n)} ` : ''}on this page, as you? The page history keeps the old version.{f.citedSaid ? ` The page also says it follows the ${f.citedSaid} label; this does not change that line, so update it by hand.` : ''}</Text>
+            <Text>Change “{f.raw}” to {showDays(f.labelDays)} {n > 1 ? `${inPlaces(n)} ` : ''}on this page, as you? The page history keeps the old version.{f.citedSaid ? ` The page also says it follows the ${f.citedSaid} label; this does not change that line, so update it by hand.` : ''}</Text>
             <Button appearance="primary" isDisabled={busy} onClick={() => (n > 1 ? submit('fixNumbers', { findingIds: ids }) : submit('fixNumber', { findingId: f.id }))}>{n > 1 ? 'Change all' : 'Change it'}</Button>
             <Button appearance="subtle" onClick={() => { setMode(null); setErr(''); }}>Cancel</Button>
           </Inline>
@@ -69,7 +74,7 @@ function Finding({ f, send, busy, ids = [f.id] }) {
           </Inline>
         ) : (
           <Inline space="space.100" shouldWrap>
-            {['stale', 'not_in_label', 'right_for_another_line'].includes(f.verdict) && f.direction && f.labelDays && !f.fixBlocked ? <Button isDisabled={busy} onClick={() => setMode('fix')}>Use the label's {f.labelDays} days{n > 1 ? ` ${inPlaces(n)}` : ''}</Button> : null}
+            {['stale', 'not_in_label', 'right_for_another_line'].includes(f.verdict) && f.direction && f.labelDays && !f.fixBlocked ? <Button isDisabled={busy} onClick={() => setMode('fix')}>Use the label's {showDays(f.labelDays)}{n > 1 ? ` ${inPlaces(n)}` : ''}</Button> : null}
             <Button appearance="subtle" onClick={() => setOpen(!open)}>{open ? 'Hide why' : 'Why'}</Button>
             {f.verdict === 'needs_manual_verification' && !f.resolved ? <Button appearance="subtle" isDisabled={busy} onClick={() => setMode('right')}>Checked: right</Button> : null}
             {f.verdict === 'needs_manual_verification' && !f.resolved ? <Button appearance="subtle" isDisabled={busy} onClick={() => setMode('wrong')}>Checked: wrong</Button> : null}
@@ -124,7 +129,7 @@ function AsOf() {
   const [date, setDate] = useState('');
   const [out, setOut] = useState(null);
   const [busy, setBusy] = useState(false);
-  const run = async () => { setBusy(true); try { setOut(await invoke('asOf', { date })); } finally { setBusy(false); } };
+  const run = async () => { setBusy(true); try { setOut(await ask('asOf', { date })); } finally { setBusy(false); } };
   return (
     <Stack space="space.100">
       <Heading as="h4">Was this page right on a past date?</Heading>
@@ -157,7 +162,9 @@ function App() {
   const [showUnnamed, setShowUnnamed] = useState(false);
   const [showRight, setShowRight] = useState(false);
   const [tools, setTools] = useState(false);
-  const load = () => invoke('getPage').then(setData);
+  // A failed read keeps what the popup shows and says so; on a first load there is only the way out.
+  const [failed, setFailed] = useState('');
+  const load = async () => { const d = await ask('getPage'); setFailed(d?.error ?? ''); setData((was) => (d?.error && was && !was.error ? was : d)); };
   useEffect(() => { load(); }, []);
   // Whether Rovo is on is known before the popup is drawn, so the button does
   // not appear late and push the cards down (live run 2026-12-05: a misclick).
@@ -176,9 +183,12 @@ function App() {
     return () => clearTimeout(t);
   }, [data, tries]);
   if (!data || rovoOn === null) return <Spinner label="Loading Perse" />;
-  if (data.error) return <SectionMessage appearance="warning"><Text>{data.error}</Text></SectionMessage>;
+  if (data.error) return <SectionMessage appearance="warning"><Stack space="space.050"><Text>{data.error}</Text><Inline shouldWrap><Button onClick={() => { setData(null); load(); }}>Try again</Button></Inline></Stack></SectionMessage>;
   const rec = data.record;
-  const act = async (fn) => { setBusy(true); try { await fn(); setTries(0); await load(); } finally { setBusy(false); } };
+  const send = async (name, payload) => {
+    setBusy(true);
+    try { const r = await ask(name, payload); setTries(0); await load(); if (r?.error && name === 'checkNow') setFailed(r.error); return r; } finally { setBusy(false); }
+  };
   return (
     <Stack space="space.150">
       {/* One headline: the summary once a check exists, else the byline title. */}
@@ -205,7 +215,6 @@ function App() {
           {rec.findings.length === 0 ? <Text>{emptyNote(rec.unread, 'this page', rec.hidden)}</Text> : (rec.unread ?? []).length ? <Text>{seenNote(rec.unread)}</Text> : null}
           {rec.findings.length && hiddenNote(rec.hidden) ? <Text>{hiddenNote(rec.hidden)}</Text> : null}
           {(() => {
-            const send = async (name, payload) => { let r; await act(async () => { r = await invoke(name, payload); }); return r; };
             const { cards, unnamed } = splitUnnamed(rec.findings);
             return (
               <>
@@ -231,7 +240,7 @@ function App() {
               </>
             );
           })()}
-          {rec.notShown ? <Text>{rec.notShown} more numbers on this page are right and not listed.</Text> : null}
+          {rec.notShown ? <Text>{notShownLine(rec)}</Text> : null}
           {(rec.fixes ?? []).length ? (
             <Stack space="space.050">
               <Text><Strong>Numbers changed to the label's</Strong> (each is a page version with the label version in its note):</Text>
@@ -246,12 +255,13 @@ function App() {
         </>
       )}
       <Inline space="space.100" shouldWrap>
-        <Button isDisabled={busy} onClick={() => act(() => invoke('checkNow'))}>Check again</Button>
+        <Button isDisabled={busy} onClick={() => send('checkNow')}>Check again</Button>
         <Button appearance="subtle" onClick={() => setTools(!tools)}>{tools ? 'Fewer tools' : 'More tools'}</Button>
         {tools && rec?.findings?.some((f) => FLAGGED.includes(f.verdict)) ? (
-          <Button isDisabled={busy || posted} onClick={async () => { setBusy(true); try { const r = await invoke('postComment'); setPosted(r.ok ? 'Comment posted: the page\'s watchers are notified.' : r.error); } finally { setBusy(false); } }}>Tell this page's watchers</Button>
+          <Button isDisabled={busy || posted} onClick={async () => { setBusy(true); try { const r = await ask('postComment'); setPosted(r.ok ? 'Comment posted: the page\'s watchers are notified.' : r.error); } finally { setBusy(false); } }}>Tell this page's watchers</Button>
         ) : null}
       </Inline>
+      {failed ? <Text>{failed}</Text> : null}
       {posted ? <Text>{posted}</Text> : null}
       {tools ? <AsOf /> : null}
     </Stack>

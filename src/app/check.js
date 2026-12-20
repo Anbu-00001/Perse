@@ -2,9 +2,9 @@
 // and store the result for the byline and the overview.
 
 import { citedLabel, citedSentence } from './cited.js';
-import { findClaims, unreadLines, hiddenParts, pageSegments } from '../page/claims.js';
+import { findClaims, UNREAD_MAX, unreadLines, hiddenParts, pageSegments } from '../page/claims.js';
 import { findLimits, judgeLimit } from '../page/limits.js';
-import { softly } from '../page/elapsed.js';
+import { softly, THROWN } from '../page/elapsed.js';
 import { placer, cannotChange } from '../page/fix.js';
 import { replacement } from '../page/number.js';
 import { VERDICT, versionStrip, DIRECTION } from '../history/timeline.js';
@@ -18,7 +18,7 @@ export { findingId } from './ids.js';
 import { findingId } from './ids.js';
 import { whenWritten, writtenStory } from './written.js';
 import { RETRY_NOTE } from './retry.js';
-import { showDays } from '../resolver/durations.js';
+import { findDurations, showDays } from '../resolver/durations.js';
 import { matchPhrase, wrongCounts } from '../frontend/summary.js';
 
 const FIX_VERDICTS = [VERDICT.STALE, VERDICT.NOT_IN_LABEL, VERDICT.RIGHT_FOR_ANOTHER_LINE];
@@ -66,7 +66,14 @@ export async function fixGate(c, t, labels, place = null) {
   if (!FIX_VERDICTS.includes(t.verdict) || !t.direction || t.labelDays == null) return null;
   if (!Number.isInteger(t.labelDays)) return `The label says ${showDays(t.labelDays)}. Change it by hand.`;
   if (c.besideElapsed) return 'Change it by hand: the same sentence says how long the medicine has been out and what to do, and that part would still disagree with the label.';
-  const cannot = place && cannotChange(place, c, t.labelDays);
+  // A longer limit is never offered over a number today's label also gives for the same form, or for no
+  // form in particular: which of the two the sentence means is a person's call (review 26).
+  if (t.direction === DIRECTION.STRICTER) {
+    const also = await labels.alsoGives(c, c.product.setId);
+    if (also) return `Change it by hand: today's label also gives ${showDays(c.days)}, in "${also.slice(0, 160)}", so check which of the two this sentence means.`;
+  }
+  if (c.sharedWith) return `Change it by hand: the page gives this number for ${c.sharedWith} too, and ${showDays(t.labelDays)} may be wrong there.`;
+  const cannot = place && !c.inTitle && cannotChange(place, c, t.labelDays);
   if (cannot) return cannot;
   const raw = replacement(c.raw, t.labelDays) ?? c.raw;
   // The resolver reads the day count at the number's place, so the claim with the
@@ -79,6 +86,32 @@ export async function fixGate(c, t, labels, place = null) {
   } catch {
     return 'Perse could not check the changed sentence, so it does not offer to change it. Change it by hand.';
   }
+}
+
+// Words that report a number instead of giving it: "RxList says 30 days; the FDA label says 20".
+const REPORTS = /\b(?:says?|said|claims?|claimed|states?|stated|told|asked|listed|lists|shows?|showed|quotes?|quoted|corrected|changed|fixed|wrong(?:ly)?|incorrect\w*|mistakes?|errors?|instead|(?:sheet|page|article|chart|we) had)\b/i;
+// "Your page says Humira lasts 30 days", "a competitor's leaflet gives 30 days": another writer's number.
+const ELSEWHERE = /\b(?:your\s+(?:\w+\s+){0,2}(?:pages?|articles?|sites?|websites?|charts?|answers?|FAQs?)|(?:(?:a|the|our)\s+)?(?:competitors?|rivals?)['’]?s?['’]?(?:\s+\w+){0,3}|(?:another|one other|some other|a different)\s+(?:\w+\s+){0,2}(?:pages?|sites?|websites?|compan(?:y|ies)|brands?|blogs?|clinics?|pharmac(?:y|ies)))\s+(?:still\s+|also\s+|now\s+|currently\s+)?(?:says?|said|gives?|gave|states?|stated|lists?|listed|shows?|showed|claims?|claimed)\b[^.;:,]*$/i;
+/**
+ * A wrong number in a paragraph that also gives the label's own number and speaks of what someone
+ * says, said or corrected: likely quoted. Changing it made a true sentence false, and the page then
+ * read "right" (review 27). A person reads it; no change is offered. Rows state, so they stay.
+ */
+function quotedBeside(c, f, jobs) {
+  if (!f?.direction || !FIX_VERDICTS.includes(f.verdict) || !Number.isInteger(f.labelDays)) return f;
+  const own = c.text.slice(c.own ?? 0);
+  // The reporting word stands in the number's own clause: "the label used to say 14 days, but the pen
+  // can now be kept out for 30 days" gives the 30 itself.
+  const at = c.at - (c.own ?? 0);
+  const from = Math.max(...[...own.slice(0, at).matchAll(/[.;!?]\s|,?\s(?:but|however)\s/g)].map((m) => m.index + m[0].length), 0);
+  const clause = own.slice(from).split(/[.;!?](?:\s|$)|,?\s(?:but|however)\s/)[0];
+  if (/ \| /.test(own)) return f;
+  if (ELSEWHERE.test(own.slice(from, at))) return { ...f, verdict: VERDICT.NEEDS_MANUAL, code: 'QUOTED_BESIDE', direction: null, message: `${f.raw} does not match the label's ${showDays(f.labelDays)}, but the sentence gives it as someone else's number. Read it by hand: change it only if this page itself gives this limit.` };
+  if (!REPORTS.test(clause)) return f;
+  const beside = jobs.some((j) => j.c !== c && j.c.index === c.index && j.c.days === f.labelDays && j.c.product?.setId === c.product?.setId)
+    || findDurations(own).some((d) => d.days === f.labelDays && /\b(?:correct|chang|fix|updat|now|label)\w*\b[^.;]{0,40}$/i.test(own.slice(0, d.start)));
+  if (!beside) return f;
+  return { ...f, verdict: VERDICT.NEEDS_MANUAL, code: 'QUOTED_BESIDE', direction: null, message: `${f.raw} does not match the label, but the same paragraph also gives the label's ${showDays(f.labelDays)}, so it may only be quoted there. Read it by hand: change it only if the page itself gives this limit.` };
 }
 
 /** A finding for a temperature or a freezing line that stands without a number of days. Never a fix: a person rewrites the line. */
@@ -103,7 +136,7 @@ export function limitFinding(c, base, cur) {
   if (c.kind === 'room') return { ...rec, verdict: VERDICT.NOT_IN_LABEL, code: 'ROOM', direction: 'stricter_than_label' };
   if (c.kind === 'return') return { ...rec, verdict: VERDICT.NOT_IN_LABEL, code: 'RETURN' };
   if (c.kind === 'freeze') return { ...rec, verdict: VERDICT.NOT_IN_LABEL, code: 'FREEZE' };
-  return { ...rec, verdict: VERDICT.WARMER_THAN_LABEL, code: 'TEMP_ONLY', temperature: { page: j.page, label: j.label, quote: j.quote } };
+  return { ...rec, verdict: VERDICT.WARMER_THAN_LABEL, code: 'TEMP_ONLY', temperature: { page: j.page, ...(j.over ? { over: true } : {}), label: j.label, quote: j.quote } };
 }
 
 /**
@@ -115,11 +148,13 @@ export function limitFinding(c, base, cur) {
  */
 export function softened(c, f) {
   const flagged = [VERDICT.STALE, VERDICT.NOT_IN_LABEL, VERDICT.RIGHT_FOR_ANOTHER_LINE, VERDICT.WARMER_THAN_LABEL].includes(f?.verdict);
+  // "14 days out; mark day 1 and discard on day 15": the day after the last good one.
+  if (f && flagged && /^day\s+\d/i.test(c.raw) && c.days === f.labelDays + 1 && THROWN.test(c.text.slice(0, c.at).split(/[.;]\s/).at(-1))) return null;
   if (!c.soft || !f || !flagged) return f;
   if (c.soft === 'sum') return { ...f, code: 'TIME_LEFT', fixBlocked: `${c.raw} adds up to ${showDays(c.days)}. Count the days again from the label's number and rewrite the sentence by hand.` };
   if (softly(c.soft, f.direction) === 'fine') return null;
-  // Said as what it is, time already out, not as a limit the label lacks (blind judge 21: Rovo read it as a limit).
-  const allows = Number.isInteger(f.labelDays) ? `the label allows ${f.labelDays} days` : 'the label does not agree';
+  // Said as what it is, time already out, not as a limit the label lacks (review 21: Rovo read it as a limit).
+  const allows = Number.isInteger(f.labelDays) ? `the label allows ${showDays(f.labelDays)}` : 'the label does not agree';
   const message = c.soft === 'permits' ? `The page says the medicine can still be used after ${c.raw} out; ${allows}.` : `The page says to throw the medicine away after ${c.raw} out; ${allows}.`;
   return { ...f, code: 'TIME_PASSED', message, fixBlocked: `${c.raw} here is how long the medicine has been out, so putting the label's number there would change what the sentence says. Rewrite it by hand.` };
 }
@@ -153,7 +188,10 @@ export async function checkPage(page, { catalog, labels, store, now = () => Date
   const numbers = findClaims({ title: page.title, body: page.body }, catalog);
   // Temperatures and freezing with no number of days beside them (limits.js).
   const withDays = new Set(numbers.flatMap((c) => [c.index, ...(c.nearbyAt ?? [])]));
-  const claims = [...numbers, ...findLimits({ segments: pageSegments(page.body), title: page.title }, catalog, withDays)];
+  // "Rystiggo vials keep 30 days at room temperature" as the page's title: read like a line of the page,
+  // told only when it is wrong, and changed by renaming the page (review 29).
+  const inTitle = findDurations(page.title ?? '').length ? findClaims({ title: '', body: `<p>${String(page.title).replace(/&/g, '&amp;').replace(/</g, '&lt;')}</p>` }, catalog).map((c) => ({ ...c, index: -1, heading: 'Page title', inTitle: true })) : [];
+  const claims = [...numbers, ...inTitle, ...findLimits({ segments: pageSegments(page.body), title: page.title }, catalog, withDays)];
   // Progress for the byline's first view: how many of the page's products have
   // had their labels read. A family name counts each product it is checked against.
   const labelsOf = (c) => (c.product?.setId ? [c.product.setId] : (c.product?.candidates ?? []).slice(0, MAX_CANDIDATES).map((k) => k.setId));
@@ -242,9 +280,18 @@ export async function checkPage(page, { catalog, labels, store, now = () => Date
   // the second reuses what the first read.
   const results = new Array(jobs.length);
   await inGroups(jobs, (j) => j.c.product?.setId ?? j.c.product?.name ?? '', LABEL_READERS, async (j, i) => {
-    results[i] = softened(j.c, await findingFor(j));
+    results[i] = quotedBeside(j.c, softened(j.c, await findingFor(j)), jobs);
     await tell(j.c);
   });
+  // A line that also gives one number for several products: which number belongs to which is in doubt,
+  // so no change is offered on it (review 29: a fix gave one medicine another's number).
+  const doubted = new Set(results.flatMap((f, i) => (f?.code === 'SEVERAL_PRODUCTS' && !/ \| /.test(jobs[i].c.text) ? [jobs[i].c.index] : [])));
+  results.forEach((f, i) => {
+    if (!jobs[i].c.inTitle || !f) return;
+    if (!f.direction && f.verdict !== VERDICT.WARMER_THAN_LABEL) results[i] = null;
+    else f.fixBlocked = 'This number is in the page title. Rename the page by hand.';
+  });
+  results.forEach((f, i) => { if (f?.direction && !f.fixBlocked && doubted.has(jobs[i].c.index)) f.fixBlocked = 'Change it by hand: the same line gives one number for several medicines, so check which number belongs to which.'; });
   const findings = results.filter((f, i) => f && keepsQuiet(jobs[i].c, f.verdict, previous?.fixes));
   // When was each flagged number written? Kept from the last check when known;
   // otherwise read from the page's own history (at most a few versions).
@@ -309,9 +356,11 @@ export async function checkPage(page, { catalog, labels, store, now = () => Date
     // Lines that name a known product and a duration but no storage words:
     // said on every page, so a named medicine is never passed over in silence.
     // Elapsed time ("out for 25 days") is named only where nothing else was found.
-    unread: unreadLines({ title: page.title, body: page.body }, catalog, 3, new Set(jobs.filter((_, i) => results[i] && findings.includes(results[i])).map((j) => j.c.index))).filter((u) => (u.why === 'temperature' ? !findings.some((f) => f.days == null && f.raw === u.raw && f.product?.name) : u.why !== 'elapsed' || !findings.length)),
+    unread: unreadLines({ title: page.title, body: page.body }, catalog, UNREAD_MAX, new Set(jobs.filter((_, i) => results[i] && findings.includes(results[i])).map((j) => j.c.index))).filter((u) => (u.why === 'temperature' ? !findings.some((f) => f.days == null && f.raw === u.raw && f.product?.name) : u.why !== 'elapsed' || !findings.length)),
     hidden: hiddenParts(page.body),
     notShown: findings.length - kept.length,
+    // Past the number of rows stored, some may be wrong too: say how many (review 26).
+    notShownWrong: Math.max(0, findings.filter((f) => FLAGGED.includes(f.verdict)).length - kept.filter((f) => FLAGGED.includes(f.verdict)).length),
     counts,
     unknownProducts: findings.filter((f) => f.code === 'PRODUCT_UNKNOWN' && !f.resolved).length,
     dismissed: [...dismissed],
@@ -391,7 +440,7 @@ async function anyOf(c, base, labels, products) {
     try {
       const t = await labels.verdict({ ...c, text: `${k.name} | ${c.text}`, at: c.at + k.name.length + 3 }, k.setId, { currentOnly: true });
       products.add(k.setId);
-      answers[i] = { ...k, verdict: t.verdict, labelDays: Number.isFinite(t.labelDays) ? t.labelDays : null, version: t.current?.label?.version ?? null };
+      answers[i] = { ...k, verdict: t.verdict, labelDays: Number.isFinite(t.labelDays) ? t.labelDays : null, version: t.current?.label?.version ?? null, temperature: t.temperature ?? null };
     } catch {
       answers[i] = { ...k, verdict: 'unavailable', labelDays: null, version: null };
     }
@@ -404,7 +453,7 @@ async function anyOf(c, base, labels, products) {
   // Wrong ones grouped by what their label says: "Humira, Cyltezo (14 days); Idacio (28 days)".
   const byDays = new Map();
   for (const a of wrong) {
-    const k = a.labelDays == null ? 'a different number' : showDays(a.labelDays);
+    const k = a.verdict === VERDICT.WARMER_THAN_LABEL ? `no warmer than ${a.temperature?.label}` : a.labelDays == null ? 'a different number' : showDays(a.labelDays);
     byDays.set(k, [...(byDays.get(k) ?? []), a]);
   }
   const wrongText = [...byDays].map(([days, xs]) => `${listNames(xs)} (label: ${days})`).join('; ');
@@ -423,10 +472,12 @@ async function anyOf(c, base, labels, products) {
   }
   if (!left && answers.length && wrong.length === answers.length) {
     // When every label's number is on the same side of the page's, the effect is known
-    // (patient risk or waste) though the product is not (BLIND-10: a bare "Wrong" before).
+    // (patient risk or waste) though the product is not (review 10: a bare "Wrong" before).
     // Which number to put is not known, so no fix is offered.
     const sides = new Set(wrong.map((a) => (!Number.isFinite(a.labelDays) || !Number.isFinite(c.days) || a.labelDays === c.days ? null : c.days > a.labelDays ? DIRECTION.LOOSER : DIRECTION.STRICTER)));
-    const side = sides.size === 1 && !sides.has(null) ? { direction: [...sides][0], fixBlocked: 'The labels with this name give different numbers, so Perse does not pick one. Name the product, or change it by hand.' } : {};
+    // Too warm for every label with this name is a patient risk, whatever the days say.
+    const warmest = answers.every((a) => a.temperature) ? answers.map((a) => a.temperature).reduce((x, y) => (Number.parseInt(y.label, 10) > Number.parseInt(x.label, 10) ? y : x)) : null;
+    const side = warmest ? { direction: null, temperature: warmest } : sides.size === 1 && !sides.has(null) ? { direction: [...sides][0], fixBlocked: 'The labels with this name give different numbers, so Perse does not pick one. Name the product, or change it by hand.' } : {};
     if (several) return { ...base, verdict: VERDICT.NOT_IN_LABEL, code: 'WRONG_FOR_EVERY_PRODUCT', ...side, message: `The number is wrong for each product named: ${wrongText}.`, labelsUsed, family };
     return { ...base, verdict: VERDICT.NOT_IN_LABEL, code: 'WRONG_FOR_EVERY_LABEL', ...side, message: `"${c.product.name}" is in ${answers.length} labels Perse holds, and the number is wrong for every one: ${wrongText}. If the page means another product, name it.`, labelsUsed, family };
   }
@@ -444,7 +495,9 @@ export function bylineTitle(record) {
   const unknown = record.unknownProducts ?? 0;
   const manual = (c[VERDICT.NEEDS_MANUAL] ?? 0) - unknown;
   const total = Object.entries(c).filter(([k]) => k !== 'dismissed').reduce((a, [, n]) => a + n, 0) - unknown;
-  if (!total) return 'Perse';
+  // "Perse" alone means nothing was seen; a number seen but not read as a storage time is said (review 31).
+  const seen = (record.unread ?? []).filter((u) => !u.why).length;
+  if (!total) return seen ? `Perse: ${seen} seen, not checked` : 'Perse';
   const parts = [];
   // The same words as the byline and the overview (summary.js).
   if (wrong) parts.push(`${wrong} ${matchPhrase(wrong, wrongCounts(record))}`);
@@ -452,5 +505,7 @@ export function bylineTitle(record) {
   if (c[VERDICT.BEYOND_LABEL]) parts.push(`${c[VERDICT.BEYOND_LABEL]} beyond the label (stated)`);
   if (!parts.length && c.checked_right) parts.push(`${total - c.checked_right} right, ${c.checked_right} checked by hand`);
   if (!parts.length) parts.push(`${total} right`);
+  // "1 right" alone beside a number nobody checked reads as an all-clear (review 33).
+  if (seen && !wrong && !manual) parts.push(`${seen} seen, not checked`);
   return `Perse: ${parts.join(', ')}`;
 }

@@ -2,7 +2,7 @@
 // how much time is left, what an old label said, or a question. "After 10 days
 // at room temperature, a Humira pen still has 4 days left" is true; Perse
 // called both numbers wrong, and its fix wrote "still has 14 days left"
-// (blind judge 15, 2026-12-16).
+// (review 15, 2026-12-16).
 //
 // Returns null (a limit: check it as always), 'none' (no limit: no verdict and
 // no fix), or, when the sentence does draw a conclusion from the time passed:
@@ -11,32 +11,137 @@
 // Those two are compared with the label in softly() below.
 
 import { findDurations } from '../resolver/durations.js';
+import { tooWarmRule, bodyHeat } from '../resolver/temperature.js';
 
 const LIMIT = /\b(?:up to|within|no (?:more|longer) than|not (?:more|longer) than|(?:more|longer) than|maximum(?: of)?|max\.?|limit(?:ed)?(?: is| of| to)?|at most|over|beyond|past|exceed\w*)\s*(?:(?:a|the)\s+)?(?:maximum of\s+|total of\s+)?$/i;
 const ABOUT = String.raw`(?:(?:about|around|roughly|only|just|nearly|almost|at least|already|some)\s+)*`;
 const MONTH = String.raw`(?:(?:jan|feb|mar|apr|may|june?|july?|aug|sep|oct|nov|dec)[a-z]*\.?\s+)?(?:\d{1,2},?\s+)?`;
 // "has been out of the fridge for 25 days", "was left out for 5 days", "sat on the counter for 3 days".
 const PASSED = [
-  new RegExp(String.raw`\b(?:has|have|had|it['’]s|['’]ve)\s+(?:already\s+|now\s+)?been\b([^.;:]*?)\s(?:for\s+)?${ABOUT}$`, 'i'),
-  new RegExp(String.raw`\b(?:was|were)\s+(?:accidentally\s+|left\b|kept\b|stored\b|out\b|outside\b|sitting\b|open\b|unrefrigerated\b|at room temp)([^.;:]*?)\bfor\s+${ABOUT}$`, 'i'),
+  new RegExp(String.raw`\b(?:they|he|she|we|i|patient|caller|customer)\s+(?:\w+ly\s+)?(?:kept|left|had|stored)\s+(?!(?:in|at|out|under|below|it in)\b)(?:[\w®’'-]+\s+){1,4}?(?:out|unrefrigerated|at room temp\w*|on the counter)([^.;:]*?)\sfor\s+${ABOUT}$`, 'i'),
+  new RegExp(String.raw`\b(?:has|have|had|it['’]s|['’]ve)\s+(?:(?:already|now|only|just|currently)\s+)?been\b([^.;:]*?)\s(?:for\s+)?${ABOUT}$`, 'i'),
+  new RegExp(String.raw`\b(?:was|were)\s+(?:accidentally\s+|left\b|kept\b|stored\b|out\b|outside\b|sitting\b|open\b|unrefrigerated\b|at room temp|at \d{2,3}\s*°?\s*[CF]\b)([^.;:]*?)\bfor\s+${ABOUT}$`, 'i'),
+  // "patient left at RT x 10 days, OK to use": a call note's shorthand.
+  new RegExp(String.raw`\b(?:they|he|she|patient|pt|caller|customer)\s+(?:accidentally\s+)?left\s+(?:it\s+|them\s+)?(?:at\s+(?:RT|room\s+temp\w*)|out)\b([^.;:]*?)\s(?:x|for)\s+${ABOUT}$`, 'i'),
   new RegExp(String.raw`\b(?:sat|stayed|spent)\b([^.;:]*?)\s(?:for\s+)?${ABOUT}$`, 'i'),
   new RegExp(String.raw`(?<!\b(?:be|been|is|are|if|when|once|or|and|not)\s)\b(?:left|kept|stored)\s+(?:their|the|my|her|his|an?|it|them|your|our)\b([^.;:]*?)\bfor\s+${ABOUT}$`, 'i'),
 ];
+// "Log every Humira excursion within 24 hours", "our nurse line calls Humira patients back within 3 days":
+// the time a person has to do something, however many storage words stand beside it. Read as a limit,
+// one click made the line say "within 14 days of finding it" (review 34). Words that say the medicine
+// itself is kept, used or thrown away, between the person and the number, make it a limit again.
+const ABOUT_IT = /\b(?:discard\w*|throw\w*|toss\w*|bin|binned|dispos\w*|destroy\w*|replace\w*|(?<!\bthe\s)us(?:e|ed|able|ing)|keeps?|stores?|good|lasts?|stable|tolerat\w*|withstand\w*|inject|take (?:it|them)|expir\w*|safe|fine|ok(?:ay)?|may|can|stays?|limit\w*)\b/i;
+const DOES = /\b(?:log|report|record|document|notify|inform|contact|phone|ring|call|e-?mail|message|escalate|submit|file|reply|respond|answer|quarantine|review|update|amend|edit|publish|audit|inspect|investigate|decide|assess|follow up|get back|chase|arrange|check|tell|alert|fill (?:in|out)|sign|complete(?!\s+(?:your|their)\b)|collect|pick up|visit|send|post|mail)(?:s|es)?\b([^.;:]*?)\b(?:with)?in\s+$/i;
+const STAFF_DOES = new RegExp(String.raw`(?:\bwe|\b(?:our|the|a|your)\s+(?:[\w-]+\s+){0,2}?(?:team|nurses?|nurse line|pharmacists?|staff|clinic|help ?(?:desk|line)|hotline|managers?|supervisors?|agents?|reps?|coordinators?|callers?|couriers?|drivers?|warehouse|technicians?|assistants?|carers?|caregivers?|doctors?|receptionists?|volunteers?|pharmacy)|\b(?:nurses|pharmacists|staff|agents|support|couriers|technicians))\s+(?:(?:will|should|must|always|then|also|usually|would|try to|aim to|need to|have to)\s+)*(?!(?:say|tell|told|said|advise|recommend|allow|suggest|give|quote|list|state|accept|permit|will|should|must|always|then|also|usually|would|try|aim|need|last|destroy|dispose|discard|replace|change|remove|take|leave|left|had|have|has|is|are|was|were|keep|kept|store|found|at|on|in|of|for|who|that|and|or)(?:s|es|d|ed)?\b)[a-z]+\b([^.;:]*)$`, 'i');
+// "A refund for Humira left out of the fridge takes 10 days".
+const ERRAND = new RegExp(String.raw`\b(?:refunds?|replacements?|credits?|repl(?:y|ies)|call-?backs?|reviews?|investigations?|decisions?|claims?|tickets?)\b[^.;:]*\btakes?\s+(?:up to\s+)?${ABOUT}$`, 'i');
+// "The next webinar is in 21 days", "read by 21 patients in 14 days", "it takes 21 days to become a trainer".
+const EVENT_IN = /\b(?:webinars?|sessions?|meetings?|trainings?|courses?|class(?:es)?|audits?|inspections?|releases?|launch(?:es)?|go-?live)\b[^.;:]*\bin\s+$|\b(?:read|viewed|visited|seen)\s+by\b[^.;:]*\b(?:in|over|within)\s+$/i;
+// "Take it out as often as you like, each time starts a new 30-day period": the number is the label's, the rule is not.
+const FRESH = /\b(?:new|fresh|another|full)\s+$/i;
+const AGAIN = /\b(?:each|every) time\b|\bagain\b|\bput (?:it |them )?back\b|\bre-?starts?\b/i;
+// "every 7 days" says how often; only replacing or throwing away every 28 days is a limit.
+const EVERY = /\bevery\s+$/i;
+const RENEWS = /\b(?:replac\w*|chang\w*|swap\w*|discard\w*|throw\w*|toss\w*|new|renew\w*|start\w*|finish\w*|use)\b/i;
+// "The pharmacist has 24 hours to answer", "1 week before their first dose", "It took us 4 days", "Wait 2 hours".
+const HAS_TO = /\b(?:has|have|had|get|gets)\s+(?:(?:about|only|just)\s+)?$/i;
+const TO_ACT = /^\s*to\s+(?!(?:us(?:e|ing)|keep|store|finish|inject|take|discard|throw|get through)\b)[a-z]+/i;
+const TOOK = new RegExp(String.raw`\b(?:took(?:\s+(?:us|me|him|her|them|the\s+\w+))?|wait(?:ed)?(?:\s+for)?|older than)\s+${ABOUT}$`, 'i');
+const BARE = /\b(?:for|to|within|in|than|after|over|maximum|max|least|most|only|is|are|be|last|lasts|good|limit|:|=|-|–)\s*$/i;
+// "36 hours before egg collection": when a dose is given.
+const BEFORE_EVENT = /^\s*before\s+(?:(?:your|the|any|each)\s+)?(?:egg collection|surgery|an? (?:scan|operation|procedure)|operation|procedure|appointment|visit|scan|chemotherapy|chemo|exercise|meals?|bed(?:time)?)\b/i;
+const CONTACTS = /\b(?:follow(?:s|ed)?[- ]up|checks?[- ]in|calls?|phones?|rings?|texts?|contacts?|messages?|e-?mails?|visits?|books?)\b([^.;:]*)$/i;
+// "The Lantus storage line", "the Aimovig fridge", "Emgality storage tickets": the medicine only says which
+// page, ticket or fridge is meant, so the time is that thing's, unless the line goes on about the medicine.
+const ITS_THING = /\b(?!(?:the|an?|your|our|my|his|her|their|its|this|that|these|those|each|every|any|no|in|of|out|from|to|on|with|without|and|or|main|door|back|clinic|pharmacy|another|new|old|home|same|not|need|needs|see|per|for)\b)[\w®™-]+\s+(?:(?:storage|fridge|room[- ]temp\w*|temperature|vial|pen)\s+){0,2}(?:pages?|polic(?:y|ies)|FAQs?|articles?|macros?|leaflets?|lines?|calls?|tickets?|questions?|trainings?|courses?|fridges?|thermometers?|shortages?|outages?|recalls?|treatments?|therapy|stud(?:y|ies)|trials?|programs?|campaigns?|samples?|kits?)\b(?!\s*[:|]|\s+(?:pens?|vials?|syringes?|autoinjectors?|cartridges?)\b)([^.;:]*)$/i;
+const SAYS = /\b(?:says?|said|states?|gives?|gave|allows?|lists?|shows?|reads?|recommends?|quotes?|quoted|sets?|out|left|kept|stored|opened|unopened)\b/i;
+const personDoes = (before, after, s) => {
+  if (ERRAND.test(before)) return true;
+  if (EVERY.test(before) && !RENEWS.test(before)) return true;
+  if (HAS_TO.test(before) && TO_ACT.test(after)) return true;
+  if (TOOK.test(before) && !ABOUT_IT.test(s)) return true;
+  if (EVENT_IN.test(before) || (/\btakes?\s+$/i.test(before) && TO_ACT.test(after))) return true;
+  if (FRESH.test(before) && AGAIN.test(s)) return true;
+  if (/^\s*before\b/i.test(after) && !BARE.test(before)) return true;
+  if (BEFORE_EVENT.test(after) && !LIMIT.test(before)) return true;
+  const c = /^\s*after\b/i.test(after) && !BARE.test(before) && CONTACTS.exec(before);
+  if (c && !ABOUT_IT.test(c[1])) return true;
+  const i = ITS_THING.exec(before);
+  if (i && !SAYS.test(i[1]) && !ABOUT_IT.test(i[1].replace(/\b(?:will\s+)?lasts?\b/gi, ' ').replace(/\bkept\b/gi, ' '))) return true;
+  const m = DOES.exec(before);
+  if (m && !ABOUT_IT.test(m[1])) return true;
+  const w = !LIMIT.test(before.replace(/\bwithin\s+$/i, '')) && !/\b(?:is|are|of)\s+$/i.test(before) && STAFF_DOES.exec(before);
+  return Boolean(w) && !ABOUT_IT.test(w[1]);
+};
+// "Remind the user on day 35 after it leaves the fridge": when the reminder goes out, not how long the medicine keeps.
+const REMINDS = /\bremind(?:s|ers?)?\b(?![^.;:]*\b(?:discard|throw|toss|bin|stop|dispose)\b)[^.;:]*\b(?:on|at|by)\s+$/i;
+// "Patient called 3 days after opening her pen"; "left in a hot car for 1 hour"; "back in the fridge within 2 hours of delivery".
+const QUARANTINE = /\bquarantined?\b[^.;:]*$/i;
+const CAME = new RegExp(String.raw`\b(?:called|phoned|rang|e-?mailed|came|visited|asked|complained|noticed|developed)\s+(?:(?:us|me|in|back)\s+)?${ABOUT}$`, 'i');
+const IN_HEAT = new RegExp(String.raw`\b(?:(?:hot|parked|warm|locked)\s+(?:car|van|truck|vehicle)|glove ?box|direct (?:sun|heat)(?:light)?|(?:in|to) (?:the sun|sunlight))\b[^.;:,]*?\bfor\s+(?:(?:more|longer) than\s+|over\s+)?${ABOUT}$`, 'i');
+const QUIZ = /(?:^|[\s(])a[).]\s[^]*?\sb[).]\s/i;
+const INFUSED = new RegExp(String.raw`\b(?:infus(?:e|ed|ion|ions)|given|administer(?:ed)?)\b[^.;:]*\b(?:over|lasts?|takes?|runs?(?: for)?)\s+(?:(?:at least|about)\s+)?(?:\d+\s*(?:minutes?|mins?|hours?|hrs?)?\s*(?:to|-|–|or)\s+)?${ABOUT}$`, 'i');
+const BATTERY = new RegExp(String.raw`\b(?:batter(?:y|ies)|sensors?|warranty|charge|subscription)\b[^.;:]*\b(?:lasts?|runs?|is|works?)\s+(?:for\s+)?(?:up to\s+)?${ABOUT}$`, 'i');
+const ON_ARRIVAL = /^\s*(?:of|after)\s+(?:the\s+)?(?:delivery|receipt|arrival|receiving|joining|starting work)\b/i;
+const GOT_AGAIN = /\b(?:replaced|re-?ordered|collected|picked up|refunded|credited)\s+(?:with)?in\s+$/i;
+// A log line with no verb: "Praluent pen out of the fridge for 10 days. Told him to throw it away." (review 28).
+const OUT_FOR = new RegExp(String.raw`\b(?:out(?:side)?(?:\s+of\s+(?:(?:the|its|his|her|their)\s+)?(?:fridge|refrigerator|refrigeration))?|unrefrigerated|at\s+room\s+temp\w*|on\s+the\s+counter)\s+(?:for\s+)?${ABOUT}$`, 'i');
+// Someone found, reported or acted on it: said of one pen, not as a rule.
+const DID = String.raw`(?:told|advised|sent|asked|said|informed|reassured|instructed|discarded|threw|binned|tossed)`;
+const LOGGED_BEFORE = /^\W*(?:(?:the\s+|our\s+|a\s+)?\w+\s+)?(?:reports?|reported|found|received|brought)\b/i;
+const LOGGED_AFTER = new RegExp(String.raw`^[^.;:]*?(?:,|\band|\bso)\s+(?:(?:the\s+)?\w+\s+)?${DID}\b`, 'i');
+const LOGGED_NEXT = new RegExp(String.raw`^\s*[.;,!]?\s*(?:(?:the\s+|our\s+)?\w+\s+)?${DID}\b`, 'i');
+// The advice given next: "Told him to throw it away", "Nurse said ok to use".
+const ADVICE = String.raw`(?:told|advised?|said|informed|reassured|instructed|asked|tell|recommended)`;
+const NEXT_THROW = new RegExp(String.raw`^[.!?;,]?\s*(?:(?:the\s+|our\s+)?\w+\s+)?${ADVICE}\b[^.;!?]*?\b(?:throw|thrown|discard(?:ed)?|toss|bin|dispose|not (?:to )?(?:use|inject))\b[^.;!?]*`, 'i');
+const NEXT_USE = new RegExp(String.raw`^[.!?;,]?\s*(?:(?:the\s+|our\s+)?\w+\s+)?${ADVICE}\b[^.;!?]*?\b(?:to\s+(?:still\s+|go ahead and\s+)?(?:use|inject)\s+(?:it|them|as)\b|to\s+keep\s+using|(?:ok(?:ay)?|fine|safe)\b)[^.;!?]*`, 'i');
+// "Don't throw away your Dupixent just because it was out for 20 days".
+const KEEP_IT = /\b(?:do not|don['’]t|no need to|need not|should not|shouldn['’]t)\s+(?:(?:need|have)\s+to\s+)?(?:throw|discard|toss|bin)\b/i;
+// "a fridge failure that lasted 3 days", "even if it was only 15 days", "28 days at one dose a week":
+// how long something else took, an example past the limit, how long the doses last.
+const NOT_THE_LIMIT = new RegExp(String.raw`\b(?:failure|outage|power cut|breakdown|delay|strike)\s+(?:(?:that|which)\s+)?(?:lasted|lasting|of)\s+${ABOUT}$|\beven if\b[^.;,]*\b(?:only|just)\s+$`, 'i');
+const DOSES_LAST = /^\s*(?:at|with|on)\s+(?:one|a|an|1)\s+(?:(?:weekly|daily|single)\s+)?(?:dose|injection)\s+(?:a|per|every|each)\b/i;
+// "so a 4-week trip is fine", "after 10 days on the counter, you can still use it".
+const TRIP = /^\s*(?:trips?|holidays?|vacations?|journeys?|cruises?)\b/i;
+const GOOD_FOR = /\b(?:good|fine|ok(?:ay)?|safe|lasts?|keeps?)\s+(?:for|on)\s+(?:(?:an?|your|the|any)\s+)?$/i;
+// "Our storage training takes 2 hours", "a cool box that keeps its temperature for 48 hours" (review 33).
+const TAKES_TIME = new RegExp(String.raw`\b(?:trainings?|courses?|class(?:es)?|webinars?|workshops?|lessons?|videos?|meetings?|modules?|quiz(?:zes)?|audits?|onboarding)\b[^.;,]{0,30}\b(?:takes?|lasts?|runs?|is)\s+(?:for\s+)?${ABOUT}$`, 'i');
+const FROZEN_FOR = new RegExp(String.raw`\b(?:froze|frozen|freezes)\s+(?:for\s+)?(?:more than\s+|over\s+)?${ABOUT}$`, 'i');
+const KEEPS_COLD = new RegExp(String.raw`\b(?:(?<!(?:in|from|of) (?:a|the|your) )(?:fridge|refrigerator|freezer)(?= (?:will |can )?(?:stays?|keeps?|holds?|remains?)\b)|cool ?box(?:es)?|cooler|cool(?:ing|er)? bag|(?:insulated|thermal|travel|shipping)\s+\w+|ice packs?|gel packs?|cold packs?|packaging|shipper)\b[^.;]*\b(?:(?:keeps?|stays?|holds?|maintains?|remains?)\b[^.;]*\b(?:cold|cool|chilled|frozen|temperature)|(?:packs?)\s+(?:last|stay|keep|hold)s?(?:\s+\w+)?)\s+(?:for\s+)?(?:up to\s+)?${ABOUT}$`, 'i');
+const OUT_THEN_STILL = /^\s*(?:out\b|outside\b|on (?:the|a) (?:counter|side|table)|at room temp|unrefrigerated)[^.;]*\bstill\b/i;
+const ANSWER = /^\?\s*(yes|no(?!\s+(?:problem|worries|need)))\b([^.!?]*)/i;
 // Between "was taken out" and the number, words that start a new statement: "... and can be kept for 30 days".
-const RESTART = /\b(?:can|may|must|should|could|will|is|are|keeps?|use|discard|throw|store|within|since|limit|stable|good|you(?:['’]ve| have| get| got))\b/i;
-const THROWN = /\b(?:discard\w*|throw\w*|thrown|dispos\w*|toss(?:ed)?|replace[ds]?|get rid|(?:do not|don['’]t|never|must not|should not|shouldn['’]t|cannot|can['’]t|can no longer|no longer) (?:be )?(?:use|used|inject|injected|safe|good))\b/i;
-const USABLE = /\b(?:can|may|could)\s+(?:still\s+|safely\s+)*(?:be\s+)?(?:still\s+)?(?:used?|inject(?:ed)?|given|kept|return(?:ed)?)\b|\bstill\s+(?:good|fine|safe|usable|ok(?:ay)?)\b|\bis\s+(?:fine|ok(?:ay)?|safe|usable)\b|\bstill\s+within\b|\buse it as normal\b|\bkeep (?:going|using)\b/i;
+const RESTART = /\b(?:can|may|must|should|could|will|is|are|keeps?|(?<!\bin )use|discard|throw|store|within|since|limit|stable|good|lasts|(?:they|pens|vials|syringes)\s+last|you(?:['’]ve| have| get| got))\b/i;
+export const THROWN = /\b(?:discard\w*|throw\w*|thrown|dispos\w*|toss(?:ed)?|(?:in|into) the (?:bin|trash)|binned|bin (?:it|them)|replace[ds]?|get rid|(?:do not|don['’]t|never|must not|should not|shouldn['’]t|cannot|can['’]t|can no longer|no longer) (?:be )?(?:use|used|inject|injected|safe|good))\b/i;
+const USABLE = /\b(?:can|may|could)\s+(?:still\s+|safely\s+)*(?:be\s+)?(?:still\s+)?(?:used?|inject(?:ed)?|given|kept|return(?:ed)?)\b|\bstill\s+(?:good|fine|safe|usable|ok(?:ay)?)\b|\bis\s+(?:fine|ok(?:ay)?|safe|usable)\b|\bstill\s+within\b|\buse it as normal\b|\bkeep (?:going|using)\b|(?<!\b(?:not|never|no longer|if|whether)\s)\b(?:ok(?:ay)?|fine|safe) to (?:still )?(?:use|inject)\b/i;
 // "... was out for three weeks. Told the patient this is fine", "...; we said it can still be used":
-// the conclusion is in the next sentence or clause, whoever passed it on (blind judge 20).
+// the conclusion is in the next sentence or clause, whoever passed it on (review 20).
 const TELLER = String.raw`(?:(?:we|i|you|they|she|he|staff|the\s+\w+|our\s+\w+)\s+)?(?:told|advised|said|informed|reassured|assured|confirmed)(?:\s+(?:to\s+)?(?:the\s+|our\s+|a\s+|this\s+)?\w+)?\s+`;
 const NEXT_SAYS = new RegExp(String.raw`^[.!?;,]?\s*(?:(?:so|and|then)\s+)?(?:${TELLER})?(?:that\s+)?(?:this|that|it|it['’]s|they|the\s+(?:vial|pen|syringe|medicine|insulin|product|dose|cartridge))\b[^.!?;]*`, 'i');
 const REFUSED = /\b(?:not|no|never|cannot|if|unless)\b|n['’]t\b|\?/i;
 const LEFT = /^\s*(?:(?:are|is)\s+)?(?:left|remain(?:s|ing)?|to go)\b/i;
 const FORBIDS_FOR = /\b(?:do not|don['’]t|never|must not|mustn['’]t|cannot|can['’]t|should not|shouldn['’]t)\s+(?:be\s+)?(?:keep|kept|store[ds]?|leave|left|use[ds]?|let)\b([^.;:,]*)\bfor\s+$/i;
 
-const QUOTED_TO_DENY = /(?:^|\b)(?:myths?\s*[:\-–]|misconceptions?\s*[:\-–]|(?:a\s+)?(?:common\s+)?(?:myth|misconception|mistake|error|rumou?r)\s+(?:is|says)\b|some\s+(?:websites?|sites|pages|people|sources|leaflets|forums|blogs)\s+(?:say|said|claim|claimed|state|suggest)|(?:patients|people|callers|customers|parents)\s+(?:often\s+|sometimes\s+|may\s+)?(?:ask|asked|think|believe|assume|say)\b|is it true that|it is not true that|many\s+(?:people|patients)\s+(?:think|believe))[^.;]*$/i;
-const DENIED_NEXT = /^(?:It|They|That|This|You)\s+(?:cannot|can['’]t|can not|does not|doesn['’]t|do not|don['’]t|is not|isn['’]t|should not|shouldn['’]t|must not)(?:\s+(?:be|last|keep|stay|work))?(?:\s+(?:that\s+long|so\s+long|that|so))?\s*(?:[.!?]|$)|^(?:That|This)(?:['’]s| is| was)\s+(?:wrong|incorrect|false|not (?:true|right|correct))\b|^(?:Not true|False|Wrong|Incorrect)\b/i;
+// "The pharmacist asked if it is okay after 45 days. We said no", "Do not tell patients that it keeps
+// for 30 days", "an earlier version wrongly said 28 days": told about, not stated (review 27).
+const ASKED_OR_DENIED = /\b(?:ask(?:s|ed|ing)?|want(?:s|ed)? to know|wonder(?:s|ed)?)\s+(?:(?:us|me|them|her|him|the \w+)\s+)?(?:if|whether)\b|\b(?:check|verify|confirm|find out|not sure|unclear|unsure)\s+(?:if|whether)\b|\b(?:wrong|incorrect|bad|outdated)\s+(?:answers?|examples?|numbers?|advice|statements?|claims?|wording)\b[^.;]*:|\b(?:do not|don['’]t|never|stop)\s+(?:tell|telling|say|saying|write|writing|repeat|repeating|assume|think|believe|expect)\b|\b(?:read|heard)\s+(?:\w+\s+){0,3}that\b|\b(?:does not|doesn['’]t|will not|won['’]t|is not|isn['’]t|are not|aren['’]t)\s+(?:last|good for|fine for|safe for|stable for|okay for|ok for)\s+(?:up to\s+)?$|\b(?:wrongly|incorrectly|mistakenly|falsely)\s+(?:said|says|stated|states|gave|gives|listed|lists|claimed|claims|allowed)\b/i;
+// "30 days -> 20 days": what it was changed from.
+const CHANGED_FROM = /^\s*(?:->|→|=>)\s*\d+\s*(?:days?|weeks?|months?|hours?)\b/i;
+// "The 14-day limit was replaced by 30 days", "corrected from 14 days to 30 days".
+const REPLACED_NEXT = /^[^.;]*\b(?:was|were|has been|have been)\s+(?:replaced|changed|raised|extended|lengthened|shortened|cut|corrected|updated)\s+(?:by|to|with)\b/i;
+const FROM_TO = /\b(?:chang|correct|updat|rais|extend|lengthen|shorten|cut|mov|went)\w*\b[^.;]*\bfrom\s+(?:up to\s+)?$/i;
+const QUOTED_TO_DENY = /(?:^|\b)(?:myths?\s*[:\-–]|misconceptions?\s*[:\-–]|(?:a\s+)?(?:common\s+)?(?:myth|misconception|mistake|error|rumou?r)\s+(?:is|says)\b|some\s+(?:websites?|sites|pages|people|sources|leaflets|forums|blogs)\s+(?:say|said|claim|claimed|state|suggest)|(?:patients|people|callers|customers|parents)\s+(?:often\s+|sometimes\s+|may\s+)?(?:ask|asked|think|believe|assume|say)\b|\b(?:myth|misconception|rumou?r|untrue|false|incorrect)\s+that\b|is it true that|it is not true that|many\s+(?:people|patients)\s+(?:think|believe))[^.;]*$/i;
+const DENIED_NEXT = /^(?:It|They|That|This|You)\s+(?:cannot|can['’]t|can not|does not|doesn['’]t|do not|don['’]t|is not|isn['’]t|should not|shouldn['’]t|must not)(?:\s+(?:be|last|keep|stay|work))?(?:\s+(?:that\s+long|so\s+long|that|so))?\s*(?:[.!?]|$)|^(?:That|This)(?:['’]s| is| was)\s+(?:wrong|incorrect|false|not (?:true|right|correct))\b|^(?:Not true|False|Wrong|Incorrect)\b|^(?:That|This|It|which)(?:['’]s| is| was)\s+(?:now\s+)?(?:out of date|outdated|no longer (?:true|right|correct)|superseded)\b/i;
 
+// What a medicine does, not how long it keeps: "takes 154 days to be eliminated out of your system",
+// "starts working within one month", "300 mg per month for 2 months". On a real question page under
+// "How long can Aimovig be out of the fridge?" these were called wrong. Only in a sentence that
+// says nothing about keeping it.
+const EFFECT = /\bhalf-?\s?li(?:fe|ves)\b|\beliminat\w+|\b(?:your|the) (?:system|body|blood\w*)\b|\bstart(?:s|ed|ing)? (?:to )?work\w*|\bfull (?:effects?|benefits?|dose)\b|\bimprovements?\b|\bnotice a difference\b|\bside effects?\b|\btrials?\s+(?:lasted|ran)\b|\bstudied\b|\bduration of action\b|\bpregnan\w+|\btrying for a baby\b|\btattoo\w*|\b\d+\s*mg\b[^.;]*\b(?:per|once a|every|each) (?:\d+ )?(?:days?|weeks?|months?)\b|\b(?:given|injected|taken) to cover\b/i;
+const DOSED_EVERY = /\b(?:given|injected|injections?|dos(?:e|ed|ing)|administered)\b[^.;]*\bevery\s+(?:\w+\s+or\s+)?$/i;
+const KEEPING = /\b(?:fridge|\w*refrigerat\w*|room[- ]temp\w*|temperatures?|stor(?:e[ds]?|age|ing)|keeps?|kept|keeping|discard\w*|throw\w*|thrown|dispos\w*|(?:un|re)?open(?:ed|ing)?|in[- ]use|first use|expir\w*|left out|(?:stays?|be|been|is) out|unused|stable|good for|shelf)\b/i;
+// "much longer than most other insulins that can only be left out for 28 days": another medicine's time.
+const OTHERS = /\b(?:most|many|some|all|other)\s+(?:other\s+)?(?:insulins?|medicines|medications|drugs|biologics|injectables)\s+(?:that\s+|which\s+)?(?:can|may|must|should|could|lasts?|keeps?|stays?|are|is|need|have)\b[^.;,]*$/i;
 const sentenceOf = (text, start, end) => {
   let from = 0, to = text.length, ends = '';
   for (const m of text.matchAll(/[.!?](?=\s|$)|;|\s\|\s/g)) {
@@ -46,9 +151,28 @@ const sentenceOf = (text, start, end) => {
   return { s: text.slice(from, to), at: start - from, ends };
 };
 
+// "30 days (Canadian labeling)", "In the UK it is 14 days": another country's label, which Perse does not
+// hold, so the number is named and not judged (a US health plan's list of 2020 gives both, 2026-12-20).
+const LANDS = String.raw`(?:Canad(?:a|ian)|UK|U\.K\.|British|EU|Europe(?:an)?|Australian?|EMA|MHRA|TGA)`;
+const ABROAD_AFTER = new RegExp(String.raw`^\s*[^.;:,()\d|]{0,25}\(?\s*(?:(?:per|in|by|from)\s+)?(?:the\s+)?${LANDS}(?![\w-])`);
+const ABROAD_BEFORE = new RegExp(String.raw`\b(?:[Ii]n\s+(?:the\s+)?${LANDS}(?![\w-])|${LANDS}\s+(?:labell?ing|labels?|leaflets?|SmPC|guidance|product information|monograph)\b)([^.|]*)$`);
+const US = /\b(?:US|USA|FDA|American|United States)\b|U\.S\./;
+/** True when the page says the number at `d` comes from another country's label. */
+export function abroad(text, d) {
+  if (ABROAD_AFTER.test(text.slice(d.end))) return true;
+  const m = ABROAD_BEFORE.exec(text.slice(0, d.start));
+  return Boolean(m) && !US.test(m[0]) && !findDurations(m[1]).length;
+}
+
 /** @param {string} text @param {{start:number,end:number,raw:string}} d */
 export function setsNoLimit(text, d) {
+  if (abroad(text, d)) return 'none';
+  if (tooWarmRule(text, d) || bodyHeat(sentenceOf(text, d.start, d.end).s)) return 'none';
+  // "given once a week for 6 weeks": a course of treatment. "Update this storage article every 6 months": the page's own upkeep (review 32).
+  if (/\b(?:once|twice|(?:one|two|three|four|\d+)\s+times?)\s+(?:a|per|each|every)\s+(?:day|week|month)\s+for\s+$/i.test(text.slice(0, d.start))) return 'none';
+  if (/\b(?:update|review|re-?read|revise|audit|check)\s+(?:this|the|our|your|each|every)\s+(?:[\w-]+\s+){0,3}?(?:page|article|chart|sheet|document|guide|handout|FAQ|table|policy)\s+(?:at least\s+)?(?:every|each|after|within)\s+$/i.test(text.slice(0, d.start))) return 'none';
   const { s, at, ends } = sentenceOf(text, d.start, d.end);
+  const at0 = d.start - at;
   // "used to be 14 days, now 45 days": the words about the past end at "now".
   const before = s.slice(0, at);
   const past = before.slice(before.search(/\bnow\b(?!.*\bnow\b)/i) + 1);
@@ -57,6 +181,8 @@ export function setsNoLimit(text, d) {
   if (/^\s*(?:ago|earlier)\b/i.test(after) && USABLE.test(after) && !THROWN.test(s) && !REFUSED.test(s) && ends !== '?' && findDurations(s).length === 1) return 'permits';
   // "3 days left of the 7 days it may stay out": the 7 is the limit.
   if (/\b(?:left|remain(?:s|ing)?|to go)\s+(?:out\s+)?of\s+(?:the|its|your|a)\s+$/i.test(before)) return null;
+  // "If it left the fridge less than 45 days ago, it can be used": the 45 is the limit (review 31).
+  if (/^\s*(?:ago|earlier)\b/i.test(after) && /\b(?:(?:less|fewer|more|longer) than|under|over|within)\s*$/i.test(before) && (USABLE.test(s) || THROWN.test(s))) return null;
   // "opened 10 days ago", "4 days left", "for another 18 days".
   if (/^\s*(?:ago|earlier)\b/i.test(after) || LEFT.test(after) || (/\banother\s+$/i.test(before) && !/^\s*(?:after|from|once)\b/i.test(after))) return 'none';
   // The other number of a sentence that counts what is left: "After 10 days ..., 4 days left"
@@ -67,9 +193,12 @@ export function setsNoLimit(text, d) {
   if (/\b(?:does not|doesn['’]t|do not|don['’]t|need not)\s+(?:need to|have to|be)\b[^.;]*$/i.test(before) && /\b(?:discard\w*|throw\w*)\b/i.test(before)) return 'none';
   // What a label said before: "changed from 14 days to 30 days", "used to keep only 14 days", "Before May 2025 the label allowed 14 days".
   if (/\bfrom\s+$/i.test(before) && /^\s*to\s+\S+/i.test(after) && /\b(?:chang|increas|extend|rais|lengthen|short|reduc|cut|lower|updat|went|mov)\w*/i.test(before)) return 'none';
-  if (/\bused to\s+(?:be|keep|last|allow|say|give|have|stay|read)\b/i.test(past)) return 'none';
+  if (/\bused to\s+(?:be|keep|last|allow|say|give|have|stay|read|tell|advise|quote|recommend)\b/i.test(past)) return 'none';
   // "previously 14 days, now 30 days".
   if (/\b(?:previously|formerly|originally|once|was)\s+(?:up to\s+)?$/i.test(before) && /^\s*[,;(–-]?\s*(?:but\s+|and\s+)?(?:it is\s+|is\s+)?now\b/i.test(after)) return 'none';
+  // "Now 20 days, was 30 days"; "Removed the old Humira line (it said 30 days at room temperature)".
+  if (/\b(?:now|currently|today)\b[^.;]*\b(?:was|were|previously|formerly|before that)\s+(?:up to\s+)?$/i.test(before)) return 'none';
+  if (/\b(?:removed|deleted|corrected|retired|took out|replaced)\b[^.;]*\b(?:said|stated|gave|read|listed)\s+(?:up to\s+)?$/i.test(past)) return 'none';
   // "We were told 30 days but the label says 20"; "some old leaflets say 42 days, ignore those".
   if (/\b(?:told|thought|believed|assumed|heard|old(?:er)?|earlier|previous|last year)\b[^.;]*$/i.test(past) && /^[^.;]*?\b(?:but|however|yet|although|whereas)\b[^.;]*\b(?:label|now|actually|FDA|correct|really|it['’]s|is|says?)\b/i.test(after) && findDurations(after).length) return 'none';
   if (/^[^.;]*\b(?:ignore|disregard|outdated|out of date|(?:is|are|was|were) (?:wrong|incorrect)|no longer (?:right|correct|true|current|valid|appl(?:y|ies)|holds?|stands?|in (?:effect|force)))\b/i.test(after) && !findDurations(after).length) return 'none';
@@ -77,29 +206,73 @@ export function setsNoLimit(text, d) {
   // "The old Victoza leaflet said 14 days", "Our handout (pre-2020) said 14 days": what an old paper said.
   if (/\b(?:old(?:er)?|previous|earlier|former|outdated|superseded|(?:pre-?)?(?:19|20)\d\d)\b[^.;]*\b(?:leaflets?|labels?|handouts?|inserts?|sheets?|versions?|polic(?:y|ies)|cards?|guides?|guidance|advice|charts?|instructions|FAQs?|articles?)\b[^.;]*\b(?:said|stated|gave|allowed|listed|read|had|used)\s+(?:up to\s+|only\s+|just\s+)?$/i.test(past)) return 'none';
   if (new RegExp(String.raw`\b(?:before|until|prior to)\s+(?:the\s+)?${MONTH}(?:19|20)\d\d\b[^.;]*\b(?:said|allowed|gave|was|were|listed|read|stated|could|had to)\b[^.;]*$`, 'i').test(past)) return 'none';
-  // "the old limit of 30 days no longer applies", "it was 30 days before May 2025": a change note, right as written (blind judge 23).
+  // "the old limit of 30 days no longer applies", "it was 30 days before May 2025": a change note, right as written (review 23).
   if (/\b(?:old(?:er)?|previous|earlier|former|outdated|superseded)\s+(?:\w+\s+){0,2}?(?:limit|rule|guidance|advice|number|figure|window|wording|instruction)s?\s+(?:of|was|were|said|stated|gave|allowed)\s+(?:up to\s+|only\s+)?$/i.test(past) && !/^[^.;]*\bstill\b/i.test(after)) return 'none';
   if (/\b(?:was|were|used to be)\s+(?:up to\s+|only\s+)?$/i.test(before) && new RegExp(String.raw`^\s*(?:before|until|prior to)\s+(?:the\s+)?(?:${MONTH}(?:19|20)\d\d|(?:19|20)\d\d\s+label|label version \d+)\b`, 'i').test(after)) return 'none';
+  const next = text.slice(d.end + after.length);
+  const logged = OUT_FOR.test(before) && !RESTART.test(before) && !/:/.test(before) && (LOGGED_BEFORE.test(before) || LOGGED_AFTER.test(after) || LOGGED_NEXT.test(after) || LOGGED_NEXT.test(next));
+  const concludes = (kind, m) => (m && !findDurations(m[0]).length && !(kind === 'permits' ? REFUSED : /\b(?:if|unless)\b|n['’]t (?:throw|discard|need)|\bnot to (?:throw|discard)/i).test(m[0]) ? kind : null);
   // "Trulicity pen out 9 days; limit is 21 days": how long it has been out, in a log's shorthand.
-  if (/\bout\s+$/i.test(before) && !/\b(?:can|may|could|be|stays?|kept|keep|up to|max(?:imum)?|limit|allowed|ok(?:ay)?|fine)\b[^.;]*$/i.test(before)) return 'none';
+  if (!logged && /\bout\s+$/i.test(before) && !/\b(?:throw|toss|chuck)\b[^.;]*\bout\s+$/i.test(before) && !/\b(?:can|may|could|be|stays?|kept|keep|up to|max(?:imum)?|limit|allowed|ok(?:ay)?|fine)\b[^.;]*$/i.test(before)) return 'none';
   // A number quoted to deny it: "Myth: Humira keeps for 30 days. Fact: 14 days", "Some websites say
   // 30 days. That is wrong", "Patients ask whether it can be kept out for 30 days. It cannot."
-  // Fixing it would make a right page wrong (blind judge 18).
-  if (QUOTED_TO_DENY.test(past)) return 'none';
+  // Fixing it would make a right page wrong (review 18).
+  if (QUOTED_TO_DENY.test(past) || ASKED_OR_DENIED.test(past) || CHANGED_FROM.test(after) || REPLACED_NEXT.test(after) || (FROM_TO.test(past) && /^\s*to\s/i.test(after))) return 'none';
   if (DENIED_NEXT.test(text.slice(d.end + after.length).replace(/^[.!?;]\s*/, ''))) return 'none';
-  // "30 days' worth of labels", "4 weeks of doses", "a 28-day supply": an amount, not a limit (blind judges 18, 19).
-  if (/^\s*['’]?s?\s*worth\b|^\s*of\s+(?:doses|injections|treatment|therapy|medicine|supply)\b|^\s*['’]?s?\s+supply\b/i.test(after)) return 'none';
+  // "30 days' worth of labels", "4 weeks of doses", "a 28-day supply": an amount, not a limit (reviews 18, 19).
+  if (/^\s*['’]?s?\s*worth\b|^\s*of\s+(?:doses|injections|treatment|therapy|medicine|supply)\b|^\s*['’]?s?\s+supply\b|^\s*(?:per|in each|in every|in a)\s+(?:box|pack(?:age)?|carton|kit)\b/i.test(after)) return 'none';
+  // "Infuse over 30 minutes to 1 hour", "the battery lasts 12 months".
+  if (INFUSED.test(before) || BATTERY.test(before)) return 'none';
+  // "Is Humira OK after 20 days at room temperature? Yes.": a question with its answer behind it.
+  const answer = ends === '?' && /\bafter\s+$/i.test(before) && /\b(?:ok(?:ay)?|fine|safe|good|usable|use|used)\b/i.test(s) && !THROWN.test(s) ? ANSWER.exec(text.slice(d.end + after.length)) : null;
+  if (answer && !findDurations(answer[0]).length && !REFUSED.test(answer[2])) return /^yes$/i.test(answer[1]) ? 'permits' : 'discards';
   // A question states nothing: "Can a Repatha pen be used after 10 days out of the fridge?"
-  if (ends === '?' && !LIMIT.test(before)) return 'none';
+  const orLess = /^\s*or (?:less|fewer|under)\b/i.test(after); // "out for 20 days or less? It is still good to use."
+  if (ends === '?' && !LIMIT.test(before) && !(orLess && USABLE.test(NEXT_SAYS.exec(text.slice(d.end + after.length))?.[0] ?? ''))) return 'none';
 
-  const passed = PASSED.some((re) => { const m = re.exec(before); return m && !RESTART.test(m[1]); });
+  // "if you call within 2 days", "answered within 2 days", "ten days longer than before", "7 days after your doctor switches you".
+  if (/\b(?:calls?|write|email|answer(?:ed|s)?|repl(?:y|ies|ied)|respond(?:ed|s)?)\s+(?:us\s+)?(?:with)?in\s+$/i.test(before) || /^\s*(?:(?:longer|shorter|more|less|fewer) than|after (?:your|the) (?:doctor|nurse|pharmacist|clinic))\b/i.test(after)) return 'none';
+  // "keeps for 20 days, down from 30 days".
+  if (/(?<!\bcount(?:s|ing|ed)?\s)\b(?:up|down)\s+from\s+(?:the\s+old\s+)?$/i.test(before)) return 'none';
+  // "30 days (the old leaflet's 14 days is gone)".
+  if (/\b(?:old(?:er)?|previous|former|outdated)\s+(?:\w+\s+)?(?:leaflet|label|handout|insert|sheet|version|policy|card|guide|chart|page|article|limit|rule)(?:['’]s)?\s+(?:up to\s+|of\s+)?$/i.test(before) && !/\bstill\b/i.test(s)) return 'none';
+  if (NOT_THE_LIMIT.test(before) || DOSES_LAST.test(after)) return 'none';
+  if (OTHERS.test(before) || ((EFFECT.test(s) || DOSED_EVERY.test(before)) && !KEEPING.test(s))) return 'none';
+  // "so a 2-week holiday is fine but a 3-week holiday is not", "A 3-week holiday needs a cooler": a trip is
+  // no limit; only its own part of the sentence says whether the medicine keeps that long (review 33).
+  if (TRIP.test(after)) {
+    const part = `${before.split(/[,;:]|\b(?:so|but|and)\b/i).at(-1)}${after.split(/[,;:]|\b(?:but|and)\b/i)[0]}`;
+    return (USABLE.test(part) || GOOD_FOR.test(before)) && !REFUSED.test(part) ? 'permits' : 'none';
+  }
+  if (TAKES_TIME.test(before) || KEEPS_COLD.test(before)) return 'none';
+  // "a letter dated within the last 30 days"; "a) 7 days b) 14 days c) 30 days" in a quiz.
+  if (/\b(?:with)?in the (?:last|past)\s+$/i.test(before)) return 'none';
+  if (/(?:^|[\s(])[a-e][).]\s*(?:up to\s+)?$/i.test(text.slice(0, d.start)) && QUIZ.test(text)) return 'none';
+  if (personDoes(before, after, s) || REMINDS.test(before)) return 'none';
+  if (CAME.test(before) || QUARANTINE.test(before) || IN_HEAT.test(before) || (ON_ARRIVAL.test(after) && !ABOUT_IT.test(before))) return 'none';
+  // "... must be discarded after 14 days and replaced within 2 days": the 14 is the limit, the 2 an errand.
+  if (GOT_AGAIN.test(before) && findDurations(before).length) return 'none';
+  // "If frozen for 2 hours, throw it away": how long it was frozen, not how long it keeps.
+  if (FROZEN_FOR.test(before) && THROWN.test(s)) return 'none';
+  if (/\bafter\s+$/i.test(before) && OUT_THEN_STILL.test(after) && USABLE.test(after) && !REFUSED.test(after)) return 'permits';
+  // "... you can still use it within the next 4 days": what is left after the time just named.
+  if (/\bwithin the next\s+$/i.test(before) && /\d\s*(?:days?|weeks?)\b[^.;]*\bstill\b/i.test(before)) return 'none';
+  // "Pens can be out for 14 days in total. ... use it within the next 13 days": the same, a sentence later.
+  if (/\bwithin the next\s+$/i.test(before) && findDurations(text.slice(0, at0)).some((x) => x.days > d.days)) return 'none';
+
+  const passed = logged || PASSED.some((re) => { const m = re.exec(before); return m && !RESTART.test(m[1]); });
   if (passed) {
+    if (orLess && (USABLE.test(s) || USABLE.test(NEXT_SAYS.exec(next)?.[0] ?? ''))) return null;
     // "has been at room temperature for more than 14 days, throw it away" is a limit.
     if (/\b(?:more|longer) than\s*$|\b(?:over|beyond|past|up to)\s*$/i.test(before)) return THROWN.test(s) || USABLE.test(s) ? null : 'none';
+    if (KEEP_IT.test(s)) return 'permits';
     if (THROWN.test(s)) return 'discards';
     if (USABLE.test(s)) return 'permits';
-    const next = NEXT_SAYS.exec(text.slice(d.end + after.length))?.[0] ?? '';
-    return USABLE.test(next) && !REFUSED.test(next) && !findDurations(next).length ? 'permits' : 'none';
+    const says = NEXT_SAYS.exec(next)?.[0] ?? '';
+    if (USABLE.test(says) && !REFUSED.test(says) && !findDurations(says).length) return 'permits';
+    const told = [after, next];
+    for (const t of told) { const r = concludes('discards', NEXT_THROW.exec(t)) ?? concludes('permits', NEXT_USE.exec(t)); if (r) return r; }
+    return 'none';
   }
   // "Do not keep an opened Lantus pen for 56 days".
   const no = FORBIDS_FOR.exec(before);
@@ -110,7 +283,7 @@ export function setsNoLimit(text, d) {
 /**
  * "left out for 25 days, which is within the 30-day limit, so it may still be used": the 30 is a
  * limit, but changing it alone leaves "within the 20-day limit, so it may still be used". True when
- * another number in the same sentence says what to do after time already out (blind judge 20).
+ * another number in the same sentence says what to do after time already out (review 20).
  */
 export function elapsedBeside(text, d) {
   const { s, at } = sentenceOf(text, d.start, d.end);

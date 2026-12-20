@@ -1,4 +1,4 @@
-// Blind judge, round 8 (2026-12-07): lines with the label's own number that a
+// Review 8 (2026-12-07): lines with the label's own number that a
 // patient must not follow were called right.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';

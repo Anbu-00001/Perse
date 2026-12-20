@@ -1,4 +1,4 @@
-// Blind judge 15 (2026-12-16) wrote sentences the checker had not met: pages that
+// Review 15 (2026-12-16) wrote sentences the checker had not met: pages that
 // allow 86°F were called right, and true sentences about time already passed were
 // called wrong and "fixed". Read here against the shipped label copy, no network.
 import { test } from 'node:test';
@@ -161,7 +161,7 @@ test('the pop-up names what it saw and did not check', async () => {
   const warm = [{ product: 'Humira', raw: '86°F', why: 'temperature' }];
   assert.equal(emptyNote(warm), 'Perse found no storage limit to check on this page. Seen, not checked: Humira and 86°F (a temperature Perse could not match to one line of the label).');
   const out = await page('<p>A Humira pen was left out of the fridge for 5 days.</p>');
-  assert.match(emptyNote(out.unread), /Humira and 5 days \(how long it has been out, not a limit\)/);
+  assert.match(emptyNote(out.unread), /Humira and 5 days \(a length of time, not a storage limit\)/);
   assert.deepEqual((await page('<p>A Humira pen was left out of the fridge for 5 days. It keeps 14 days at room temperature.</p>')).unread, [], 'said only where nothing else was found');
   assert.match(seenNote([{ product: 'Ozempic', raw: '9 days' }, warm[0]]), /^Seen, not checked: Ozempic and 9 days, in a line with no storage words.*Also seen, not checked: Humira and 86°F/);
 });
