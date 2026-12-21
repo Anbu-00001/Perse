@@ -9,6 +9,7 @@ import { labelService } from '../src/app/labels.js';
 import { stateOf } from '../src/frontend/summary.js';
 import { findClaims } from '../src/page/claims.js';
 import { findDurations } from '../src/resolver/durations.js';
+import { statesKeeping } from '../src/page/elapsed.js';
 import { replacement } from '../src/page/number.js';
 import { net } from '../src/dailymed/client.js';
 import { memoryStore } from './support/fixture-dailymed.js';
@@ -407,4 +408,14 @@ test('no one-click fix that would leave a worked-out date, a "not 20 days" or an
   assert.deepEqual(await hand('Rystiggo: out 25 days? Fine, the limit is 30 days.'), ['longer time']);
   assert.deepEqual(await hand('Rystiggo: out 5 days? Fine, the limit is 30 days.'), ['one click']);
   assert.deepEqual(await hand('Rystiggo vials keep 30 days at room temperature, not 40 days.'), ['one click']);
+});
+
+test('a one-line list under words about keeping is judged item by item (judge 39)', async () => {
+  assert.deepEqual(await offers('Storage times once opened: Lantus 28 days, Tresiba 56 days, Toujeo 42 days'), ['42 days -> 56']);
+  assert.deepEqual(await offers('Opened pens: Lantus 28 days, Toujeo 42 days.'), ['42 days -> 56']);
+  await silent(['Order times: Lantus 28 days, Toujeo 42 days.']);
+  const line = 'Order times: Lantus 28 days, Toujeo 42 days.';
+  assert.equal(statesKeeping(line, line.indexOf('42'), '42 days'), false);
+  const kept = 'Kept out: Lantus 28 days, Toujeo 42 days.';
+  assert.equal(statesKeeping(kept, kept.indexOf('42'), '42 days'), true);
 });

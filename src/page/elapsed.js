@@ -468,8 +468,14 @@ export function statesKeeping(text, at, raw, asked = false) {
   // "Within 45 days." under "How soon must I use Humira once it is out of the fridge?": the question says it.
   if (asked && s.trim().split(/\s+/).length <= SHORT_ANSWER) return true;
   const before = s.slice(0, n), after = s.slice(n + raw.length);
-  return KEEPS_IT.test(s) || PLACE_NEXT.test(after) || PLACE_BEFORE.test(before) || STATED.test(before);
+  return KEEPS_IT.test(s) || PLACE_NEXT.test(after) || PLACE_BEFORE.test(before) || STATED.test(before) || listedUnder(before);
 }
+
+// "Storage times once opened: Lantus 28 days, Tresiba 56 days, Toujeo 42 days": a list on one line, under words about keeping (judge 39).
+const LIST_ITEMS = String.raw`(?:[A-Z][\w®™ ./-]{1,30}?\s*[:–-]?\s*\d+(?:\.\d+)?\s*(?:days?|weeks?|months?|hours?)\s*[,;]\s*(?:and\s+)?)*[A-Z][\w®™ ./-]{1,30}?\s*[:–-]?\s*$`;
+const LIST = new RegExp(String.raw`^([^:]{2,80}):\s*${LIST_ITEMS}`);
+const LIST_LEAD = /\b(?:stor\w*|open\w*|in[- ]use|room[- ]temp\w*|out of the (?:fridge|refrigerator)|unrefrigerated|after (?:first )?use|discard\w*|keep\w*|last\w*|shelf)\b/i;
+const listedUnder = (before) => { const m = LIST.exec(before); return Boolean(m) && LIST_LEAD.test(m[1]); };
 
 // "Humira out of the fridge 20 days": no word says whether it may be, so it can as well be a note about one
 // pen. Changing its number would make a true note false (judge 38).
