@@ -7,7 +7,7 @@ import { LEAVES } from './leaves.js';
 import { groupRepeats } from './group.js';
 import { shouldPoll } from './poll.js';
 import { inPlaces, staleNote, startLine } from './rows.js';
-import { ASK_PAGE } from './agent.js';
+import { askFor, FIX_PAGE } from './agent.js';
 import { showDays } from '../resolver/durations.js';
 import { asker } from './ask.js';
 
@@ -15,8 +15,9 @@ import { asker } from './ask.js';
 const ask = asker(invoke);
 
 // Shown only where Rovo is turned on (rovo.isEnabled).
-function AskAgent() {
-  return <Button onClick={() => rovo.open(ASK_PAGE).catch(() => {})}>Ask the Perse agent in Rovo</Button>;
+function AskAgent({ findings }) {
+  const request = askFor(findings);
+  return <Button onClick={() => rovo.open(request).catch(() => {})}>{request === FIX_PAGE ? 'Ask the Perse agent in Rovo to fix it' : 'Ask the Perse agent in Rovo'}</Button>;
 }
 
 const STRIP = { right: 'success', changed: 'removed', before: 'default' };
@@ -62,7 +63,7 @@ function Finding({ f, send, busy, ids = [f.id] }) {
         ) : null}
         {fixed ? null : mode === 'fix' ? (
           <Inline space="space.100" alignBlock="center" shouldWrap>
-            <Text>Change “{f.raw}” to {showDays(f.labelDays)} {n > 1 ? `${inPlaces(n)} ` : ''}on this page, as you? The page history keeps the old version.{f.citedSaid ? ` The page also says it follows the ${f.citedSaid} label; this does not change that line, so update it by hand.` : ''}</Text>
+            <Text>Change “{f.raw}” to {showDays(f.labelDays)} {n > 1 ? `${inPlaces(n)} ` : ''}on this page, as you?{f.excerpt && !f.slim ? ` The line now: “${f.excerpt}”` : ''} The page history keeps the old version.{f.citedSaid ? ` The page also says it follows the ${f.citedSaid} label; this does not change that line, so update it by hand.` : ''}</Text>
             <Button appearance="primary" isDisabled={busy} onClick={() => (n > 1 ? submit('fixNumbers', { findingIds: ids }) : submit('fixNumber', { findingId: f.id }))}>{n > 1 ? 'Change all' : 'Change it'}</Button>
             <Button appearance="subtle" onClick={() => { setMode(null); setErr(''); }}>Cancel</Button>
           </Inline>
@@ -161,6 +162,7 @@ function App() {
   const [posted, setPosted] = useState('');
   const [showUnnamed, setShowUnnamed] = useState(false);
   const [showRight, setShowRight] = useState(false);
+  const [showFixes, setShowFixes] = useState(false);
   const [tools, setTools] = useState(false);
   // A failed read keeps what the popup shows and says so; on a first load there is only the way out.
   const [failed, setFailed] = useState('');
@@ -202,13 +204,13 @@ function App() {
               <Text>Still working after three minutes: DailyMed may be slow today. The result appears here when it is done.</Text>
               <Button onClick={() => { setTries(0); load(); }}>Refresh</Button>
             </Inline>
-          ) : <Text>The first check on a new site reads each label's history from DailyMed and can take a few minutes. Later checks take seconds. {LEAVES}</Text>}
+          ) : <Text>This usually takes seconds, and longer when a label must first be read from DailyMed. {LEAVES}</Text>}
         </Stack>
       ) : (
         <>
           {data.rechecking ? <Text>This page was checked by an older version of Perse. It is being checked again; the result appears here when it is done.</Text> : null}
           {startLine(rec.findings) ? <Text>{startLine(rec.findings)}</Text> : null}
-          {rovoOn ? <AskAgent /> : null}
+          {rovoOn ? <AskAgent findings={rec.findings} /> : null}
           <Text>Checked {new Date(rec.checkedAt).toLocaleString()} against the FDA labels on DailyMed. Every verdict quotes the label line it relies on.</Text>
           {data.fresh ? <Text>{data.fresh}</Text> : null}
           {data.reopened ? <Text>{data.reopened}</Text> : null}
@@ -244,12 +246,13 @@ function App() {
           {(rec.fixes ?? []).length ? (
             <Stack space="space.050">
               <Text><Strong>Numbers changed to the label's</Strong> (each is a page version with the label version in its note):</Text>
-              {rec.fixes.slice(-5).reverse().map((x, i) => (
+              {rec.fixes.slice(showFixes ? 0 : -5).reverse().map((x, i) => (
                 <Inline key={i} space="space.050" alignBlock="center" shouldWrap>
                   <Text>{x.at?.slice(0, 10)}: {x.product ?? ''} {x.from} → {x.to}{x.labelVersion != null ? `, label version ${x.labelVersion}` : ''}, by</Text>
                   {x.by ? <User accountId={x.by} /> : <Text>someone</Text>}
                 </Inline>
               ))}
+              {rec.fixes.length > 5 ? <Inline shouldWrap><Button appearance="subtle" onClick={() => setShowFixes(!showFixes)}>{showFixes ? 'Show the last 5' : `Show all ${rec.fixes.length}`}</Button></Inline> : null}
             </Stack>
           ) : null}
         </>

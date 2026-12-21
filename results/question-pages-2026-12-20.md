@@ -1,5 +1,7 @@
 # Public question pages about storage, read on 2026-12-20
 
+*Update: all four pages were corrected on 2026-12-21, the day after we wrote ([before and after](question-pages-corrected-2026-12-21.md)). What follows is what they said on 2026-12-20.*
+
 **4 of 32 pages give a storage time that does not match the FDA label. All four were last reviewed after the label already said something else.**
 
 The pages are the question-and-answer pages of Drugs.com ("How long can Enbrel be left unrefrigerated?"), the same kind of article a help centre keeps. We took every page whose address mentions a fridge, refrigeration or storage in the Internet Archive's index (33), left out one about a glycogen storage disease, and read the other 32. The four below were opened again live in a browser on 2026-12-20; the other 28 were read as archived copies, the newest one we could get of each.

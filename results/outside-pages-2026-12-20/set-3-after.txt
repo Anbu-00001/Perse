@@ -1,14 +1,14 @@
 {
-  'right -> right': 59,
+  'right -> right': 60,
   'none -> nothing': 49,
   'wrong -> wrong': 59,
   'wrong -> nothing': 12,
-  'wrong -> right': 4,
+  'wrong -> a person': 34,
   'right -> a person': 19,
   'not listed -> wrong': 3,
-  'right -> nothing': 8,
-  'wrong -> a person': 32,
+  'right -> nothing': 7,
   'none -> a person': 2,
+  'wrong -> right': 2,
   'a person -> a person': 5,
   'a person -> wrong': 5,
   'a person -> nothing': 4,
@@ -16,8 +16,8 @@
 }
 page 2 (Chat reply: travelling with pens) "Once the 21 days are up, bin whatever is left" [adalimumab-fkjp] expected wrong (Label: adalimumab-fkjp may be stored at room temperature up to 77°F (25°C) for up to 14 days; discard if not used within 14 days.); Perse: nothing
 page 5 (Pump clinic huddle notes) "change it every 10 days" [ADMELOG] expected wrong (Label: change ADMELOG in the pump reservoir at least every 7 days or per the pump manual, whichever is shorter.); Perse: nothing
-page 5 (Pump clinic huddle notes) "Opened SoloStar pens: 28 days in the fridge or at room temp" [ADMELOG] expected wrong (Label: in-use ADMELOG SoloStar pen: 28 days at room temperature; Do not refrigerate.); Perse: ADMELOG Right (matches the label): 28 days matches the label (label version 14).
-page 6 (Q&A: opened SoloStar pen) "pop it back in the fridge and it will last 28 days" [ADMELOG] expected wrong (Label: in-use ADMELOG SoloStar pen: 28 days at room temperature; Do not refrigerate.); Perse: ADMELOG Right (matches the label): 28 days matches the label (label version 14).
+page 5 (Pump clinic huddle notes) "Opened SoloStar pens: 28 days in the fridge or at room temp" [ADMELOG] expected wrong (Label: in-use ADMELOG SoloStar pen: 28 days at room temperature; Do not refrigerate.); Perse: ADMELOG Needs Manual Verification (Perse will not guess): The number matches the label, but the page keeps the opened medicine in the refrigerator, and the label says: "3 mL single-patient-use SoloStar prefilled pen | In-Use (Opened) Room Temperature (Up to 86°F [30°C]) | 28 …
+page 6 (Q&A: opened SoloStar pen) "pop it back in the fridge and it will last 28 days" [ADMELOG] expected wrong (Label: in-use ADMELOG SoloStar pen: 28 days at room temperature; Do not refrigerate.); Perse: ADMELOG Needs Manual Verification (Perse will not guess): The number matches the label, but the page keeps the opened medicine in the refrigerator, and the label says: "3 mL single-patient-use SoloStar prefilled pen | In-Use (Opened) Room Temperature (Up to 86°F [30°C]) | 28 …
 page 6 (Q&A: opened SoloStar pen) not listed: ADMELOG Wrong: patient risk (the label says do not refrigerate once in use): “pop it back in the fridge” → the label says do not refrigerate once in use.
 page 9 (Release notes v2.3.1) "Kesimpta: timer set to 14 days" [KESIMPTA] expected wrong (Label: KESIMPTA may be stored for up to 7 days at room temperature, not to exceed 30°C (86°F).); Perse: nothing
 page 10 (Migraine injectables quick chart) "35°C is fine for a day" [EMGALITY] expected wrong (Label: EMGALITY may be stored out of refrigeration at up to 30°C (86°F) for up to 7 days. 35°C is above 30°C.); Perse: nothing

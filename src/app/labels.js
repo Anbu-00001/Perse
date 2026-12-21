@@ -75,7 +75,27 @@ export function labelService({ store, fetch, now = () => Date.now(), copy = null
     return label === rec.label ? rec : { ...rec, label };
   };
   const current = (setId, { refresh = false } = {}) => once(`label:${setId}:${refresh}`, () => readCurrent(setId, { refresh }).then(kept));
-  const version = (setId, v, publishedDate) => once(`ver:${setId}:${v}`, () => readVersion(setId, v, publishedDate).then(kept));
+  const version = (setId, v, publishedDate) => once(`ver:${setId}:${v}`, async () => asToday(kept(await readVersion(setId, v, publishedDate)), (await current(setId).catch(() => null))?.label));
+
+  // An older version was read by the reader of its day. Where it holds a sentence today's label still
+  // holds, word for word, that sentence means what it means today: Perse said the Taltz label had
+  // changed from 4 hours to 5 days between two versions with the same sentences (review 36).
+  const words = (q) => String(q ?? '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+  const key = (l) => `${words(l.quote)} = ${[...(l.values ?? [])].sort((a, b) => a - b).join()}`;
+  function asToday(rec, today) {
+    if (!rec?.label?.lines || !today?.lines) return rec;
+    const by = new Map();
+    for (const l of today.lines) by.set(key(l), by.has(key(l)) ? null : l); // twice with two meanings: neither
+    let moved = false;
+    const lines = rec.label.lines.map((l) => {
+      const t = by.get(key(l));
+      if (!t || rec.label.lines.filter((x) => key(x) === key(l)).length > 1) return l;
+      moved = true;
+      return { ...l, condition: t.condition, forms: t.forms, strengths: t.strengths ?? l.strengths };
+    });
+    return moved ? { ...rec, label: { ...rec.label, lines } } : rec;
+  }
+
 
   async function readHistory(setId) {
     const key = `hist:${setId}`;
@@ -220,8 +240,37 @@ export function labelService({ store, fetch, now = () => Date.now(), copy = null
     const boxed = /\b(?:out of|from|(?:after|of|once|on) opening|once you(?:'ve)? open(?:ed)?|opened) (?:the|its) (?:carton|box)\b/i.test(claim.text) && t.labelDays != null
       && label.lines.find((l) => /\bunopened (?:\w+ ){0,2}carton\b/i.test(l.quote) && l.values.some((v) => sameDays(v, t.labelDays)));
     if (!line && boxed) return { ...t, verdict: VERDICT.NEEDS_MANUAL, direction: null, labelDays: null, since: null, current: { ...t.current, code: 'CARTON_ONLY' }, message: `The label's ${showDays(t.labelDays)} are for the unopened carton, and the page speaks of the medicine out of it: "${boxed.quote}" Check this one by hand.` };
-    if (!line) return t;
+    if (!line) {
+      const also = mayMean(claim, label, true);
+      if (also) return { ...t, verdict: VERDICT.NEEDS_MANUAL, direction: null, labelDays: null, since: null, current: { ...t.current, code: 'GIVEN_FOR_ANOTHER_USE' }, message: `The label also gives ${showDays(claim.days)}, in "${also.quote}" If the page means that, it is right, so Perse does not call it wrong or offer a longer time. Say on the page which one it is.` };
+      return t;
+    }
     return { ...t, verdict: VERDICT.NEEDS_MANUAL, direction: null, labelDays: null, since: null, current: { ...t.current, code: 'GIVEN_FOR_A_CASE_NOT_NAMED' }, message: `The label gives ${showDays(claim.days)} in a line that does not say which case it means: "${line.quote}" Read it by hand; Perse does not call the number wrong or offer a longer one.` };
+  }
+
+  /** "In-use Basaglar pens: refrigerate, discard after 28 days": the 28 is the label's, the refrigerator is not (review 36). */
+  function keptCold(claim, label) {
+    const cond = pageConditionOf(claim.text ?? '', claim.at ?? 0);
+    if (cond.use !== 'in_use' || cond.temp !== 'fridge') return null;
+    const forms = findForms(claim.text ?? '');
+    const mine = label.lines.filter((l) => l.condition?.use === 'in_use' && formFits(forms, l));
+    return mine.some((l) => ['fridge', 'any'].includes(l.condition.temp)) ? null : mine.find((l) => /\bdo not refrigerate\b/i.test(l.quote))?.quote ?? null;
+  }
+
+  /**
+   * A line of the label that gives the page's own number for a case the sentence does not rule out.
+   * "Lyumjev IV infusion: 12 hours" was true, and Perse offered the vial's 28 days (review 36).
+   */
+  function mayMean(claim, label, prepared = false) {
+    const forms = findForms(claim.text ?? '');
+    const cond = pageConditionOf(claim.text ?? '', claim.at ?? 0);
+    return label.lines.find((l) => {
+      if (!l.values.some((v) => sameDays(v, claim.days)) || !formFits(forms, l)) return false;
+      const c = l.condition ?? {};
+      if (!SPECIAL_USE.has(c.use)) return !prepared && conditionFits(cond, c);
+      // "Opened KwikPens and vials: 14 days" says which it means: the mixed dose's 14 days are not its limit.
+      return cond.use !== 'unopened' && !(cond.use === 'in_use' && forms.length) && conditionFits({ ...cond, use: c.use }, c);
+    });
   }
 
   async function verdictOn(claim, setId, { currentOnly = false } = {}) {
@@ -235,6 +284,8 @@ export function labelService({ store, fetch, now = () => Date.now(), copy = null
       const temperature = checkTemperature(claim, cur.label, matched);
       if (temperature?.unread) return { ...t, verdict: VERDICT.NEEDS_MANUAL, current: { ...t.current, code: 'TEMPERATURE_UNREAD' }, message: temperature.message, versionsRead: 1 };
       if (temperature) return { ...t, verdict: VERDICT.WARMER_THAN_LABEL, direction: DIRECTION.LOOSER, temperature, message: temperature.message, versionsRead: 1 };
+      const chilled = keptCold(claim, cur.label);
+      if (chilled) return { ...t, verdict: VERDICT.NEEDS_MANUAL, current: { ...t.current, code: 'CHILL' }, message: `The number matches the label, but the page keeps the opened medicine in the refrigerator, and the label says: "${chilled}" Read it by hand.`, versionsRead: 1 };
       const other = readsOtherwise(claim, matched);
       if (other) return { ...t, verdict: VERDICT.NEEDS_MANUAL, current: { ...t.current, code: 'READS_OTHERWISE' }, message: `The number matches the label, but the sentence says "${other}", and the label does not. Read it by hand before anyone relies on it.`, versionsRead: 1 };
       return { ...t, versionsRead: 1 };
@@ -428,13 +479,7 @@ export function labelService({ store, fetch, now = () => Date.now(), copy = null
    * mean: its form, or no form named. A stricter number the label also gives is not waste.
    */
   async function alsoGives(claim, setId) {
-    const { label } = await current(setId);
-    const forms = findForms(claim.text ?? '');
-    const cond = pageConditionOf(claim.text ?? '', claim.at ?? 0);
-    const line = label.lines.find((l) => l.values.some((v) => sameDays(v, claim.days))
-      && formFits(forms, l)
-      && conditionFits(cond, l.condition ?? {}));
-    return line?.quote ?? null;
+    return mayMean(claim, (await current(setId)).label)?.quote ?? null;
   }
 
   return { current, history, version, verdict, asOf, inForce, alsoGives };

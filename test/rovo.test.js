@@ -43,7 +43,7 @@ test('the page comment lists only flagged, undismissed numbers, escaped, with th
     { id: 'x3', verdict: VERDICT.CURRENT, raw: '28 days', product: { name: 'Current' } },
   ] };
   const html = commentBody(rec);
-  assert.match(html, /^<p>1 storage number on this page no longer matches/);
+  assert.match(html, /^<p>1 storage number on this page does not match the FDA label/);
   assert.match(html, /version 199 \(Jul 4, 2022\) changed it: “up to 30 days”/);
   assert.match(html, /<strong>14 days<\/strong> \(Enbrel[^)]*\): Wrong: waste \(out of date/);
   assert.match(html, /Enbrel &lt;b&gt;/);

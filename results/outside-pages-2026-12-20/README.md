@@ -5,7 +5,7 @@ After the work of December 17 to 20 we asked another AI model, with no access to
 | | Called wrong | Sent to a person | No answer | Called right |
 |---|---|---|---|---|
 | 107 wrong statements, **first run** | **48** | 33 | 21 | 5 |
-| the same, after fixes | 59 | 32 | 12 | 4 |
+| the same, after fixes | 59 | 34 | 12 | 2 |
 | 86 right statements, **first run** | **1** | 17 | 10 | 58 |
 | 51 lines that set no limit, **first run** | **2** | 2 | 47 | 0 |
 

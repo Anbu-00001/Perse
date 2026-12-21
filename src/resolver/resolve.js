@@ -4,8 +4,8 @@
 // never a guess.
 
 import { findDurations, sameDays, showDays } from './durations.js';
-import { findForms, compatible, describeForm, formKey } from './forms.js';
-import { detectCondition, fillCondition, conditionFits, describeCondition } from './conditions.js';
+import { findForms, saysAgain, compatible, describeForm, formKey } from './forms.js';
+import { detectCondition, detectOnPage, fillCondition, conditionFits, describeCondition } from './conditions.js';
 import { findStrengths } from './strengths.js';
 import { findCeilings } from './temperature.js';
 
@@ -55,7 +55,16 @@ const withoutLaterItems = (text, at) => {
   return end < 0 ? text : text.slice(0, end) + text.slice(end).split(' ; ').filter((x) => !TIMED.test(x)).join(' ; ');
 };
 
-export function pageConditionOf(text, at, cellOnly = false) {
+// "May be returned to the fridge after being out for 4 days", "Put it back in the refrigerator within 4
+// days": the days are the time out, so the fridge it goes back to is not where they run (not "once back in
+// the fridge, use it within 7 days" or "returned to the refrigerator for up to 60 days").
+const BACK_IN = /(?<!\b(?:once|after|when|when it['’]s|once it['’]s|while)\s(?:[\w®-]+\s){0,5})\b(?:(?:return|put|place|move)(?:ed|d|s|ned|ing)?|goes?|going|pop|stick)\b(?=[^.;,|]{0,60}\b(?:back|return\w*)\b|(?<=\breturn(?:ed|s|ing)?))[^.;,|]{0,60}?\b(?:in|into|to)\s+(?:the\s+|your\s+|a\s+)?(?:refrigerat(?:or|ion)|fridge)\b(?!(?:\s+(?!after|if|within|when|once|while)[\w-]+){0,4}\s+(?:for|and)\b)/gi;
+const timeOut = (s) => s.replace(BACK_IN, 'out of the fridge');
+
+export function pageConditionOf(whole, place, cellOnly = false) {
+  // Same words, a different length: the place moves with what stands before it.
+  const text = timeOut(whole);
+  const at = text === whole ? place : timeOut(whole.slice(0, place)).length;
   const segs = segmentsOf(text);
   const i = Math.max(0, segs.findIndex(([s, e]) => at >= s && at <= e));
   const [s, e] = segs[i];
@@ -69,27 +78,32 @@ export function pageConditionOf(text, at, cellOnly = false) {
     if (local >= pos && local <= pos + c.length) { clause = c; break; }
     pos += c.length + 1;
   }
-  let cond = detectCondition(clause);
+  let cond = detectOnPage(clause);
   // "For insulin pump use, the total in-use time is 19 days": a pump, prepared
   // or shipping context earlier in the sentence governs the clause after it.
-  const before = clause === seg ? { use: null } : detectCondition(seg.slice(0, pos));
+  const before = clause === seg ? { use: null } : detectOnPage(seg.slice(0, pos));
   if (['reconstituted', 'shipping'].includes(before.use) && (cond.use == null || cond.use === 'in_use')) cond = { ...cond, use: before.use };
   // "If unopened but stored outside of refrigerated conditions, begin in-use
   // storage for a maximum of 18 days": the clock starts unopened, which the
   // label gives as its unopened room-temperature line (open tests, T3).
   if (cond.use === 'in_use' && before.use === 'unopened' && /\bbegin(?:s|ning)?\s+(?:the\s+)?in[- ]use\b/i.test(clause)) cond = { ...cond, use: 'unopened' };
-  cond = fillCondition(cond, detectCondition(seg));
+  cond = fillCondition(cond, detectOnPage(seg));
   if (cellOnly) return cond;
   // Wider text lends its use (unopened / in use) only when it is about the
   // same temperature: in "Prior to use refrigerate. May be kept at room
   // temperature for up to 30 days" the room-temperature days are not "unopened".
-  const lend = (wider) => {
-    const w = detectCondition(wider);
+  const lend = (wider, near = false) => {
+    const w = detectOnPage(wider, near);
     if (cond.temp && w.temp && w.temp !== cond.temp) w.use = null;
     return fillCondition(cond, w);
   };
-  if (i > 0) cond = lend(text.slice(...segs[i - 1]));
-  return lend(withoutLaterItems(text, at));
+  // "Opened: 42 days | Unopened (fridge): until expiry": the other column's refrigerator is not this one's.
+  const OTHER = { in_use: 'unopened', unopened: 'in_use' };
+  const rivals = (part) => OTHER[cond.use] !== undefined && detectOnPage(part, false).use === OTHER[cond.use];
+  const inRow = i > 0 && text[segs[i - 1][1]] === '|';
+  if (i > 0 && !(inRow && rivals(text.slice(...segs[i - 1])))) cond = lend(text.slice(...segs[i - 1]), inRow);
+  const cells = withoutLaterItems(text, at).split(' | ');
+  return lend((cells.length > 1 ? cells.filter((c) => !rivals(c)) : cells).join(' | '));
 }
 
 /** Strengths named nearest the number: its clause, then its cell, then the cell before, then the whole text. */
@@ -153,6 +167,11 @@ function pageForms(text, at, listed = () => true) {
   const own = clauseAt(seg, at - s);
   if (own != null) {
     const f = findForms(own);
+    // "Mounjaro KwikPen: throw the pen away 30 days after": "the pen" is the KwikPen just named.
+    const [from, to] = sentenceAround(text, at);
+    const said = text.slice(from, to), named = f.length === 1 && !f[0].device ? findForms(said).filter((d) => d.device && d.kind === f[0].kind) : [];
+    const h = named.length === 1 ? { ...f[0], start: said.indexOf(own) + f[0].start } : null;
+    if (h && saysAgain(said, named[0], h, [...named, h])) return named;
     if (f.length) return f;
   }
   const f = findForms(seg);
@@ -392,7 +411,7 @@ export function resolveClaim(asked, label) {
   }
 
   const cond = pageCondition(text, at);
-  const own = detectCondition(text.slice(...sentenceAround(text, at)));
+  const own = detectOnPage(text.slice(...sentenceAround(text, at)));
   const strengths = pageStrengths(text, at);
   // One target per distinct form the page names; none named means "whichever form", resolved together.
   const targets = forms.length

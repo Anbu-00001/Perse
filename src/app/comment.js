@@ -20,5 +20,5 @@ export function commentBody(record) {
     return `<li>${parts.join('; ')}</li>`;
   });
   const n = flagged.length;
-  return `<p>${n} storage number${n > 1 ? 's' : ''} on this page no longer match${n > 1 ? '' : 'es'} the FDA label on DailyMed (checked ${esc(String(record.checkedAt ? new Date(record.checkedAt).toISOString().slice(0, 10) : ''))}):</p><ul>${items.join('')}</ul><p>Posted with Perse. Each finding quotes the label; open the Perse byline on this page for the full label sentences.</p>`;
+  return `<p>${n} storage number${n > 1 ? 's' : ''} on this page ${n > 1 ? 'do' : 'does'} not match the FDA label on DailyMed (checked ${esc(String(record.checkedAt ? new Date(record.checkedAt).toISOString().slice(0, 10) : ''))}):</p><ul>${items.join('')}</ul><p>Posted with Perse. Each finding quotes the label; open the Perse byline on this page for the full label sentences.</p>`;
 }

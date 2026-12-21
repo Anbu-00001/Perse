@@ -1,9 +1,9 @@
 {
-  'wrong -> wrong': 91,
+  'wrong -> wrong': 90,
   'right -> nothing': 25,
   'none -> nothing': 34,
   'right -> right': 35,
-  'wrong -> a person': 11,
+  'wrong -> a person': 12,
   'wrong -> nothing': 6,
   'ask -> a person': 11,
   'right -> wrong': 1,
@@ -22,6 +22,7 @@ page 23 (Humalog U-100 dilution and bags (nurse training)) "7 days at room temp 
 page 23 (Humalog U-100 dilution and bags (nurse training)) "up to 24 hours more at room temp" [Humalog] expected wrong (May then be used at room temperature for up to an additional 48 hours.); Perse: Humalog Needs Manual Verification (Perse will not guess): The label gives more than one number here (prepared or in a pump, at room temperature), and the page does not say which one it means: all forms (prepared or in a pump, refrigerated or at room temperature): 28 days / 14 …
 page 24 (Novolog dilution notes) "patient may keep it at up to 30 C for 14 days" [Novolog] expected wrong (Diluted NOVOLOG may remain in patient use at up to 30°C (86°F) for 28 days.); Perse: NOVOLOG Needs Manual Verification (Perse will not guess): The label gives more than one number here (prepared or in a pump, at room temperature), and the page does not say which one it means: all forms (prepared or in a pump): 19 days / 7 days …
 page 33 (Darzalex Faspro prep sheet) "up to 48 hours at 15 to 25 C" [Darzalex Faspro] expected wrong (At room temperature 15°C to 25°C for up to 12 hours under ambient light.); Perse: Darzalex Faspro Needs Manual Verification (Perse will not guess): The page does not say enough about the condition for prefilled syringe, and the label gives different numbers: prefilled syringe (refrigerated or at room temperature): 1 day / 12 hours.
+page 36 (Cosentyx training (infusion nurses)) "up to 6 hours from piercing the first vial" [Cosentyx] expected wrong (At room temperature 20°C to 25°C for no more than 4.5 hours from the start of the preparation (piercing the first vial) to completion of infusion.); Perse: COSENTYX Needs Manual Verification (Perse will not guess): The label gives no number for vial prepared or in a pump, at room temperature.
 page 37 (Skyrizi infusion bag handling) "up to 77 F for no more than 12 hours" [Skyrizi] expected wrong (Diluted solution at room temperature up to 77°F (25°C) for up to 8 hours.); Perse: Skyrizi Needs Manual Verification (Perse will not guess): The label gives no number for any form at room temperature.
 page 38 (Bispecific syringes (oncology pharmacy)) "up to 24 hours in the fridge" [Lunsumio Velo] expected wrong (Capped syringe refrigerated at 2°C to 8°C for up to 32 hours.); Perse: Lunsumio Velo Needs Manual Verification (Perse will not guess): The page does not say enough about the condition for prefilled syringe, and the label gives different numbers: prefilled syringe (refrigerated or at room temperature): 1.3 days / 8 hours.
 page 39 (New pens table) "21 days at room temp" [Vyalev] expected wrong (If stored at room temperature, discard VYALEV if not used within 28 days.); Perse: Vyalev Needs Manual Verification (Perse will not guess): The page does not say which form it means, and the label gives different numbers: all forms (any condition): 12 days; prefilled syringe, prefilled syringe, prefilled syringe (unopened): 1 day …

@@ -28,6 +28,8 @@ export function replacement(raw, days) {
   // "fourteen (14) days" -> "30 days".
   if (/^[a-z]+(?:[\s-][a-z]+)?\s*\(\d{1,3}\)\s*(?:days?|weeks?|months?|hours?)$/i.test(r)) return `${days} day${s}`;
   if (HOURS.test(r)) return `${days} day${s}`;
+  // "half a month", "a week and a half", "2½ weeks": the whole phrase goes.
+  if (/\bhalf\b|½|\d 1\/2\b/i.test(r)) return `${days} day${s}`;
   const o = OTHER.exec(r);
   if (!o || /\b(?:more|additional|extra|another)\b/i.test(r)) return null;
   // "two weeks" -> "30 days"; "a two-week limit" and "a 2-week limit" -> "a 30-day limit".

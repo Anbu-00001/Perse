@@ -92,8 +92,17 @@ export function findForms(text) {
   // "KwikPen prefilled pen": a plain noun next to a named device of the same
   // kind is the same form, so drop the plain one.
   return kept.filter(
-    (h) => h.device || !kept.some((d) => d.device && d.kind === h.kind && Math.abs(d.start - h.start) < 40),
+    (h) => h.device || !kept.some((d) => d.device && d.kind === h.kind && (Math.abs(d.start - h.start) < 40 || saysAgain(text, d, h, kept))),
   );
+}
+
+// "Mounjaro KwikPen: throw the pen away 30 days after first use": "the pen" is the one just named,
+// when the sentence names no other and does not set the two against each other (judge 37).
+export function saysAgain(text, d, h, all) {
+  if (h.dose || h.start < d.end || h.start - d.end > 200 || !/\b(?:the|your|this|that)\s+$/i.test(text.slice(Math.max(0, h.start - 30), h.start))) return false;
+  const between = text.slice(d.end, h.start);
+  if (/\d|[.!?;|]\s|\b(?:unlike|but|while|whereas|not|instead|other|and|or|than)\b/i.test(between) || /\b(?:unlike|not|other than|except)\b[^.!?;|]*$/i.test(text.slice(Math.max(0, d.start - 200), d.start))) return false;
+  return !all.some((o) => o !== d && o !== h && o.kind === h.kind && (o.device || o.dose));
 }
 
 export function compatible(a, b) {

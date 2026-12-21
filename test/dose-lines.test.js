@@ -1,0 +1,277 @@
+// Judge 37, 2026-12-21: "Keep 6 months between Prolia injections." was called patient risk, and one click
+// wrote "Keep 30 days between Prolia injections." A line about the doses, the treatment, the paperwork or
+// what already happened to one pen sets no storage limit: no verdict, no edit.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { buildCatalog } from '../src/products/catalog.js';
+import { checkPage } from '../src/app/check.js';
+import { labelService } from '../src/app/labels.js';
+import { stateOf } from '../src/frontend/summary.js';
+import { findClaims } from '../src/page/claims.js';
+import { findDurations } from '../src/resolver/durations.js';
+import { replacement } from '../src/page/number.js';
+import { net } from '../src/dailymed/client.js';
+import { memoryStore } from './support/fixture-dailymed.js';
+import defaultCatalog from '../src/products/default-catalog.json' with { type: 'json' };
+import copy from '../src/products/label-copy.json' with { type: 'json' };
+
+net.waitMs = 0;
+const catalog = buildCatalog(defaultCatalog);
+const findings = async (s) => { const store = memoryStore(); return (await checkPage({ pageId: 'p', title: 'Team notes', body: `<p>${s}</p>` }, { catalog, labels: labelService({ store, copy, fetch: async () => { throw new Error('offline'); } }), store })).findings; };
+const said = async (s) => (await findings(s)).map((f) => `${f.raw} ${stateOf(f)}`).sort();
+const offers = async (s) => (await findings(s)).filter((f) => f.direction && !f.fixBlocked).map((f) => `${f.raw} -> ${f.labelDays}`);
+const silent = async (lines) => { for (const s of lines) assert.deepEqual(await said(s), [], s); };
+
+test('how far apart the doses are is no storage limit', () => silent([
+  'Keep 6 months between Prolia injections.',
+  'Keep Emgality doses 30 days apart.',
+  'Keep 8 weeks between Stelara injections.',
+  'Keep a 30-day gap between Humira and any live vaccine.',
+  'Prolia is kept cold and injected at 6-month intervals.',
+  'Keep to a 6-month schedule for Prolia.',
+  'Prolia is stored in the fridge and given with an interval of 6 months.',
+  'Keep the time between Prolia doses to 14 days.',
+  'Store the pen in the fridge and inject Aimovig 30 days apart.',
+  'Keep Humira on hold for 28 days after a live vaccine.',
+  'Store the pen in the fridge and leave 28 days between Humira doses.',
+  'Store Prolia in the fridge on a 6-month schedule.',
+  'Put Humira on hold for 28 days and store the pens in the fridge.',
+]));
+
+test('how long the treatment lasts is no storage limit', () => silent([
+  'Forteo is given once a day for up to 24 months, and the pen is stored in the fridge.',
+  'Take Forteo for up to 24 months and store it in the fridge.',
+  'Forteo can be used for a maximum of 24 months in a lifetime; keep it refrigerated.',
+  'Keep patients on Humira for 12 weeks, then review.',
+  'Keep Trulicity at the 0.75 mg dose for 4 weeks.',
+  'Patients stay on Humira for 8 weeks and store it in the fridge.',
+  'Inject Humira weekly for 8 weeks and store the pens in the fridge.',
+  'Forteo is stored in the fridge and works within 14 days.',
+  'One Forteo pen lasts you 28 days at your dose; keep it in the fridge.',
+]));
+
+test('"keep" makes a storage line only when the medicine is what is kept', async () => {
+  await silent([
+    'Keep a record of your Humira doses for 90 days.',
+    'Save a log of Humira doses for 30 days and store the pens in the fridge.',
+    'Keep giving Humira for 12 weeks.',
+    'Keep up Humira for 12 weeks before you decide if it helps.',
+    'Keep the bandage on for 24 hours after Humira.',
+    'Keep in touch with your nurse for 30 days after starting Humira.',
+    'Try to keep Humira 28 days after your last vaccine.',
+  ]);
+  assert.deepEqual(await offers('Keep Humira for 30 days.'), ['30 days -> 14']);
+  assert.deepEqual(await offers('Keep the spare Humira pen for 30 days.'), ['30 days -> 14']);
+  assert.deepEqual(await offers('Humira: keep 30 days.'), ['30 days -> 14']);
+  assert.deepEqual(await offers('Keep the receipt, Humira pens for 30 days.'), ['30 days -> 14']);
+  assert.deepEqual(await offers('Humira pens: keep for up to 30 days.'), ['30 days -> 14']);
+});
+
+test('what already happened to one pen is no storage limit', () => silent([
+  'My Trulicity pen was on the counter for 3 days.',
+  'Patient left Emgality on the kitchen counter, 5 days now.',
+  'Emgality on the counter 5 days now.',
+  'Humira out of fridge 5 days so far.',
+  'Humira was at room temperature 5 days, caller asks what to do.',
+  'Customer kept Humira in her handbag for 3 days at room temperature.',
+  'I kept Humira in the hotel minibar for 5 days.',
+  'We stored Humira at the clinic for 5 days while the patient travelled.',
+  'Caller has had Humira at room temp 5 days.',
+  'Pt reports Humira out of fridge x 5 days.',
+  'Humira at RT 5 days per pt.',
+  'The Humira pen was not in the fridge for 5 days.',
+  'Humira left the fridge on Monday and it is now 5 days later.',
+  'Humira was kept at room temperature for the 3 days of our trip.',
+  'Humira: day 5 out of the fridge today.',
+  'Caller: Humira left out overnight, 10 hours.',
+  'Pt opened Lantus, used 5 days.',
+  'It is 5 days since I opened Lantus.',
+  '5 days have passed since Lantus was opened.',
+  'For 5 days Humira was out of the fridge.',
+  'My Humira expires in 30 days.',
+]));
+
+test('a real limit in much the same words is still checked', async () => {
+  for (const s of [
+    'Keep Humira 30 days between 68 and 77°F.',
+    'Keep Humira at room temperature for 30 days between doses.',
+    'Humira can be given for up to 30 days after it leaves the fridge.',
+    'If you are on Humira, keep it out of the fridge for 30 days at most.',
+    'If more than 30 days have passed since Humira left the fridge, throw it away.',
+    'If 30 days have passed since Humira left the fridge, throw it away.',
+    'Humira may stay out of the fridge for 30 days now.',
+    'The Humira room temperature limit is 30 days now.',
+    'Patients on Humira can keep it out of the fridge for 30 days.',
+    'If your Humira pen was on the counter for more than 30 days, throw it away.',
+    'Once out of the fridge a Humira pen lasts you 30 days.',
+    'My Humira expires in 30 days once it is out of the fridge.',
+  ]) assert.deepEqual(await offers(s), ['30 days -> 14'], s);
+  assert.deepEqual(await offers('</p><h2>Room temperature</h2><p>Humira can be given for up to 30 days.'), ['30 days -> 14']);
+  assert.deepEqual(await offers('Inject Forteo daily for up to 45 days, once opened.'), ['45 days -> 28']);
+  assert.deepEqual(await offers('Inject Forteo once a day for up to 45 days after first use, then throw the pen away.'), ['45 days -> 28']);
+  assert.deepEqual(await offers('Once out of the fridge, Humira can be given for up to 90 days.'), ['90 days -> 14']);
+});
+
+test('"the pen" after a named pen is that pen', async () => {
+  assert.deepEqual(await said('Mounjaro KwikPen: throw the pen away 30 days after first use.'), ['30 days right']);
+  assert.deepEqual(await offers('Mounjaro KwikPen: throw your pen away 40 days after first use.'), ['40 days -> 30']);
+  assert.deepEqual(await said('Unlike the Mounjaro KwikPen, the pen can be kept at room temperature for 30 days.'), ['30 days hand']);
+  assert.deepEqual(await said('Mounjaro KwikPen or single-dose: the pen keeps 30 days at room temperature.'), ['30 days hand']);
+});
+
+test('a half counts', async () => {
+  const read = (t) => findDurations(t).map((d) => [d.raw, d.days]);
+  assert.deepEqual(read('half a month'), [['half a month', 15]]);
+  assert.deepEqual(read('one and a half months'), [['one and a half months', 45]]);
+  assert.deepEqual(read('up to a week and a half'), [['a week and a half', 10.5]]);
+  assert.deepEqual(read('2½ weeks'), [['2½ weeks', 17.5]]);
+  assert.deepEqual(read('2 1/2 weeks'), [['2 1/2 weeks', 17.5]]);
+  assert.deepEqual(read('a month'), [['a month', 30]]);
+  assert.deepEqual(read('a half-life of 14 days'), [['14 days', 14]]);
+  assert.equal(replacement('half a month', 30), '30 days');
+  assert.equal(replacement('2½ weeks', 14), '14 days');
+  assert.deepEqual(await offers('Prolia keeps for half a month out of the fridge.'), ['half a month -> 30']);
+});
+
+// From live help pages of a telehealth company, a cooler maker and a hospital, 2026-12-21: true lines Perse called wrong.
+test('a cooler, a compounding pharmacy, a printed date and a side effect are not the label\'s storage limit', async () => {
+  await silent([
+    'Keep Ajovy cool. For Ajovy, the Rambler maintains temperatures between 64°F to 79°F (18°C to 26°C) for up to 45 hours, even in hot weather up to 100°F (38°C).',
+    'Compounded tirzepatide from a compounding pharmacy often has a much shorter beyond-use date than Zepbound, sometimes 30 to 90 days, because the pharmacy sets that window.',
+    'Compounded tirzepatide is given a beyond-use date by the pharmacy, not Zepbound\'s. These dates may range from 30 to 90 days in the fridge.',
+    'Expiration dates appear on the Zepbound carton. Depending on when Zepbound was manufactured, the storage window is typically 12 to 24 months.',
+    'Store Ajovy in the fridge. Allergic reactions to Ajovy, stored well or not, have happened up to 1 month after this drug was given.',
+  ]);
+  assert.deepEqual(await said('</p><h2>Keep Ajovy cool</h2><p>Perfect for travel, the Rambler maintains temperatures between 64°F to 79°F (18°C to 26°C) for up to 45 hours, even in hot weather up to 100°F (38°C).'), []);
+  assert.deepEqual(await offers('Unlike compounded medicines, Humira keeps for 30 days at room temperature.'), ['30 days -> 14']);
+  assert.deepEqual(await offers('Whatever date the Prolia carton says it was manufactured, it keeps 12 months at room temperature.'), ['12 months -> 30']);
+  assert.deepEqual(await offers('If a reaction to heat is seen, throw Humira away after 30 days out of the fridge.'), ['30 days -> 14']);
+});
+
+test('the same company\'s wrong article: Ajovy\'s old 24 hours, which the label replaced with 7 days in October 2020', async () => {
+  const all = await findings('The medication, Ajovy, can be removed from refrigeration and kept at room temperature for up to 24 hours before injection.');
+  assert.deepEqual(all.map((f) => [f.raw, f.direction, f.labelDays]), [['24 hours', 'stricter_than_label', 7]]);
+});
+
+test('a warning about freezing or heat, and how long the doses in a pen last, are not wrong storage advice', async () => {
+  const verdicts = async (t) => (await findings(t)).filter((f) => ['not_in_label', 'warmer_than_label'].includes(f.verdict)).map((f) => f.raw);
+  for (const t of [
+    'After freezing, biologics like Emgality should be discarded immediately if frozen.',
+    'Keep Saxenda pens away from the back wall of the fridge, where they can freeze.',
+    'So how long do Saxenda pens last at the 3 mg maintenance dose? Six days. Store the pens in the fridge.',
+    'Heat exposure above 86°F can permanently reduce the effect of stored Ozempic.',
+  ]) assert.deepEqual(await verdicts(t), [], t);
+  assert.deepEqual(await verdicts('Saxenda can be frozen.'), ['can be frozen']);
+  assert.deepEqual(await verdicts('Saxenda does not have to stay in the fridge, or it can be frozen.'), ['can be frozen']);
+  assert.deepEqual(await verdicts('How long does a Saxenda pen last after first use? 60 days.'), ['60 days']);
+  assert.deepEqual(await verdicts('Ozempic can be kept up to 90°F after first use.'), ['90°F']);
+});
+
+test('one unbroken paragraph of 20,000 letters is read at once (a pasted web page took minutes)', () => {
+  const line = 'Toujeo is a long-acting insulin and Toujeo SoloStar is a pen that people with diabetes use once a day ';
+  const t = Date.now();
+  const claims = findClaims({ pageId: 'p', title: 'Notes', body: `<p>${line.repeat(200)}. Humira keeps for 30 days at room temperature.</p>` }, catalog);
+  assert.ok((claims.claims ?? claims).some((c) => c.raw === '30 days'));
+  assert.ok(Date.now() - t < 5000, `${Date.now() - t} ms`);
+});
+
+test('a support ticket about one pen is not a limit, and is never edited (judge 38)', async () => {
+  await silent([
+    'Customer: Humira out of the fridge 20 days. Sent a replacement.',
+    'Humira out of the fridge for 16 days, replaced under warranty.',
+    'Trulicity out of fridge for 18 days. Replacement approved.',
+    'Trulicity out of fridge for 18 days after a power cut.',
+    'Since your Emgality was left indoors on the doorstep for two to three days, it would depend on the temperature.',
+    'I forgot to put the Actemra in the fridge. It was 7 hours out the fridge when I realised.',
+  ]);
+  assert.deepEqual(await said('</p><table><tr><th>Medicine</th><th>Time out of fridge</th><th>Outcome</th></tr><tr><td>Humira</td><td>20 days</td><td>Replaced</td></tr></table><p>'), []);
+  assert.deepEqual(await said('</p><table><tr><th>Ticket</th><th>Drug</th><th>Days out</th><th>Result</th></tr><tr><td>HD-12</td><td>Humira</td><td>20</td><td>Replaced</td></tr></table><p>'), []);
+  const chart = (h, more = '') => `</p><table><tr><th>Medicine</th><th>${h}</th>${more ? '<th>Action</th>' : ''}</tr><tr><td>Humira</td><td>20 days</td>${more}</tr></table><p>`;
+  assert.deepEqual(await offers(chart('Time out of fridge')), ['20 days -> 14']);
+  assert.deepEqual(await offers(chart('Max time out of fridge', '<td>Discard after</td>')), ['20 days -> 14']);
+  assert.deepEqual(await offers('Humira may be kept out of the fridge for 20 days after a power cut.'), ['20 days -> 14']);
+  assert.deepEqual(await offers('Customer FAQ: Humira can stay out of the fridge for 20 days.'), ['20 days -> 14']);
+  assert.deepEqual(await offers('The Humira limit was 30 days out of the fridge.'), ['30 days -> 14']);
+});
+
+test('"not the same as Repatha (30 days)": the number in brackets is Repatha\'s', async () => {
+  const all = await findings('Aimovig keeps 7 days at room temperature, not the same as Repatha (30 days).');
+  assert.deepEqual(all.map((f) => [f.raw, f.product.name, f.verdict]), [['7 days', 'AIMOVIG', 'current'], ['30 days', 'REPATHA', 'current']]);
+});
+
+test('what some patients do is not what the page allows; "up to" makes it a limit', async () => {
+  await silent(['Some patients leave Humira out of the fridge for 20 days.']);
+  assert.deepEqual(await offers('Many patients keep Humira at room temperature for up to 30 days.'), ['30 days -> 14']);
+});
+
+test('"until day 21", "day 30 is the last day", "the first month" and "go 30 days without a fridge" are limits', async () => {
+  assert.deepEqual(await offers('Humira can stay out until day 21 after you take it from the fridge.'), ['day 21 -> 14']);
+  assert.deepEqual(await offers('Day 30 is the last day you can use Dupixent kept at room temperature.'), ['Day 30 -> 14']);
+  assert.deepEqual((await findings('Trulicity does not need to be refrigerated for the first month.')).map((f) => [f.raw, f.direction, f.labelDays]), [['month', 'looser_than_label', 14]]);
+  assert.deepEqual(await offers('Mounjaro single-dose pens can go a full 30 days without a fridge.'), ['30 days -> 21']);
+  assert.deepEqual((await findings('Dupixent can stay out of the fridge until day 14.')).map((f) => f.verdict), ['current']);
+  await silent(['Take Trulicity once a week for the first month. Store it in the fridge.']);
+});
+
+test('"8 days or more" is past a 7-day limit, so it is right; and a late discard is not called "allows longer"', async () => {
+  const [a, b] = await findings('Emgality can be out of the fridge for 30 days. If it is out for 8 days or more, ask your pharmacist.');
+  assert.deepEqual([a.verdict, a.labelDays, b.verdict, b.direction], ['not_in_label', 7, 'current', null]);
+  assert.match(b.message, /^8 days or more is past the label's 7 days/);
+  assert.equal((await findings('Emgality can be kept out of the fridge for 8 days or more.'))[0].direction, 'looser_than_label');
+  assert.match((await findings('Dupixent left at room temperature for 30 days must be thrown away.'))[0].message, /has it thrown away later than the label does/);
+  assert.match((await findings('Dupixent keeps for 30 days at room temperature.'))[0].message, /allows longer than the label/);
+});
+
+test('what a cooler does, and the weather, are not the medicine\'s limit (a cooler maker\'s pages)', async () => {
+  await silent([
+    'This cooler keeps Kesimpta pens between 36-46°F for up to 30 hours and below the safe threshold of 80°F (26°C) for up to 48 hours.',
+    'It keeps your Cimzia syringe refrigerated between 36°F and 46°F for up to 32 hours with biogel packs.',
+    'The wallet can fit 5 Actemra pens and keep them cool below 26C (79F) for up to 46 hours with an outside temperature of 40C (104F).',
+    'In warmer climates, where temperatures can exceed 25°C (77°F), keeping your Humira cool becomes essential.',
+    'Emgality was left out. Placed back in refrigerator for two hours.',
+  ]);
+  assert.deepEqual(await offers('Humira can be kept in a travel bag with gel packs, or at room temperature for 30 days.'), ['30 days -> 14']);
+});
+
+test('five plain ways to give a limit that got no answer (judge 38)', async () => {
+  assert.deepEqual(await offers('Osenvelt vial can sit out 30 days, right?'), ['30 days -> 63']);
+  assert.deepEqual(await offers('Once you start a Toujeo SoloStar pen, throw it out 28 days later.'), ['28 days -> 56']);
+  assert.deepEqual(await offers('The shelf life of a Toujeo pen once started is six weeks.'), ['six weeks -> 56']);
+  assert.deepEqual(await offers('</p><h2>Trulicity</h2><p>Travelling? Pens can be carried without cooling for up to 30 days.'), ['30 days -> 14']);
+  assert.deepEqual(await offers('Trulicity on holiday: it does not need a fridge for the first 30 days.'), ['30 days -> 14']);
+  await silent(['Can Humira sit out 30 days?', 'The Toujeo pen was thrown out. The patient called back 28 days later.']);
+});
+
+test('"Humira out of the fridge 20 days", with no word for a limit, goes to a person: no click can rewrite a true note', async () => {
+  const state = async (t) => (await findings(t)).map((f) => [f.code, f.direction]);
+  assert.deepEqual(await state('Humira out of the fridge 20 days.'), [['MAY_BE_ONE_PEN', null]]);
+  assert.deepEqual(await state('Trulicity pen unrefrigerated 18 days, power was off.'), [['MAY_BE_ONE_PEN', null]]);
+  assert.match((await findings('Humira out of the fridge 20 days.'))[0].message, /the label says 14 days: change it by hand/);
+  assert.deepEqual(await offers('</p><h2>Storage</h2><ul><li>Humira at room temperature for 20 days</li></ul><p>'), ['20 days -> 14']);
+  assert.deepEqual(await offers('Trulicity: out of the fridge 18 days.'), ['18 days -> 14']);
+  assert.deepEqual(await offers('Humira pens may be out of the fridge for 20 days.'), ['20 days -> 14']);
+});
+
+test('a story about one pen, told in the past, goes to a person whatever the number (own probe after judge 38)', async () => {
+  for (const t of [
+    'Case closed after 30 days: Humira left out, replaced.',
+    'Trulicity was found on the counter after 18 days and thrown away.',
+    'He used the Dupixent after 20 days on the counter; no harm reported.',
+    'Humira temperature log: 21 days with no excursion.',
+    'A Repatha pen was returned after 40 days on the shelf.',
+  ]) assert.deepEqual((await findings(t)).map((f) => [f.code, f.direction]), [['MAY_BE_ONE_PEN', null]], t);
+  assert.deepEqual(await offers('Never use Humira that was left out for more than 30 days.'), ['30 days -> 14']);
+  assert.deepEqual(await offers('Humira that was kept at room temperature should be thrown away after 30 days.'), ['30 days -> 14']);
+});
+
+test('six more plain ways to give a limit (own probe after judge 38)', async () => {
+  assert.deepEqual(await offers('Humira pens survive three weeks in a kitchen cupboard.'), ['three weeks -> 14']);
+  assert.deepEqual(await offers('Going away? Your Dupixent will be fine in your suitcase for up to 21 days.'), ['21 days -> 14']);
+  assert.deepEqual(await offers('Emgality doesn\'t have to go back in the fridge for two weeks.'), ['two weeks -> 7']);
+  assert.deepEqual(await offers('If your Humira has been out less than 28 days, go ahead and inject it.'), ['28 days -> 14']);
+  assert.deepEqual(await offers('Lantus: start a new pen every 5 weeks, even if insulin is left.'), ['5 weeks -> 28']);
+  assert.deepEqual(await offers('Trulicity spoils after 3 days without refrigeration.'), ['3 days -> 14']);
+  assert.deepEqual(await offers('Skipping the fridge is fine: Taltz holds up for 10 days.'), ['10 days -> 5']);
+  assert.deepEqual(await offers('</p><h2>Aimovig</h2><ul><li>Fridge: until the date on the box</li><li>Out: 14 days</li></ul><p>'), ['14 days -> 7']);
+  assert.deepEqual((await findings('Store Humira in a drawer at room temperature for up to 14 days.')).map((f) => f.verdict), ['current']);
+});

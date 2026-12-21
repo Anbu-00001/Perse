@@ -407,7 +407,7 @@ function App() {
       {data.numbers ? <AskOwners /> : null}
       <Inline space="space.300" rowSpace="space.050" alignBlock="baseline" shouldWrap>
         <Text><Strong>{data.open.length}</Strong> {matchPhrase(data.open.length, data)}</Text>
-        <Text><Strong>{data.manual.length}</Strong> {data.manual.length === 1 ? 'needs' : 'need'} a person</Text>
+        <Text><Strong>{data.manual.length}</Strong> {data.manual.length === 1 ? 'needs' : 'need'} manual verification</Text>
         <Text><Strong>{data.current}</Strong> right</Text>
       </Inline>
       <Inline space="space.100">

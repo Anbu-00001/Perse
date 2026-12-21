@@ -4,6 +4,7 @@ Each claim in the README, and where to check it without installing anything. Res
 
 | Claim | Evidence |
 |---|---|
+| Four storage answers on Drugs.com that did not match the label on 2026-12-20 were all rewritten on 2026-12-21, the day after our note; the site has not told us why | [results/question-pages-corrected-2026-12-21.md](../results/question-pages-corrected-2026-12-21.md) |
 | A US health plan's list matched Prolia's label (14 days) in 2020 and has been wrong since the label changed to 30 days in May 2025 (label versions 178 and 180) | [results/stale-age-2026-12-12.md](../results/stale-age-2026-12-12.md) |
 | 17 wrong storage numbers in public US charts, listed and sealed before they were published | [results/charts-sealed.md](../results/charts-sealed.md), [results/sealed-2026-11-28/](../results/sealed-2026-11-28/) |
 | A real pharmacy chart typed into Confluence: 20 right, 2 wrong, 3 sent to a person; the Toujeo change dated to label version 10 (2018); one cell changed after a confirm | [results/real-chart-live-2026-12-11.md](../results/real-chart-live-2026-12-11.md), [screen](img/real-chart-history.png) |

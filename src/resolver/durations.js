@@ -25,6 +25,13 @@ const A_UNIT_OUT = /(?<!\b(?:once|twice|times|for|to|than|within|doses?|every)\s
 // "About a month." as a whole answer (review 33).
 const A_UNIT_ALONE = /^\W*(?:(?:yes|no)\b[,.]?\s+)?(?:(?:for|about|around|roughly|just|only)\s+)*(a|one)\s(month|week|fortnight)(?=\W*$)/gi;
 const A_UNIT = /\b(?:up to|within|for|no (?:more|longer) than|not (?:more|longer) than|(?:more|longer) than|maximum of)\s+(a(?:\s+(?:full|whole))?)\s+(week|month|fortnight)(?![a-zA-Z])/gi;
+// "You have a month to use a Humira pen once it leaves the fridge".
+const A_UNIT_TO_USE = /\b(?:have|has|got|get|gets)\s+(?:(?:about|only|just)\s+)?(a(?:\s+(?:full|whole))?)\s+(week|month|fortnight)(?=\s+to\s+(?:use|finish|inject|take)\b)/gi;
+// 1-2: "two and a half weeks", "2½ weeks", "2 1/2 weeks"; 3: "half a month", "½ month", "a half month"; 4-5: "a week and a half".
+const COUNT = String.raw`(?:\d{1,2}|an?|${ONES.slice(1).join('|')})`;
+const UNIT_WORD = '(day|week|month|hour|fortnight)';
+const HALVES = new RegExp(String.raw`\b(${COUNT})(?:\s+and\s+(?:a|one)[\s-]half|\s?½|\s+1/2)[\s-]+${UNIT_WORD}s?\b|(?:\b(?:(?:a|one)\s+)?half(?:\s+(?:a|an|of\s+an?))?|½|(?<![\d/]\s?)\b1/2)[\s-]+(?:an?\s+)?${UNIT_WORD}\b|\b(${COUNT})\s+${UNIT_WORD}s?\s+and\s+(?:a|one)\s+half\b`, 'gi');
+const countOf = (w) => (/^\d/.test(w) ? Number(w) : /^an?$/i.test(w) ? 1 : ONES.indexOf(w.toLowerCase()));
 const wordValue = (tens, unit, ones) => (tens ? TENS.indexOf(tens.toLowerCase()) * 10 + (unit ? ONES.indexOf(unit.toLowerCase()) : 0) : ONES.indexOf(ones.toLowerCase()));
 
 /**
@@ -39,7 +46,7 @@ export function findDurations(text) {
     let n = Number(m[2] ?? m[1]); // a range counts as its upper end ("up to")
     const unit = m[3].toLowerCase();
     // "1/6 day (4 hours)": a fraction, not 6 days.
-    const fr = m[2] == null ? text.slice(0, m.index).match(/(\d+)\s*\/\s*$/) : null;
+    const fr = m[2] == null ? text.slice(Math.max(0, m.index - 20), m.index).match(/(\d+)\s*\/\s*$/) : null;
     if (fr) {
       if (n === 0) continue;
       n = Number(fr[1]) / n;
@@ -56,7 +63,7 @@ export function findDurations(text) {
   }
   // "up to a month", "for a month": only after a limit word or "for", so "once a
   // week" (dosing) is not read (free-play pass, critical judge round 9).
-  for (const m of [...text.matchAll(A_UNIT), ...text.matchAll(A_UNIT_OUT), ...text.matchAll(A_UNIT_ALONE)]) {
+  for (const m of [...text.matchAll(A_UNIT), ...text.matchAll(A_UNIT_OUT), ...text.matchAll(A_UNIT_TO_USE), ...text.matchAll(A_UNIT_ALONE)]) {
     const start = m.index + m[0].length - m[1].length - m[2].length - 1;
     if (found.some((f) => f.start === start)) continue;
     found.push({ days: UNIT_DAYS[m[2].toLowerCase()], raw: `${m[1]} ${m[2]}`, start, end: m.index + m[0].length });
@@ -73,6 +80,13 @@ export function findDurations(text) {
     const start = m.index + m[0].length - m[1].length;
     if (/\b(?:discard|throw|toss|good|used?)\b/i.test(m[0] + text.slice(Math.max(0, m.index - 20), m.index)) || (/^until\b/i.test(m[0]) && /\b(?:room temp\w*|fridge|refrigerat\w*)\b[^.;]*$/i.test(text.slice(0, m.index)))) found.push({ days: Number(m[2]), raw: m[1], start, end: start + m[1].length });
   }
+  // "can stay out until day 21", "Day 30 is the last day you can use it", "for the first month" (judge 38: these got no sign).
+  for (const m of text.matchAll(/(?<=\b(?:stays?|keeps?|kept|lasts?|sits?|left|out|store[ds]?|fine|safe|ok(?:ay)?|good)\b[^.;:]{0,60}\b(?:until|till|through|up to|to)\s+)day\s+(\d{1,3})\b(?!\s*(?:of|and|to)\b)|\bday\s+(\d{1,3})(?=\s+is\s+(?:the|its|your)\s+(?:last|final)\s+day\b)|(?<=\b(?:last|final)\s+day\b[^.;:\d]{0,60}\bis\s+)day\s+(\d{1,3})\b/gi)) {
+    if (!found.some((x) => x.start === m.index)) found.push({ days: Number(m[1] ?? m[2] ?? m[3]), raw: m[0], start: m.index, end: m.index + m[0].length });
+  }
+  for (const m of text.matchAll(/(?<=\b(?:not|without|no|unrefrigerated|room temp\w*)\b[^.;:]{0,60}\bfor\s+the\s+first\s+)(month|week|fortnight)\b/gi)) {
+    if (/refrigerat|fridge|room temp/i.test(text.slice(Math.max(0, m.index - 80), m.index))) found.push({ days: UNIT_DAYS[m[1].toLowerCase()], raw: m[0], start: m.index, end: m.index + m[0].length });
+  }
   // "Remind the user on day 35 after it leaves the fridge"; a table cell "Day 28: discard" (review 34).
   for (const m of text.matchAll(/\bday\s+(\d{1,3})(?=\s+after\s+(?:it|they|the (?:pen|vial|syringe)s?)\s+(?:leaves?|left|comes?|came|is|are|was|were)\b|\s*[:,–-]\s*(?:discard|throw|toss|bin|dispose)\b)|(?<=\bremind[^.;:]{0,60}\s(?:on|at|by)\s)day\s+(\d{1,3})\b/gi)) {
     if (!found.some((x) => x.start === m.index)) found.push({ days: Number(m[1] ?? m[2]), raw: m[0], start: m.index, end: m.index + m[0].length });
@@ -85,6 +99,14 @@ export function findDurations(text) {
   // "Day 25 out of the fridge is still OK".
   for (const m of text.matchAll(/\bday\s+(\d{1,3})(?=\s+(?:out(?:side)?\b|unrefrigerated|at room temp|after opening|after (?:the )?first use))/gi)) {
     if (!found.some((x) => x.start === m.index)) found.push({ days: Number(m[1]), raw: m[0], start: m.index, end: m.index + m[0].length });
+  }
+  // "half a month", "a week and a half", "2½ weeks": the half counts, so "half a month" is not "a month" (judge 37).
+  for (const m of text.matchAll(HALVES)) {
+    const n = m[3] ? 0.5 : (m[1] ? countOf(m[1]) : countOf(m[4])) + 0.5;
+    const start = m.index, end = start + m[0].length;
+    if (!Number.isFinite(n) || /^\s*(?:of\b|life\b|-?\s*li(?:fe|ves)\b)/i.test(text.slice(end))) continue;
+    for (let i = found.length - 1; i >= 0; i--) if (found[i].start < end && found[i].end > start) found.splice(i, 1);
+    found.push({ days: n * UNIT_DAYS[(m[2] ?? m[3] ?? m[5]).toLowerCase()], raw: m[0], start, end });
   }
   found.sort((a, b) => a.start - b.start);
   // "Taltz can stay out for 5 days but Emgality for 14.": days again.

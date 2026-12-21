@@ -156,6 +156,8 @@ const sinceWords = (f) => {
 // The same, when the page has other numbers: one line under the cards.
 const WHY_NOT = {
   temperature: 'a temperature Perse could not match to one line of the label',
+  copy: 'the same number as one that was wrong on this page: read this line by hand',
+  dates: 'the days between them are the time that was wrong on this page: count them again by hand',
   elapsed: 'a length of time, not a storage limit',
   abroad: 'from another country\'s label; Perse checks FDA labels',
 };
@@ -187,8 +189,9 @@ export function emptyNote(unread, what = 'this page', hidden = null) {
   const u = (unread ?? [])[0];
   const h = hiddenNote(hidden);
   if (u?.why) return `Perse found no storage limit to check on ${what}. ${seenNote(unread)}${h ? ` ${h}` : ''}`;
-  const base = h ? `No storage numbers were found in the text of ${what}. ${h}` : `No storage numbers were found on ${what}.`;
-  return u ? `${base} Perse saw ${u.product} and ${u.raw} in a line with no storage words (such as "stored", "room temperature", "discard" or "after opening"), so it did not check that line.` : base;
+  // Something was found: "none were found" beside it contradicted itself (judge 35).
+  if (u) return `Perse checked no storage number on ${what}. Perse saw ${u.product} and ${u.raw} in a line with no storage words (such as "stored", "room temperature", "discard" or "after opening"), so it did not check that line.${h ? ` ${h}` : ''}`;
+  return h ? `No storage numbers were found in the text of ${what}. ${h}` : `No storage numbers were found on ${what}.`;
 }
 
 /** One line a reader takes in at a glance (F4a); the rest goes under "Why". */

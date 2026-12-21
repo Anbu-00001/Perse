@@ -53,13 +53,13 @@ test('a page with no storage numbers names a line it skipped', async () => {
   const { emptyNote } = await import('../src/frontend/summary.js');
   const u = unreadLines({ title: 'Answers', body: '<p>NovoLog vials: 42 days.</p><p>Backups: 30 days.</p>' }, catalog);
   assert.deepEqual(u.map((x) => x.raw), ['42 days']);
-  assert.match(emptyNote(u), /^No storage numbers were found on this page\. Perse saw NovoLog and 42 days in a line with no storage words/i);
+  assert.match(emptyNote(u), /^Perse checked no storage number on this page\. Perse saw NovoLog and 42 days in a line with no storage words/i);
   assert.equal(emptyNote([]), 'No storage numbers were found on this page.');
 });
 
 test('the Rovo answer for skipped text says what it saw', async () => {
   const { describe } = await import('../src/app/rovo.js');
-  assert.match(describe([], { unread: [{ product: 'NovoLog', raw: '42 days' }] }), /^No storage numbers were found on it\. Perse saw NovoLog and 42 days/);
+  assert.match(describe([], { unread: [{ product: 'NovoLog', raw: '42 days' }] }), /^Perse checked no storage number on it\. Perse saw NovoLog and 42 days/);
   assert.equal(describe([]), 'No storage or handling numbers with a known product were found.');
 });
 

@@ -70,7 +70,7 @@ const OTHER_QUESTION = /\bto work\b|\bstart working\b|\bprescriptions?\b|\brefil
 // "Short answer" under a title that asks: the question stands in the title.
 const ANSWER_HEADING = /^\W*(?:(?:the|our|a|in)\s+)?(?:(?:quick|short|simple)\s+)?(?:answer|short|summary|overview|at a glance|key (?:facts|points?))\W*$/i;
 const DOSE_LINE = /\b\d+(?:\.\d+)?\s*(?:mg|mcg|micrograms?|milligrams?|units?|IU)\b(?!(?:\s*\/\s*[\d.]*\s*mL)?\s+(?:(?:single|multi|pre)[\w-]*\s+)*(?:vials?|pens?|syringes?|auto-?injectors?|cartridges?)\b)|\b(?:weekly|daily|monthly|every|once|twice|times a)\b|\b(?:doses?|dosing|injections? per)\b/i;
-const STORAGE = /\bstor(?:e|ed|age|ing)\b|refrigerat|fridge|room[- ]temp|\brm\.? temp\b|\bout \d+\s*(?:d|days?|wks?|weeks?|hrs?|hours?)\b|\b(?:at|to|up to|below|under|above|than)\s+\d{2,3}\s*(?:degrees?\s*)?[FC]\b|\bRT\b|\br\/t\b|discard|throw away|expir|use within|used within|\buse (?:it|them|the (?:pen|vial|syringe|cartridge)) within\b|\b(?:once|after) (?:you )?(?:start|open)\w*\b[^.;]{0,40}\bfinish (?:it|them|the (?:pen|vial|cartridge))\b|\bwithout (?:a )?cooler\b|in[- ]?use|unopened|opened|opening|open\b(?![- ]label)|first[- ]use|\bpunctur(?:e|ed|ing)\b|stable(?! (?:doses?|dosing|disease|regimen))|temperature|°|\bkeep\b(?! (?:all|your|track|taking|using|appointments|going))|\bkept\b|\bkeeps (?=(?:for )?(?:up to )?(?:\d|a |one|two|three|four|six|eight))|\bbin (?:it|them|the (?:pen|vial|syringe|cartridge)s?)\b|beyond[- ]use|BUD\b|\bambient\b|\bCRT\b|excursion|reconstitut|after (?:mixing|dilution)|\bafter (?:the |your )?first injection\b|\bstart(?:ed|ing)? (?:using|to use)\b|\btoss(?:ed)?\b|\bthrow\b[^.]{0,60}\b(?:away|out)\b|\breplace (?:the|your) (?:[\w®-]+ ){0,2}(?:pen|vial|cartridge) (?:every|after)\b|\b(?:days?|weeks?) out(?=\s*(?:[.;,)]|$))|\bout (?:for )?(?:under|less than|fewer than|over|more than|up to) \d+\s*(?:days?|weeks?|hours?)\b|\bleave (?:[\w®-]+ ){1,3}out\b|\bonce you(?:['’]ve| have)? start(?:ed)? (?:it|them|using)\b|\bof (?:your|the) first (?:injection|dose)\b|\bthrown (?:away|out)\b|\b(?:be used|good|lasts?|keeps?|usable) for (?:up to )?\w+[ -]\w+ (?:from|after) (?:the |your )?first (?:injection|dose)\b|\bcold chain\b|\bon the shelf\b|\bleft (?:out )?(?:on|in) (?:the|a) (?:side|table|worktop|bench|desk|kitchen|car|bag)\b|\bgood for\b|\b(?:pens?|vials?|syringes?|cartridges?) lasts?\b|\b(?:sat|sits?|sitting|left|been|stays?|stayed|staying) out\b|\b(?:was|were|is|are|be) out (?:for|of)\b|\bleav(?:e|ing)\s+(?:[\w®-]+\s+){1,4}out (?:for|more|longer|over)\b|\bunrefrigerated\b|\b(?:of|after|since|upon) removal\b|\btime out\b(?! (?:after|in))|\breservoir\b|\bon (?:the|a|your) (?:kitchen )?(?:counter|nightstand|bedside table)\b/i;
+const STORAGE = /\bstor(?:e|ed|age|ing)\b|^\W*out\s*:|\bshelf[- ]life\b[^.;]*\b(?:once|after|when)\s+(?:it is\s+)?(?:start|open|use|out)\w*|\bwithout (?:any )?(?:cooling|being cooled)\b|\bsurvives?\b|\b(?:in|inside)\s+(?:your|the|a|their)\s+(?:\w+\s+)?(?:suitcase|handbag|purse|backpack|luggage|cupboard|drawer|pocket)\b|\bstart\s+(?:with\s+)?a\s+(?:new|fresh)\s+(?:pen|vial|cartridge)\s+every\b|refrigerat|fridge|room[- ]temp|\brm\.? temp\b|\bout \d+\s*(?:d|days?|wks?|weeks?|hrs?|hours?)\b|\b(?:at|to|up to|below|under|above|than)\s+\d{2,3}\s*(?:degrees?\s*)?[FC]\b|\bRT\b|\br\/t\b|discard|throw away|expir|use within|used within|\buse (?:it|them|the (?:pen|vial|syringe|cartridge)) within\b|\b(?:once|after) (?:you )?(?:start|open)\w*\b[^.;]{0,40}\bfinish (?:it|them|the (?:pen|vial|cartridge))\b|\bwithout (?:a )?cooler\b|in[- ]?use|unopened|opened|opening|open\b(?![- ]label)|first[- ]use|\bpunctur(?:e|ed|ing)\b|stable(?! (?:doses?|dosing|disease|regimen))|temperature|°|\bkeep\b(?! (?:all|your|track|taking|using|appointments|going))|\bkept\b|\bkeeps (?=(?:for )?(?:up to )?(?:\d|a |one|two|three|four|six|eight))|\bbin (?:it|them|the (?:pen|vial|syringe|cartridge)s?)\b|beyond[- ]use|BUD\b|\bambient\b|\bCRT\b|excursion|reconstitut|after (?:mixing|dilution)|\bafter (?:the |your )?first injection\b|\bstart(?:ed|ing)? (?:using|to use)\b|\btoss(?:ed)?\b|\bthrow\b[^.]{0,60}\b(?:away|out)\b|\breplace (?:the|your) (?:[\w®-]+ ){0,2}(?:pen|vial|cartridge) (?:every|after)\b|\b(?:days?|weeks?) out(?=\s*(?:[.;,)]|$))|\bout (?:for )?(?:under|less than|fewer than|over|more than|up to) \d+\s*(?:days?|weeks?|hours?)\b|\bleave (?:[\w®-]+ ){1,3}out\b|\bonce you(?:['’]ve| have)? start(?:ed)? (?:it|them|using)\b|\bof (?:your|the) first (?:injection|dose)\b|\bthrown (?:away|out)\b|\b(?:be used|good|lasts?|keeps?|usable) for (?:up to )?\w+[ -]\w+ (?:from|after) (?:the |your )?first (?:injection|dose)\b|\bcold chain\b|\bon the shelf\b|\bleft (?:out )?(?:on|in) (?:the|a) (?:side|table|worktop|bench|desk|kitchen|car|bag)\b|\bgood for\b|\b(?:pens?|vials?|syringes?|cartridges?) lasts?\b|\b(?:sat|sits?|sitting|left|been|stays?|stayed|staying) out\b|\b(?:was|were|is|are|be) out (?:for|of)\b|\bleav(?:e|ing)\s+(?:[\w®-]+\s+){1,4}out (?:for|more|longer|over)\b|\b(?:been|gets?|got|gotten|left|kept|stays?|stayed|sat) warm\b|\bunrefrigerated\b|\b(?:of|after|since|upon) removal\b|\btime out\b(?! (?:after|in))|\breservoir\b|\bon (?:the|a|your) (?:kitchen )?(?:counter|nightstand|bedside table)\b/i;
 
 // Words that say a text is about medicines. A number whose product Perse
 // cannot tell is kept only when its row, sentence, heading or page title says
@@ -132,7 +132,7 @@ const supplyNotLimit = (clause, d) => {
   if (/\b(?:I['’]m|I am|I['’]ll be|we['’]re|we are|we['’]ll be|they['’]re|they are)\b(?:(?!\b(?:kept|stored|good|stable|safe|fine|ok|okay|usable)\b)[^.;]){0,40}\b(?:in|for)\s*(?:about\s+)?$/i.test(clause.text.slice(0, at))) return true;
   if (/\b(?:delay(?:ed|s)?|late)\s+(?:by\s+|for\s+|of\s+)?(?:up to\s+|about\s+|more than\s+)?$/i.test(clause.text.slice(0, at))) return true;
   return /^\s*of\s+(?:\w+\s+)?(?:support|coverage|cover|therapy|treatment|help|access)\b/i.test(clause.text.slice(at + String(d.raw).length))
-    || /^\s*(?:supply|supplies|kits?|packs?|(?:worth\s+)?of\s+(?:your\s+)?[A-Z][a-z]+\b(?!\s+being))/.test(clause.text.slice(at + String(d.raw).length))
+    || /^\s*(?:supply|supplies|kits?|packs?|(?:worth\s+)?of\s+(?:your\s+)?[A-Z][a-z]+\b(?!\s+(?:being|leaving|coming|going)\b))/.test(clause.text.slice(at + String(d.raw).length))
     // "inject it every 2 weeks", "30 days before that".
     || (/\bevery\s*$/i.test(clause.text.slice(0, at)) && /\b(?:inject\w*|one (?:pen|injection|syringe)|tak(?:e|es|en|ing)|took|giv(?:e|es|en)|dos(?:e|ed|ing)|administer\w*|used)\b/i.test(clause.text.slice(0, at)) && !/\b(?:discard|throw|replace|change|toss|new pen)\b/i.test(clause.text.slice(0, at)))
     || /^\s*(?:before that|ahead|in advance)\b/i.test(clause.text.slice(at + String(d.raw).length))
@@ -144,7 +144,7 @@ const supplyNotLimit = (clause, d) => {
 // though a medicine, a pharmacy or a patient is named (review 25: the first was called
 // a patient risk, and its number offered for change). A line that says where to keep it
 // (room temperature, fridge, a temperature) or when from (opened, first use) is still read.
-const PAPER = String.raw`(?:receipts?|invoices?|recordings?|transcripts?|paperwork|records?|notes|logs?|cop(?:y|ies)|leaflets?|stickers?|lot numbers?|documents?|documentation|reports?|files?|packing slips?|package inserts?|photos?)`;
+const PAPER = String.raw`(?:receipts?|invoices?|recordings?|transcripts?|paperwork|records?|notes|logs?|cop(?:y|ies)|leaflets?|stickers?|lot numbers?|documents?|documentation|reports?|files?|packing slips?|package inserts?|photos?|e-?mails?|messages|readings|recordings|data)`;
 const EMPTY = String.raw`(?:empty\s+(?:\w+\s+)?(?:vials?|pens?|syringes?|cartridges?|cartons?|box(?:es)?|packs?|packages?|packaging|containers?))`;
 const PACK = String.raw`(?:cartons?|box(?:es)?|packaging|packages?|wrappers?)`;
 const FOR_PROOF = /\bfor\s+(?:your|our|the|their|my)\s+(?:own\s+)?(?:records?|files?|reference|audits?|inspections?|insur\w+|accounts)\b|\bproof of\b|\bin case of (?:a |an )?(?:recall|audit|complaint|claim|return)\b|\bfor (?:insurance|audit|inspection|reference|refund|return)s?\b/i;
@@ -155,8 +155,24 @@ const KEPT_IT = (thing) => new RegExp(String.raw`(?<!\b(?:in|inside|on|with|per|
 const DATA = String.raw`(?:${NOT_MEDICINE.source.replace(/^\\b|\\b$/g, '')}|wikis?|recordings?|data|alerts?|alarms?|readings?|calls|tickets?|chats?|messages|emails)`;
 const THINGS = [KEEP_IT(`(?:${PAPER}|${EMPTY})`), KEPT_IT(`(?:${PAPER}|${EMPTY}|${DATA})`)];
 const PACKS = [KEEP_IT(PACK), KEPT_IT(PACK)];
+// "Keep giving Humira for 12 weeks", "Keep the bandage on for 24 hours after Prolia": "keep" alone makes a
+// storage line only when the medicine, its pen or "it" is what is kept (judge 37).
+const KEPT_OBJECT = /^\s*(?:(?:the|your|an?|any|all|each|every|this|these|those|its|their|both|most|opened|unopened|spare|extra|unused|new|used|full|sealed|prefilled|pre-filled|single-dose|multiple-dose|multi-dose|current|remaining|other|[\w-]*mL|[\w-]*mg)\s+)*$/i;
+const KEPT_NOUN = /^\s*(?:(?:[\w®™/-]+\s+){0,3}?(?:pens?|vials?|syringes?|cartridges?|autoinjectors?|auto-injectors?|medicines?|medications?|insulins?|products?|drugs?|boxes|box|cartons?|packs?)\b|it\b|them\b|this\b|these\b|those\b|for\b|up to\b|no (?:more|longer)\b|only\b|at\b|in\b|cold\b|cool\b|\d)/i;
+const keepsSomethingElse = (clause, d, products) => {
+  const at = d.start - clause.from, before = clause.text.slice(0, at);
+  const k = [...before.matchAll(/\bkeep\b/gi)].at(-1);
+  if (!k || STORAGE.test(clause.text.replace(/\bkeep\b/gi, ' '))) return false;
+  const from = k.index + k[0].length, rest = before.slice(from);
+  if (!rest.trim()) return false; // "Humira: keep 30 days."
+  // "Try to keep Humira 14 days after your last vaccine", "Keep up Humira for 12 weeks".
+  if (/^\s*(?:after|before|from)\s+(?:(?:your|the|a|any|each)\s+)?(?:last\s+|next\s+|first\s+|live\s+)*(?:vaccin\w+|jab|surgery|operation|visit|scan|infusion)\b/i.test(clause.text.slice(at + d.raw.length))) return true;
+  const p = products.find((x) => x.start >= clause.from + from && x.start < d.start);
+  return !(p && KEPT_OBJECT.test(rest.slice(0, p.start - clause.from - from).split(/,|\band\b/i).at(-1))) && !(rest.split(/,|\band\b/i).some((x) => KEPT_NOUN.test(x)) && !/^\s*(?:up (?!to\b)|in (?:touch|contact|mind)\b)/i.test(rest));
+};
 const keepsAThing = (clause, d, products) => {
-  if (PLACE.test(clause.text)) return false;
+  // "Keep the receipt for 30 days in case a pen left the fridge": the words after "in case" are not where it is kept.
+  if (PLACE.test(clause.text.replace(/\bin case\b.*$/i, ''))) return false;
   const at = d.start - clause.from;
   const before = clause.text.slice(0, at);
   return [...THINGS, ...PACKS].some((re) => {
@@ -177,6 +193,11 @@ const STAFF = /\b(?:due|submit\w*|escalat\w*|notif(?:y|ied)|reports?|reported|re
 const USES = /\b(?:us(?:e|ed|able)|keeps?|kept|stored?|discard\w*|throw\w*|toss\w*|bin|good|lasts?|fine|safe|expires?|opened|opening|first use|left out|out of|out for|remov\w*|unrefrigerated|room temp\w*|start\w*)\b/i;
 // "The cooler keeps the pens refrigerated for up to 33 hours": what a case does (a cooler shop's page).
 const CASE_DOES = /\b(?:it|cooler|case|bag|pouch|wallet|box)\s+(?:will |can )?keeps?\s+(?:the |your |them )?(?:(?:pens?|vials?|insulin|medicines?|medications?|doses?|syringes?)\s+)?(?:refrigerated|cold|cool|chilled)\b/i;
+// "not the same as Repatha (30 days)": that number is Repatha's own (judge 38).
+const OWN_NUMBER = /^\W{0,3}(?:(?:for|is|at|keeps?|lasts?|up to)\s+){0,3}\d/i;
+// "Medicine | Time out of fridge | Outcome": a log of what happened to each pen, not a chart of limits (judge 38).
+const TIME_OUT = /\b(?:time|days|hours|how long)\s+(?:spent\s+|left\s+|it was\s+)?(?:out\b|unrefrigerated|at room temp)/i;
+const LOG_COLUMN = /(?:^|\| )\W*(?:outcome|action(?: taken)?|resolution|resolved|decision|ticket|case|incident|customer|caller|patient|reported(?: by| on)?|date(?: reported)?|logged by|lot(?: number)?|batch|what we did|status|results?)\b[^|:]*:/i;
 const staffDoes = (clause, d) => {
   if (CASE_DOES.test(clause.text)) return true;
   const at = d.start - clause.from;
@@ -263,6 +284,8 @@ const panelTitle = (macro) => {
   return t && t.length <= 160 ? t : '';
 };
 
+const BLOCK = /^(?:p|ul|ol|dl|table|blockquote|div|h[1-6]|task-list|layout|layout-section|layout-cell|structured-macro|rich-text-body)$/;
+
 function treeSegments(storageXhtml) {
   const doc = new DOMParser({ onError: () => {} }).parseFromString(`<root>${storageXhtml}</root>`, 'text/html');
   const segments = [];
@@ -329,6 +352,10 @@ function treeSegments(storageXhtml) {
         walk(c, parent, own || parent);
       } else if (n === 'ul' || n === 'ol') {
         walk(c, nested);
+      } else if ((n === 'blockquote' || n === 'div') && !kids(c).some((k) => BLOCK.test(name(k)))) {
+        // A quote or box with its text straight inside, as an import or the REST API can write it.
+        const t = clean(textOf(c));
+        if (t) segments.push(withNodes({ kind: 'text', text: t, heading, above: above(), ...(parent ? { parent } : {}) }, [c]));
       } else {
         walk(c, parent, nested);
       }
@@ -498,6 +525,8 @@ export function findClaims(page, catalog) {
       if (!findProducts(catalog, seg.text).length && !findProducts(catalog, seg.heading).length) return null;
       return [...(seg.above ?? []), page.title ?? ''].find((t) => {
         const c = STORAGE.test(t) && !findDurations(t).length && !LOGISTICS.test(t) ? detectCondition(t) : {};
+        // "Storage" over "Aimovig" over "14 days": a bare answer under a plain storage heading.
+        if (/^\W*(?:how to store|(?:\w+ )?(?:storage|storing))(?: (?:times?|limits?|information|guide|instructions?|of [\w ]{3,30}))?\W*$/i.test(t) && BARE_ANSWER.test(seg.text) && !NOT_KEEPING.test(t)) return true;
         return c.use === 'in_use' || c.use === 'unopened' || c.temp === 'rt' || c.temp === 'fridge';
       }) ?? null;
     };
@@ -508,12 +537,12 @@ export function findClaims(page, catalog) {
     const quiet = seg.kind !== 'row' && !stores && !context && !answered && !shortUnderStorage() && !usedAndLeft(seg.text) && !youHave(index);
     if (seg.kind === 'row' ? !(stores || STORAGE.test(seg.heading ?? '') || titleSaysStorage) : quiet && !oneMedicinePage) return;
     // "Syringes can be out for 7 days, same as Ajovy": the number is not Ajovy's (unseen pages, set 3).
-    const found = notAnotherBrands(findProducts(catalog, seg.text), seg.text).filter((p) => !/\S.*\bsame as (?:for |with |the )?$/i.test(seg.text.slice(0, p.start)));
+    const found = notAnotherBrands(findProducts(catalog, seg.text), seg.text).filter((p) => !/\S.*\bsame as (?:for |with |the )?$/i.test(seg.text.slice(Math.max(0, p.start - 60), p.start)) || OWN_NUMBER.test(seg.text.slice(p.end)));
     const products = seg.kind === 'row' ? sameDrugOnce(found, seg.text) : brandInBrackets(found, seg.text);
     const headingProducts = brandOverGeneric(findProducts(catalog, seg.heading));
     const parentProducts = seg.parent ? findProducts(catalog, seg.parent) : [];
     // Only a line that names no medicine of its own (products, heading) can lean on the title.
-    if (quiet && (products.length || headingProducts.length)) return;
+    if (quiet && (products.length || headingProducts.length || aboutMoney(seg))) return;
     const sum = seg.kind === 'row' ? null : usedAndLeft(seg.text);
     for (const d of sum ? [sum, ...findDurations(seg.text).filter((x) => !sum.parts.includes(x.start))] : findDurations(seg.text)) {
       if (quiet && !LIMIT_WORDS.test(seg.text.slice(0, d.start))) continue;
@@ -525,6 +554,7 @@ export function findClaims(page, catalog) {
       const prose = seg.kind === 'text' || seg.text.length > PROSE_CELL || cellOf().split(/\s+/).length >= SENTENCE_CELL_WORDS;
       if (prose && LOGISTICS.test(clause.text) && !STORAGE.test(clause.text)) continue;
       if (prose && DOSING.test(clause.text) && !STORAGE.test(clause.text)) continue;
+      if (prose && keepsSomethingElse(clause, d, products)) continue;
       // "returned within 14 days", "savings card expires", "keep a headache diary for 3 months":
       // "unopened", "expires" and "keep" do not make these storage limits (review 16).
       if (prose && OFFICE.test(clause.text) && !KEPT_SOMEWHERE.test(clause.text)) continue;
@@ -581,6 +611,7 @@ export function findClaims(page, catalog) {
       if (seg.kind === 'row' && cellFrom >= 0 && /\b(?:every|once|twice|weekly|monthly|dos(?:e|es|ing))\b/i.test(cell) && !STORAGE.test(cell)) continue;
       // "Last reviewed: 90 days ago", "Refill interval (days): 28": another column's number (review 28).
       if (seg.kind === 'row' && cellFrom >= 0 && ((cell.includes(': ') && OTHER_COLUMN.test(cell.split(': ')[0]) && !STORAGE.test(cell.split(': ')[0])) || /^\s*ago\b/i.test(seg.text.slice(d.end)))) continue;
+      if (seg.kind === 'row' && cellFrom >= 0 && cell.includes(': ') && TIME_OUT.test(cell.split(': ')[0]) && !/\b(?:max\w*|allowed|limit|permitted|up to)\b/i.test(cell) && LOG_COLUMN.test(seg.text)) continue;
       const cellOther = seg.kind === 'row' && !inCell.length && products.length ? otherMedicines(seg.text.slice(Math.max(0, cellFrom), d.start), catalog).find((o) => /^[A-Z]/.test(o.name) && !ANY_KIND.test(o.name))?.name : null;
       const ownCell = new Set(inCell.map((p) => p.setId ?? `generic:${p.name}`)).size === 1;
       if (cellOther) other = cellOther;
@@ -766,6 +797,10 @@ function sameDrugOnce(products, text) {
 }
 
 const FOR_NAME = /^\s*(?:(?:timers?|limits?|windows?|periods?|alerts?|reminders?|countdowns?|rules?)\s+(?=for\b))?(?:(?:(?:out of the (?:fridge|refrigerator)|at room temperature)\s+)?(?:for|with)\s+|\(\s*)(?:(?:for|the|your|an?|all|opened|unopened|any)\s+)*$/i;
+// "Invoices are due in no more than 45 days", or a line under "Billing", on a page about one medicine:
+// no storage time, so nothing is judged, changed or named there (our own pages after judge 35).
+const MONEY = /\b(?:invoices?|bills?|billing|billed|payments?|payable|pay|paid|refunds?|premiums?|deductibles?|appeals?|receipts?|statements?)\b/i;
+const aboutMoney = (seg) => (MONEY.test(seg.text) || MONEY.test(seg.heading ?? '')) && !/\b(?:pens?|syringes?|vials?|cartridges?|inject\w*|discard|throw|refrigerat\w*|fridge|room temp\w*)\b/i.test(seg.text);
 // What a line about sharps, returns, calls and reminders counts (review 29).
 const SERVICE = /\bsharps\b|\b(?:accept|take)s? returns?\b|\breturns? of\b|\breturn(?:ed)?\b[^.;]{0,40}\bto\s+(?:the|a|our|your)\s+(?:store|pharmacy|shop|seller|warehouse)\b|\bif you (?:call|write|email)\b|\breminder\b[^.;]{0,20}\brepeats?\b|\b(?:answered|answer|reply|replies|respond)\b[^.;]{0,20}\b(?:within|in)\b/i;
 const OUT_OR_OPEN = /\broom temp|refrigerat|\bfridge|°|first use|\bin[- ]use\b|(?<!un)\bopened\b|\bout for\b|\bleft out\b/i;
@@ -773,6 +808,18 @@ const OTHER_COLUMN = /\b(?:refills?|re-?orders?|reviewed|updated|checked|audited
 const COLD = /\brefrigerat|\bfridge\b|(?<!server )\broom temp|\bunopened\b|\bunrefrigerated\b|\bcold chain\b/i;
 const YEARS = /\b(?:\d+|one|two|three)\s+years?\b/i;
 const TO_DO_BY = /\bto (?:return|pay|claim|reply|cancel|appeal|register|sign)\b/i; // "You have 30 days to return it."
+// "Steps" under "Trulicity left out of the refrigerator" is about storage; "Steps" says nothing by itself (judge 35).
+const aboutStorage = (heading, ...others) => !NOT_KEEPING.test(heading) && (STORAGE.test(heading) || others.some((t) => STORAGE.test(t) && !NOT_KEEPING.test(t)));
+const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
+const DAY_OF_YEAR = /\b(?:(jan|feb|mar|apr|may|june?|july?|aug|sep|oct|nov|dec)[a-z]*\.?\s+(\d{1,2})|(\d{1,2})\s+(jan|feb|mar|apr|may|june?|july?|aug|sep|oct|nov|dec)[a-z]*)\b/gi;
+/** The first two dates of a line and the days between them: two counts when a leap day may fall between. */
+export function datesApart(text) {
+  const found = [...text.matchAll(DAY_OF_YEAR)].slice(0, 2).map((m) => ({ raw: m[0], month: MONTHS.indexOf((m[1] ?? m[4]).slice(0, 3).toLowerCase()), day: Number(m[2] ?? m[3]) }));
+  if (found.length < 2) return null;
+  const [a, b] = found;
+  const apart = (year) => { const n = (Date.UTC(year, b.month, b.day) - Date.UTC(year, a.month, a.day)) / 86400000; return n < 0 ? n + 365 : n; };
+  return { raw: `${a.raw} to ${b.raw}`, days: [...new Set([apart(2026), apart(2028)])] };
+}
 export const UNREAD_MAX = 20;
 /**
  * Lines about a known product that findClaims does not check, so the reader
@@ -781,16 +828,42 @@ export const UNREAD_MAX = 20;
  * (days that set no limit: "has been out for 25 days").
  * @returns {{product:string, raw:string, why?:string}[]}
  */
-export function unreadLines(page, catalog, limit = UNREAD_MAX, read = new Set()) {
+export function unreadLines(page, catalog, limit = UNREAD_MAX, read = new Set(), passed = [], wasWrong = new Set()) {
   const out = [];
+  // `passed`: limits the check found under a title that names the medicine, and did not judge.
+  const passedAt = new Map(passed.map((c) => [c.index, c]));
   const title = findProducts(catalog, page.title ?? '');
   // `read`: the places of the lines a number was checked on; those are not "not checked".
-  for (const [i, seg] of pageSegments(page.body).entries()) {
+  const all = pageSegments(page.body);
+  // "Storage" over "Aimovig" over "14 days"; "Room temperature: yes" over "How long: 30 days".
+  const beside = (seg) => [...(seg.above ?? []), ...(seg.text.length <= SHORT_LINE ? all.filter((x) => x !== seg && x.kind !== 'row' && x.heading && x.heading === seg.heading && x.text.length <= SHORT_LINE).map((x) => x.text) : [])];
+  for (const [i, seg] of all.entries()) {
     if (read.has(i)) continue;
+    const c = passedAt.get(i);
+    if (c?.product) {
+      out.push({ product: c.product.text ?? c.product.name, raw: c.raw, ...(wasWrong.has(c.days) ? { why: 'copy' } : {}) });
+      if (out.length >= limit) break;
+      continue;
+    }
     const own = findProducts(catalog, seg.text)[0];
     const ds = findDurations(seg.text);
     const p = own ?? findProducts(catalog, seg.heading ?? '')[0] ?? (new Set(title.map((x) => x.setId ?? x.name)).size === 1 ? title[0] : null);
     const name = p && (p.text ?? p.name);
+    // "More than 14 days: send a replacement" after the 14 above it was corrected: the old number is still
+    // on the page, so it is named whatever else the line speaks of (judge 35).
+    const copy = p && seg.kind !== 'row' && !aboutMoney(seg) && ds.find((x) => wasWrong.has(x.days) && setsNoLimit(seg.text, x) !== 'none');
+    if (copy) {
+      out.push({ product: name, raw: copy.raw, why: 'copy' });
+      if (out.length >= limit) break;
+      continue;
+    }
+    // "A pen taken out on 1 March must be used by 31 March", worked out from the 30 days that were wrong above it.
+    const dates = p && seg.kind !== 'row' && !ds.length && datesApart(seg.text);
+    if (dates && dates.days.some((n) => wasWrong.has(n))) {
+      out.push({ product: name, raw: dates.raw, why: 'dates' });
+      if (out.length >= limit) break;
+      continue;
+    }
     const t = !ds.length && p && seg.kind !== 'row' && findCeilings(seg.text).reduce((a, b) => (!a || b.c > a.c ? b : a), null);
     if (t) out.push({ product: name, raw: temperatures(t.raw).at(-1)?.raw ?? t.raw, why: 'temperature' });
     else if (STORAGE.test(seg.text) || (seg.kind === 'row' && (STORAGE.test(seg.heading ?? '') || STORAGE.test(page.title ?? '')))) {
@@ -798,8 +871,8 @@ export function unreadLines(page, catalog, limit = UNREAD_MAX, read = new Set())
       if (d) out.push({ product: name, raw: d.raw, why: abroad(seg.text, d) ? 'abroad' : 'elapsed' });
     } else if (ds[0] && own) out.push({ product: name, raw: ds[0].raw });
     // A number under a heading about the storage of one medicine, in words Perse does not read (review 33).
-    else if (ds[0] && p && seg.kind !== 'row' && !DOSE_LINE.test(seg.text) && ![DOSING, LOGISTICS, OFFICE, SERVICE, NOT_MEDICINE, TO_DO_BY].some((re) => re.test(seg.text))
-      && STORAGE.test(seg.heading || (page.title ?? '')) && !NOT_KEEPING.test(seg.heading || (page.title ?? ''))) {
+    else if (ds[0] && p && seg.kind !== 'row' && !aboutMoney(seg) && !DOSE_LINE.test(seg.text) && ![DOSING, LOGISTICS, OFFICE, SERVICE, NOT_MEDICINE, TO_DO_BY].some((re) => re.test(seg.text))
+      && aboutStorage(seg.heading ?? '', page.title ?? '', ...beside(seg))) {
       const d = ds.find((x) => setsNoLimit(seg.text, x) !== 'none');
       if (d) out.push({ product: name, raw: d.raw });
     }

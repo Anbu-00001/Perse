@@ -83,8 +83,21 @@ export function buildCatalog(entries) {
   return { entries, names, strengths };
 }
 
+// One page check asks about the same sentence many times, and each answer tries every name Perse knows.
+const answers = new WeakMap(); // the catalog's names -> text -> mentions
+const ANSWERS_MAX = 2000;
 /** Every product mention in text: [{setId, name, start, end}], longest match first, no overlaps. */
 export function findProducts(catalog, text) {
+  if (!answers.has(catalog.names)) answers.set(catalog.names, new Map());
+  const known = answers.get(catalog.names);
+  if (!known.has(text)) {
+    if (known.size >= ANSWERS_MAX) known.clear();
+    known.set(text, readProducts(catalog, text));
+  }
+  return [...known.get(text)];
+}
+
+function readProducts(catalog, text) {
   const hits = [];
   for (const n of catalog.names) {
     for (const m of text.matchAll(n.re)) {

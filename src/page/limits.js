@@ -16,7 +16,13 @@ import { standsApart } from './claims.js';
 const KEEP = /\bstor(?:e|ed|age|ing)\b|\bkeep\b|\bkept\b|\bleave\b|\bleft\b|\bstays?\b|\blet\b|\bcarry\b|room temp|\bprotect\b|\btolerat\w*|\bwithstand\w*|\b(?:good|fine|safe|okay|ok)\b|\bmax(?:imum)?\b|\blimit\b|\bfridge\b|refrigerat|\bexpos(?:e|ed|ure)\b|\bsits?\b/i;
 // What happened to one pen, not what is allowed.
 // An electronic autoinjector's own working range and error screens are about the device.
-const DEVICE = /\b(?:battery|symbols?|errors?|operat\w*|too hot|too cold|status button|reusable|AutoTouch|dry, safe place|dry place\b[^.]*\b104)\b/i;
+const DEVICE = /\b(?:battery|symbols?|errors?|operat\w*|too hot|too cold|status button|reusable|AutoTouch|maintains? (?:a |the )?temperatures?|dry, safe place|dry place\b[^.]*\b104)\b/i;
+// "Heat exposure above 86°F can permanently reduce its effectiveness": a warning, not a limit to keep it at.
+const HEAT_HARMS = /\b(?:above|over|beyond|exceed\w*|than)\s+\d[^.;]*\b(?:(?:can|may|could|will|might)\s+(?:\w+\s+){0,2}?(?:reduce|damage|degrade|destroy|harm|ruin|spoil|break|weaken|affect|lose|cause)|damages|degrades|destroys|ruins|spoils|weakens|breaks)\b/i;
+// "in warmer climates, where temperatures can exceed 25°C": the weather, not a place to keep it.
+const WEATHER = /\b(?:where|when|if|as)\s+(?:the\s+)?(?:outside\s+|outdoor\s+|summer\s+|day\w*\s+)?temperatures?\s+(?:can|may|could|often|regularly|will|might)?\s*(?:exceed|reach|top|rise|climb|soar|go|get)\w*\b|\b(?:outside|outdoor|external)\s+temperatures?\s+(?:of|is|was)\b/i;
+// "Placed back in refrigerator for two hours": what someone did with one pen.
+const PUT_BACK_ONCE = /^\W*(?:i\s+|we\s+)?(?:placed|put|returned|moved)\b[^.;]*\bfor\s+(?:about\s+)?(?:\w+|\d+)\s+(?:minutes?|hours?|days?)\b/i;
 const HAPPENED = /\b(?:was|were|has been|have been|had|got|reached|sat|hit|stayed|went)\b/i;
 // "... once it has been removed from the refrigerator" says when the limit starts.
 const ONCE = /\b(?:once|after|when|if)\b[^,.;]*/gi;
@@ -31,6 +37,8 @@ const PACKS = /\b(?:ice|gel|cold|cool|freezer)[- ]?(?:packs?|blocks?|bricks?)\b/
 const FREEZES = [
   // "can be frozen", "may be kept in the freezer"
   /\b(?:can|may|could|should|must)\s+(?:(?:also|safely|even|still|simply)\s+)*be\s+(?:(?:stored|kept|put|placed|left)\s+)?(?:[\w-]+\s+){0,4}?(?:frozen|in(?:to)?\s+(?:the\s+|a\s+|your\s+)?freezer)\b/i,
+  // "can be refrozen if it thaws"
+  /\b(?:can|may|could)\s+(?:(?:also|safely|even|still|simply)\s+)*(?:be\s+)?re-?(?:frozen|freeze)\b/i,
   // "you can freeze spare pens", "it is fine to freeze them"
   /\b(?:(?:you|we|patients?|people|they)\s+(?:can|may|could|should)\s+(?:(?:also|safely|even|still)\s+)*|(?:okay|ok|fine|safe|best|possible)\s+to\s+)(?:freeze\b|(?:store|keep|put|place|leave)\s+(?:[\w-]+\s+){0,6}?in(?:to)?\s+(?:the\s+|a\s+|your\s+)?freezer\b)/i,
   // "Freeze unused pens", "Store spare pens in the freezer"
@@ -131,6 +139,8 @@ export function allowsFreezing(sentence) {
     const harmless = i >= FREEZES.length - LAST_THREE;
     if (!harmless && PACKS.test(sentence)) continue;
     const m = re.exec(sentence);
+    // "should be discarded immediately if frozen", "away from the back wall, where they can freeze" (a help page, 2026-12-21).
+    if (m && (/\b(?:discard\w*|thrown?|tossed (?:out|away)|dispos\w*|destroy\w*|replaced)\b/i.test(m[0]) || /\b(?:where|or|so)\s+$/i.test(sentence.slice(0, m.index).slice(-8)) && /\b(?:away from|avoid|not|never)\b/i.test(sentence.slice(0, m.index)))) continue;
     if (m && (harmless || !NEGATED.test(m[0])) && !NEGATED.test(sentence.slice(Math.max(0, m.index - 25), m.index))) return m[0].trim();
   }
   return null;
@@ -188,11 +198,11 @@ export function findLimits({ segments, title }, catalog, checked = new Set()) {
       // "Once opened" may stand in the sentence before: "Once started, keep it in the refrigerator. Do not leave it at room temperature."
       const room = forbidsRoom(s, seg.kind === 'row' ? seg.text : `${seg.heading ?? ''} ${seg.text.slice(0, at)}`);
       if (room) out.push({ ...base, kind: 'room', raw: room, at: prefix.length + at + s.indexOf(room), said: s.trim(), forms: findForms(`${seg.heading ?? ''} ${base.text}`).map((f) => f.kind) });
-      const back = chills ? null : goesBack(s, [seg.heading ?? '', ...(seg.above ?? [])].join(' '), sentences(seg.text.slice(0, at)).at(-1)?.s);
+      const back = chills || PUT_BACK_ONCE.test(s) ? null : goesBack(s, [seg.heading ?? '', ...(seg.above ?? [])].join(' '), sentences(seg.text.slice(0, at)).at(-1)?.s);
       if (back) out.push({ ...base, kind: 'return', raw: back.replace(/^\W*(?:then|and|after (?:that|this)|afterwards?),?\s+/i, ''), at: prefix.length + at + s.indexOf(back), said: s.trim(), forms: findForms(`${seg.heading ?? ''} ${base.text}`).map((f) => f.kind) });
       // A sentence that names a medicine and gives no days is read here even beside a day count (claims.js apartOf).
       const apart = standsApart(s, catalog);
-      if ((checked.has(index) && !apart) || !(KEEP.test(s) || KEEP.test(seg.heading ?? '')) || HAPPENED.test(s.replace(ONCE, ' ')) || DEVICE.test(seg.text) || bodyHeat(s) || happenedSoAsk(s)) continue;
+      if ((checked.has(index) && !apart) || !(KEEP.test(s) || KEEP.test(seg.heading ?? '')) || HAPPENED.test(s.replace(ONCE, ' ')) || DEVICE.test(seg.text) || HEAT_HARMS.test(s) || WEATHER.test(s) || bodyHeat(s) || happenedSoAsk(s)) continue;
       const xs = roomLimits(s).filter((x) => x.c <= 50);
       if (!xs.length) continue;
       const top = xs.reduce((a, b) => (b.c > a.c ? b : a));
