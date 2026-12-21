@@ -146,8 +146,8 @@ Unseen tests, written by another AI model from the labels and hashed before the 
 
 Set 3 was the hardest: many of its lines are about infusion bags, pumps and mixed vials, where Perse often asks a person. After fixing the causes: 45 of 61 on set 4, 59 of 107 on set 3, 90 of 108 on set 2, 53 of 53 on the sentences ([the rest of the counts](docs/DETAILS.md#moved-from-the-readme-2026-12-20)).
 
-- `npm test`: 894 tests. Parser and label-history tests read 51 real FDA label files, and the Forge entry points run against fake Confluence, storage, queue and DailyMed.
-- `npm run mutants`: breaks each of 1573 rules in a copy of the code ("a vial's number is not a pen's") and checks that a test fails each time. Each rule was run when it was added; [the last run of all rules at once was of 641, and missed three](docs/DETAILS.md#checks).
+- `npm test`: 905 tests. Parser and label-history tests read 51 real FDA label files, and the Forge entry points run against fake Confluence, storage, queue and DailyMed.
+- `npm run mutants`: breaks each of 1631 rules in a copy of the code ("a vial's number is not a pen's") and checks that a test fails each time. Each rule was run when it was added; [the last run of all rules at once was of 641, and missed three](docs/DETAILS.md#checks).
 - No pharmacist has checked the chart rows yet; of the page owners we wrote to, one checked the label and agreed, and Mayo Clinic's supplier opened a case. More tests, one of which failed its own bar, are in [DETAILS](docs/DETAILS.md#how-well-it-works-moved-from-the-readme-2026-12-13).
 
 ## How it is built

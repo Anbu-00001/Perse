@@ -83,10 +83,10 @@ export function cannotChange(place, c, days) {
   if (replacement(c.raw, days) === null) return BY_HAND(c.raw);
   // "14 days (2 weeks)": the bracketed repeat would keep the old number.
   const own = c.text.slice(c.at + c.raw.length);
-  const again = /^\s*\((?:[^)]*\b)?(?:\d+|an?|one|two|three|four|five|six|eight|ten|twelve)[\s-]*(?:days?|weeks?|fortnight|months?|hours?)\b[^)]{0,30}\)?/i.exec(own);
+  const again = /^\s*(?:\((?:[^)]*\b)?|=\s*|or\s+|,\s*(?:i\.?e\.?,?|that(?:['’]s| is))\s+)(?:\d+|an?|one|two|three|four|five|six|eight|ten|twelve)[\s-]*(?:days?|weeks?|fortnight|months?|hours?)\b[^)]{0,30}\)?/i.exec(own);
   // "2 weeks (21 days)": the time before the bracket would then disagree with it.
-  const first = /(\b(?:\d+|an?|one|two|three|four|five|six|eight|ten|twelve)[\s-]*(?:days?|weeks?|months?|hours?)\s*\()\s*(?:up to\s+)?$/i.exec(c.text.slice(0, c.at));
-  if (first) return `The page gives a time twice here ("${first[1]}${c.raw}"). Change it by hand.`;
+  const first = /(\b(?:\d+|an?|one|two|three|four|five|six|eight|ten|twelve)[\s-]*(?:days?|weeks?|months?|hours?)\s*(?:\(|=|\bor\b|,\s*(?=(?:i\.?e\.?|that)\b)))\s*(?:(?:that(?:['’]s| is)|i\.?e\.?,?|about|or|equals?)\s+)*(?:up to\s+)?$/i.exec(c.text.slice(0, c.at));
+  if (first) return `The page gives a time twice here ("${c.text.slice(first.index, c.at + c.raw.length)}"). Change it by hand.`;
   if (again) return `The page gives a time twice here ("${c.raw}${again[0]}"). Change it by hand.`;
   // "... on June 1, throw it away on July 1": a date worked out from the old number.
   if (WORKED_OUT.test(c.text.slice(c.own ?? 0))) return 'The same paragraph works out a date from this time. Change both by hand.';

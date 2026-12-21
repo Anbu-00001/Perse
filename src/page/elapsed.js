@@ -62,7 +62,7 @@ const BEFORE_EVENT = /^\s*before\s+(?:(?:your|the|any|each)\s+)?(?:egg collectio
 const CONTACTS = /\b(?:follow(?:s|ed)?[- ]up|checks?[- ]in|calls?|phones?|rings?|texts?|contacts?|messages?|e-?mails?|visits?|books?)\b([^.;:]*)$/i;
 // "The Lantus storage line", "the Aimovig fridge", "Emgality storage tickets": the medicine only says which
 // page, ticket or fridge is meant, so the time is that thing's, unless the line goes on about the medicine.
-const ITS_THING = /\b(?!(?:the|an?|your|our|my|his|her|their|its|this|that|these|those|each|every|any|no|in|of|out|from|to|on|with|without|and|or|main|door|back|clinic|pharmacy|another|new|old|home|same|not|need|needs|see|per|for)\b)[\w®™-]+\s+(?:(?:storage|fridge|room[- ]temp\w*|temperature|vial|pen)\s+){0,2}(?:pages?|polic(?:y|ies)|FAQs?|articles?|macros?|leaflets?|lines?|calls?|tickets?|questions?|trainings?|courses?|fridges?|thermometers?|shortages?|outages?|recalls?|treatments?|therapy|stud(?:y|ies)|trials?|programs?|campaigns?|samples?|kits?)\b(?!\s*[:|]|\s+(?:pens?|vials?|syringes?|autoinjectors?|cartridges?)\b)([^.;:]*)$/i;
+const ITS_THING = /\b(?!(?:the|an?|your|our|my|his|her|their|its|this|that|these|those|each|every|any|no|in|of|out|from|to|on|with|without|and|or|main|door|back|clinic|pharmacy|another|new|old|home|same|not|need|needs|see|per|for)\b)[\w®™-]+\s+(?:(?:storage|fridge|room[- ]temp\w*|temperature|vial|pen)\s+){0,2}(?:pages?|polic(?:y|ies)|FAQs?|articles?|macros?|leaflets?|lines?|calls?|tickets?|questions?|trainings?|courses?|fridges?|thermometers?|shortages?|outages?|recalls?|treatments?|therapy|stud(?:y|ies)|trials?|programs?|campaigns?|samples?|(?<!\b(?:vial|pen|dose|syringe)\s)kits?)\b(?!\s*[:|]|\s+(?:pens?|vials?|syringes?|autoinjectors?|cartridges?)\b)([^.;:]*)$/i;
 const SAYS = /\b(?:says?|said|states?|gives?|gave|allows?|lists?|shows?|reads?|recommends?|quotes?|quoted|sets?|out|left|kept|stored|opened|unopened)\b/i;
 const personDoes = (before, after, s) => {
   if (ERRAND.test(before)) return true;
@@ -71,7 +71,8 @@ const personDoes = (before, after, s) => {
   if (TOOK.test(before) && !ABOUT_IT.test(s)) return true;
   if (EVENT_IN.test(before) || (/\btakes?\s+$/i.test(before) && TO_ACT.test(after))) return true;
   if (FRESH.test(before) && AGAIN.test(s)) return true;
-  if (/^\s*before\b/i.test(after) && !BARE.test(before)) return true;
+  // "Mixed Cimzia can sit at room temperature 6 hours before the injection": how long the mixture may stand, not a warm-up.
+  if (/^\s*before\b/i.test(after) && !BARE.test(before) && !(/\b(?:mixed|reconstituted|diluted)\b/i.test(before) && /\b(?:can|may)\s+(?:sit|stay|stand|wait|be (?:left|kept))\b/i.test(before))) return true;
   if (BEFORE_EVENT.test(after) && !LIMIT.test(before)) return true;
   const c = /^\s*after\b/i.test(after) && !BARE.test(before) && CONTACTS.exec(before);
   if (c && !ABOUT_IT.test(c[1])) return true;
@@ -141,7 +142,8 @@ const KEEP_IT = /\b(?:do not|don['’]t|no need to|need not|should not|shouldn['
 const NOT_THE_LIMIT = new RegExp(String.raw`\b(?:failure|outage|power cut|breakdown|delay|strike)\s+(?:(?:that|which)\s+)?(?:lasted|lasting|of)\s+${ABOUT}$|\beven if\b[^.;,]*\b(?:only|just)\s+$`, 'i');
 const DOSES_LAST = /^\s*(?:at|with|on)\s+(?:one|a|an|1)\s+(?:(?:weekly|daily|single)\s+)?(?:dose|injection)\s+(?:a|per|every|each)\b/i;
 // "so a 4-week trip is fine", "after 10 days on the counter, you can still use it".
-const TRIP = /^\s*(?:trips?|holidays?|vacations?|journeys?|cruises?)\b/i;
+const WEEKDAY = '(?:mon|tues?|wed(?:nes)?|thu(?:rs)?|fri|sat(?:ur)?|sun)(?:day)?';
+const TRIP = /^\s*(?:delays?|waits?|drives?|flights?|power cuts?|outages?|one\s+(?:is|was)\s+(?:not|fine|ok)|trips?|holidays?|vacations?|journeys?|cruises?)\b/i;
 const GOOD_FOR = /\b(?:good|fine|ok(?:ay)?|safe|lasts?|keeps?)\s+(?:for|on)\s+(?:(?:an?|your|the|any)\s+)?$/i;
 // "Our storage training takes 2 hours", "a cool box that keeps its temperature for 48 hours" (review 33).
 const TAKES_TIME = new RegExp(String.raw`\b(?:trainings?|courses?|class(?:es)?|webinars?|workshops?|lessons?|videos?|meetings?|modules?|quiz(?:zes)?|audits?|onboarding)\b[^.;,]{0,30}\b(?:takes?|lasts?|runs?|is)\s+(?:for\s+)?${ABOUT}$`, 'i');
@@ -282,7 +284,7 @@ export function setsNoLimit(text, d) {
   const logged = OUT_FOR.test(before) && !RESTART.test(before) && !/:/.test(before.replace(SPEAKER, '')) && (SPEAKER.test(before) || CAUSE.test(after) || MADE_GOOD.test(text.slice(d.end)) || LOGGED_BEFORE.test(before) || LOGGED_AFTER.test(after) || LOGGED_NEXT.test(after) || LOGGED_NEXT.test(next));
   const concludes = (kind, m) => (m && !findDurations(m[0]).length && !(kind === 'permits' ? REFUSED : /\b(?:if|unless)\b|n['’]t (?:throw|discard|need)|\bnot to (?:throw|discard)/i).test(m[0]) ? kind : null);
   // "Trulicity pen out 9 days; limit is 21 days": how long it has been out, in a log's shorthand.
-  if (!logged && /\bout\s+$/i.test(before) && !(/\bif\b/i.test(before) && (USABLE.test(after) || THROWN.test(after))) && !/\b(?:throw|toss|chuck)\b[^.;]*\bout\s+$/i.test(before) && !/\b(?:can|may|could|be|stays?|kept|keep|up to|max(?:imum)?|limit|allowed|ok(?:ay)?|fine)\b[^.;]*$/i.test(before)) return 'none';
+  if (!logged && ends !== '?' && /\bout\s+$/i.test(before) && !(/\bif\b/i.test(before) && (USABLE.test(after) || THROWN.test(after))) && !/\b(?:throw|toss|chuck)\b[^.;]*\bout\s+$/i.test(before) && !/\b(?:can|may|could|be|stays?|kept|keep|up to|max(?:imum)?|limit|allowed|ok(?:ay)?|fine)\b[^.;]*$/i.test(before)) return 'none';
   // A number quoted to deny it: "Myth: Humira keeps for 30 days. Fact: 14 days", "Some websites say
   // 30 days. That is wrong", "Patients ask whether it can be kept out for 30 days. It cannot."
   // Fixing it would make a right page wrong (review 18).
@@ -303,6 +305,12 @@ export function setsNoLimit(text, d) {
   const orLess = /^\s*or (?:less|fewer|under)\b/i.test(after); // "out for 20 days or less? It is still good to use."
   // "Can I use it longer than 28 days? No." agrees with the label; the answer refuses, so it sets no limit of its own.
   if (ends === '?' && /\b(?:longer|more) than\s*$/i.test(before) && /^\s*no\b/i.test(text.slice(d.end + after.length).replace(/^\?/, ''))) return 'none';
+  // "Cimzia syringe: 30 days at room temp, no problem.": it allows that long, and says nothing about longer.
+  if (/^[^.;,\d]*,\s*(?:(?:that|it)(?:['’]s| is)\s+)?no problem\W*$/i.test(after) && OUT_WORDS.test(s)) return 'permits';
+  // "Dupixent pen out of the fridge 5 days? Throw it away.": the page's own rule, as a question and an order.
+  const order = ends === '?' && /^\s*$/.test(after) && OUT_FOR.test(before) && !/\b(?:he|she|they|was|were|customer|patient|caller)\b/i.test(before) ? text.slice(d.end + after.length).replace(/^\?\s*/, '') : '';
+  if (/^(?:then\s+|please\s+)?(?:throw|toss|bin|discard|chuck)\s+(?:it|them|the|that)\b/i.test(order)) return 'discards';
+  if (/^(?:(?:it|that)(?:['’]s| is)\s+)?(?:still|perfectly|totally|absolutely|completely)\s+(?:fine|ok(?:ay)?|safe|good|usable)\b(?![^.;]*\b(?:if|unless)\b)/i.test(order)) return 'permits';
   if (ends === '?' && !LIMIT.test(before) && !(orLess && USABLE.test(NEXT_SAYS.exec(text.slice(d.end + after.length))?.[0] ?? ''))) return 'none';
 
   // "if you call within 2 days", "answered within 2 days", "ten days longer than before", "7 days after your doctor switches you".
@@ -319,6 +327,24 @@ export function setsNoLimit(text, d) {
     const part = `${before.split(/[,;:]|\b(?:so|but|and)\b/i).at(-1)}${after.split(/[,;:]|\b(?:but|and)\b/i)[0]}`;
     return (USABLE.test(part) || GOOD_FOR.test(before)) && !REFUSED.test(part) ? 'permits' : 'none';
   }
+  // "out Mon to Wed (3 days)": counted from two weekdays.
+  if (new RegExp(String.raw`\b${WEEKDAY}\s*(?:to|-|–|until|till|through)\s*${WEEKDAY}\s*\($`, 'i').test(before)) return 'none';
+  // "That's 25 days at room temp, so inside the 30-day limit": the time so far, held against the limit.
+  if (/^[^.;?]*\bso\s+(?:it['’]?s\s+|that['’]?s\s+|still\s+|well\s+)*(?:inside|within|under|below|short of)\s+(?:the|its|a)\b/i.test(after) && findDurations(after).length) return 'none';
+  // "10 days is well inside that."
+  if (/^\s*(?:is|are|would be)\s+(?:still\s+|well\s+|comfortably\s+)*(?:inside|within|under|below|short of)\s+(?:that|it|(?:the|its)\s+(?:label['’]s\s+)?(?:limit|window|\d+))\b/i.test(after)) return 'none';
+  // "stays out the whole trip, about 14 days, under the 28 days allowed".
+  if ((findDurations(after)[0]?.days ?? 0) >= d.days && !USABLE.test(after) && /^\s*[,(]\s*(?:which is\s+|that is\s+|still\s+|well\s+)*(?:inside|within|under|below|short of)\s+(?:the|its)\s+(?:label['’]s\s+)?\d/i.test(after)) return 'none';
+  // "so 5 days out so far", "12 days out, so 2 left": time spent, counted.
+  if (/^\s*(?:out\s+)?so far\b/i.test(after) || /^\s*out\b[^.;?]*\bso\s+(?:(?:you|it|they)\s+(?:have|has|['’]ve)\s+)?(?:only\s+|about\s+)?(?:\d+|one|two|three|four|five|six|seven)\s+(?:days?\s+|weeks?\s+)?(?:are\s+|is\s+)?left\b/i.test(after)) return 'none';
+  // "Wednesday to the next Wednesday is 7 days."
+  if (new RegExp(String.raw`\b${WEEKDAY}\s+to\s+(?:the\s+)?(?:next\s+|following\s+)?${WEEKDAY}\s+is\s+$`, 'i').test(before)) return 'none';
+  // "Lab draw is 5 days after."
+  if (/\b(?:lab(?:s| draws?| work| tests?)?|blood (?:draws?|tests?)|check-?ups?|calls?|appointments?|visits?)\s+(?:is|are)\s+$/i.test(before) && /^\s*(?:after|later|before)\b/i.test(after)) return 'none';
+  // "Next clinic is 8 weeks out."
+  if (/^\s*(?:out|away|off)\s*(?:$|[,.;!])/i.test(after) && /\b(?:clinics?|appointments?|visits?|reviews?|follow-?ups?|scans?|refills?|deliver(?:y|ies)|doses?|injections?)\s+(?:is|are)\s+(?:about\s+|still\s+|only\s+)?$/i.test(before)) return 'none';
+  // "7 days or longer, don't use it. Six days, fine. Seven, no.": a shorter time that is fine sets no limit.
+  if (/^\W*$/.test(before) && /^\s*,?\s*(?:is\s+|that['’]?s\s+)?(?:fine|ok(?:ay)?|no problem|good)\W*$/i.test(after)) return 'permits';
   if (HOLDS_TEMP.test(before)) return 'none';
   // "How long do Saxenda pens last at the 3 mg dose? Six days.": how long the doses in a pen last.
   if (/^\W*(?:(?:about|around|only|just)\s+)*$/i.test(before) && /\bat\s+(?:(?:the|a|your)\s+)?[\d.]+\s*(?:mg|mcg|units?)\b[^.?!]*\?\s*$/i.test(text.slice(0, at0))) return 'none';
@@ -422,7 +448,8 @@ export function usedAndLeft(text) {
 
 // Words that say how long the medicine itself is kept or used, or when it is thrown away. "Timer", "hard
 // stop" and "change the reservoir" are how a reminder spec and a pump line say it.
-const KEEPS_IT = /\b(?:discard\w*|throw\w*|thrown|toss\w*|bin(?:ned)?|dispos\w*|destroy\w*|us(?:e|ed|es|able|ing)|keep(?:s|ing)?|kept|stored?|stores|storing|good|lasts?|lasting|stable|stability|tolerat\w*|withstand\w*|surviv\w*|spoil\w*|go(?:es)? (?:bad|off)|expir\w*|shelf[- ]life|safe|fine|ok(?:ay)?|stay(?:s|ing)?|sits?|sitting|left|leave|leaving|limit\w*|go(?:es)?\b[^.;]*\bwithout|max(?:imum)?|up to|allow\w*|(?:more|longer) than|no later than|in[- ]use|replac\w*|chang(?:e|es|ed|ing)|lives?|remain\w*|finish\w*|inject\w*|timers?|clock|count(?:s|ing|down)?|stops?|window|warns?|need the (?:fridge|refrigerator)|(?:not|n['’]t) need (?:a |the |to be )?(?:fridge|refrigerat\w*))\b/i;
+const OUT_WORDS = /\b(?:room[- ]temp\w*|out(?:side)? of (?:the )?(?:fridge|refrigerator)|unrefrigerated|on the counter)\b/i;
+const KEEPS_IT = /\byou(?:['’]ve| have)\s+(?:got\s+)?(?:only\s+|just\s+)?\d+\s*(?:days|weeks)\W*$|\b(?:discard\w*|throw\w*|thrown|toss\w*|bin(?:ned)?|dispos\w*|destroy\w*|us(?:e|ed|es|able|ing)|keep(?:s|ing)?|kept|stored?|stores|storing|good|lasts?|lasting|stable|stability|tolerat\w*|withstand\w*|surviv\w*|spoil\w*|go(?:es)? (?:bad|off)|expir\w*|shelf[- ]life|safe|fine|ok(?:ay)?|stay(?:s|ing)?|sits?|sitting|left|leave|leaving|limit\w*|go(?:es)?\b[^.;]*\bwithout|max(?:imum)?|up to|allow\w*|(?:more|longer) than|no later than|in[- ]use|replac\w*|chang(?:e|es|ed|ing)|lives?|remain\w*|finish\w*|inject\w*|timers?|clock|count(?:s|ing|down)?|stops?|window|warns?|need the (?:fridge|refrigerator)|(?:not|n['’]t) need (?:a |the |to be )?(?:fridge|refrigerat\w*))\b/i;
 // Where or since when the time runs: "at room temperature", "out of the fridge", "once opened".
 const PLACE = String.raw`(?:(?:at\s+|in\s+)?(?:a\s+)?(?:room[- ]temp\w*|r\/?t\b|ambient)|out\b|outside\b|unrefrigerated|refrigerated|in (?:the|a) (?:fridge|refrigerator|carton|box)|on (?:the|a) (?:counter|shelf|side|table)|(?:un|re)?opened|(?:in|first)[- ]use|\d+(?:\.\d+)?\s*°)`;
 const PLACE_NEXT = new RegExp(String.raw`^\W*(?!of an? )(?:(?:only|total|if|when|once|while|after|from|of|or less|it is)\s+)*(?:${PLACE}|(?:opening|removal|removing|taking|mixing|reconstitut\w*|dilut\w*|thaw\w*|puncture)\b)`, 'i');
@@ -446,10 +473,10 @@ export function statesKeeping(text, at, raw, asked = false) {
 
 // "Humira out of the fridge 20 days": no word says whether it may be, so it can as well be a note about one
 // pen. Changing its number would make a true note false (judge 38).
-const SAYS_LIMIT = /\b(?:can|may|could|must|should|do not|don['’]t|never|up to|max(?:imum)?|limit\w*|allow\w*|within|no (?:more|longer) than|(?:more|longer) than|not exceed\w*|discard\w*|throw\w*|thrown|toss\w*|bin|keeps?|kept|stor(?:e|ed|age|ing)|lasts?|stable|stability|good|fine|safe|ok(?:ay)?|stays?|expires?|use(?:d|able)?(?! to)|if|once|after|total|only|leaves?|stocks?|holds?|says?|gives?|takes?|days? is|day)\b/i;
+const SAYS_LIMIT = /\b(?:can|may|could|must|should|do not|don['’]t|never|up to|max(?:imum)?|limit\w*|allow\w*|no problem\b|within|no (?:more|longer) than|(?:more|longer) than|not exceed\w*|discard\w*|throw\w*|thrown|toss\w*|bin|keeps?|kept|stor(?:e|ed|age|ing)|lasts?|stable|stability|good|fine|safe|ok(?:ay)?|stays?|expires?|use(?:d|able)?(?! to)|if|once|after|total|only|leaves?|stocks?|holds?|says?|gives?|takes?|days? is|day)\b/i;
 // "He used the Dupixent after 20 days on the counter", "found on the counter after 18 days and thrown away",
 // "Case closed after 30 days", "temperature log: 21 days with no excursion": told, not allowed.
-const NARRATES = /\b(?:he|she|they|we|i|(?:the\s+|our\s+|one\s+|a\s+)?(?:patient|customer|caller|nurse|courier|pharmacist|driver|clinic|carer|mother|father|wife|husband))\s+(?:\w+ly\s+|then\s+|still\s+)?(?:used|took|injected|found|kept|left|threw|discarded|returned|received|got|had|stored|gave|forgot|noticed|realised|realized)\b|\b(?:was|were|got)\s+(?:\w+ly\s+|then\s+)?(?:found|used|left|thrown|discarded|returned|replaced|injected|given|kept|stored|delivered|received|destroyed|binned|tossed)\b|\b(?:case|ticket|incident|complaint|call)\s+(?:#?\w+\s+)?(?:was\s+)?(?:closed|opened|resolved|logged)\b|\bno (?:excursions?|harm|side effects?|problems?)\b/i;
+const NARRATES = /\b(?:he|she|they|we|i|(?:the\s+|our\s+|one\s+|a\s+)?(?:patient|customer|caller|nurse|courier|pharmacist|driver|clinic|carer|mother|father|wife|husband))\s+(?:\w+ly\s+|then\s+|still\s+)?(?:used|took|injected|found|kept|left|threw|discarded|returned|received|got|had|stored|gave|forgot|noticed|realised|realized)\b|\b(?:was|were|got)\s+(?:\w+ly\s+|then\s+)?(?:found|used|left|thrown|discarded|returned|replaced|injected|given|kept|stored|delivered|received|destroyed|binned|tossed)\b|\b(?:case|ticket|incident|complaint|call)\s+(?:#?\w+\s+)?(?:was\s+)?(?:closed|opened|resolved|logged)\b|\bno (?:excursions?|harm|side effects?|problems)\b|\bno problem\s+(?:was\s+)?(?:reported|found|noted)\b/i;
 const RULES = /\b(?:can|may|could|must|should|shall|do not|don['’]t|never|up to|max(?:imum)?|limit\w*|allow\w*|no (?:more|longer) than|not exceed\w*|lasts?|keeps|stable|stability|expires?|if|always|label|every|each)\b/i;
 export function maybeOnePen(text, at, raw) {
   const { s, at: n, ends } = sentenceOf(text, at, at + raw.length);

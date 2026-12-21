@@ -102,7 +102,10 @@ export function pageConditionOf(whole, place, cellOnly = false) {
   const rivals = (part) => OTHER[cond.use] !== undefined && detectOnPage(part, false).use === OTHER[cond.use];
   const inRow = i > 0 && text[segs[i - 1][1]] === '|';
   if (i > 0 && !(inRow && rivals(text.slice(...segs[i - 1])))) cond = lend(text.slice(...segs[i - 1]), inRow);
-  const cells = withoutLaterItems(text, at).split(' | ');
+  // "Yesintek syringe: up to 30 days at room temperature. Diluted infusion bag: 4 hours": the mixture's own sentence, with its own time, says nothing about the syringe.
+  const mixtures = segs.slice(i + 1).filter(([a, b]) => TIMED.test(text.slice(a, b)) && detectOnPage(text.slice(a, b)).use === 'reconstituted');
+  const spoken = mixtures.reduceRight((t, [a, b]) => t.slice(0, a) + t.slice(b), text);
+  const cells = withoutLaterItems(spoken, at).split(' | ');
   return lend((cells.length > 1 ? cells.filter((c) => !rivals(c)) : cells).join(' | '));
 }
 
@@ -354,6 +357,12 @@ function formsLeftOut(lines, cond, label) {
 // The patient leaflet's sentence with the page's number, for a form the storage section gives none for.
 const leafletLine = (label, days, forms) => (label.leaflet ?? []).find((l) => l.values.some((v) => sameDays(v, days)) && (!l.kinds.length || !forms.length || forms.some((f) => l.kinds.includes(f.kind))))?.quote ?? null;
 
+// The label's sentence about the mixture, when it does not call it one ("from the start of the preparation"): shown, so "no number" is not all it says.
+const preparedNote = (label, cond, forms) => {
+  const l = cond.use === 'reconstituted' && label.lines.find((x) => !x.condition?.use && x.values.some((v) => v < 2) && /\b(?:preparation|infusion|dilut\w+|puncturing)\b/i.test(x.quote) && (!cond.temp || !x.condition?.temp || x.condition.temp === cond.temp) && (!forms.length || !x.forms.length || forms.some((f) => x.forms.some((y) => y.kind === f.kind))));
+  return l ? ` The nearest sentence in it: "${l.quote}"` : '';
+};
+
 function silentNote(cond, label) {
   const s = silentAxes(cond, label);
   if (s.use) return ' It never speaks of the medicine once opened, so its own numbers are not offered in place of this one.';
@@ -486,7 +495,7 @@ export function resolveClaim(asked, label) {
         // The label's answer to "how long once opened?".
         ? `The label says: "${label.singleUse}" It gives no number of days once opened.`
         : u.code === 'NO_LINE'
-        ? `The label gives no number for ${u.form} ${describeCondition(cond)}.${silentNote({ use: own.use === 'in_use' ? cond.use : null, temp: ['rt', 'any'].includes(own.temp) ? cond.temp : null }, label)}`
+        ? `The label gives no number for ${u.form} ${describeCondition(cond)}.${silentNote({ use: own.use === 'in_use' ? cond.use : null, temp: ['rt', 'any'].includes(own.temp) ? cond.temp : null }, label)}${preparedNote(label, cond, forms)}`
         : u.code === 'FORM_UNCLEAR' && u.lines.every((l) => l.forms.length === 0)
           ? `The label gives more than one number here (${describeCondition(cond)}), and the page does not say which one it means: ${options.join('; ')}.`
           : u.leftOut

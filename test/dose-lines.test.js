@@ -287,3 +287,124 @@ test('what the fourth unseen page set showed: timers, a list under a sentence, a
   await silent(['If Neupogen has been out 12 hours it is still fine to use.', 'Neupogen vial out 72 hours.']);
   assert.deepEqual((await findings('If you haven\'t used Idacio by then, put it back in the fridge.')).map((f) => f.code), ['RETURN']);
 });
+
+test('everyday wordings from 150 lines another model typed (2026-12-22)', async () => {
+  assert.deepEqual(await offers('Trulicity pens survive a whole month at room temperature, I have done it.'), ['a whole month -> 14']);
+  assert.deepEqual(await offers('Once the Enbrel vial is mixed, it keeps a month in the fridge.'), ['a month -> 14']);
+  assert.deepEqual(await offers('Trulicity: 3 days off the fridge and it is no good any more.'), ['3 days -> 14']);
+  assert.deepEqual(await offers('Started a Lantus SoloStar pen? You\'ve got 14 days.'), ['14 days -> 28']);
+  assert.deepEqual(await offers('Enbrel multiple-dose vial kit gets 30 days at room temperature.'), ['30 days -> 14']);
+  const about = async (text) => (await findings(text)).map((f) => [f.raw, f.direction, Boolean(f.fixBlocked)]);
+  assert.deepEqual(await about('Dupixent pen out of the fridge 5 days? Throw it away.'), [['5 days', 'stricter_than_label', true]]);
+  assert.deepEqual(await about('Dupixent out 20 days? Still fine to use.'), [['20 days', 'looser_than_label', true]]);
+  assert.deepEqual(await about('Mixed Cimzia can sit at room temperature 6 hours before the injection.'), [['6 hours', 'looser_than_label', true]]);
+  assert.deepEqual((await about('Cimzia prefilled syringe: 30 days at room temp, no problem.')).map((x) => x[1]), ['looser_than_label']);
+  await silent([
+    'Dupixent pen out of the fridge 20 days? Throw it away.',
+    'Dupixent out 5 days? Still fine to use.',
+    'Customer had a Dupixent pen out of the fridge 5 days? Throw it away.',
+    'Cimzia syringes can sit at room temperature 2 hours before the injection.',
+    'She started a Humira pen 14 days after surgery.',
+    'Clean the Trulicity shelf once a month in the fridge.',
+  ]);
+  assert.ok((await findings('Cimzia prefilled syringe: 3 days at room temp, no problem.')).every((f) => !f.direction), 'allowing 3 of 7 days is not wrong');
+  assert.match((await findings('Prepared Cosentyx infusion at room temperature holds 12 hours from piercing the first vial.'))[0].message, /nearest sentence in it: .*4\.5 hours/);
+});
+
+test('no one-click fix where the sentence says another medicine is the same', async () => {
+  const blocked = async (text) => (await findings(text)).map((f) => [f.raw, /same for another medicine/.test(f.fixBlocked ?? '')]);
+  assert.deepEqual(await blocked('Ajovy can be out of the fridge for 30 days, same as the cholesterol shots.'), [['30 days', true]]);
+  assert.deepEqual(await blocked('Like all our migraine pens, Ajovy can be out of the fridge for 30 days.'), [['30 days', true]]);
+  assert.deepEqual(await blocked('The rules are the same as Canada. Ajovy can be out of the fridge for 30 days.'), [['30 days', false]]);
+  assert.deepEqual(await blocked('Ajovy can be out of the fridge for 30 days, the same as at home.'), [['30 days', false]]);
+});
+
+test('a change from one number to another is two numbers, and "a month later" is none', () => {
+  assert.deepEqual(findDurations('The limit was extended: 14 days to 30 days.').map((d) => d.raw), ['14 days', '30 days']);
+  assert.deepEqual(findDurations('It went from 14 days to 30 days.').map((d) => d.raw), ['14 days', '30 days']);
+  assert.deepEqual(findDurations('It keeps from 14 days to 30 days.').map((d) => d.raw), ['14 days to 30 days']);
+  assert.deepEqual(findDurations('Two weeks and a month later.').map((d) => d.raw), ['Two weeks']);
+});
+
+test('two times that belong together are one range, or are changed by hand', async () => {
+  const all = async (text) => (await findings(text)).map((f) => `${f.raw} | ${f.direction} | ${f.fixBlocked ? 'by hand' : 'one click'}`);
+  for (const range of ['two weeks to a month', '14 days to 1 month', 'a week to a month', '2 weeks to 4 weeks']) {
+    assert.deepEqual(await all(`Humira can stay out for ${range}.`), [`${range} | looser_than_label | by hand`]);
+  }
+  assert.deepEqual(await all('Humira can stay out for between two weeks and a month.'), ['two weeks and a month | looser_than_label | by hand']);
+  assert.deepEqual((await findings('Humira keeps for between 7 days and 14 days at room temperature.')).map((f) => f.verdict), ['current']);
+  await silent(['Humira\'s limit went from 14 days to 30 days.', 'Take Humira for two weeks and a month later see the doctor.']);
+  for (const twice of ['up to 21 days (that is 3 weeks)', '3 weeks, i.e. 21 days', '21 days, that\'s three weeks', '21 days = 3 weeks']) {
+    const f = await findings(`Humira can stay out for ${twice}.`);
+    assert.equal(f.length, 2, twice);
+    assert.ok(f.every((x) => /a time twice here/.test(x.fixBlocked ?? '')), `${twice}: one click would change only half of it`);
+  }
+  assert.ok((await findings('Humira can stay out for 14 days or a month.')).some((f) => f.direction === 'looser_than_label' && f.fixBlocked));
+});
+
+test('"do not use X after N days", the insulin labels\' own words, and "1 mo" are read', async () => {
+  assert.deepEqual(await offers('Do not use Basaglar after 42 days, even if there is insulin left.'), ['42 days -> 28']);
+  assert.deepEqual((await findings('Do not use Basaglar after 28 days of use.')).map((f) => f.verdict), ['current']);
+  await silent(['Do not use Humira after 21 days of treatment without a check-up.', 'Do not use Basaglar after 42 days without calling us first.']);
+  assert.deepEqual(await offers('Repatha out of the fridge: 2 mo'), ['2 mo -> 30']);
+  assert.deepEqual((await findings('Praluent out of the fridge: 1 mo.')).map((f) => f.verdict), ['current']);
+  assert.deepEqual(await offers('Repatha out of the fridge: 2 mths'), ['2 mths -> 30']);
+});
+
+test('"I left my pen out" and "a month after the first injection" are about keeping', async () => {
+  assert.deepEqual(await offers('I left my Trulicity out for 10 days, is it still good? Yes, up to 21 days is OK.'), ['21 days -> 14']);
+  assert.match((await findings('I left my Tremfya pen out for 6 hours, is it still good? Yes, up to 21 days is OK.'))[0].message, /at room temperature/);
+  assert.deepEqual(await offers('Humalog pens expire a week after the first injection.'), ['a week -> 28']);
+  assert.deepEqual((await findings('Saxenda pens expire a month after the first injection.')).map((f) => f.verdict), ['current']);
+  await silent(['I left my Trulicity out for 16 days.', 'See your doctor a month after the first injection of Saxenda.', 'Saxenda: side effects ease a month after the first injection.']);
+});
+
+test('true pages that were called wrong: trips, diaries, time held against the limit, a mixture beside a syringe (100 longer snippets, 2026-12-22)', async () => {
+  const verdicts = async (text) => (await findings(text)).map((f) => `${f.raw} ${f.direction ?? f.verdict}`);
+  assert.deepEqual(await verdicts('Going away for 10 days, can my Amjevita pen travel without a fridge? Yes. Up to 14 days at room temperature. 10 days is well inside that.'), ['14 days current']);
+  assert.deepEqual(await verdicts('Took the Bimzelx autoinjector out on the 3rd and injected on the 28th. That\'s 25 days at room temp, so inside the 30-day limit.'), ['30-day current']);
+  assert.deepEqual(await verdicts('Enspryng diary: out Mon to Wed (3 days), back in the fridge, out again Fri to Mon (4 days), all under 86°F. Total 7 days out, so inside the combined 8-day limit.'), ['8-day current']);
+  assert.deepEqual(await verdicts('If a VOYXACT syringe has been at room temperature for 7 days or longer, do not use it. Six days, fine. Seven, no.'), ['7 days current']);
+  assert.deepEqual((await verdicts('Yesintek syringe: up to 86°F for one stretch of up to 30 days in the carton, then discard. Diluted infusion bag: finish within 4 hours of dilution.')).sort(), ['30 days current', '4 hours current']);
+  assert.deepEqual(await verdicts('Humira pens can sit out of the fridge at a hotel. I am away for 10 days, and that is no problem.'), []);
+  await silent(['Enspryng every 4 weeks once loading is done. Next neurology clinic is 8 weeks out.']);
+  // The same words with a limit past the label's are still caught.
+  assert.deepEqual(await verdicts('Amjevita pens: travelling with them for 21 days is fine out of the fridge.'), ['21 days looser_than_label']);
+  assert.deepEqual(await verdicts('Is VOYXACT ok out of the fridge? Ten days, fine.'), ['Ten days looser_than_label']);
+  assert.deepEqual(await verdicts('Yesintek syringe: up to 45 days at room temperature. Diluted infusion bag: finish within 4 hours of dilution.').then((v) => v.sort()), ['4 hours current', '45 days looser_than_label']);
+});
+
+test('"a full week", "Cortrophin", and a line that does without ice packs', async () => {
+  assert.deepEqual((await findings('If a Dupixent syringe has been out of the fridge a full week, bin it.')).map((f) => [f.raw, f.direction]), [['a full week', 'stricter_than_label']]);
+  assert.deepEqual(await offers('</p><ol><li>Pull the Cyltezo pen out of the fridge.</li><li>It keeps 30 days under 77°F, so stop stressing about ice packs.</li></ol><p>'), ['30 days -> 14']);
+  assert.equal((await findings('Cortrophin 5 mL multiple-dose vial: discard 6 months after opening.')).length, 1);
+});
+
+test('more true pages that were called wrong, and a mixture read as the unmixed cartridge (third batch, 2026-12-22)', async () => {
+  const verdicts = async (text) => (await findings(text)).map((f) => `${f.raw} ${f.direction ?? f.verdict}`);
+  assert.deepEqual(await verdicts('Caller says the Humira pen has been out of the fridge since Monday; it is Friday, so 5 days out so far at about 22°C. You have 9 days left of the 14 allowed.'), []);
+  assert.deepEqual(await verdicts('The Idacio pen stays out of the fridge the whole trip, about 14 days, under the 28 days allowed at up to 77°F.'), ['28 days current']);
+  assert.deepEqual(await verdicts('Humira stays out of the fridge for 21 days, under the 7-day rule.'), ['21 days looser_than_label', '7-day stricter_than_label']);
+  assert.deepEqual(await verdicts('Amjevita out of the fridge: Wednesday to the next Wednesday is 7 days.'), []);
+  assert.deepEqual(await verdicts('Dupixent out of the fridge since the 3rd, today is the 15th. 12 days out, so 2 left.'), []);
+  assert.deepEqual(await verdicts('Mixed Enbrel multiple-dose vial: keep it in the refrigerator for up to 14 days. Lab draw is 5 days after.'), ['14 days current']);
+  assert.deepEqual(await verdicts('I had my Trulicity pen out of the fridge for a week. 7 days is inside the 14-day total.'), ['14-day current']);
+  assert.deepEqual((await verdicts('Diluted Admelog: refrigerated 24 hours, or 4 hours at room temperature (86°F); after that discard. A 3-hour delay in the clinic is therefore fine at room temp, a 5-hour one is not.')).filter((v) => /than_label/.test(v)), []);
+  assert.deepEqual(await verdicts('Once I mix the Skytrofa cartridge it keeps 12 hours at room temperature, then toss it.'), ['12 hours looser_than_label']);
+  assert.deepEqual(await offers('Procrit: after the first stick you can keep using it for 6 weeks.'), ['6 weeks -> 21']);
+});
+
+test('no one-click fix where the sentence measures a longer time against the limit', async () => {
+  const limit = async (text) => (await findings(text)).map((f) => [f.raw, f.direction, /longer time is within/.test(f.fixBlocked ?? '')]);
+  assert.deepEqual(await limit('That is 25 days at room temp for the Rystiggo vial, so within the 30-day limit.'), [['30-day', 'looser_than_label', true]]);
+  assert.deepEqual(await limit('That is 5 days at room temp for the Rystiggo vial, so within the 30-day limit.'), [['30-day', 'looser_than_label', false]]);
+});
+
+test('no one-click fix that would leave a worked-out date, a "not 20 days" or an answer for a longer time behind', async () => {
+  const hand = async (text) => (await findings(text)).map((f) => (f.fixBlocked ? /works out a date|says "not|longer time/.exec(f.fixBlocked)?.[0] ?? 'other' : 'one click'));
+  assert.deepEqual(await hand('Rystiggo vials keep 30 days at room temperature, that is until 31 January if taken out on 1 January.'), ['works out a date']);
+  assert.deepEqual(await hand('Rystiggo vials keep 30 days at room temperature (not 20 days).'), ['says "not']);
+  assert.deepEqual(await hand('Rystiggo: out 25 days? Fine, the limit is 30 days.'), ['longer time']);
+  assert.deepEqual(await hand('Rystiggo: out 5 days? Fine, the limit is 30 days.'), ['one click']);
+  assert.deepEqual(await hand('Rystiggo vials keep 30 days at room temperature, not 40 days.'), ['one click']);
+});

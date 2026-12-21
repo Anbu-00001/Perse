@@ -43,6 +43,8 @@ export function otherMedicines(text, catalog, product = null) {
   for (const m of t.matchAll(KINDS)) {
     const kind = m[1].toLowerCase().replace(/s$/, '').replace(/\s/g, '');
     if (own.includes(kind) || (SOLID.test(kind) && (!product || HAS_SOLID.test(own)))) continue;
+    // "It keeps 14 days, so stop stressing about ice packs": a pack the line does without.
+    if (/pack/.test(kind) && /\b(?:about|without|no|instead of|than|skip|forget|need)\s+(?:(?:the|an?|any|those)\s+)?$/i.test(t.slice(0, m.index))) continue;
     add(m[1], m.index);
   }
   for (const m of t.matchAll(NAMED_FORM)) if (!NOT_NAMES.has(m[1].toLowerCase()) && !DEVICES.test(m[1]) && !known.some((k) => k.end <= m.index && /^[\s®™*]{0,4}$/.test(t.slice(k.end, m.index))) && !own.includes(m[1].toLowerCase())) add(m[1], m.index);

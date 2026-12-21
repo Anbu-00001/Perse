@@ -54,6 +54,9 @@ const STILL = {
   needs_manual_verification: 'Perse still could not tell which label line the sentence means',
   right_for_another_line: 'the sentence would still give the number for another form or condition',
 };
+// "Ajovy: 30 days out of the fridge, same as the cholesterol shots": with 7 in its place the comparison would be false.
+const LIKE_OTHERS = /\b(?:same as|just like|similar to|as with|like (?:all|most|many|every|the other|our other|any other))\s+(?!(?:in|at|on|for|before|after|when|if|it|that|this|you|always|usual|last|the (?:label|fridge|refrigerator|limit|vial|pen|syringe)s?)\b)/i;
+const WORKED_DATE = /\b(?:until|till|by|on|before)\s+(?:\d{1,2}(?:st|nd|rd|th)?\s+(?:of\s+)?)?(?:jan|feb|mar|apr|may|june?|july?|aug|sep|oct|nov|dec)[a-z]*\b(?!\s+(?:19|20)\d\d\b)/i;
 export const stillWrong = (days, verdict) => `Change it by hand: with ${days} days in its place, ${STILL[verdict] ?? 'the sentence would still not match the label'}.`;
 
 /**
@@ -73,6 +76,18 @@ export async function fixGate(c, t, labels, place = null) {
     if (also) return `Change it by hand: today's label also gives ${showDays(c.days)}, in "${also.slice(0, 160)}", so check which of the two this sentence means.`;
   }
   if (c.sharedWith) return `Change it by hand: the page gives this number for ${c.sharedWith} too, and ${showDays(t.labelDays)} may be wrong there.`;
+  // "25 days at room temp, so within the 30-day limit": with 20 in its place, 25 days would not be within it.
+  const said = sentenceOf(c.text, c.at, c.at + c.raw.length);
+  const lead = said.s.slice(0, said.at);
+  if (/\b(?:inside|within|under|below|short of)\s+(?:the|its|our|that)\s+(?:[\w'’-]+\s+){0,2}$/i.test(lead) && findDurations(lead).some((x) => x.days > t.labelDays)) return 'Change it by hand: the same sentence says a longer time is within this limit, and that would no longer be true.';
+  // "Out 25 days? Fine, the limit is 30 days.": the answer before the limit would be false.
+  const asked = /[^.?!]*\?\s*(?:(?:yes|fine|ok(?:ay)?|sure|no problem|still (?:good|fine|ok(?:ay)?))\b[^.?!]*)$/i.exec(c.text.slice(0, c.at));
+  if (asked && findDurations(asked[0]).some((x) => x.days > t.labelDays && x.days <= c.days)) return 'Change it by hand: the answer just before it is for a longer time, and that would no longer be true.';
+  // "30 days, that is until 31 January if taken out on 1 January"; "30 days (not 20 days)".
+  const rest = said.s.slice(said.at + c.raw.length);
+  if (WORKED_DATE.test(rest)) return 'Change it by hand: the same sentence works out a date from this number.';
+  if (findDurations(rest).some((x) => x.days === t.labelDays && /\bnot\s+(?:just\s+|only\s+)?$/i.test(rest.slice(0, x.start)))) return `Change it by hand: the same sentence says "not ${showDays(t.labelDays)}".`;
+  if (LIKE_OTHERS.test(sentenceOf(c.text, c.at, c.at + c.raw.length).s)) return `Change it by hand: the sentence says this is the same for another medicine, and with ${showDays(t.labelDays)} in its place that may be false.`;
   const cannot = place && !c.inTitle && cannotChange(place, c, t.labelDays);
   if (cannot) return cannot;
   const raw = replacement(c.raw, t.labelDays) ?? c.raw;

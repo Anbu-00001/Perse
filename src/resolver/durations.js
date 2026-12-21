@@ -2,12 +2,12 @@
 // Minutes are left out on purpose: in labels they are warm-up times before an
 // injection ("leave at room temperature for 30 minutes"), not storage limits.
 
-const UNIT_DAYS = { day: 1, d: 1, week: 7, wk: 7, fortnight: 14, month: 30, hour: 1 / 24, hr: 1 / 24, h: 1 / 24 };
+const UNIT_DAYS = { day: 1, d: 1, week: 7, wk: 7, fortnight: 14, month: 30, mth: 30, mo: 30, mos: 30, hour: 1 / 24, hr: 1 / 24, h: 1 / 24 };
 
 // No /i flag on purpose: the lookahead must reject "dayss" but accept table
 // text glued to the next cell, as in "28 daysRefrigerated".
 // \"28 (twenty-eight) days\" and \"42 calendar days\" are 28 and 42 days (review 8).
-const DURATION = /(\d+(?:\.\d+)?)\+?(?:\s*(?:to|-|–)\s*(\d+(?:\.\d+)?))?\)?(?:\s*\((?:[a-z]+[\s-]?){1,3}\))?\s*[-‐‑–]?\s*(?:(?:calendar|consecutive|more|additional|extra)\s+)?([Dd]ay|DAY|[Ww]eek|WEEK|[Ww]k|[Mm]onth|MONTH|[Hh]our|HOUR|[Hh]r|h(?=\.|\s|$|[|,;)*†‡])|d(?=\.|\s|$|[|,;)*†‡]))(?:s|S)?(?![a-z])/g;
+const DURATION = /(\d+(?:\.\d+)?)\+?(?:\s*(?:to|-|–)\s*(\d+(?:\.\d+)?))?\)?(?:\s*\((?:[a-z]+[\s-]?){1,3}\))?\s*[-‐‑–]?\s*(?:(?:calendar|consecutive|more|additional|extra)\s+)?([Dd]ay|DAY|[Ww]eek|WEEK|[Ww]k|[Mm]onth|MONTH|[Mm]th|[Mm]os?(?=\.|\s|$|[|,;)*†‡])|[Hh]our|HOUR|[Hh]r|h(?=\.|\s|$|[|,;)*†‡])|d(?=\.|\s|$|[|,;)*†‡]))(?:s|S)?(?![a-z])/g;
 
 /**
  * @param {string} text
@@ -21,7 +21,23 @@ const SPELLED = new RegExp(String.raw`\b(?:(?:${TENS.slice(2).join('|')})(?:[\s-
 const A_WEEK = /^\s*(?:a|per|each|every|\/)\s*(?:day|week|wk|month|year)\b/i;
 const COUPLE = /\b(a couple of)\s+(day|week|month|fortnight)s\b/gi;
 // "A month at room temperature is fine" (a phone team's page, review 26); "once a week" is dosing.
-const A_UNIT_OUT = /(?<!\b(?:once|twice|times|for|to|than|within|doses?|every)\s)\b(a|one)\s(month|week|fortnight)(?=\s+(?:at room temp|out of the (?:fridge|refrigerator)|outside the (?:fridge|refrigerator)|unrefrigerated|on the (?:shelf|counter)))/gi;
+const A_UNIT_OUT = /(?<!\b(?:once|twice|times|for|to|than|within|doses?|every)\s)\b(a(?:\s+(?:full|whole))?|one)\s(month|week|fortnight)(?=\s+(?:at room temp|out of the (?:fridge|refrigerator)|outside the (?:fridge|refrigerator)|unrefrigerated|on the (?:shelf|counter)))/gi;
+// "two weeks to a month", "14 days or a month", "between two weeks and a month": the second time is one too.
+const A_UNIT_NEXT = /(?<=\b(?:\d+|an?|one|two|three|four|five|six|seven|eight|ten)\s+(?:days?|weeks?|fortnight|month)\s+(?:to|or(?:\s+even)?|and)\s+)(a(?:\s+(?:full|whole))?|one)\s(month|week|fortnight)\b(?!\s+(?:later|after|before|ago|earlier|apart)\b)/gi;
+// "14 days to 1 month": one range, and like "2-3 weeks" it counts as its upper end. Not "changed from 14 days to 30 days".
+const RANGE = /^\s*(?:to|through|–|—|-)\s*(?:as (?:long|much) as\s+)?$/i;
+const CHANGED = /\b(?:chang|increas|extend|rais|lengthen|updat|went|mov|correct|switch|push|bump)\w*\b[^.;]*$|(?<!\b(?:anywhere|lasts?|keeps?|fine|good)\s+)\bfrom\s+$/i;
+const isRange = (text, a, b) => {
+  const gap = text.slice(a.end, b.start);
+  const before = text.slice(Math.max(0, a.start - 80), a.start);
+  return b.days > a.days && (/^\s+and\s+$/i.test(gap) ? /\bbetween\s+$/i.test(before) : RANGE.test(gap) && !CHANGED.test(before));
+};
+// "Saxenda pens expire a month after the first injection".
+const A_UNIT_FIRST = /(?<=\b(?:expires?|lasts?|keeps?|good|discard(?: it| them)?|thrown? (?:it |them )?(?:away|out))\s+)(a(?:\s+(?:full|whole))?|one)\s(month|week|fortnight)(?=\s+(?:after|from)\s+(?:(?:the|your|its)\s+)?(?:first|opening)\b)/gi;
+// "If it has been out of the fridge a full week, bin it".
+const A_UNIT_SPENT = /(?<=\b(?:out(?:side)?(?:\s+of\s+(?:the\s+)?(?:fridge|refrigerator))?|at\s+room\s+temp\w*|unrefrigerated|on\s+the\s+counter)\s+)(a(?:\s+(?:full|whole))?|one)\s(month|week|fortnight)(?=\s*(?:[,.;:?!]|$))/gi;
+// "Once mixed, it keeps a month in the fridge".
+const A_UNIT_IN = /(?<=\b(?:keeps?|lasts?|stays? good)\s+)(a(?:\s+(?:full|whole))?|one)\s(month|week|fortnight)(?=\s+in the (?:fridge|refrigerator))/gi;
 // "About a month." as a whole answer (review 33).
 const A_UNIT_ALONE = /^\W*(?:(?:yes|no)\b[,.]?\s+)?(?:(?:for|about|around|roughly|just|only)\s+)*(a|one)\s(month|week|fortnight)(?=\W*$)/gi;
 const A_UNIT = /\b(?:up to|within|for|no (?:more|longer) than|not (?:more|longer) than|(?:more|longer) than|maximum of)\s+(a(?:\s+(?:full|whole))?)\s+(week|month|fortnight)(?![a-zA-Z])/gi;
@@ -63,7 +79,7 @@ export function findDurations(text) {
   }
   // "up to a month", "for a month": only after a limit word or "for", so "once a
   // week" (dosing) is not read (free-play pass, critical judge round 9).
-  for (const m of [...text.matchAll(A_UNIT), ...text.matchAll(A_UNIT_OUT), ...text.matchAll(A_UNIT_TO_USE), ...text.matchAll(A_UNIT_ALONE)]) {
+  for (const m of [...text.matchAll(A_UNIT), ...text.matchAll(A_UNIT_OUT), ...text.matchAll(A_UNIT_IN), ...text.matchAll(A_UNIT_SPENT), ...text.matchAll(A_UNIT_FIRST), ...text.matchAll(A_UNIT_NEXT), ...text.matchAll(A_UNIT_TO_USE), ...text.matchAll(A_UNIT_ALONE)]) {
     const start = m.index + m[0].length - m[1].length - m[2].length - 1;
     if (found.some((f) => f.start === start)) continue;
     found.push({ days: UNIT_DAYS[m[2].toLowerCase()], raw: `${m[1]} ${m[2]}`, start, end: m.index + m[0].length });
@@ -121,6 +137,7 @@ export function findDurations(text) {
   for (const d of found) {
     const prev = out[out.length - 1];
     if (prev && sameDays(prev.days, d.days) && /^\s*\(\s*$/.test(text.slice(prev.end, d.start))) continue;
+    if (prev && isRange(text, prev, d)) { out[out.length - 1] = { days: d.days, raw: text.slice(prev.start, d.end), start: prev.start, end: d.end }; continue; }
     out.push(d);
   }
   return out;

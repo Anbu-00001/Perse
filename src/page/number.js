@@ -5,7 +5,7 @@
 // weeks" and then refused it (review 16).
 
 const DAY = /^(\d{1,3})(\s|[-‐‑–])?(days?)$/i;
-const OTHER = /^(?:\d{1,4}|a|[a-z]+(?:[\s-][a-z]+)?)([\s-])(days?|weeks?|wks?|months?|hours?|hrs?)$/i;
+const OTHER = /^(?:\d{1,4}|a|[a-z]+(?:[\s-][a-z]+)?)([\s-])(days?|weeks?|wks?|months?|mths?|mos?|hours?|hrs?)$/i;
 const HOURS = /^\d{1,3}\s?h$/;
 
 export function replacement(raw, days) {

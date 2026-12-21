@@ -1287,7 +1287,9 @@
   "key": "purified_cortrophin_gel",
   "setId": "f27544ee-a0e2-4d84-b193-1c9efdf9e34c",
   "names": [
-   "Purified Cortrophin Gel"
+   "Purified Cortrophin Gel",
+   "Cortrophin Gel",
+   "Cortrophin"
   ],
   "generics": [
    "repository corticotropin"
