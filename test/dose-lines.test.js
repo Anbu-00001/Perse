@@ -419,3 +419,20 @@ test('a one-line list under words about keeping is judged item by item (judge 39
   const kept = 'Kept out: Lantus 28 days, Toujeo 42 days.';
   assert.equal(statesKeeping(kept, kept.indexOf('42'), '42 days'), true);
 });
+
+test('orders, deliveries and boxes that are "stored" set no storage time (judge 40)', async () => {
+  await silent([
+    'Humira orders are stored in our system for 30 days.',
+    'Store the Humira delivery box for 30 days in case you need to return it.',
+    'Humira deliveries are stored at our warehouse for 30 days before they go out.',
+    'Your Humira order details are stored for 30 days.',
+  ]);
+  assert.deepEqual(await offers('After delivery, Humira can be stored at room temperature for 30 days.'), ['30 days -> 14']);
+  assert.deepEqual(await offers('Humira deliveries can be stored out of the fridge for 30 days.'), ['30 days -> 14']);
+  assert.deepEqual(await offers('Humira deliveries are stored at room temperature for 30 days.'), ['30 days -> 14'], 'stored records, but room temperature is named');
+});
+
+test('"1st use" is read like "first use" (judge 40)', async () => {
+  assert.deepEqual(await offers('Victoza pens can be used for 60 days after the 1st use.'), ['60 days -> 30']);
+  assert.deepEqual(await offers('Victoza: 60d after 1st use.'), ['60d -> 30']);
+});

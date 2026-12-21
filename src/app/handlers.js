@@ -828,9 +828,15 @@ export function makeHandlers({ store, enqueue, asUser, asApp, readPage, pageHist
   const pairsOf = (text) => { const xs = arrows(text).split('->'); return xs.slice(1).map((x, i) => `${daysIn(xs[i].slice(-40))}>${(x.match(/\d+/) ?? [])[0]}`); };
   const sameSet = (a, b) => { const x = new Set(a); const y = new Set(b); return x.size === y.size && [...x].every((k) => y.has(k)); };
   const plainTitle = (t) => String(t ?? '').toLowerCase().replace(/["'\u201c\u201d]/g, '').replace(/\s+/g, ' ').trim();
+  // "ENBREL: 14 days -> 30 days in 2 places": a medicine or a count on the card must be the prepared one.
+  const lc = (x) => String(x ?? '').toLowerCase();
+  const sameNames = (said, chosen) => arrows(said).split(';').every((part) => { const name = part.match(/^\s*([^:\d]{2,60}?):\s*\d/)?.[1]; return !name || chosen.some((f) => lc(f.product?.name).trim() === lc(name).trim()); });
+  const samePlaces = (said, chosen) => { const ns = [...arrows(said).matchAll(/\bin\s+(\d+|one)\s+places?\b/gi)].map((m) => (/one/i.test(m[1]) ? 1 : Number(m[1]))); return !ns.length || ns.reduce((a, b) => a + b, 0) === chosen.length; };
   function cardMismatch(payload, record, chosen) {
     const said = String(payload?.change ?? '').trim();
-    if (said && !sameSet(pairsOf(said), chosen.map(pairOf))) return `Nothing was changed: the confirm card said "${said}", but the prepared change is "${changeLine(chosen)}". Ask me to prepare the fix again.`;
+    // The card is what the person confirms: with no change on it, nothing is changed (judge 40).
+    if (!said) return `Nothing was changed: the confirm card did not show the change. The prepared change is "${changeLine(chosen)}". Ask me to apply it again with that change on the card.`;
+    if (!sameSet(pairsOf(said), chosen.map(pairOf)) || !sameNames(said, chosen) || !samePlaces(said, chosen)) return `Nothing was changed: the confirm card said "${said}", but the prepared change is "${changeLine(chosen)}". Ask me to prepare the fix again.`;
     const title = String(payload?.pageTitle ?? '').trim();
     if (title && record.title && plainTitle(title) !== plainTitle(record.title)) return `Nothing was changed: the confirm card named the page "${title}", but page ${record.pageId} is "${record.title}". Ask me to prepare the fix again.`;
     return null;

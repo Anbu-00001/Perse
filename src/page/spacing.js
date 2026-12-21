@@ -5,7 +5,7 @@
 
 const ABOUT = String.raw`(?:(?:up to|at least|about|around|roughly|only|just|no more than|no longer than|more than|longer than|a maximum of|a minimum of|at most|the first|another|a|an|the)\s+)*`;
 // Where or since when the medicine is kept: with one of these beside the number it can be a storage limit.
-const WHERE = /\bfridge|refrigerat|\broom[- ]temp|\bRT\b|°|\b\d{2,3}\s*[FC]\b|\bcounter\b|\bshelf\b|\bout\b|\boutside\b|\b(?:un)?opened\b|\bopening\b|\bfirst use\b|\bin[- ]use\b|\bcool(?:er)?\b|\bdiscard|\bthrow|\bexpir/i;
+const WHERE = /\bfridge|refrigerat|\broom[- ]temp|\bRT\b|°|\b\d{2,3}\s*[FC]\b|\bcounter\b|\bshelf\b|\bout\b|\boutside\b|\b(?:un)?opened\b|\bopening\b|\b(?:first|1st) use\b|\bin[- ]use\b|\bcool(?:er)?\b|\bdiscard|\bthrow|\bexpir/i;
 
 // "30 days apart", "a 30-day gap", "6-month intervals", "30 days between shots" (not "30 days between 68 and 77°F").
 const APART = /^[\s-]*(?:apart\b|(?:gaps?|intervals?|spacing|breaks?|dosing|injection)\b)/i;

@@ -113,7 +113,7 @@ export function findDurations(text) {
     if (!found.some((x) => x.start === start)) found.push({ days: Number(m[2]), raw: m[1], start, end: start + m[1].length });
   }
   // "Day 25 out of the fridge is still OK".
-  for (const m of text.matchAll(/\bday\s+(\d{1,3})(?=\s+(?:out(?:side)?\b|unrefrigerated|at room temp|after opening|after (?:the )?first use))/gi)) {
+  for (const m of text.matchAll(/\bday\s+(\d{1,3})(?=\s+(?:out(?:side)?\b|unrefrigerated|at room temp|after opening|after (?:the )?(?:first|1st) use))/gi)) {
     if (!found.some((x) => x.start === m.index)) found.push({ days: Number(m[1]), raw: m[0], start: m.index, end: m.index + m[0].length });
   }
   // "half a month", "a week and a half", "2½ weeks": the half counts, so "half a month" is not "a month" (judge 37).

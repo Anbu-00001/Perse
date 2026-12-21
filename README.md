@@ -4,7 +4,7 @@
 
 For teams that answer medicine questions from Confluence or Jira Service Management. Built on Forge, with a Rovo agent and four tools on the Atlassian MCP server. [Install it and see the loop in five minutes](#try-it-in-five-minutes).
 
-Someone publishes a help article that says a Rystiggo vial keeps 30 days out of the fridge. **Eight seconds later Perse flags it as a patient risk: [the FDA label](https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=3c0eb8c2-c042-4954-b451-3baa77f5e6d1) has said 20 since May 2025. One confirm in Rovo corrects all six copies** ([the run](results/jsm-vial-live-2026-12-15.md)). In a later run, the help centre's AI answer (its virtual service agent, in the test chat) went from "either 20 or 30 days" to 20.
+Someone publishes a help article that says a Rystiggo vial keeps 30 days out of the fridge. **Eight seconds later Perse flags it as a patient risk: [the FDA label](https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=3c0eb8c2-c042-4954-b451-3baa77f5e6d1) has said 20 since May 2025. Asked in Rovo chat, the Perse agent lists them, and one confirm on its card corrects all six copies** (the whole run, drafting included, used four Rovo messages; [the run](results/jsm-vial-live-2026-12-15.md)). In a later run, the help centre's AI answer (its virtual service agent, in the test chat) went from "either 20 or 30 days" to 20.
 
 The 30 is real: [a public drug page](https://www.rxlist.com/rystiggo-drug.htm) updated in 2026 still gives it ([label versions](results/sweep-2026-12-05.md)). We put it into the help centre of our own JSM test project, where Rovo wrote the article from our answer to a test request.
 
@@ -37,7 +37,7 @@ Entered in Apps for Specialized Industries, Best Agents (Rovo) and Best app with
 
 ## Try it in five minutes
 
-You need a Confluence Cloud site where you can install apps, with Rovo on (about 10 Rovo credits a reply in our runs).
+You need a Confluence Cloud site where you can install apps. Rovo is optional: checking pages and the popup's one-click fix work without it. The Rovo steps (4 and on) need Rovo on (about 10 Rovo credits a reply in our runs).
 
 1. **Install** with [this link](https://developer.atlassian.com/console/install/c751eaef-f63f-4eb8-91d5-5c297643e384?signature=AYABeB6wqBac7dS2P9ZTs5%2BxmPYAAAADAAdhd3Mta21zAEthcm46YXdzOmttczp1cy13ZXN0LTI6NzA5NTg3ODM1MjQzOmtleS83MDVlZDY3MC1mNTdjLTQxYjUtOWY5Yi1lM2YyZGNjMTQ2ZTcAuAECAQB4CxqLTo9l4lqXuFjNim1xJM%2Bp%2F3TVP9xHS2BrU5DRRucB0GmfNXSaX5V5I14DpjEddQAAAH4wfAYJKoZIhvcNAQcGoG8wbQIBADBoBgkqhkiG9w0BBwEwHgYJYIZIAWUDBAEuMBEEDG%2Bwu%2Bogvo3%2B4CY%2BVwIBEIA7owq5%2F4HsVynpZ%2B4GXP%2Fn%2BwViwvLo6RZW%2F14D99jDCEX3Cl2DyYLj4HqX1K%2Blzs5fQ9jnSpEEB42wG6UAB2F3cy1rbXMAS2Fybjphd3M6a21zOmV1LXdlc3QtMTo3MDk1ODc4MzUyNDM6a2V5LzQ2MzBjZTZiLTAwYzMtNGRlMi04NzdiLTYyN2UyMDYwZTVjYwC4AQICAHi9bVMAkme4qVQX1fQHo6ePw3H40A7cGfz7yrmSfBWMXgGwu4pmRzSd5QpjYb8kgZoPAAAAfjB8BgkqhkiG9w0BBwagbzBtAgEAMGgGCSqGSIb3DQEHATAeBglghkgBZQMEAS4wEQQMkSSjeEO7VVpuE%2BEnAgEQgDvR8LwyepaguMc8E02tad4Gh7nEYyY0unqdVxLoH4yRPF2yNTC%2F%2BFL2Ap3ts43lFtXmOKRbLdNarpw1%2BwAHYXdzLWttcwBLYXJuOmF3czprbXM6dXMtZWFzdC0xOjcwOTU4NzgzNTI0MzprZXkvNmMxMjBiYTAtNGNkNS00OTg1LWI4MmUtNDBhMDQ5NTJjYzU3ALgBAgIAeDYASx0XCjkny4iLV6vz%2BKtEGSGT6kdt0QRpkn6D%2FlVEAayVqWLmWPfnelrn3lXCDTIAAAB%2BMHwGCSqGSIb3DQEHBqBvMG0CAQAwaAYJKoZIhvcNAQcBMB4GCWCGSAFlAwQBLjARBAy6sUWyya%2FIhXRl9JkCARCAO69Mt5q9MqLALmI3cd29SwjJYH0UNDz8XUrN55wpITmdbLoGVXTaJ%2BD1W6oWTPqGEONKOPYO2nzVx%2F6KAgAAAAAMAAAQAAAAAAAAAAAAAAAAADEkibPZ0jprGfVLQxStI0f%2F%2F%2F%2F%2FAAAAAQAAAAAAAAAAAAAAAQAAADJxtMwB1EXznZh%2F60IJrdvQhik%2BSvVds5X8VQeQIEV8hKretOwpTER%2BH5or6ioQOJnbSbAtpDn%2Bs52uP5q3IuWCYvM%3D&product=confluence) (a site admin installs it).
 2. **Publish a page with this paragraph,** typed or pasted: "Rozanolixizumab-noli vials can be kept at room temperature for up to 30 days. Discard the vial 30 days after it was taken out of the refrigerator." Seconds later, reload: the line under the title says two numbers don't match the label, both a patient risk.
@@ -146,8 +146,8 @@ Unseen tests, written by another AI model from the labels and hashed before the 
 
 Set 3 was the hardest: many of its lines are about infusion bags, pumps and mixed vials, where Perse often asks a person. After fixing the causes: 45 of 61 on set 4, 59 of 107 on set 3, 90 of 108 on set 2, 53 of 53 on the sentences ([the rest of the counts](docs/DETAILS.md#moved-from-the-readme-2026-12-20)).
 
-- `npm test`: 906 tests. Parser and label-history tests read 51 real FDA label files, and the Forge entry points run against fake Confluence, storage, queue and DailyMed.
-- `npm run mutants`: breaks each of 1633 rules in a copy of the code ("a vial's number is not a pen's") and checks that a test fails each time. Each rule was run when it was added; [the last run of all rules at once was of 641, and missed three](docs/DETAILS.md#checks).
+- `npm test`: 908 tests. Parser and label-history tests read 51 real FDA label files, and the Forge entry points run against fake Confluence, storage, queue and DailyMed.
+- `npm run mutants`: breaks each of 1639 rules in a copy of the code ("a vial's number is not a pen's") and checks that a test fails each time. Each rule was run when it was added; [the last run of all rules at once was of 641, and missed three](docs/DETAILS.md#checks).
 - No pharmacist has checked the chart rows yet; of the page owners we wrote to, one checked the label and agreed, and Mayo Clinic's supplier opened a case. More tests, one of which failed its own bar, are in [DETAILS](docs/DETAILS.md#how-well-it-works-moved-from-the-readme-2026-12-13).
 
 ## How it is built

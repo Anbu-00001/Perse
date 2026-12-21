@@ -1,6 +1,7 @@
 // The live card test of 2026-12-16 (page 7176315): the confirm card promised
 // "30 days -> 20 days in 2 places" and only the first was changed. An id is built
 // from the 48 characters before a number, and the first 30 was among the second's.
+import { cardFor } from './support/card.js';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { makeHandlers, midRun, FIXED_REASON } from '../src/app/handlers.js';
@@ -47,7 +48,7 @@ const ctx = { extension: { content: { id: '10' } }, accountId: 'acct-5' };
 test('a number within 48 characters of another changed one is changed too', async () => {
   const s = site(VIAL);
   assert.equal(s.ids.length, 2);
-  const out = await s.h.rovoApplyFix({ pageId: '10' }, 'acct-5');
+  const out = await s.h.rovoApplyFix({ pageId: '10', change: cardFor(s.m) }, 'acct-5');
   assert.doesNotMatch(out, /Not changed|more were not changed/);
   assert.equal(s.page.body, VIAL.replaceAll('30 days', '20 days'));
   assert.equal(s.notes.length, 2, 'one page version per number');
@@ -66,7 +67,7 @@ test('the popup\'s "in all" button changes identical copies, one page version ea
 test('when someone else edits the page during the run, places are not trusted', async () => {
   // A new first sentence moves every place by one; only the id may decide, and it no longer matches.
   const s = site(VIAL, { onPut: ({ page, n }) => { if (n === 1) { page.body = `<p>Rozanolixizumab-noli vials: never above 30 days at room temperature.</p>${page.body}`; page.version += 1; } } });
-  const out = await s.h.rovoApplyFix({ pageId: '10' }, 'acct-5');
+  const out = await s.h.rovoApplyFix({ pageId: '10', change: cardFor(s.m) }, 'acct-5');
   assert.match(out, /Not changed:\n- "30 days" for [^:]+: This number is no longer on the page/);
   assert.match(s.page.body, /never above 30 days/, 'their sentence is left alone');
   assert.equal(s.notes.length, 1);
@@ -76,7 +77,7 @@ test('a check that writes an older record back between two changes loses none of
   let old = null;
   const s = site(VIAL, { onSet: ({ m }) => { if (old) { m.set('page:10', old); old = null; } } });
   old = structuredClone(s.m.get('page:10'));
-  await s.h.rovoApplyFix({ pageId: '10' }, 'acct-5');
+  await s.h.rovoApplyFix({ pageId: '10', change: cardFor(s.m) }, 'acct-5');
   assert.equal(old, null, 'the older record did replace the first change');
   assert.deepEqual(s.m.get('page:10').fixes.map((f) => f.pageVersion), [2, 3]);
 });
@@ -90,14 +91,14 @@ test('a check between two changes that renames the second number does not stop t
     const left = findClaims({ title: page.title, body: page.body }, catalog).filter((c) => c.days === 30);
     m.set('page:10', { ...m.get('page:10'), findings: left.map((c) => ({ id: findingId(c), raw: c.raw, verdict: VERDICT.STALE, direction: 'looser_than_label', labelDays: 20, product: c.product, label: { version: 11 } })) });
   } });
-  await s.h.rovoApplyFix({ pageId: '10' }, 'acct-5');
+  await s.h.rovoApplyFix({ pageId: '10', change: cardFor(s.m) }, 'acct-5');
   assert.notEqual(s.m.get('page:10').findings[0].id, s.ids[1], 'the re-check did rename it');
   assert.equal(s.page.body, VIAL.replaceAll('30 days', '20 days'));
 });
 
 test('an edit event during a run waits for the run\'s own check', async () => {
   const s = site(VIAL);
-  await s.h.rovoApplyFix({ pageId: '10' }, 'acct-5');
+  await s.h.rovoApplyFix({ pageId: '10', change: cardFor(s.m) }, 'acct-5');
   const rec = s.m.get('page:10');
   const at = Date.parse(rec.fixing);
   assert.equal(midRun(rec, 'page edited', at + 2000), true);
@@ -112,7 +113,7 @@ test('a run answers Perse\'s comment once per change, with the number of places'
   assert.equal(s.ids.length, 3);
   s.m.set('settings:notify', { on: true });
   s.m.set('comment:10', Object.fromEntries(s.ids.map((id) => [id, 'c1'])));
-  await s.h.rovoApplyFix({ pageId: '10' }, 'acct-5');
+  await s.h.rovoApplyFix({ pageId: '10', change: cardFor(s.m) }, 'acct-5');
   assert.equal(s.notes.length, 3);
   assert.deepEqual(s.replies.map((r) => r.parentCommentId), ['c1', 'c1'], 'two changes: 30 to 20, and 14 to 20');
   assert.match(s.replies[0].body.value, /<strong>30 days<\/strong>.* is now <strong>20 days<\/strong> in 2 places, per FDA label version 11/);
@@ -123,7 +124,7 @@ test('numbers announced in different comments are answered under each', async ()
   const s = site(VIAL);
   s.m.set('settings:notify', { on: true });
   s.m.set('comment:10', { [s.ids[0]]: 'c1', [s.ids[1]]: 'c2' });
-  await s.h.rovoApplyFix({ pageId: '10' }, 'acct-5');
+  await s.h.rovoApplyFix({ pageId: '10', change: cardFor(s.m) }, 'acct-5');
   assert.deepEqual(s.replies.map((r) => r.parentCommentId), ['c1', 'c2']);
   assert.doesNotMatch(s.replies[0].body.value, /places/);
 });

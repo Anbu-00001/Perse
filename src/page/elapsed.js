@@ -158,7 +158,7 @@ const COMPOUNDED = /(?<!\b(?:unlike|than|not)\s)\bcompound(?:ed|ing)\b[^.;]*$/i;
 const COMPOUNDED_BEFORE = /\bcompound(?:ed|ing)\b[^.;]*[.;]\s*$/i;
 // "Depending on when it was manufactured, the window is typically 12 to 24 months": the printed date.
 const PRINTED = /\b(?:manufactured|expiration dates?|expiry dates?|shelf[- ]life)\b/i;
-const TAKEN_OUT = /\b(?:room|out of|outside|unrefrigerated|opened|opening|first use|in[- ]use)\b/i;
+const TAKEN_OUT = /\b(?:room|out of|outside|unrefrigerated|opened|opening|(?:first|1st) use|in[- ]use)\b/i;
 // "Allergic reactions have happened up to 1 month after this drug was given".
 const REACTION = /\b(?:reactions?|side effects?|symptoms?|rash|headaches?|fever)\b[^.;]*\b(?:happen\w*|occur\w*|start\w*|appear\w*|last\w*|seen|reported)\b[^.;]*$/i;
 const OUT_THEN_STILL = /^\s*(?:out\b|outside\b|on (?:the|a) (?:counter|side|table)|at room temp|unrefrigerated)[^.;]*\bstill\b/i;
@@ -194,7 +194,7 @@ const DENIED_NEXT = /^(?:It|They|That|This|You)\s+(?:cannot|can['’]t|can not|d
 // says nothing about keeping it.
 const EFFECT = /\bhalf-?\s?li(?:fe|ves)\b|\beliminat\w+|\b(?:your|the) (?:system|body|blood\w*)\b|\bstart(?:s|ed|ing)? (?:to )?work\w*|\bfull (?:effects?|benefits?|dose)\b|\bimprovements?\b|\bnotice a difference\b|\bside effects?\b|\btrials?\s+(?:lasted|ran)\b|\bstudied\b|\bduration of action\b|\bpregnan\w+|\btrying for a baby\b|\btattoo\w*|\b\d+\s*mg\b[^.;]*\b(?:per|once a|every|each) (?:\d+ )?(?:days?|weeks?|months?)\b|\b(?:given|injected|taken) to cover\b/i;
 const DOSED_EVERY = /\b(?:given|injected|injections?|dos(?:e|ed|ing)|administered)\b[^.;]*\bevery\s+(?:\w+\s+or\s+)?$/i;
-const KEEPING = /\b(?:fridge|\w*refrigerat\w*|room[- ]temp\w*|temperatures?|stor(?:e[ds]?|age|ing)|keeps?|kept|keeping|discard\w*|throw\w*|thrown|dispos\w*|(?:un|re)?open(?:ed|ing)?|in[- ]use|first use|expir\w*|left out|(?:stays?|be|been|is) out|unused|stable|good for|shelf)\b/i;
+const KEEPING = /\b(?:fridge|\w*refrigerat\w*|room[- ]temp\w*|temperatures?|stor(?:e[ds]?|age|ing)|keeps?|kept|keeping|discard\w*|throw\w*|thrown|dispos\w*|(?:un|re)?open(?:ed|ing)?|in[- ]use|(?:first|1st) use|expir\w*|left out|(?:stays?|be|been|is) out|unused|stable|good for|shelf)\b/i;
 // "much longer than most other insulins that can only be left out for 28 days": another medicine's time.
 const OTHERS = /\b(?:most|many|some|all|other)\s+(?:other\s+)?(?:insulins?|medicines|medications|drugs|biologics|injectables)\s+(?:that\s+|which\s+)?(?:can|may|must|should|could|lasts?|keeps?|stays?|are|is|need|have)\b[^.;,]*$/i;
 const NO_FRIDGE = /\b(?:left|are|were|was|been|people|patients?|households?)\s+without\s+(?:an?\s+|the\s+|their\s+)?(?:working\s+)?(?:fridge|refrigerator|power|electricity)\s+for\s+$/i;

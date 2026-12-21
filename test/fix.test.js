@@ -1,3 +1,4 @@
+import { cardFor } from './support/card.js';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { fixedBody, textOccurrences } from '../src/page/fix.js';
@@ -197,7 +198,7 @@ test('the agent applies the prepared fixes as the person, through the same gate'
   const prepared = await h.rovoPrepareFix({ pageId: '10' });
   assert.match(prepared, new RegExp(`\\(Perse id ${id}\\)`));
   assert.match(prepared, /ask the Perse agent in Rovo chat to apply them: it changes them as you, after you confirm/);
-  const out = await h.rovoApplyFix({ pageId: '10' }, 'acct-7');
+  const out = await h.rovoApplyFix({ pageId: '10', change: cardFor(m) }, 'acct-7');
   assert.match(out, /Changed on "Chart", as you\./);
   assert.match(out, /"14 days" -> "30 days" for ENBREL, per label version 219/);
   assert.doesNotMatch(out, /"42 days" ->/, 'a blocked number is never applied');
@@ -217,7 +218,7 @@ test('the agent changes nothing when the re-check says the new sentence would st
   const { h, m, calls } = setup(body, VERDICT.NOT_IN_LABEL);
   const id = idOf({ title: 'Chart', body }, 'Enbrel', 14);
   m.set('page:10', { pageId: '10', title: 'Chart', checker: (await import('../src/app/check.js')).CHECKER_VERSION, findings: [{ id, raw: '14 days', verdict: VERDICT.STALE, direction: 'stricter_than_label', labelDays: 30, product: { name: 'ENBREL', setId: ENBREL }, label: { version: 219 } }] });
-  const out = await h.rovoApplyFix({ pageId: '10', findingIds: id });
+  const out = await h.rovoApplyFix({ pageId: '10', findingIds: id, change: cardFor(m) });
   assert.match(out, /^Nothing was changed\.\n\nNot changed:\n- "14 days" for ENBREL: /);
   assert.equal(calls.filter((c) => c.init?.method === 'PUT').length, 0);
 });
@@ -306,13 +307,13 @@ test('one confirm changes every copy while there is time, and says how many are 
   const puts = (calls) => calls.filter((c) => c.init?.method === 'PUT').length;
   let run = setup(body);
   run.m.set('page:10', { pageId: '10', title: 'Chart', checker, findings: structuredClone(findings) });
-  let out = await run.h.rovoApplyFix({ pageId: '10' }, 'acct-7');
+  let out = await run.h.rovoApplyFix({ pageId: '10', change: cardFor(run.m) }, 'acct-7');
   assert.equal(puts(run.calls), 7, out);
   assert.doesNotMatch(out, /not changed in this turn/);
   let t = Date.UTC(2026, 10, 27);
   run = setup(body, VERDICT.CURRENT, { now: () => { t += ROVO_FIX_BUDGET_MS / 3 + 1; return t; } });
   run.m.set('page:10', { pageId: '10', title: 'Chart', checker, findings: structuredClone(findings) });
-  out = await run.h.rovoApplyFix({ pageId: '10' }, 'acct-7');
+  out = await run.h.rovoApplyFix({ pageId: '10', change: cardFor(run.m) }, 'acct-7');
   const n = puts(run.calls);
   assert.ok(n >= 1 && n < 7, `${n} changes`);
   assert.match(out, new RegExp(`${7 - n} more were not changed in this turn; ask again to apply them\\.`));
@@ -362,9 +363,13 @@ test('the confirm card names the page and the change, and a card that differs ch
   s = await make();
   assert.equal(await s.h.rovoApplyFix({ pageId: '10', change: '14 days -> 28 days in 1 place' }, 'a'), 'Nothing was changed: the confirm card said "14 days -> 28 days in 1 place", but the prepared change is "ENBREL: 14 days -> 30 days in 1 place, per FDA label version 219 (current)". Ask me to prepare the fix again.');
   assert.equal(puts(s.calls), 0, 'a wrong number on the card writes nothing');
-  assert.match(await s.h.rovoApplyFix({ pageId: '10', pageTitle: 'Another page' }, 'a'), /^Nothing was changed: the confirm card named the page "Another page", but page 10 is "Chart"/);
+  assert.match(await s.h.rovoApplyFix({ pageId: '10', pageTitle: 'Another page', change: '14 days -> 30 days in 1 place' }, 'a'), /^Nothing was changed: the confirm card named the page "Another page", but page 10 is "Chart"/);
   assert.equal(puts(s.calls), 0, 'a wrong title writes nothing');
-  assert.match(await s.h.rovoApplyFix({ pageId: '10' }, 'a'), /^Changed on "Chart"/, 'no card inputs: as before');
+  assert.match(await s.h.rovoApplyFix({ pageId: '10' }, 'a'), /^Nothing was changed: the confirm card did not show the change\. The prepared change is "ENBREL: 14 days -> 30 days in 1 place/, 'no change on the card: nothing is changed (judge 40)');
+  assert.match(await s.h.rovoApplyFix({ pageId: '10', change: 'Lantus: 14 days -> 30 days in 1 place' }, 'a'), /^Nothing was changed: the confirm card said "Lantus: /, 'another medicine on the card');
+  assert.match(await s.h.rovoApplyFix({ pageId: '10', change: 'ENBREL: 14 days -> 30 days in 3 places' }, 'a'), /^Nothing was changed: the confirm card said "ENBREL: 14 days -> 30 days in 3 places"/, 'another count on the card');
+  assert.equal(puts(s.calls), 0, 'none of these writes');
+  assert.match(await s.h.rovoApplyFix({ pageId: '10', change: 'ENBREL: 14 days -> 30 days in 1 place' }, 'a'), /^Changed on "Chart"/, 'the prepared change, word for word');
 });
 
 test('after a change, Rovo also lists the numbers a person must still read', async () => {
@@ -374,7 +379,7 @@ test('after a change, Rovo also lists the numbers a person must still read', asy
   const ask = (n) => ({ id: `a${n}`, raw: `${n} days`, verdict: VERDICT.NEEDS_MANUAL, direction: null, labelDays: null, product: null, excerpt: 'Discard the vial 30 days after removal.' });
   s.m.set('page:10', { pageId: '10', title: 'Chart', checkedAt: '2026-11-27T00:00:00Z', checker: (await import('../src/app/check.js')).CHECKER_VERSION, dismissed: ['a39'], findings: [
     { id, raw: '14 days', verdict: VERDICT.STALE, direction: 'stricter_than_label', labelDays: 30, product: { name: 'ENBREL', setId: ENBREL }, label: { version: 219 } }, ...[30, 31, 32, 33, 34, 35, 39].map(ask)] });
-  const out = await s.h.rovoApplyFix({ pageId: '10' }, 'a');
+  const out = await s.h.rovoApplyFix({ pageId: '10', change: cardFor(s.m) }, 'a');
   assert.match(out, /Not settled, and still on this page; a person must check:\n- "30 days", in: "Discard the vial 30 days after removal\."\n/);
   assert.match(out, /- "34 days"[^\n]*\n- and 1 more, in the popup/);
   assert.doesNotMatch(out, /39 days/, 'a dismissed line is settled');
