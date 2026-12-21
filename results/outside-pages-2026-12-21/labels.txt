@@ -1,0 +1,211 @@
+Storage sentences from 30 current FDA labels, drawn at random (seed 20261221) from the 147 with a room-temperature or in-use time.
+
+
+## AIMOVIG  (label dated 2026-07-14)
+Forms: pen, syringe
+- If removed from the refrigerator, AIMOVIG should be kept at room temperature (up to 25°C [77°F]) in the original carton and must be used within 7 days.
+- Throw away AIMOVIG that has been left at room temperature for more than 7 days.
+- 3 You may keep AIMOVIG at room temperature for up to 7 days, if needed.
+- Record the date you removed it from the refrigerator and use it within 7 days.
+- After removing AIMOVIG from the refrigerator, it can be stored at room temperature between 68°F to 77°F (20°C to 25°C) for up to 7 days.
+
+## Advair Diskus  (label dated 2026-03-26)
+Forms: 
+- Discard ADVAIR DISKUS 1 month after opening the foil pouch or when the counter reads “0” (after all blisters have been used), whichever comes first.
+
+## BASAGLAR KwikPen  (label dated 2026-06-16)
+Forms: pen
+- In-use BASAGLAR prefilled pens must be used within 28 days or be discarded, even if they still contain BASAGLAR.
+- 3 mL single-patient-use BASAGLAR KwikPen | Not In-Use (Unopened) Room Temperature (up to 86°F [30°C]) | 28 days
+- 3 mL single-patient-use BASAGLAR KwikPen | In-Use (Opened) Room Temperature, (up to 86°F [30°C]) | 28 days, Do not refrigerate.
+- 3 mL single-patient-use BASAGAR Tempo Pen | Not In-Use (Unopened) Room Temperature (up to 86°F [30°C]) | 28 days
+- 3 mL single-patient-use BASAGAR Tempo Pen | In-Use (Opened) Room Temperature, (up to 86°F [30°C]) | 28 days, Do not refrigerate.
+- Do not use your Pen past the expiration date printed on the Label or for more than 28 days after you first start using the Pen.
+
+## BILDYOS  (label dated 2026-08-18)
+Forms: syringe
+- Once removed from the refrigerator, Bildyos must not be exposed to temperatures above 25°C (77°F) and must be used within 30 days.
+- Discard Bildyos if not used within the 30 days.
+
+## Bonsity  (label dated 2026-08-31)
+Forms: cartridge, pen
+- Throw away the device 28 days after first use.
+
+## Breo Ellipta  (label dated 2024-11-07)
+Forms: 
+- Discard BREO ELLIPTA 6 weeks after opening the foil tray or when the counter reads “0” (after all blisters have been used), whichever comes first.
+
+## CUVITRU  (label dated 2025-11-25)
+Forms: syringe, vial
+- Store at refrigeration temperature: 2°C to 8°C [36°F to 46°F] for up to 36 months or
+- Room temperature: not to exceed 25°C [77°F]) for up to 24 months.
+- You can store CUVITRU in the refrigerator (36°F to 46°F [2°C to 8°C]) for up to 36 months or
+- You can store CUVITRU at room temperature (up to 77°F [25°C]) for up to 24 months.
+
+## Cimzia  (label dated 2026-10-29)
+Forms: syringe, vial
+- Once reconstituted, CIMZIA can be stored in the vials for up to 24 hours between 2° to 8° C (36° to 46° F) prior to injection.
+- Prior to injecting, reconstituted CIMZIA should be at room temperature but do not leave reconstituted CIMZIA at room temperature for more than two hours prior to administration.
+- Unopened CIMZIA lyophilized vials may also be stored at room temperature up to a maximum of 25°C (77°F) for 6 months, but not exceeding the original expiration date.
+- When necessary, CIMZIA prefilled syringes may be stored at room temperature up to 77 °F (25 °C) in the original carton to protect from light for a single period of up to 7 days.
+- Write the date removed from the refrigerator in the space provided on the carton and discard if not used within the 7-day period.
+- Unopened CIMZIA vials may also be stored at room temperature up to a maximum of 25°C (77°F) for 6 months, but not exceeding the original expiration date.
+- Do not leave reconstituted CIMZIA at room temperature for more than 2 hours prior to administration.
+
+## EBGLYSS  (label dated 2026-09-30)
+Forms: pen, syringe
+- If necessary, EBGLYSS can be stored at room temperature up to 30°C (86°F) for up to 7 days in the original carton.
+- Dispose of EBGLYSS that has been left at room temperature for longer than 7 days.
+- EBGLYSS can be stored at room temperature up to 7 days in the original carton.
+- Throw away (dispose of) EBGLYSS that has been left at room temperature for longer than 7 days.
+
+## Entyvio  (label dated 2026-04-29)
+Forms: pen, syringe, vial
+- The combined storage time of reconstituted ENTYVIO solution in the vial and the diluted solution in the infusion bag with 0.9% Sodium Chloride Injection, is a total of 12 hours at room temperature (20°C to 25°C [68°F to 77°F])
+- 24 hours refrigerated (2°C to 8°C [36°F to 46°F]).
+- This combined storage time may include up to eight hours of the reconstituted solution in the vial at 2°C to 8°C.
+- The combined storage time of reconstituted ENTYVIO solution in the vial and the diluted solution in the infusion bag with Lactated Ringer's Injection, is a total of six hours refrigerated (2°C to 8°C [36°F to 46°F]).
+- If needed, the ENTYVIO prefilled syringe or ENTYVIO PEN can be left out of the refrigerator in the original package at room temperature up to 25°C (77°F) for up to 7 days (for example, when traveling).
+- Do not use ENTYVIO prefilled syringe or ENTYVIO PEN if left out of the refrigerator for more than 7 days.
+- Reconstituted Solution (in Sterile Water for Injection, 0.9% Sodium Chloride Injection, or Lactated Ringer's Injection, inside vial) | Storage Conditions Refrigeration (2°C to 8°C [36°F to 46°F]) | 8 hours
+- Diluted Solution (in 0.9% Sodium Chloride Injection) | Storage Conditions Refrigeration (2°C to 8°C [36°F to 46°F]) | 24 hours This time assumes the reconstituted solution is immediately diluted in the 0.9% Sodium Chloride Injection, or Lactated Ringer's Injection, and held in the infusion bag only.
+- Diluted Solution (in 0.9% Sodium Chloride Injection) | Storage Conditions Refrigeration (2°C to 8°C [36°F to 46°F]) | Any time that the reconstituted solution was held in vial should be subtracted from the time the solution may be held in the infusion bag. , This period may include up to 12 hours at room temperature (20°C to 25°C [68°F to 77°F]).
+- Diluted Solution (in 0.9% Sodium Chloride Injection) | Storage Conditions Room Temperature (20°C to 25°C [68°F to 77°F]) | 12 hours
+- Diluted Solution (in Lactated Ringer's Injection) | Storage Conditions Refrigeration (2°C to 8°C [36°F to 46°F]) | 6 hours
+- Your prefilled pen can be left in its box at room temperature up to 77°F (25°C) for up to 7 days (for example, when traveling).
+
+## FASENRA  (label dated 2026-05-13)
+Forms: pen, syringe
+- If needed, the prefilled syringe and autoinjector may be stored at room temperature up to 77°F (25°C) for a maximum of 14 days in the original carton to protect from light.
+- Once removed from the refrigerator and brought to room temperature (up to 77°F [25°C]), the prefilled syringe and autoinjector must be used within 14 days or discarded.
+
+## Forteo  (label dated 2026-08-03)
+Forms: cartridge, pen
+- Discard the delivery device 28 days after first use.
+- Throw away the device 28 days after first use.
+- Throw away the FORTEO delivery device 28 days after first use, even if it is not completely empty.
+
+## Humira  (label dated 2025-12-23)
+Forms: pen, syringe, tray
+- If needed, for example when traveling, HUMIRA may be stored at room temperature up to a maximum of 77°F (25°C) for a period of up to 14 days, with protection from light.
+- HUMIRA should be discarded if not used within the 14-day period.
+
+## Idacio  (label dated 2026-01-30)
+Forms: pen, syringe, vial
+- If needed, for example when traveling, IDACIO may be stored at room temperature up to a maximum of 77°F (25°C) for a period of up to 28 days, with protection from light.
+- IDACIO should be discarded if not used within the 28-day period.
+- If needed, for example when traveling, IDACIO prefilled pen can be stored at room temperature between 68°F to 77°F (20°C to 25°C) for up to 28 days.
+- Throw away IDACIO if it has been kept at room temperature and not been used within 28 days.
+- Throw away the IDACIO prefilled pens if it has been kept at room temperature and not been used within 28 days.
+
+## LANGLARA  (label dated 2026-10-15)
+Forms: pen
+- 3 mL single-patient-use prefilled pen | Not in-use (unopened) Room Temperature (up to 86°F [30°C]) | 28 days
+- 3 mL single-patient-use prefilled pen | In-use (opened) (see temperature below) | 28 days Room temperature only (Do not refrigerate)
+- Take a new pen out of the refrigerator at least 1 hour before you inject.
+- º Only use your pen for up to 28 days after its first use.
+
+## LEQEMBI  (label dated 2026-07-21)
+Forms: pen, syringe, vial
+- If not administered immediately, store LEQEMBI refrigerated at 2°C to 8°C (36°F to 46°F) for up to 4 hours, or at room temperature up to 30°C (86°F) for up to 4 hours.
+- Infuse the entire volume of the LEQEMBI diluted solution intravenously over approximately one hour through an intravenous line containing a terminal low-protein binding 0.2 micron in-line filter.
+- If needed, the autoinjectors can be stored at room temperature up to 25°C (77°F) in the original carton for up to 14 days.
+
+## MERILOG  (label dated 2025-10-07)
+Forms: pen, syringe, vial
+- 10 mL multiple-dose vial | Not in-use (unopened) Room Temperature (up to 30°C [86°F]) | 28 days
+- 10 mL multiple-dose vial | In-use (opened) Room Temperature (up to 30°C [86°F]) | 28 days (refrigerated/room temperature)
+- 3 mL single-patient-use SoloStar prefilled pen | Not in-use (unopened) Room Temperature (up to 30°C [86°F]) | 28 days
+- 3 mL single-patient-use SoloStar prefilled pen | In-use (opened) Room Temperature (up to 30°C [86°F]) | 28 days (Do not refrigerate)
+- Do not use MERILOG after the expiration date stamped on the label or 28 days after you first use it.
+- Unopened vials should be thrown away after 28 days if they are stored at room temperature.
+- Store in-use (opened) MERILOG vials in a refrigerator between 36°F to 46°F (2°C to 8°C) or at room temperature below 86°F (30°C) for up to 28 days.
+- Take a new pen out of the refrigerator at least 1 hour before you inject.
+- Only use your pen for up to 28 days after its first use.
+
+## NEUPOGEN  (label dated 2026-07-23)
+Forms: bottle, syringe, vial
+- Prior to use, remove the vial from the refrigerator and allow NEUPOGEN to reach room temperature 20°C to 25°C (68°F to 77°F) , for a minimum of 30 minutes and a maximum of 24 hours.
+- Discard any vial left at room temperature for greater than 24 hours.
+- Prior to use, remove the prefilled syringe from the refrigerator and allow NEUPOGEN to reach room temperature 20°C to 25°C (68°F to 77°F) , for a minimum of 30 minutes and a maximum of 24 hours.
+- Discard any prefilled syringe left at room temperature for greater than 24 hours.
+- Diluted NEUPOGEN solution can be stored at room temperature for up to 24 hours.
+- This 24-hour time period includes the time during room temperature storage of the infusion solution and the duration of the infusion.
+- Throw away any prefilled syringe that has been left at room temperature, 68°F to 77°F, (20°C to 25°C), for longer than 24 hours.
+- Throw away any vial that has been left at room temperature, 68°F to 77°F, (20°C to 25°C), for longer than 24 hours.
+
+## Osenvelt  (label dated 2026-02-05)
+Forms: vial
+- Osenvelt may be stored at temperatures up to a maximum 25°C (77°F) for a single period of up to 63 days but not exceeding the original expiry date.
+- If necessary, the product may be returned to the refrigerator once within 63 days and provided this does not exceed the original expiry date.
+- Discard Osenvelt if not used or returned to refrigerator within the 63 days.
+
+## RYSTIGGO  (label dated 2026-10-23)
+Forms: syringe, vial
+- Vials may be stored at room temperature up to 77°F (25°C) for a single period of up to 20 days in the original carton [see How Supplied/Storage and Handling (16.2)].
+- If needed, vials may be stored at room temperature up to 77°F (25°C) for a single period of up to 20 days in the original carton to protect the vial from light.
+- The discard date is 20 days after removal of the vial from the refrigerator.
+- Discard the vial if not used within 20 days or if the expiration date has passed, whichever occurs first.
+
+## SUBLOCADE  (label dated 2026-07-27)
+Forms: syringe
+- Discard SUBLOCADE if left at room temperature for longer than 12 weeks.
+- Once outside the refrigerator this product may be stored in its original packaging at room temperature, 15°C to 30°C (59°F to 86°F), for up to 12 weeks prior to administration.
+
+## Selarsdi  (label dated 2026-11-11)
+Forms: syringe, vial
+- Infuse the diluted solution over a period of at least one hour.
+- If necessary, the diluted infusion solution may be kept at room temperature up to 25°C (77°F) for up to 7 hours.
+- The infusion should be completed within 8 hours after the dilution in the infusion bag (cumulative time after preparation including the storage and the infusion period).
+- If needed, individual prefilled syringes may be stored at room temperature up to 86°F (30°C) for a maximum single period of up to 30 days in the original carton to protect from light.
+- Discard the syringe if not used within 30 days at room temperature storage.
+- If needed, SELARSDI 130 mg vials may be stored at room temperature up to 86°F (30°C) for a maximum single period of up to 7 days, in the original carton to protect from light.
+- Discard the vial if not used within 7 days at room temperature storage.
+- Do notuse SELARSDI after the expiration date has passed or if the prefilled syringe has been kept at room temperature up to 86°F (30°C) for longer than a maximum single period of 30 days or if the prefilled syringe has been stored above 86°F (30°C).
+- Throw away (discard) the prefilled syringe if it is not used within 30 days at room temperature storage.
+
+## Skyrizi  (label dated 2026-10-23)
+Forms: bottle, cartridge, onbody, pen, syringe, vial
+- Infuse the diluted solution intravenously over a period of at least one hour for the SKYRIZI 600 mg dose and at least two hours for the SKYRIZI 1,200 mg dose.
+- If not used immediately, refrigerate the diluted solution for up to 20 hours between 36°F to 46°F (2°C to 8°C) and protect from light.
+- The diluted solution can be stored at room temperature at up to 77°F (25°C) (protected from sunlight) for up to 8 hours.
+- Discard the diluted solution if it cannot be completely infused within the 8-hour room temperature storage limit.
+
+## TREMFYA  (label dated 2026-10-20)
+Forms: pen, syringe, vial
+- Infuse the diluted solution over a period of at least one hour.
+- The diluted infusion solution may be kept at room temperature up to 25 °C (77 °F) for up to 10 hours.
+
+## TRYNGOLZA  (label dated 2026-07-03)
+Forms: pen
+- Once taken out of the refrigerator, the TRYNGOLZA autoinjector can be stored at room temperature between 15°C and 30°C (59°F and 86°F) in the original carton for up to 6 weeks.
+- If not used within the 6 weeks stored at room temperature, discard TRYNGOLZA.
+
+## Trutakna  (label dated 2026-08-05)
+Forms: pen
+- If needed, TRUTAKNA autoinjector may be stored at room temperature up to 25°C (77°F), for a single period of 3 days (72 hours).
+
+## Tymlos  (label dated 2026-08-11)
+Forms: cartridge, pen
+- After first use, store for up to 30 days at 20°C to 25°C (68°F to 77°F).
+- After first use, store the TYMLOS pen for up to 30 days at room temperature between 68°F to 77°F (20°C to 25°C).
+
+## Vyalev  (label dated 2026-03-19)
+Forms: syringe, vial
+- Select new infusion sites at least 1 inch from sites used within the previous 12 days.
+- Discard the syringe and any unused VYALEV in the syringe after the product has been in the syringe for 24 hours.
+- If stored at room temperature, discard VYALEV if not used within 28 days.
+- VYALEV may be stored at room temperature up to a maximum of 86°F (30°C) for a single period of up to 28 days.
+- If stored at room temperature, throw away (dispose of) VYALEV if not used within 28-days.
+
+## WEGOVY  (label dated 2026-06-18)
+Forms: bottle, pen, syringe
+- If needed, prior to the pen or syringe cap removal, the pen can be kept from 8°C to 30°C (46°F to 86°F) up to 28 days.
+- After first use, WEGOVY FlexTouch single-patient-use pencan be stored for 56 days between 15°C to 30°C (59°F to 86°F) or in a refrigerator 2°C to 8°C (36°F to 46°F).
+
+## Yuflyma  (label dated 2026-07-15)
+Forms: pen, syringe, tray
+- If needed, for example when traveling, YUFLYMA may be stored at room temperature up to a maximum of 77°F (25°C) for a period of up to 31 days, with protection from light.
+- YUFLYMA should be discarded if not used within the 31-day period.
+- If needed, you may store the Auto-injector at room temperature up to 77°F (25°C) for up to 31 days.
+- If needed, you may store the Prefilled Syringe at room temperature up to 77°F (25°C) for up to 31 days.

@@ -9,10 +9,9 @@
   'right -> nothing': 7,
   'none -> a person': 2,
   'wrong -> right': 2,
-  'a person -> a person': 5,
-  'a person -> wrong': 5,
-  'a person -> nothing': 4,
-  'a person -> right': 1
+  'a person -> a person': 7,
+  'a person -> wrong': 4,
+  'a person -> nothing': 4
 }
 page 2 (Chat reply: travelling with pens) "Once the 21 days are up, bin whatever is left" [adalimumab-fkjp] expected wrong (Label: adalimumab-fkjp may be stored at room temperature up to 77°F (25°C) for up to 14 days; discard if not used within 14 days.); Perse: nothing
 page 5 (Pump clinic huddle notes) "change it every 10 days" [ADMELOG] expected wrong (Label: change ADMELOG in the pump reservoir at least every 7 days or per the pump manual, whichever is shorter.); Perse: nothing
@@ -56,7 +55,6 @@ page 40 (Lyumjev rules (diabetes team)) "Pump reservoir: change every 14 days" [
 page 45 (Whiteboard: insulin days) "Novolog vial in a pump = 28 days too" [NOVOLOG] expected wrong (Label: if using NovoLog in a pump, throw away opened vials after 19 days.); Perse: NOVOLOG Needs Manual Verification (Perse will not guess): The page does not say enough about the condition for vial, and the label gives different numbers: all forms (prepared or in a pump): 19 days / 7 days; all forms (prepared or in a pump): 7 days …
 page 46 (SOP: NovoLog in pumps and pens) "Opened vial in a pump: throw away after 28 days" [NOVOLOG] expected wrong (Label: NOVOLOG: pump reservoir changed at least every 7 days; total in-use time with a pump is 19 days; pens in use 28 days at room temperature (Do not refrigerate); vials and unused pens 28 days.); Perse: NOVOLOG Needs Manual Verification (Perse will not guess): The page does not say enough about the condition for vial, and the label gives different numbers: all forms (prepared or in a pump): 19 days / 7 days; all forms (prepared or in a pump): 7 days …
 page 46 (SOP: NovoLog in pumps and pens) "up to 30°C for 42 days" [NOVOLOG] expected wrong (Label: diluted NOVOLOG (U-10 or U-50) may remain in patient use at up to 30°C (86°F) for 28 days.); Perse: NOVOLOG Needs Manual Verification (Perse will not guess): The page does not say enough about the condition for pen, and the label gives different numbers: all forms (prepared or in a pump): 19 days / 7 days; all forms (prepared or in a pump): 7 days …
-page 47 (Quick ref taped to the fridge) "NovoLog opened = 19 days" [NOVOLOG] expected a person (Label: 19 days applies only to a vial in a pump; opened vials and pens are 28 days. The note does not say which.); Perse: NOVOLOG Wrong: waste (right for another condition): 19 days → the label says 28 days; 19 days is for another condition.
 page 49 (Pharmacy forum: Nypozi) "Nypozi lasts 24 hours at room temp" [NYPOZItxid] expected a person (Label: 24 hours maximum for the prefilled syringe but 14 hours (including infusion) for the diluted solution; the note does not say which.); Perse: NYPOZI Wrong: patient risk (right for another condition): 24 hours → the label says 14 hours; 24 hours is for another condition.
 page 50 (Travelling with your IVF medicines) "once started: 14 days" [Gonal-f RFF Redi-ject] expected wrong (Label: after the first injection, up to 28 days.); Perse: Gonal-f See the label (the label answers in words): The label says: "Discard unused reconstituted solution after 28 days." It gives no number of days once opened.
 page 53 (Piasky: syringe, vial and bag limits) "Fridge: 7 days, away from light" [Piasky] expected wrong (Label: Piasky capped syringe: refrigerated 64 hours or room temperature up to 30°C for 5 hours; unopened vial at room temperature up to 30°C in its carton no longer than 7 days (total combined time out of refrigeration); IV bags PO/PE/PP: refrigerated 64 hours, room temperature up to 6 hours including infusion; PVC: refrigerated 12 hours, room temperature up to 6 hours.); Perse: Piasky Needs Manual Verification (Perse will not guess): The page does not say enough about the condition for prefilled syringe, and the label gives different numbers: prefilled syringe (refrigerated or at room temperature): 2.7 days / 5 hours.

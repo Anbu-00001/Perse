@@ -163,14 +163,17 @@ function pageForms(text, at, listed = () => true) {
   const segs = segmentsOf(text);
   const i = Math.max(0, segs.findIndex(([a, b]) => at >= a && at <= b));
   const [s, e] = segs[i];
-  const seg = text.slice(s, e);
+  // "Up to 30 days. (The 130 mg vial gets 30 days too.)": a later sentence with a number of its own keeps its form (set 4).
+  const [, end] = sentenceAround(text, at);
+  const upTo = (x, i) => `${x.slice(0, i)} ${x.slice(i).split(/(?<=[.!?])\s+|\n/).filter((y) => !findDurations(y).length).join(' ')}`;
+  const seg = end < e ? upTo(text.slice(s, e), end - s) : text.slice(s, e);
   const own = clauseAt(seg, at - s);
   if (own != null) {
     const f = findForms(own);
     // "Mounjaro KwikPen: throw the pen away 30 days after": "the pen" is the KwikPen just named.
     const [from, to] = sentenceAround(text, at);
     const said = text.slice(from, to), named = f.length === 1 && !f[0].device ? findForms(said).filter((d) => d.device && d.kind === f[0].kind) : [];
-    const h = named.length === 1 ? { ...f[0], start: said.indexOf(own) + f[0].start } : null;
+    const h = named.length === 1 && said.includes(own) ? { ...f[0], start: said.indexOf(own) + f[0].start } : null;
     if (h && saysAgain(said, named[0], h, [...named, h])) return named;
     if (f.length) return f;
   }
@@ -185,13 +188,14 @@ function pageForms(text, at, listed = () => true) {
   if (row.length) return row;
   // Past it, another sentence may be about another product: keep only forms this label lists.
   const prev = i > 0 ? findForms(text.slice(...segs[i - 1])).filter(listed) : [];
-  return prev.length ? prev : findForms(text).filter(listed);
+  if (prev.length) return prev;
+  return findForms(upTo(text, re)).filter(listed);
 }
 
 // The sentence or table row around `at`: split at line breaks and sentence ends, not at "|" or ";".
 function sentenceAround(text, at) {
   let start = 0;
-  for (const m of text.matchAll(/\n|\.\s+(?=[A-Z])/g)) {
+  for (const m of text.matchAll(/\n|\.\s+(?=\(?[A-Z])/g)) {
     if (m.index >= at) return [start, m.index];
     start = m.index + m[0].length;
   }

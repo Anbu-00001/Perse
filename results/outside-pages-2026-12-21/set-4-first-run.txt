@@ -1,0 +1,41 @@
+{
+  'right -> nothing': 12,
+  'wrong -> wrong': 37,
+  'none -> nothing': 34,
+  'right -> right': 26,
+  'wrong -> nothing': 10,
+  'not listed -> wrong': 1,
+  'a person -> a person': 6,
+  'right -> a person': 12,
+  'wrong -> a person': 14,
+  'none -> wrong': 1,
+  'a person -> nothing': 2,
+  'a person -> wrong': 1
+}
+page 4 (Basaglar KwikPen quick notes) "up to 35°C" [BASAGLAR KwikPen] expected wrong (In-use room temperature is up to 86°F [30°C].); Perse: nothing
+page 4 (Basaglar KwikPen quick notes) not listed: BASAGLAR KwikPen Wrong: patient risk (too warm for the label): 28 days: the days match, but the page allows warmer than the label.
+page 5 (Re: pens for the new starters) "pop it back in the fridge between uses" [BASAGLAR KwikPen] expected wrong (In-Use (Opened) ... 28 days, Do not refrigerate.); Perse: nothing
+page 6 (Fridge failure checklist) "must not go back in the fridge" [Osenvelt] expected wrong (the product may be returned to the refrigerator once within 63 days.); Perse: nothing
+page 8 (Call script: inhalers) "Advair is the same 6 weeks" [Advair Diskus] expected wrong (Discard ADVAIR DISKUS 1 month after opening the foil pouch.); Perse: nothing
+page 11 (Cimzia storage SOP) "over 4 hours before giving it" [Cimzia] expected wrong (do not leave reconstituted CIMZIA at room temperature for more than 2 hours prior to administration.); Perse: Lyophilised Needs Manual Verification (Perse will not guess): This line is about Lyophilised, which is not one of the medicines Perse holds, so it did not check the number.
+page 12 (Pharmacy huddle Tues) "out for 3 days" [Cimzia] expected none (What an old leaflet said.); Perse: Cimzia Wrong: waste (not in the label for this form): 3 days → the label says 7 days.
+page 14 (Stock reminder spec v0.3) "red at 3 weeks" [AIMOVIG] expected wrong (more than 7 days.); Perse: nothing
+page 15 (Entyvio infusion prep) "15 hours" [Entyvio] expected wrong (Diluted in 0.9% Sodium Chloride, room temperature 20-25°C: 12 hours.); Perse:  Needs Manual Verification (Perse will not guess): Perse could not tell which product this number is about.
+page 17 (Call notes: Fasenra) "up to 7 days" [FASENRA] expected wrong (may be stored at room temperature up to 25°C for a maximum of 14 days.); Perse: FASENRA Needs Manual Verification (Perse will not guess): 7 days does not match the label, but the same paragraph also gives the label's 14 days, so it may only be quoted there.
+page 17 (Call notes: Fasenra) "up to 4 weeks" [FASENRA] expected wrong (maximum of 14 days.); Perse: FASENRA Needs Manual Verification (Perse will not guess): 4 weeks does not match the label, but the same paragraph also gives the label's 14 days, so it may only be quoted there.
+page 19 (Adalimumab brands: one rule?) "Idacio: 14 days" [Idacio] expected wrong (IDACIO ... up to 77°F (25°C) for a period of up to 28 days.); Perse: nothing
+page 19 (Adalimumab brands: one rule?) "Yuflyma: 14 days" [Yuflyma] expected wrong (YUFLYMA ... for a period of up to 31 days.); Perse: nothing
+page 20 (Travelling with your Idacio pen) "put it back in the fridge and start the clock again" [Idacio] expected wrong (Throw away IDACIO if it has been kept at room temperature and not been used within 28 days.); Perse: nothing
+page 21 (Langlara pen cheat sheet) "put it back in the fridge overnight" [LANGLARA] expected wrong (In-use (opened) 28 days Room temperature only (Do not refrigerate).); Perse: LANGLARA Needs Manual Verification (Perse will not guess): The page lets the medicine go back in the refrigerator, and the storage text Perse keeps of this label does not say whether it may.
+page 24 (Neupogen phone script) "out 72 hours" [NEUPOGEN] expected wrong (Discard ... left at room temperature for greater than 24 hours.); Perse: nothing
+page 29 (StockTrack release 2.4) "Trutakna 7 days" [Trutakna] expected wrong (a single period of 3 days (72 hours).); Perse: Trutakna Needs Manual Verification (Perse will not guess): This sentence does not say that Trutakna keeps for 7 days, so Perse does not judge the number.
+page 29 (StockTrack release 2.4) "Tryngolza 4 weeks" [TRYNGOLZA] expected wrong (in the original carton for up to 6 weeks.); Perse: TRYNGOLZA Needs Manual Verification (Perse will not guess): This sentence does not say that TRYNGOLZA keeps for 4 weeks, so Perse does not judge the number.
+page 29 (StockTrack release 2.4) "Idacio 14 days" [Idacio] expected wrong (up to 28 days.); Perse: Idacio Needs Manual Verification (Perse will not guess): This sentence does not say that Idacio keeps for 14 days, so Perse does not judge the number.
+page 29 (StockTrack release 2.4) "Fasenra 30 days" [FASENRA] expected wrong (maximum of 14 days.); Perse: FASENRA Needs Manual Verification (Perse will not guess): This sentence does not say that FASENRA keeps for 30 days, so Perse does not judge the number.
+page 31 (Selarsdi FAQ) "Up to 30 days" [Selarsdi] expected a person (30 days for the syringe, 7 days for the vial; the page does not say which form.); Perse: Selarsdi Wrong: patient risk (right for another form): 30 days → the label says 7 days; 30 days is for another form.
+page 32 (Skyrizi IV diluted bag) "4 hours maximum" [Skyrizi] expected wrong (room temperature ... for up to 8 hours.); Perse: Skyrizi Needs Manual Verification (Perse will not guess): The label gives no number for any form at room temperature.
+page 33 (slack: bag times) "entyvio saline bag is 8 hours at room temp" [Entyvio] expected wrong (Diluted in 0.9% saline, room temperature: 12 hours.); Perse: Entyvio Needs Manual Verification (Perse will not guess): The page does not say which form it means, and the label gives different numbers: prefilled syringe, pen (at room temperature): 7 days; all forms (at room temperature): 12 hours.
+page 34 (Release notes 1.9) "in the fridge set to 24 hours" [Skyrizi] expected wrong (refrigerate the diluted solution for up to 20 hours.); Perse: Skyrizi Needs Manual Verification (Perse will not guess): The label gives no number for any form in the refrigerator.
+page 36 (Vyalev nurses' notes) "48 hours after it was filled" [Vyalev] expected wrong (Discard the syringe ... after the product has been in the syringe for 24 hours.); Perse: nothing
+page 36 (Vyalev nurses' notes) "at room temp 7 days" [Vyalev] expected wrong (If stored at room temperature, discard VYALEV if not used within 28 days.); Perse: Vyalev Needs Manual Verification (Perse will not guess): The page does not say which form it means, and the label gives different numbers: all forms (any condition): 12 days; prefilled syringe, prefilled syringe, prefilled syringe (unopened): 1 day …
+page 40 (Reminder spec: pen timers) "after 30 days too" [Forteo] expected wrong (Discard the delivery device 28 days after first use.); Perse: Forteo Needs Manual Verification (Perse will not guess): This sentence does not say that Forteo keeps for 30 days, so Perse does not judge the number.

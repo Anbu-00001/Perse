@@ -11,7 +11,7 @@ import { findProducts } from '../products/catalog.js';
 const KINDS = /\b(insulins?|antibiotics?|vaccines?|eye ?drops?|ear ?drops?|tablets?|capsules?|creams?|ointments?|patch(?:es)?|gel packs?|ice packs?|cool(?:ing)? packs?|cold packs?)\b/gi;
 // "Zyntax pens": a capitalised word before a form that is not one of these.
 const NAMED_FORM = /\b([A-Z][a-z]{3,}|[A-Z]{4,})\s+(?:pre-?filled\s+)?(?:pens?|vials?|syringes?|auto-?injectors?|cartridges?|inhalers?|injections?)\b/g;
-const NOT_NAMES = new Set(`unpunctured punctured undiluted diluted reconstituted leftover partially older newer current refrigerated frozen thawed warm cold returned expired damaged empty full unopened opened opening prefilled filled single multi multiple dose doses insulin store stored keep kept discard throw toss used unused spare extra each
+const NOT_NAMES = new Set(`lyophilised lyophilized unpunctured punctured undiluted diluted reconstituted leftover partially older newer current refrigerated frozen thawed warm cold returned expired damaged empty full unopened opened opening prefilled filled single multi multiple dose doses insulin store stored keep kept discard throw toss used unused spare extra each
   both these those this that your their some most many more less any all other another every glass plastic starter refrigerated frozen thawed disposable reusable loose loaded partially
   partly empty sealed backup travel clinic sample home with without once when while after before until must should leave place return take taking using check write label carry warm cold room never
   always only also then first second third last next weekly monthly daily adult pediatric child children junior maintenance loading starting started finished expired damaged patient patients

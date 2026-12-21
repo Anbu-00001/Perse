@@ -198,6 +198,8 @@ const OWN_NUMBER = /^\W{0,3}(?:(?:for|is|at|keeps?|lasts?|up to)\s+){0,3}\d/i;
 // "Medicine | Time out of fridge | Outcome": a log of what happened to each pen, not a chart of limits (judge 38).
 const TIME_OUT = /\b(?:time|days|hours|how long)\s+(?:spent\s+|left\s+|it was\s+)?(?:out\b|unrefrigerated|at room temp)/i;
 const LOG_COLUMN = /(?:^|\| )\W*(?:outcome|action(?: taken)?|resolution|resolved|decision|ticket|case|incident|customer|caller|patient|reported(?: by| on)?|date(?: reported)?|logged by|lot(?: number)?|batch|what we did|status|results?)\b[^|:]*:/i;
+// "Humira: 14 days", a list item.
+const NAME_AND_NUMBER = /^\W*[A-Z][\w®™ .-]{2,40}?\s*[:–=-]\s*(?:up to\s+)?\d+\s*(?:days?|weeks?|months?|hours?)\W*$/;
 const staffDoes = (clause, d) => {
   if (CASE_DOES.test(clause.text)) return true;
   const at = d.start - clause.from;
@@ -520,10 +522,13 @@ export function findClaims(page, catalog) {
     // heading. Read only when those words say which condition (in use, room
     // temperature); they then go with the line (review 15).
     const under = () => {
-      if (seg.kind === 'row' || !seg.heading || STORAGE.test(seg.heading) || seg.text.length > SHORT_LINE || DOSE_LINE.test(seg.text)) return null;
-      if (!(findForms(seg.text).length || BARE_ANSWER.test(seg.text))) return null;
+      const listed = NAME_AND_NUMBER.test(seg.text) && findProducts(catalog, seg.text).length > 0;
+      const read = Boolean(seg.heading) && (findForms(seg.text).length > 0 || BARE_ANSWER.test(seg.text));
+      if (seg.kind === 'row' || (!read && !listed) || STORAGE.test(seg.heading ?? '') || seg.text.length > SHORT_LINE || DOSE_LINE.test(seg.text)) return null;
       if (!findProducts(catalog, seg.text).length && !findProducts(catalog, seg.heading).length) return null;
-      return [...(seg.above ?? []), page.title ?? ''].find((t) => {
+      // "They are all the same out of the fridge:" over "Humira: 14 days", "Idacio: 14 days": the sentence that leads the list in (set 4).
+      const lead = () => { let i = index - 1; while (i >= 0 && segments[i].kind !== 'row' && segments[i].heading === seg.heading && findProducts(catalog, segments[i].text).length && findDurations(segments[i].text).length && segments[i].text.length <= SHORT_LINE) i--; const p = segments[i]; return p && p.kind !== 'row' && p.heading === seg.heading && !findProducts(catalog, p.text).length && !findDurations(p.text).length ? [p.text] : []; };
+      return [...(listed ? lead() : []), ...(read ? [...(seg.above ?? []), page.title ?? ''] : [])].find((t) => {
         const c = STORAGE.test(t) && !findDurations(t).length && !LOGISTICS.test(t) ? detectCondition(t) : {};
         // "Storage" over "Aimovig" over "14 days": a bare answer under a plain storage heading.
         if (/^\W*(?:how to store|(?:\w+ )?(?:storage|storing))(?: (?:times?|limits?|information|guide|instructions?|of [\w ]{3,30}))?\W*$/i.test(t) && BARE_ANSWER.test(seg.text) && !NOT_KEEPING.test(t)) return true;

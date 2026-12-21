@@ -275,3 +275,15 @@ test('six more plain ways to give a limit (own probe after judge 38)', async () 
   assert.deepEqual(await offers('</p><h2>Aimovig</h2><ul><li>Fridge: until the date on the box</li><li>Out: 14 days</li></ul><p>'), ['14 days -> 7']);
   assert.deepEqual((await findings('Store Humira in a drawer at room temperature for up to 14 days.')).map((f) => f.verdict), ['current']);
 });
+
+test('what the fourth unseen page set showed: timers, a list under a sentence, a later sentence\'s form', async () => {
+  assert.deepEqual(await offers('New out-of-fridge timers: Trutakna 7 days, Aimovig 7 days, Fasenra 30 days.'), ['7 days -> 3', '30 days -> 14']);
+  assert.deepEqual(await offers('</p><p>They are all the same out of the fridge.</p><ul><li>Humira: 14 days</li><li>Idacio: 14 days</li></ul><p>'), ['14 days -> 28']);
+  await silent(['</p><p>We write the refill dates here.</p><ul><li>Humira: 14 days</li><li>Idacio: 14 days</li></ul><p>', 'The old Cimzia leaflet said syringes could be out for 3 days. Ignore it.']);
+  const both = await findings('Selarsdi can be kept at room temperature up to 30 days. (The 130 mg vial gets 30 days too.)');
+  assert.deepEqual(both.map((f) => [f.at ?? f.verdict, f.direction]).map((x) => x[1]).sort(), ['looser_than_label', null]);
+  const still = await findings('If Neupogen has been out 72 hours it is still fine to use.');
+  assert.deepEqual(still.map((f) => [f.raw, f.direction, Boolean(f.fixBlocked)]), [['72 hours', 'looser_than_label', true]]);
+  await silent(['If Neupogen has been out 12 hours it is still fine to use.', 'Neupogen vial out 72 hours.']);
+  assert.deepEqual((await findings('If you haven\'t used Idacio by then, put it back in the fridge.')).map((f) => f.code), ['RETURN']);
+});

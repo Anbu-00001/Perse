@@ -103,7 +103,7 @@ const WAS_OUT = /\broom temp\w*|\bout of the (?:fridge|refrigerator)\b|\b(?:stay
 // "Yes, once you have warmed it up you can put it back" under "Can it go back in the fridge?".
 const BACK_ALONE = /\b(?:(?:can|may|could)\s+(?:(?:also|safely|still|then|just|simply|always)\s+)*|(?:ok(?:ay)?|fine|safe)\s+to\s+|^\W*(?:yes,?\s+)?(?:(?:then|after (?:that|this)|afterwards?),?\s+)?(?:just\s+)?)(?:put|place|move|return)\s+(?:it|them|the \w+)\s+back\b(?!\s+(?:in|into|on|onto)\b(?![^.;]*\b(?:fridge|refrigerator)\b))/i;
 // "If you do not use it after it has been at room temperature, put it back in the fridge."
-const COMMA_BACK = /\b(?:room temp\w*|out of the (?:fridge|refrigerator)|warmed|left out)\b[^.;]*,\s*(?:just\s+|please\s+|simply\s+)?((?:return|(?:put|place|move)\b[^.;,]{0,40}?\bback)\b[^.;]{0,30}?\b(?:in|into|to)\s+(?:the\s+|a\s+|your\s+)?(?:refrigerator|fridge)\b)/i;
+const COMMA_BACK = /(?:(?:\bnot|n['’]t) use[d]? (?:it|them|all|(?:the|your|a) \w+|[A-Z][\w-]+)(?: by then| in time)?|\broom temp\w*|\bout of the (?:fridge|refrigerator)|\bwarmed|\bleft out)\b[^.;]*,\s*(?:just\s+|please\s+|simply\s+)?((?:return|(?:put|place|move)\b[^.;,]{0,40}?\bback)\b[^.;]{0,30}?\b(?:in|into|to)\s+(?:the\s+|a\s+|your\s+)?(?:refrigerator|fridge)\b)/i;
 // "Can I put Taltz back in the fridge?" "Yes, that is fine." The answer has none of the words.
 const ASKED_BACK = /\b(?:can|may|could|is it (?:ok(?:ay)?|safe|fine) to|ok(?:ay)? to)\b[^?]*\b(?:(?:put|go|goes|place[d]?|move[d]?)\b[^?]*\bback|return(?:ed)?|re-?refrigerated?|refrigerated? again)\b[^?]*\?\s*$/i;
 const YES = /^\W*(?:(?:A|Ans|Answer)\s*[:.]\s*)?((?:yes|yep|sure|of course|certainly|absolutely)\b[^.;!?]*)/i;

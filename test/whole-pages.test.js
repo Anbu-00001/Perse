@@ -141,6 +141,10 @@ test('the unseen pages and sentences score as their results files say, and no ri
   const three = run('scripts/outside-pages.mjs', 'results/outside-pages-2026-12-20/set-3.jsonl');
   assert.equal(three, read8('../results/outside-pages-2026-12-20/set-3-after.txt'));
   assert.doesNotMatch(three, /'right -> wrong'/);
+  // Set 4, written on 2026-12-21.
+  const four = run('scripts/outside-pages.mjs', 'results/outside-pages-2026-12-21/set-4.jsonl');
+  assert.equal(four, read8('../results/outside-pages-2026-12-21/set-4-after.txt'));
+  assert.doesNotMatch(four, /'(?:right|none) -> wrong'/);
   for (const n of [1, 2]) {
     const out = run('scripts/outside.mjs', `results/outside-sentences-2026-12-17/set-${n}.jsonl`);
     assert.equal(out, read8(`../results/outside-sentences-2026-12-17/set-${n}-after.txt`));
