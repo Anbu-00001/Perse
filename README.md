@@ -117,6 +117,8 @@ Label-alert services (for example LexisNexis Navigator) say that a label changed
 
 **Is this just a lookup against the FDA label?** The comparison is the small part. There is no ready table to compare with: each label states its limits in its own words, and the number depends on the form (pen or vial), on whether it is opened, and on how warm it is. Perse finds the sentence that matches and the label version that changed it. Then it does what a lookup, or a question to Rovo, does not do by itself: it notices when a label changes, checks again only the pages that use it, and leaves one confirmed change with its reason in page history.
 
+**What does watching every day cost?** No AI credits: the check is ordinary code, not a language model. Once a day it asks DailyMed for the version lists of the labels the site uses, and reads again only the pages behind a new version. On Dec 15 that was 165 lists and 5 of about 650 pages, done in under a minute ([the run](results/label-watch-live-2026-12-15.md)). Rovo credits are used only when someone, or an Automation rule, asks the agent.
+
 Atlassian's help names the most common reason AI answers go wrong, "the source information is incorrect" ([Atlassian](https://support.atlassian.com/jira-service-management-cloud/docs/set-up-your-knowledge-base-to-improve-the-quality-of-ai-answers/)). The tools nearest to Perse ([Atlassian's in full](docs/DETAILS.md#atlassians-own-tools-in-full), [label tools](docs/DETAILS.md#how-it-differs-from-label-tools-that-exist)):
 
 | What exists | What it does | What Perse adds |
