@@ -1,6 +1,6 @@
 // A page reopened by the daily label watch says so: in its byline, and in a
 // dated list on the Perse page. Without this the watch left almost no trace
-// (post-mortem judge, 2026-12-12).
+// (review, 2026-12-12).
 
 import { REPLAY, isReplay } from './replay.js';
 

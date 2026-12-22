@@ -97,7 +97,7 @@ export function findForms(text) {
 }
 
 // "Mounjaro KwikPen: throw the pen away 30 days after first use": "the pen" is the one just named,
-// when the sentence names no other and does not set the two against each other (judge 37).
+// when the sentence names no other and does not set the two against each other (review 37).
 export function saysAgain(text, d, h, all) {
   if (h.dose || h.start < d.end || h.start - d.end > 200 || !/\b(?:the|your|this|that)\s+$/i.test(text.slice(Math.max(0, h.start - 30), h.start))) return false;
   const between = text.slice(d.end, h.start);

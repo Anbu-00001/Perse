@@ -78,7 +78,7 @@ export function findDurations(text) {
     found.push({ days: n * UNIT_DAYS[unit], raw: text.slice(m.index - w, m.index) + m[0], start: m.index - w, end: m.index + m[0].length });
   }
   // "up to a month", "for a month": only after a limit word or "for", so "once a
-  // week" (dosing) is not read (free-play pass, critical judge round 9).
+  // week" (dosing) is not read (free-play pass, review 9).
   for (const m of [...text.matchAll(A_UNIT), ...text.matchAll(A_UNIT_OUT), ...text.matchAll(A_UNIT_IN), ...text.matchAll(A_UNIT_SPENT), ...text.matchAll(A_UNIT_FIRST), ...text.matchAll(A_UNIT_NEXT), ...text.matchAll(A_UNIT_TO_USE), ...text.matchAll(A_UNIT_ALONE)]) {
     const start = m.index + m[0].length - m[1].length - m[2].length - 1;
     if (found.some((f) => f.start === start)) continue;
@@ -96,7 +96,7 @@ export function findDurations(text) {
     const start = m.index + m[0].length - m[1].length;
     if (/\b(?:discard|throw|toss|good|used?)\b/i.test(m[0] + text.slice(Math.max(0, m.index - 20), m.index)) || (/^until\b/i.test(m[0]) && /\b(?:room temp\w*|fridge|refrigerat\w*)\b[^.;]*$/i.test(text.slice(0, m.index)))) found.push({ days: Number(m[2]), raw: m[1], start, end: start + m[1].length });
   }
-  // "can stay out until day 21", "Day 30 is the last day you can use it", "for the first month" (judge 38: these got no sign).
+  // "can stay out until day 21", "Day 30 is the last day you can use it", "for the first month" (review 38: these got no sign).
   for (const m of text.matchAll(/(?<=\b(?:stays?|keeps?|kept|lasts?|sits?|left|out|store[ds]?|fine|safe|ok(?:ay)?|good)\b[^.;:]{0,60}\b(?:until|till|through|up to|to)\s+)day\s+(\d{1,3})\b(?!\s*(?:of|and|to)\b)|\bday\s+(\d{1,3})(?=\s+is\s+(?:the|its|your)\s+(?:last|final)\s+day\b)|(?<=\b(?:last|final)\s+day\b[^.;:\d]{0,60}\bis\s+)day\s+(\d{1,3})\b/gi)) {
     if (!found.some((x) => x.start === m.index)) found.push({ days: Number(m[1] ?? m[2] ?? m[3]), raw: m[0], start: m.index, end: m.index + m[0].length });
   }
@@ -116,7 +116,7 @@ export function findDurations(text) {
   for (const m of text.matchAll(/\bday\s+(\d{1,3})(?=\s+(?:out(?:side)?\b|unrefrigerated|at room temp|after opening|after (?:the )?(?:first|1st) use))/gi)) {
     if (!found.some((x) => x.start === m.index)) found.push({ days: Number(m[1]), raw: m[0], start: m.index, end: m.index + m[0].length });
   }
-  // "half a month", "a week and a half", "2½ weeks": the half counts, so "half a month" is not "a month" (judge 37).
+  // "half a month", "a week and a half", "2½ weeks": the half counts, so "half a month" is not "a month" (review 37).
   for (const m of text.matchAll(HALVES)) {
     const n = m[3] ? 0.5 : (m[1] ? countOf(m[1]) : countOf(m[4])) + 0.5;
     const start = m.index, end = start + m[0].length;

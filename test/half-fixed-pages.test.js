@@ -1,5 +1,5 @@
 // A page whose title names the medicine and whose steps repeat the number: after some copies are corrected,
-// Perse never says "right" while an old copy is left, and never "none found" about a number it saw (judge 35, 2026-12-21).
+// Perse never says "right" while an old copy is left, and never "none found" about a number it saw (review 35, 2026-12-21).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';

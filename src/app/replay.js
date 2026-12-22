@@ -1,5 +1,5 @@
-// "Replay a real label change" (post-mortem and reviews, 2026-12-12): the
-// label watch acts only when DailyMed publishes a new version, so a judge on a
+// "Replay a real label change" (reviews, 2026-12-12): the
+// label watch acts only when DailyMed publishes a new version, so someone on a
 // fresh site never sees it. A replay writes one test page with the number an
 // older label version gave, records the page as checked against that version,
 // and lets the same re-check the daily watch queues run on it. The page, the

@@ -1,4 +1,4 @@
-// What blind judge 33 found (2026-12-20): answers passed over in silence, a change that made a second
+// What review 33 found (2026-12-20): answers passed over in silence, a change that made a second
 // medicine's number wrong, lengths of time that are no limit, and two wrong lines called right.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';

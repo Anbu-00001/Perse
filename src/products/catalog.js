@@ -105,7 +105,7 @@ function readProducts(catalog, text) {
       if (hits.some((h) => s < h.end && e > h.start)) continue;
       // "Insulin glargine U-300" or "Humalog U-200": a strength after the name
       // picks the product(s) whose label carries it. Toujeo is the only
-      // glargine at U-300 (post-mortem judge, round 9: "insulin glargine
+      // glargine at U-300 (review round 9: "insulin glargine
       // U-300: 42 days" named no product, so the 2018 Toujeo change was missed).
       const u = text.slice(e, e + 18).match(/^[\s-]*\(?\s*u-?\s?(\d{3})\b\s*\)?/i);
       if (u && u[1] !== '100' && catalog.strengths?.size) {

@@ -2,7 +2,7 @@
 
 Production version 2.89.0, test site with "Tell page owners" and generic names on. Run by a browser agent working for the builder, 10:39-10:43 IST; texts copied from the screen.
 
-**Why it exists.** The daily label watch acts only when DailyMed publishes a new version of a label a page uses. On a fresh site that may not happen for days, so a judge cannot see the step that sets Perse apart. A replay takes one of the real changes in the Label changes list and runs the watch's own re-check on a test page. Everything that is a replay says so.
+**Why it exists.** The daily label watch acts only when DailyMed publishes a new version of a label a page uses. On a fresh site that may not happen for days, so a new user cannot see the step that sets Perse apart. A replay takes one of the real changes in the Label changes list and runs the watch's own re-check on a test page. Everything that is a replay says so.
 
 ## What happened
 

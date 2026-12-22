@@ -1,5 +1,5 @@
 // A medicine Perse does not hold is looked up on DailyMed by name, and answered
-// from that label only when the name finds one product (post-mortem judge, round 9).
+// from that label only when the name finds one product (review round 9).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { answerStorage } from '../src/app/answer.js';

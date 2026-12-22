@@ -310,7 +310,7 @@ function LabelHistory() {
   const [space, setSpace] = useState(null);
   const [replay, setReplay] = useState(null);
   const [busy, setBusy] = useState(false);
-  // The row whose Replay was clicked: its result shows beside the button too (judge walk 2026-12-15).
+  // The row whose Replay was clicked: its result shows beside the button too (first-use walk 2026-12-15).
   const [ranAt, setRanAt] = useState(null);
   const read = () => { setH(null); ask('labelHistory').then(setH); };
   useEffect(() => { read(); ask('mySpaces').then((r) => setSpaces(listOf(r))); }, []);

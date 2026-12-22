@@ -1,4 +1,4 @@
-// Post-mortem judge, round 8: on the medicines a judge would type, Perse mostly
+// Review round 8: on the medicines a first user would type, Perse mostly
 // said "Needs Manual Verification". When the label has the answer, give it:
 // which kind the number is right for, wrong when it is wrong for every kind, the
 // label's one-time-use sentence, and the leaflet's number for a dropped form.

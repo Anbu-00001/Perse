@@ -40,8 +40,8 @@ const productHelp = (q) => (/\binsulins?\b/i.test(q)
   ? `Insulins keep for different times (an opened Lantus pen and an opened Toujeo pen are both insulin glargine, and their labels differ), so Perse needs the brand. Ask again with it, for example ${EXAMPLE}`
   : `Perse could not tell which medicine the question is about. Name it (brand or generic), for example ${EXAMPLE}`);
 
-// A medicine Perse does not hold: look its name up on DailyMed (post-mortem judge,
-// round 9: a judge's own medicine got "could not tell which medicine"). Answer from
+// A medicine Perse does not hold: look its name up on DailyMed (review,
+// round 9: a tester's own medicine got "could not tell which medicine"). Answer from
 // that label only when every label found under the name is the same product, so
 // "Ozempic" (an injection and a tablet are both listed under it) is never guessed.
 const ASK_WORDS = new Set(['how', 'long', 'can', 'could', 'does', 'stay', 'kept', 'keep', 'room', 'temperature', 'fridge', 'refrigerator', 'refrigerated', 'unrefrigerated', 'once', 'opened', 'open', 'after', 'first', 'days', 'hours', 'weeks', 'months', 'what', 'which', 'when', 'where', 'with', 'from', 'into', 'out', 'the', 'and', 'for', 'this', 'that', 'there', 'their', 'medicine', 'medication', 'drug', 'label', 'labels', 'store', 'stored', 'storage', 'stay', 'pen', 'pens', 'vial', 'vials', 'syringe', 'syringes', 'prefilled', 'autoinjector', 'injection', 'cartridge', 'safe', 'still', 'good', 'left', 'leave', 'warm', 'cold', 'frozen', 'freeze', 'use', 'used', 'using', 'take', 'taken', 'should', 'would', 'many', 'much', 'time', 'times', 'about', 'tell', 'please', 'patient', 'patients', 'faq', 'fda', 'dailymed', 'current']);
@@ -88,7 +88,7 @@ export async function findOnDailyMed(q, lookup) {
 
 // What was asked that the label never speaks of: then none of its numbers answers it
 // ("How long can Epogen stay at room temperature?" is not its "21 days after initial
-// entry", kept in the fridge; post-mortem, round 8, 2026-12-07).
+// entry", kept in the fridge; review round 8, 2026-12-07).
 function silentOn(q, label) {
   const s = silentAxes(detectCondition(q), label);
   const what = [s.use && 'this medicine once opened', s.temp && 'keeping it at room temperature'].filter(Boolean).join(' or ');

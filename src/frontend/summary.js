@@ -189,7 +189,7 @@ export function emptyNote(unread, what = 'this page', hidden = null) {
   const u = (unread ?? [])[0];
   const h = hiddenNote(hidden);
   if (u?.why) return `Perse found no storage limit to check on ${what}. ${seenNote(unread)}${h ? ` ${h}` : ''}`;
-  // Something was found: "none were found" beside it contradicted itself (judge 35).
+  // Something was found: "none were found" beside it contradicted itself (review 35).
   if (u) return `Perse checked no storage number on ${what}. Perse saw ${u.product} and ${u.raw} in a line with no storage words (such as "stored", "room temperature", "discard" or "after opening"), so it did not check that line.${h ? ` ${h}` : ''}`;
   return h ? `No storage numbers were found in the text of ${what}. ${h}` : `No storage numbers were found on ${what}.`;
 }

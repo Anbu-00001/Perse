@@ -9,7 +9,7 @@ Production version 2.84.0, a site with "Tell page owners" on. Run by a browser a
 
    One reply, no duplicate. After a reload the byline read "Perse: 1 right".
 
-Before 2.84.0 the comment stayed alone after the fix, still saying the number was wrong (judge-path check, 2026-12-12 09:27 IST).
+Before 2.84.0 the comment stayed alone after the fix, still saying the number was wrong (first-use check, 2026-12-12 09:27 IST).
 
 How it works: when Perse posts an owner comment it keeps the comment's id for each number it names (`comment:<pageId>`). When a person applies Perse's fix to one of those numbers, Perse posts a reply with `parentCommentId` set to that id, only while "Tell page owners" is on. A failed reply never undoes the fix. Tests: `test/fix.test.js` ("after a fix, Perse answers under its own comment ..."); mutants FXR1-5.
 

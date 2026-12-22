@@ -243,7 +243,7 @@ test('the watch reopens only pages that use a label with a new version', async (
 
   // the reopened page is checked again against v218; then the watch is quiet
   const reopenedRec = await checkPage(page('<p>Enbrel prefilled syringe: room temperature, 30 days.</p>'), { catalog, labels, store });
-  // The byline and the Perse page say why (post-mortem judge 2026-12-12: the watch left no trace).
+  // The byline and the Perse page say why (review, 2026-12-12: the watch left no trace).
   const entry = reopenEntry(queued[0].reason, reopenedRec, bylineTitle(reopenedRec));
   assert.match(reopenLine(entry, reopenedRec), /^Checked again on \d{4}-\d{2}-\d{2} without anyone opening or editing it, because the ENBREL label changed \(version 199 to 218\)\.$/);
   assert.equal(reopenEntry('page edited', reopenedRec, 'x'), null, 'an edit is not a reopen');

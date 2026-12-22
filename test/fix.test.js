@@ -180,7 +180,7 @@ test('fixNumber refuses a finding the check already blocked, without reading the
   assert.equal(calls.length, 0);
 });
 
-// Post-mortem judge, round 8, fix 1: the Perse agent finishes the job in Rovo.
+// Review round 8, fix 1: the Perse agent finishes the job in Rovo.
 // After Rovo's confirm it changes the prepared numbers as the person, through
 // the byline's own gate.
 test('the agent applies the prepared fixes as the person, through the same gate', async () => {
@@ -246,7 +246,7 @@ test('with generic names on, the page-history note names no brand and only the n
   assert.equal(sent.body.value, body.replace('14 days', '30 days'), 'the page keeps its own words');
 });
 
-// POSTMORTEM-9 "update set", 2026-12-11: from the Label changes list, the same
+// Review 9 "update set", 2026-12-11: from the Label changes list, the same
 // one-number fix, as the person who clicked, on the page they name.
 test('fixFromList changes the named page as the person, through the same gate', async () => {
   const body = '<p>Enbrel prefilled syringe: may be kept at room temperature up to 14 days.</p>';
@@ -368,7 +368,7 @@ test('the confirm card names the page and the change, and a card that differs ch
   assert.equal(puts(s.calls), 0, 'a wrong number on the card writes nothing');
   assert.match(await s.h.rovoApplyFix({ pageId: '10', pageTitle: 'Another page', change: '14 days -> 30 days in 1 place' }, 'a'), /^Nothing was changed: the confirm card named the page "Another page", but page 10 is "Chart"/);
   assert.equal(puts(s.calls), 0, 'a wrong title writes nothing');
-  assert.match(await s.h.rovoApplyFix({ pageId: '10' }, 'a'), /^Nothing was changed: the confirm card did not show the change\. The prepared change is "ENBREL: 14 days -> 30 days in 1 place/, 'no change on the card: nothing is changed (judge 40)');
+  assert.match(await s.h.rovoApplyFix({ pageId: '10' }, 'a'), /^Nothing was changed: the confirm card did not show the change\. The prepared change is "ENBREL: 14 days -> 30 days in 1 place/, 'no change on the card: nothing is changed (review 40)');
   assert.match(await s.h.rovoApplyFix({ pageId: '10', change: 'Lantus: 14 days -> 30 days in 1 place' }, 'a'), /^Nothing was changed: the confirm card said "Lantus: /, 'another medicine on the card');
   assert.match(await s.h.rovoApplyFix({ pageId: '10', change: 'Update Lantus from 14 days to 30 days' }, 'a'), /^Nothing was changed: the confirm card said "Update Lantus /, 'another medicine, in a sentence');
   assert.match(await s.h.rovoApplyFix({ pageId: '10', change: 'ENBREL: 14 days -> 30 days in 3 places' }, 'a'), /^Nothing was changed: the confirm card said "ENBREL: 14 days -> 30 days in 3 places"/, 'another count on the card');

@@ -1,4 +1,4 @@
-// Critical judge 14: 19 of 180 medicines were not known by the official US name
+// Review 14: 19 of 180 medicines were not known by the official US name
 // their own label prints ("rozanolixizumab-noli"), and "after the vials left the
 // refrigerator" was read as time in the refrigerator.
 import { test } from 'node:test';

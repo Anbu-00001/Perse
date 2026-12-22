@@ -1,4 +1,4 @@
-// Judge 36, 2026-12-21: true lines called wrong, a label change that never happened, "right" beside a
+// Review 36, 2026-12-21: true lines called wrong, a label change that never happened, "right" beside a
 // refrigerator the label forbids, and notes about time already out.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';

@@ -115,6 +115,8 @@ Label-alert services (for example LexisNexis Navigator) say that a label changed
 
 ## What exists today, and what Perse adds
 
+**Is this just a lookup against the FDA label?** The comparison is the small part. There is no ready table to compare with: each label states its limits in its own words, and the number depends on the form (pen or vial), on whether it is opened, and on how warm it is. Perse finds the sentence that matches and the label version that changed it. Then it does what a lookup, or a question to Rovo, does not do by itself: it notices when a label changes, checks again only the pages that use it, and leaves one confirmed change with its reason in page history.
+
 Atlassian's help names the most common reason AI answers go wrong, "the source information is incorrect" ([Atlassian](https://support.atlassian.com/jira-service-management-cloud/docs/set-up-your-knowledge-base-to-improve-the-quality-of-ai-answers/)). The tools nearest to Perse ([Atlassian's in full](docs/DETAILS.md#atlassians-own-tools-in-full), [label tools](docs/DETAILS.md#how-it-differs-from-label-tools-that-exist)):
 
 | What exists | What it does | What Perse adds |

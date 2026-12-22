@@ -112,7 +112,7 @@ const STORAGE_PAGE = /\bstor(?:e|ed|age|ing)\b|\bhow long\b|\bshelf[- ]life\b|\b
 // (not "more than 30 days is too long", where the 30 is the limit).
 const TOO_FAR = /^(?:[^.;:,?!\d]*?|\s*,\s*(?:which|and that|but that)|[^.;:,?!\d]*[.;?!]\s*(?:that|this|it)?)\s*(?:(?:is|was|are|would be|['\u2019]s)\s+)?(?:(?:far|way|much)\s+)?too\s+(long|short)\b/i;
 const PAST_IT = /\b(?:(?:more|longer|greater) than|over|beyond|past|exceed(?:s|ing)?|after)\s+$/i;
-/** A number the page itself calls too long or too short is held against the label, never swapped (judge 41). */
+/** A number the page itself calls too long or too short is held against the label, never swapped (review 41). */
 function calledTooFar(c, f) {
   const word = f && !PAST_IT.test(c.text.slice(0, c.at)) && TOO_FAR.exec(c.text.slice(c.at + c.raw.length))?.[1]?.toLowerCase();
   if (!word) return f;
@@ -135,7 +135,7 @@ function saidToKeep(c, f, title = '') {
 /**
  * "If it is out for 8 days or more, ask your pharmacist" under a 7-day label is right: the eighth day is
  * the first one past the limit. And a line that throws the medicine away later than the label does is told
- * so, not "allows longer" (judge 38).
+ * so, not "allows longer" (review 38).
  */
 function pastTheLimit(c, f) {
   if (f?.direction !== DIRECTION.LOOSER || !Number.isInteger(f.labelDays)) return f;
@@ -211,7 +211,7 @@ export function softened(c, f) {
   if (!c.soft || !f || !flagged) return f;
   if (c.soft === 'sum') return { ...f, code: 'TIME_LEFT', fixBlocked: `${c.raw} adds up to ${showDays(c.days)}. Count the days again from the label's number and rewrite the sentence by hand.` };
   if (softly(c.soft, f.direction) === 'fine') return null;
-  // "If it has been out for less than 28 days, the pen can be used": the 28 is a limit, so the label's number fits there (judge 35).
+  // "If it has been out for less than 28 days, the pen can be used": the 28 is a limit, so the label's number fits there (review 35).
   if (c.soft === 'permits' && /\b(?:if|when)\b[^.;:]*\b(?:(?:less|fewer) than|under)\s+$/i.test(c.text.slice(0, c.at))) return f;
   // "Out 20 days: still OK" reads as a limit too, and stays true with the label's number.
   if (c.soft === 'permits' && !/^day\s/i.test(c.raw) && notedStillGood(c.text, { start: c.at, end: c.at + c.raw.length })) return f;
@@ -233,7 +233,7 @@ export const CHECKER_VERSION = 60;
 export const keepsQuiet = (claim, verdict, fixes = [], wrongDays = new Set(), direction = null) => !claim.quiet || verdict === VERDICT.STALE || verdict === 'dismissed'
   || (verdict === VERDICT.CURRENT && fixes.some((x) => Number.parseInt(x.to, 10) === claim.days))
   // The same wrong number as on another line, or as one already corrected here, is a copy of it:
-  // a half-fixed page read "1 right" with "less than 28 days" still on it (judge 35).
+  // a half-fixed page read "1 right" with "less than 28 days" still on it (review 35).
   // "No more than 30 days is okay, so your pen is safe to use". A shorter time is no limit here: "out for less than 3 days, so it is safe to use" is true.
   || ((verdict === VERDICT.CURRENT || direction === DIRECTION.LOOSER) && saysUsable(claim.text ?? '', claim.at ?? 0, claim.raw ?? ''))
   || (verdict === VERDICT.NOT_IN_LABEL && (wrongDays.has(claim.days) || fixes.some((x) => daysOf(x.from) === claim.days)));
@@ -365,7 +365,7 @@ export async function checkPage(page, { catalog, labels, store, now = () => Date
   const wrongDays = new Set(results.flatMap((f, i) => (f?.direction && FLAGGED.includes(f.verdict) && !jobs[i].c.quiet ? [jobs[i].c.days] : [])));
   const shown = results.map((f, i) => Boolean(f) && keepsQuiet(jobs[i].c, f.verdict, previous?.fixes, wrongDays, f.direction));
   const findings = results.filter((_, i) => shown[i]);
-  // A limit found and not judged is named, never dropped in silence (judge 35); one that is right only
+  // A limit found and not judged is named, never dropped in silence (review 35); one that is right only
   // where nothing else was found (below), so a good page does not fill up with notes.
   const wasWrong = new Set([...wrongDays, ...(previous?.fixes ?? []).map((x) => daysOf(x.from))]);
   const passed = jobs.filter((j, i) => j.c.quiet && results[i] && !shown[i]).map((j) => j.c);
@@ -571,7 +571,7 @@ export function bylineTitle(record) {
   const manual = (c[VERDICT.NEEDS_MANUAL] ?? 0) - unknown;
   const total = Object.entries(c).filter(([k]) => k !== 'dismissed').reduce((a, [, n]) => a + n, 0) - unknown;
   // "Perse" alone means nothing was seen; a number seen but not read as a storage time is said (review 31).
-  // So is a storage time of a medicine Perse does not hold: "Perse" alone read as nothing to say (judge 35).
+  // So is a storage time of a medicine Perse does not hold: "Perse" alone read as nothing to say (review 35).
   const seen = (record.unread ?? []).filter((u) => !u.why || ['nameless', 'copy', 'dates'].includes(u.why)).length + (record.findings ?? []).filter((f) => f.code === 'PRODUCT_UNKNOWN' && f.other && !f.resolved).length;
   if (!total) return seen ? `Perse: ${seen} seen, not checked` : 'Perse';
   const parts = [];

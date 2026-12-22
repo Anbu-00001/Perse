@@ -122,7 +122,7 @@ test('the overview names one next step: the sample, then a page to open, then Re
   assert.match(nextStep({ numbers: 12, open: [] }), /^Label changes → Replay/);
 });
 
-// Judge walk 2026-12-15: the popup's heading does not wrap, and a long first line
+// First-use walk 2026-12-15: the popup's heading does not wrap, and a long first line
 // ran past the popup's edge. Long lines go in wrapping bold text instead.
 test('a headline too long for the popup heading is shown as wrapping text', async () => {
   const { headingFits } = await import('../src/frontend/fit.js');

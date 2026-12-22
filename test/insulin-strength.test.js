@@ -1,5 +1,5 @@
 // Charts name insulins by generic and strength ("Insulin glargine U-300"). The
-// strength picks the product whose label carries it (post-mortem judge, round 9).
+// strength picks the product whose label carries it (review round 9).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { labelService } from '../src/app/labels.js';

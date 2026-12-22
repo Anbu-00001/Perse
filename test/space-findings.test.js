@@ -111,7 +111,7 @@ test('the watch lines stop at ten, newest first, and say how many more', async (
   assert.match(out, /\n2 more on the Perse page \(Apps, Perse\), Label changes tab\.$/);
 });
 
-// Critical judge 14: the "Ask Perse in Rovo" button shows as soon as the sample
+// Review 14: the "Ask Perse in Rovo" button shows as soon as the sample
 // pages exist; asked then, the agent said "none is wrong" with 5 pages unchecked.
 test('pages still being checked in the space are said, never a false "none is wrong"', async () => {
   const at = new Date().toISOString();

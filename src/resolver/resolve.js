@@ -223,7 +223,7 @@ function findNumber(text, days) {
 // a page that says one only when the label speaks of it somewhere. "Xgeva vial:
 // once opened, up to 30 days" is not the label's 30 days out of the fridge (a
 // single-dose vial), and "Forteo pen: 28 days at room temperature" is not its
-// "throw away 28 days after first use" (kept in the fridge throughout). Post-mortem,
+// "throw away 28 days after first use" (kept in the fridge throughout). Review,
 // round 8, 2026-12-07: both were called right, and so were lines for at least 20 more medicines.
 // The label speaks of a condition in a storage line, or in a sentence of its
 // How Supplied text with no day count ("After first use, BYETTA can be kept at

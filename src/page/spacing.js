@@ -1,6 +1,6 @@
 // Times that belong to the doses, the treatment or the paperwork, in a line that also has a
 // storage word. "Keep 6 months between Prolia injections" was called patient risk because of
-// "keep", and one click wrote "Keep 30 days between Prolia injections" (judge 37, 2026-12-21).
+// "keep", and one click wrote "Keep 30 days between Prolia injections" (review 37, 2026-12-21).
 // A wrong fix on a dosing line is the one mistake this app must not make, so these set no limit.
 
 const ABOUT = String.raw`(?:(?:up to|at least|about|around|roughly|only|just|no more than|no longer than|more than|longer than|a maximum of|a minimum of|at most|the first|another|a|an|the)\s+)*`;

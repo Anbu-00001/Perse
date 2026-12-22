@@ -1,4 +1,4 @@
-// Round 8 judges (2026-12-07 and 08): the question tool had none of the checker's
+// Round 8 reviews (2026-12-07 and 08): the question tool had none of the checker's
 // care. Asked how long Epogen keeps at room temperature it gave the 21 days of an
 // opened vial kept in the fridge; asked about opened Rystiggo (a single-dose vial),
 // the 20 days of a sealed one; asked about "an opened insulin pen", it offered

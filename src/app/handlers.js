@@ -430,7 +430,7 @@ export function makeHandlers({ store, enqueue, asUser, asApp, readPage, pageHist
       }
       all.sort((x, y) => String(x.name).localeCompare(String(y.name)));
       // Two spaces can share a name (two personal spaces of people with one name,
-      // judge path 2026-12-12): those get their key, shortened, to tell them apart.
+      // first-use walk 2026-12-12): those get their key, shortened, to tell them apart.
       const count = new Map();
       for (const sp of all) count.set(sp.name, (count.get(sp.name) ?? 0) + 1);
       // Personal keys start alike (~712020...), so the end tells them apart.
@@ -456,7 +456,7 @@ export function makeHandlers({ store, enqueue, asUser, asApp, readPage, pageHist
       const parent = await res.json();
       const made = [];
       // The page to open first: the standard response with a wrong number
-      // (judges report 2026-12-12: the parent page, which has none, was the only link).
+      // (review 2026-12-12: the parent page, which has none, was the only link).
       let start = null;
       const linkOf = (pg) => (pg._links?.webui ? `${pg._links.base ?? ''}${pg._links.webui}` : null);
       for (const p of SAMPLE_PAGES) {
@@ -749,7 +749,7 @@ export function makeHandlers({ store, enqueue, asUser, asApp, readPage, pageHist
     const pages = inSpace.filter((p) => open.has(p.pageId));
     // Checks still running in this space: a page just added (sample, publish) or a
     // "Check every page" run. Until they end, "none is wrong" would be a false
-    // all-clear (critical judge 14: the button is shown before the checks finish).
+    // all-clear (review 14: the button is shown before the checks finish).
     const waiting = await stillChecking(space.id, inSpace);
     const later = waiting ? `${waiting} page${waiting === 1 ? ' is' : 's are'} still being checked; ask again in a minute.` : '';
     if (!pages.length) return waiting ? `Perse is still checking pages in ${key}: ${later}` : `Perse has not checked any page in ${key} that you can open yet. Pages are checked when they are created or edited.`;
@@ -840,7 +840,7 @@ export function makeHandlers({ store, enqueue, asUser, asApp, readPage, pageHist
   const samePlaces = (said, chosen) => { const ns = [...arrows(said).matchAll(/\bin\s+(\d+|one)\s+places?\b/gi)].map((m) => (/one/i.test(m[1]) ? 1 : Number(m[1]))); return !ns.length || ns.reduce((a, b) => a + b, 0) === chosen.length; };
   async function cardMismatch(payload, record, chosen) {
     const said = String(payload?.change ?? '').trim();
-    // The card is what the person confirms: with no change on it, nothing is changed (judge 40).
+    // The card is what the person confirms: with no change on it, nothing is changed (review 40).
     if (!said) return `Nothing was changed: the confirm card did not show the change. The prepared change is "${changeLine(chosen)}". Ask me to apply it again with that change on the card.`;
     if (!sameSet(pairsOf(said), chosen.map(pairOf)) || !sameNames(said, chosen, await catalog()) || !samePlaces(said, chosen)) return `Nothing was changed: the confirm card said "${said}", but the prepared change is "${changeLine(chosen)}". Ask me to prepare the fix again.`;
     const title = String(payload?.pageTitle ?? '').trim();

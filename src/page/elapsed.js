@@ -21,7 +21,7 @@ const MONTH = String.raw`(?:(?:jan|feb|mar|apr|may|june?|july?|aug|sep|oct|nov|d
 const PASSED = [
   new RegExp(String.raw`\b(?:they|he|she|we|i|patient|caller|customer)\s+(?:\w+ly\s+)?(?:kept|left|had|stored)\s+(?!(?:in|at|out|under|below|it in)\b)(?:[\w®’'-]+\s+){1,4}?(?:out|unrefrigerated|at room temp\w*|on the counter|at \d{2,3}\s*°?\s*[CF]\b)([^.;:]*?)\sfor\s+${ABOUT}$`, 'i'),
   new RegExp(String.raw`\b(?:has|have|had|it['’]s|['’]ve)\s+(?:(?:already|now|only|just|currently)\s+)?been\b([^.;:]*?)\s(?:for\s+)?${ABOUT}$`, 'i'),
-  // "My Trulicity pen was on the counter for 3 days", "was in my bag for 3 days" (judge 37).
+  // "My Trulicity pen was on the counter for 3 days", "was in my bag for 3 days" (review 37).
   new RegExp(String.raw`\b(?:was|were)\s+(?:accidentally\s+)?(?:on\s+(?:the|an?|my|her|his|their)\s|in\s+(?:my|her|his|their|the|an?)\s+(?!(?:fridge|refrigerator|carton)\b)|not\s+(?:in\s+the\s+(?:fridge|refrigerator)|refrigerated)\b|without\s|at room temp|unrefrigerated\b|out of the (?:fridge|refrigerator)\b)([^.;:]*?)(?<=\s)(?:for\s+)?${ABOUT}$`, 'i'),
   // "Customer kept Humira in her handbag for 3 days at room temperature".
   new RegExp(String.raw`\b(?:they|he|she|we|i|patient|pt|caller|customer|client|member)\s+(?:(?:has|have)\s+)?(?:kept|left|had|stored|carried)\s+(?:[\w®’'-]+\s+){1,3}?(?:(?:in|on|at)\s+(?:the|an?|my|her|his|their|our)\s+(?!(?:[\w-]+\s+)?(?:fridge|refrigerator)\b)|out\b|unrefrigerated\b|at\s+(?:RT|room\s+temp\w*)\b)([^.;:]*?)(?<=\s)(?:for\s+)?${ABOUT}$`, 'i'),
@@ -100,12 +100,12 @@ const OUT_FOR = new RegExp(String.raw`\b(?:out(?:side)?(?:\s+of\s+(?:(?:the|its|
 const DID = String.raw`(?:told|advised|sent|asked|said|informed|reassured|instructed|discarded|threw|binned|tossed|replaced|refunded|credited|shipped)`;
 const LOGGED_BEFORE = /^\W*(?:(?:the\s+|our\s+|a\s+)?\w+\s+)?(?:reports?|reported|found|received|brought)\b/i;
 const LOGGED_AFTER = new RegExp(String.raw`^[^.;:]*?(?:,|\band|\bso)\s+(?:(?:the\s+)?\w+\s+)?${DID}\b`, 'i');
-// "Customer: Humira out of the fridge 20 days. Replacement approved.": a ticket's own shape (judge 38).
+// "Customer: Humira out of the fridge 20 days. Replacement approved.": a ticket's own shape (review 38).
 const SPEAKER = /^\W*(?:the\s+)?(?:customer|caller|patient|pt|parent|member|client|nurse|agent|ticket|case|call|complaint|issue|incident|problem|summary|subject|note|report)\b[^:.;]{0,20}:/i;
 const MADE_GOOD = /^[^.;]*[.;,]?\s*(?:a\s+|the\s+)?(?:replacements?|refunds?|credits?|new (?:pens?|syringes?|vials?))\s+(?:(?:was|were|has been|is being)\s+)?(?:approved|sent|shipped|issued|ordered|arranged|given|offered|declined|denied|on (?:its|the) way)\b/i;
 // "out of the fridge for 18 days after a power cut": what happened, with its cause.
 const CAUSE = /^\s*(?:after|during|because of|due to|following|when)\s+(?:(?:a|an|the|our|their|her|his|last\s+\w+['’]s)\s+)?(?:\w+\s+)?(?:power\s+(?:cut|outage|failure)|outage|blackout|storm|hurricane|flood|(?:delivery|shipping|courier|customs)\s+(?:delay|hold|problem|error)|(?:fridge|refrigerator|freezer)\s+(?:failure|breakdown|broke|failed|died))\b/i;
-// "Some patients leave Enbrel out for 14 days": what people do, not what is allowed (judge 38).
+// "Some patients leave Enbrel out for 14 days": what people do, not what is allowed (review 38).
 const SOME_DO = /\b(?:some|many|most|a few|several)\s+(?:of our\s+)?(?:patients|people|users|customers|caregivers|clients|members)\s+(?:leave|keep|store|carry|use|have)\b(?!\s+to\b)[^.;:]*?\bfor\s+(?:about\s+)?$/i;
 // A cooler seller's own line: "refrigerated for up to 32 hours with biogel packs", "keep them cool below 26C for up to 46 hours".
 const COOLER_LASTS = /^[^.;]*\b(?:with|using)\s+(?:\w+\s+)?(?:bio-?gel|gel|ice|cold|cool|freezer)[\s-]*packs?\b/i;
@@ -384,7 +384,7 @@ export function setsNoLimit(text, d) {
   // "Pens can be out for 14 days in total. ... use it within the next 13 days": the same, a sentence later.
   if (/\bwithin the next\s+$/i.test(before) && findDurations(text.slice(0, at0)).some((x) => x.days > d.days)) return 'none';
 
-  // "Write the date you took it out; throw it away 30 days later": a discard step, the limit (judge 41).
+  // "Write the date you took it out; throw it away 30 days later": a discard step, the limit (review 41).
   // "on the kitchen counter, 5 days now", "out of fridge 5 days so far": a count still running, not a rule.
   // "it is now 5 days later", "at RT 5 days per pt", "for the 3 days of our trip", "day 5 out of the fridge today".
   if ((/^\s*later\b/i.test(after) && !(THROWN.test(before) && (/\b(?:once|after|when)\b[^.;]*\b(?:start|open|use|used|out)/i.test(before) || (DISCARD_LATER.test(before) && !NOT_THE_MEDICINE.test(before))))) || /^\s*,?\s*per\s+(?:the\s+)?(?:pt|patient|caller|customer|client|carer|nurse)\b/i.test(after)) return 'none';
@@ -486,14 +486,14 @@ export function statesKeeping(text, at, raw, asked = false) {
   return KEEPS_IT.test(s) || PLACE_NEXT.test(after) || PLACE_BEFORE.test(before) || STATED.test(before) || listedUnder(before);
 }
 
-// "Storage times once opened: Lantus 28 days, Tresiba 56 days, Toujeo 42 days": a list on one line, under words about keeping (judge 39).
+// "Storage times once opened: Lantus 28 days, Tresiba 56 days, Toujeo 42 days": a list on one line, under words about keeping (review 39).
 const LIST_ITEMS = String.raw`(?:[A-Z][\w®™ ./-]{1,30}?\s*[:–-]?\s*\d+(?:\.\d+)?\s*(?:days?|weeks?|months?|hours?)\s*[,;]\s*(?:and\s+)?)*[A-Z][\w®™ ./-]{1,30}?\s*[:–-]?\s*$`;
 const LIST = new RegExp(String.raw`^([^:]{2,80}):\s*${LIST_ITEMS}`);
 const LIST_LEAD = /\b(?:stor\w*|open\w*|in[- ]use|room[- ]temp\w*|out of the (?:fridge|refrigerator)|unrefrigerated|after (?:first )?use|discard\w*|keep\w*|last\w*|shelf)\b/i;
 const listedUnder = (before) => { const m = LIST.exec(before); return Boolean(m) && LIST_LEAD.test(m[1]); };
 
 // "Humira out of the fridge 20 days": no word says whether it may be, so it can as well be a note about one
-// pen. Changing its number would make a true note false (judge 38).
+// pen. Changing its number would make a true note false (review 38).
 const SAYS_LIMIT = /\b(?:can|may|could|must|should|do not|don['’]t|never|up to|max(?:imum)?|limit\w*|allow\w*|no problem\b|within|no (?:more|longer) than|(?:more|longer) than|not exceed\w*|discard\w*|throw\w*|thrown|toss\w*|bin|keeps?|kept|stor(?:e|ed|age|ing)|lasts?|stable|stability|good|fine|safe|ok(?:ay)?|stays?|expires?|use(?:d|able)?(?! to)|if|once|after|total|only|leaves?|stocks?|holds?|says?|gives?|takes?|days? is|day)\b/i;
 // "He used the Dupixent after 20 days on the counter", "found on the counter after 18 days and thrown away",
 // "Case closed after 30 days", "temperature log: 21 days with no excursion": told, not allowed.
@@ -509,5 +509,5 @@ export function maybeOnePen(text, at, raw) {
 const A_DEVICE = String.raw`(?:pens?|syringes?|vials?|cartridges?|(?:auto-?)?injectors?|bottles?|medicines?|medications?)`;
 const DEVICE_IS_FINE = new RegExp(String.raw`\b${A_DEVICE}\s+(?:is|are)\s+(?:still\s+)?(?:fine|ok(?:ay)?|safe|good|usable)\b|\b(?:fine|ok(?:ay)?|safe|good)\s+to\s+(?:still\s+)?(?:use|inject)\b|\byou\s+can\s+(?:still\s+)?(?:use|inject)\s+(?:it|them|the\s+${A_DEVICE})\b|\b(?:discard|throw\s+(?:away|out)|replace|do\s+not\s+(?:use|inject))\s+(?:the|that|this|your)\s+${A_DEVICE}\b`, 'i');
 const A_LATE_DOSE = /\b(?:late|missed|overdue|doses?)\b/i;
-/** "No more than 14 days: the pen is fine": a limit of the medicine itself, whatever the heading above it (judge 35). */
+/** "No more than 14 days: the pen is fine": a limit of the medicine itself, whatever the heading above it (review 35). */
 export const saysUsable = (text, at, raw) => { const { s } = sentenceOf(text, at, at + raw.length); return DEVICE_IS_FINE.test(s) && !A_LATE_DOSE.test(s); };

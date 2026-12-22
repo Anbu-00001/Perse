@@ -1,4 +1,4 @@
-// Post-mortem judge, round 8 (2026-12-07): a label line that does not say
+// Review round 8 (2026-12-07): a label line that does not say
 // opened or unopened, fridge or room temperature was taken to cover both, so
 // "Forteo pen: up to 28 days at room temperature" (kept in the fridge throughout)
 // and "Xgeva vial: once opened, up to 30 days" (a single-dose vial) were called

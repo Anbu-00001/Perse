@@ -1,5 +1,5 @@
 // The "Change:" line Rovo puts on the confirm card, built from a stored page record,
-// for tests that apply prepared fixes (the card must show the change, judge 40).
+// for tests that apply prepared fixes (the card must show the change, review 40).
 import { VERDICT } from '../../src/history/timeline.js';
 
 const FIXABLE = [VERDICT.STALE, VERDICT.NOT_IN_LABEL, VERDICT.RIGHT_FOR_ANOTHER_LINE];

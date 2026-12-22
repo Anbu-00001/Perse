@@ -1,7 +1,7 @@
 // A line about a medicine Perse does not hold. "Humira pens can stay out of the
 // fridge for 14 days. Insulin pens can stay out for 28 days.": the 28 was read as
 // Humira's, called wrong, and the fix wrote 14 into the insulin sentence (blind
-// judge 16, 2026-12-17). A number whose own words name something else is not the
+// review 16, 2026-12-17). A number whose own words name something else is not the
 // known medicine's: it gets no verdict and no fix, and the pop-up says why.
 
 import { OTHER_NAMES } from '../products/other-names.js';

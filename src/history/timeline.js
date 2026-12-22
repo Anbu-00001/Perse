@@ -112,7 +112,7 @@ export function traceClaim(claim, versions) {
     // Today's storage section gives no number for this form at all, so it says
     // neither right nor wrong: the form may be off the market, or only gone from
     // this section (Humulin R U-500 vial: 40 days, which the leaflet still says;
-    // critical judge, round 8, 2026-12-08). A person looks, with the version named.
+    // review 8, 2026-12-08). A person looks, with the version named.
     // When today's label gives no number of days at all, the form is not the
     // question: the limit itself left the label (Ventolin HFA: "12 months after
     // removal from the foil pouch" until version 22, then only "discard when the

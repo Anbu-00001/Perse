@@ -121,7 +121,7 @@ const OFFICE = /\b(?:return(?:ed|s)?\s+(?:it\s+|them\s+)?(?:within|for|policy)|r
 // Words that still make such a line a storage line: "after delivery, keep at room temperature for up to 14 days".
 const KEPT_SOMEWHERE = /\broom temp|refrigerat|\bfridge|°|\bdiscard\w*|\bthrow\w*\b[^.]{0,40}\baway\b|\btoss|\b(?<!un)opened\b(?! it\b)|(?:first|1st) use|\bin[- ]use\b|\b(?:left|been|stay|sat) out\b|\bstore[ds]?\b(?! (?:closed|hours|a copy|page|your details))|\bstorage\b/i;
 // "Orders are stored in our system for 30 days", "store the delivery box": records and boxes,
-// not the medicine (judge 40). "stored" alone does not make these storage lines.
+// not the medicine (review 40). "stored" alone does not make these storage lines.
 const STORED_PAPER = /\b(?:orders?|deliver(?:y|ies)|records?|details|data|files?|emails?|receipts?|shipments?|parcels?)\b(?:\s+\w+){0,3}\s+(?:is|are|were|was|get|gets|will be)\s+stored\b|\b(?:delivery|shipping|order)\s+(?:box(?:es)?|records?|details|emails?|confirmations?|receipts?)\b|\bstored\s+(?:in|on)\s+(?:our|the)\s+(?:system|database|records|files|servers?)\b|\bstored\s+at\s+(?:our|the)\s+(?:warehouse|depot|distribution)/i;
 const keptHere = (t) => KEPT_SOMEWHERE.test(t) && !(STORED_PAPER.test(t) && !KEPT_SOMEWHERE.test(t.replace(/\bstore[ds]?\b/gi, '')));
 // "Our team replies in 5 days", "We try three times in 10 days": what the writers do, unless they say what to keep.
@@ -160,7 +160,7 @@ const DATA = String.raw`(?:${NOT_MEDICINE.source.replace(/^\\b|\\b$/g, '')}|wiki
 const THINGS = [KEEP_IT(`(?:${PAPER}|${EMPTY})`), KEPT_IT(`(?:${PAPER}|${EMPTY}|${DATA})`)];
 const PACKS = [KEEP_IT(PACK), KEPT_IT(PACK)];
 // "Keep giving Humira for 12 weeks", "Keep the bandage on for 24 hours after Prolia": "keep" alone makes a
-// storage line only when the medicine, its pen or "it" is what is kept (judge 37).
+// storage line only when the medicine, its pen or "it" is what is kept (review 37).
 const KEPT_OBJECT = /^\s*(?:(?:the|your|an?|any|all|each|every|this|these|those|its|their|both|most|opened|unopened|spare|extra|unused|new|used|full|sealed|prefilled|pre-filled|single-dose|multiple-dose|multi-dose|current|remaining|other|[\w-]*mL|[\w-]*mg)\s+)*$/i;
 const KEPT_NOUN = /^\s*(?:(?:[\w®™/-]+\s+){0,3}?(?:pens?|vials?|syringes?|cartridges?|autoinjectors?|auto-injectors?|medicines?|medications?|insulins?|products?|drugs?|boxes|box|cartons?|packs?)\b|it\b|them\b|this\b|these\b|those\b|for\b|up to\b|no (?:more|longer)\b|only\b|at\b|in\b|cold\b|cool\b|\d)/i;
 const keepsSomethingElse = (clause, d, products) => {
@@ -197,9 +197,9 @@ const STAFF = /\b(?:due|submit\w*|escalat\w*|notif(?:y|ied)|reports?|reported|re
 const USES = /\b(?:us(?:e|ed|able)|keeps?|kept|stored?|discard\w*|throw\w*|toss\w*|bin|good|lasts?|fine|safe|expires?|opened|opening|(?:first|1st) use|left out|out of|out for|remov\w*|unrefrigerated|room temp\w*|start\w*)\b/i;
 // "The cooler keeps the pens refrigerated for up to 33 hours": what a case does (a cooler shop's page).
 const CASE_DOES = /\b(?:it|cooler|case|bag|pouch|wallet|box)\s+(?:will |can )?keeps?\s+(?:the |your |them )?(?:(?:pens?|vials?|insulin|medicines?|medications?|doses?|syringes?)\s+)?(?:refrigerated|cold|cool|chilled)\b/i;
-// "not the same as Repatha (30 days)": that number is Repatha's own (judge 38).
+// "not the same as Repatha (30 days)": that number is Repatha's own (review 38).
 const OWN_NUMBER = /^\W{0,3}(?:(?:for|is|at|keeps?|lasts?|up to)\s+){0,3}\d/i;
-// "Medicine | Time out of fridge | Outcome": a log of what happened to each pen, not a chart of limits (judge 38).
+// "Medicine | Time out of fridge | Outcome": a log of what happened to each pen, not a chart of limits (review 38).
 const TIME_OUT = /\b(?:time|days|hours|how long)\s+(?:spent\s+|left\s+|it was\s+)?(?:out\b|unrefrigerated|at room temp)/i;
 const LOG_COLUMN = /(?:^|\| )\W*(?:outcome|action(?: taken)?|resolution|resolved|decision|ticket|case|incident|customer|caller|patient|reported(?: by| on)?|date(?: reported)?|logged by|lot(?: number)?|batch|what we did|status|results?)\b[^|:]*:/i;
 // "Humira: 14 days", a list item.
@@ -807,7 +807,7 @@ function sameDrugOnce(products, text) {
 
 const FOR_NAME = /^\s*(?:(?:timers?|limits?|windows?|periods?|alerts?|reminders?|countdowns?|rules?)\s+(?=for\b))?(?:(?:(?:out of the (?:fridge|refrigerator)|at room temperature)\s+)?(?:for|with)\s+|\(\s*)(?:(?:for|the|your|an?|all|opened|unopened|any)\s+)*$/i;
 // "Invoices are due in no more than 45 days", or a line under "Billing", on a page about one medicine:
-// no storage time, so nothing is judged, changed or named there (our own pages after judge 35).
+// no storage time, so nothing is judged, changed or named there (our own pages after review 35).
 const MONEY = /\b(?:invoices?|bills?|billing|billed|payments?|payable|pay|paid|refunds?|premiums?|deductibles?|appeals?|receipts?|statements?)\b/i;
 const aboutMoney = (seg) => (MONEY.test(seg.text) || MONEY.test(seg.heading ?? '')) && !/\b(?:pens?|syringes?|vials?|cartridges?|inject\w*|discard|throw|refrigerat\w*|fridge|room temp\w*)\b/i.test(seg.text);
 // What a line about sharps, returns, calls and reminders counts (review 29).
@@ -817,7 +817,7 @@ const OTHER_COLUMN = /\b(?:refills?|re-?orders?|reviewed|updated|checked|audited
 const COLD = /\brefrigerat|\bfridge\b|(?<!server )\broom temp|\bunopened\b|\bunrefrigerated\b|\bcold chain\b/i;
 const YEARS = /\b(?:\d+|one|two|three)\s+years?\b/i;
 const TO_DO_BY = /\bto (?:return|pay|claim|reply|cancel|appeal|register|sign)\b/i; // "You have 30 days to return it."
-// "Steps" under "Trulicity left out of the refrigerator" is about storage; "Steps" says nothing by itself (judge 35).
+// "Steps" under "Trulicity left out of the refrigerator" is about storage; "Steps" says nothing by itself (review 35).
 const aboutStorage = (heading, ...others) => !NOT_KEEPING.test(heading) && (STORAGE.test(heading) || others.some((t) => STORAGE.test(t) && !NOT_KEEPING.test(t)));
 const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
 const DAY_OF_YEAR = /\b(?:(jan|feb|mar|apr|may|june?|july?|aug|sep|oct|nov|dec)[a-z]*\.?\s+(\d{1,2})|(\d{1,2})\s+(jan|feb|mar|apr|may|june?|july?|aug|sep|oct|nov|dec)[a-z]*)\b/gi;
@@ -859,7 +859,7 @@ export function unreadLines(page, catalog, limit = UNREAD_MAX, read = new Set(),
     const p = own ?? findProducts(catalog, seg.heading ?? '')[0] ?? (new Set(title.map((x) => x.setId ?? x.name)).size === 1 ? title[0] : null);
     const name = p && (p.text ?? p.name);
     // "More than 14 days: send a replacement" after the 14 above it was corrected: the old number is still
-    // on the page, so it is named whatever else the line speaks of (judge 35).
+    // on the page, so it is named whatever else the line speaks of (review 35).
     const copy = p && seg.kind !== 'row' && !aboutMoney(seg) && ds.find((x) => wasWrong.has(x.days) && setsNoLimit(seg.text, x) !== 'none');
     if (copy) {
       out.push({ product: name, raw: copy.raw, why: 'copy' });

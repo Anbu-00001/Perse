@@ -1,4 +1,4 @@
-// Judge 37, 2026-12-21: "Keep 6 months between Prolia injections." was called patient risk, and one click
+// Review 37, 2026-12-21: "Keep 6 months between Prolia injections." was called patient risk, and one click
 // wrote "Keep 30 days between Prolia injections." A line about the doses, the treatment, the paperwork or
 // what already happened to one pen sets no storage limit: no verdict, no edit.
 import { VERDICT } from '../src/history/timeline.js';
@@ -177,7 +177,7 @@ test('one unbroken paragraph of 20,000 letters is read at once (a pasted web pag
   assert.ok(Date.now() - t < 5000, `${Date.now() - t} ms`);
 });
 
-test('a support ticket about one pen is not a limit, and is never edited (judge 38)', async () => {
+test('a support ticket about one pen is not a limit, and is never edited (review 38)', async () => {
   await silent([
     'Customer: Humira out of the fridge 20 days. Sent a replacement.',
     'Humira out of the fridge for 16 days, replaced under warranty.',
@@ -235,7 +235,7 @@ test('what a cooler does, and the weather, are not the medicine\'s limit (a cool
   assert.deepEqual(await offers('Humira can be kept in a travel bag with gel packs, or at room temperature for 30 days.'), ['30 days -> 14']);
 });
 
-test('five plain ways to give a limit that got no answer (judge 38)', async () => {
+test('five plain ways to give a limit that got no answer (review 38)', async () => {
   assert.deepEqual(await offers('Osenvelt vial can sit out 30 days, right?'), ['30 days -> 63']);
   assert.deepEqual(await offers('Once you start a Toujeo SoloStar pen, throw it out 28 days later.'), ['28 days -> 56']);
   assert.deepEqual(await offers('The shelf life of a Toujeo pen once started is six weeks.'), ['six weeks -> 56']);
@@ -254,7 +254,7 @@ test('"Humira out of the fridge 20 days", with no word for a limit, goes to a pe
   assert.deepEqual(await offers('Humira pens may be out of the fridge for 20 days.'), ['20 days -> 14']);
 });
 
-test('a story about one pen, told in the past, goes to a person whatever the number (own probe after judge 38)', async () => {
+test('a story about one pen, told in the past, goes to a person whatever the number (own probe after review 38)', async () => {
   for (const t of [
     'Case closed after 30 days: Humira left out, replaced.',
     'Trulicity was found on the counter after 18 days and thrown away.',
@@ -266,7 +266,7 @@ test('a story about one pen, told in the past, goes to a person whatever the num
   assert.deepEqual(await offers('Humira that was kept at room temperature should be thrown away after 30 days.'), ['30 days -> 14']);
 });
 
-test('six more plain ways to give a limit (own probe after judge 38)', async () => {
+test('six more plain ways to give a limit (own probe after review 38)', async () => {
   assert.deepEqual(await offers('Humira pens survive three weeks in a kitchen cupboard.'), ['three weeks -> 14']);
   assert.deepEqual(await offers('Going away? Your Dupixent will be fine in your suitcase for up to 21 days.'), ['21 days -> 14']);
   assert.deepEqual(await offers('Emgality doesn\'t have to go back in the fridge for two weeks.'), ['two weeks -> 7']);
@@ -411,7 +411,7 @@ test('no one-click fix that would leave a worked-out date, a "not 20 days" or an
   assert.deepEqual(await hand('Rystiggo vials keep 30 days at room temperature, not 40 days.'), ['one click']);
 });
 
-test('a one-line list under words about keeping is judged item by item (judge 39)', async () => {
+test('a one-line list under words about keeping is judged item by item (review 39)', async () => {
   assert.deepEqual(await offers('Storage times once opened: Lantus 28 days, Tresiba 56 days, Toujeo 42 days'), ['42 days -> 56']);
   assert.deepEqual(await offers('Opened pens: Lantus 28 days, Toujeo 42 days.'), ['42 days -> 56']);
   await silent(['Order times: Lantus 28 days, Toujeo 42 days.']);
@@ -421,7 +421,7 @@ test('a one-line list under words about keeping is judged item by item (judge 39
   assert.equal(statesKeeping(kept, kept.indexOf('42'), '42 days'), true);
 });
 
-test('orders, deliveries and boxes that are "stored" set no storage time (judge 40)', async () => {
+test('orders, deliveries and boxes that are "stored" set no storage time (review 40)', async () => {
   await silent([
     'Humira orders are stored in our system for 30 days.',
     'Store the Humira delivery box for 30 days in case you need to return it.',
@@ -433,19 +433,19 @@ test('orders, deliveries and boxes that are "stored" set no storage time (judge 
   assert.deepEqual(await offers('Humira deliveries are stored at room temperature for 30 days.'), ['30 days -> 14'], 'stored records, but room temperature is named');
 });
 
-test('"1st use" is read like "first use" (judge 40)', async () => {
+test('"1st use" is read like "first use" (review 40)', async () => {
   assert.deepEqual(await offers('Victoza pens can be used for 60 days after the 1st use.'), ['60 days -> 30']);
   assert.deepEqual(await offers('Victoza: 60d after 1st use.'), ['60d -> 30']);
 });
 
-test('"throw it away N days later" after taking it out is a discard limit (judge 41)', async () => {
+test('"throw it away N days later" after taking it out is a discard limit (review 41)', async () => {
   const states = async (body) => (await findings(body)).map((f) => [f.raw, f.direction ?? null]);
   assert.deepEqual(await states('<ol><li>Take the Rystiggo vial out of the refrigerator and write the date on the carton.</li><li>It can stay at room temperature for up to 20 days.</li><li>Throw it away 30 days later.</li></ol>'.replace(/^<p>|<\/p>$/g, '')).then((x) => x.some(([r, d]) => r === '30 days' && d === 'looser_than_label')), true);
   assert.deepEqual(await offers('Rystiggo vials can be kept at room temperature for up to 20 days. Write the date you took it out; throw it away 30 days later.'), ['30 days -> 20']);
   assert.deepEqual((await findings('Rystiggo vials can be kept at room temperature for up to 20 days. Your next infusion is 30 days later.')).map((f) => f.raw), ['20 days']);
 });
 
-test('a number the page calls too long or too short is held against the label, never swapped (judge 41)', async () => {
+test('a number the page calls too long or too short is held against the label, never swapped (review 41)', async () => {
   const flagged = async (s) => (await findings(s)).filter((f) => f.direction).map((f) => [f.raw, /says .* is too/.test(f.fixBlocked ?? '')]);
   for (const s of ['Rystiggo vials: 20 days at room temperature. Patients often keep them 30 days. That is too long.', 'Rystiggo vials: 20 days at room temperature. Keeping them 30 days is too long.',
     'Rystiggo vials: 30 days at room temperature is too long.', 'Rystiggo vials: 10 days at room temperature is too short.']) assert.deepEqual(await flagged(s), [], s);
@@ -458,6 +458,6 @@ test('an empty box or a sharps container thrown away later is not the medicine',
   assert.deepEqual(await findings('Use the Rystiggo vial the same day. Return the empty box and throw it away 30 days later.'), []);
 });
 
-test('"returns are accepted within 30 days" is not a storage number (judge 41)', async () => {
+test('"returns are accepted within 30 days" is not a storage number (review 41)', async () => {
   assert.deepEqual((await findings('Returns are accepted within 30 days. Rystiggo vials can be kept at room temperature for up to 20 days.')).map((f) => f.raw), ['20 days']);
 });
