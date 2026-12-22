@@ -137,3 +137,27 @@ test('pasted numbers are answered in the order they were given', async () => {
   const out = await checkText('Humira pen: room temperature up to 14 days.\nEnbrel prefilled syringe: room temperature up to 14 days.', { catalog: cat, labels });
   assert.ok(out.indexOf('for Humira') < out.indexOf('for Enbrel'), out);
 });
+
+// An assistant asked before it wrote a page, and sent the whole sheet as one line (test bench, 2026-12-22):
+// every medicine came back with the form of the one before or after it, and nothing could be used.
+test('a sheet sent as one line is read medicine by medicine', async () => {
+  const fs = await import('node:fs');
+  const { labelService } = await import('../src/app/labels.js');
+  const read = (p) => JSON.parse(fs.readFileSync(new URL(p, import.meta.url), 'utf8'));
+  const whole = buildCatalog(read('../src/products/default-catalog.json'));
+  const copy = read('../src/products/label-copy.json');
+  const m = new Map();
+  const store = { get: async (k) => m.get(k), set: async (k, v) => { m.set(k, v); }, delete: async (k) => { m.delete(k); } };
+  const ask = async (text) => (await checkText(text, { catalog: whole, labels: labelService({ store, copy, fetch: async () => { throw new Error('offline'); } }) })).split('\n\n').map((x) => x.split('. ')[0]);
+  const [a, b, c] = ['rozanolixizumab-noli vial: up to 30 days at room temperature, up to 77°F', 'dulaglutide pen: up to 14 days at room temperature, up to 86°F', 'dupilumab pen: up to 14 days at room temperature, up to 77°F'];
+  const wanted = ['"30 days" for rozanolixizumab-noli: Wrong: patient risk (out of date: an older label version gave it)', '"14 days" for dulaglutide: Right (matches the label)', '"14 days" for dupilumab: Right (matches the label)'];
+  for (const text of [[a, b, c].join('\n'), `${[a, b, c].join('. ')}.`, [a, b, c].join(', '), [a, b, c].join('; '), [a, b, c].join(' - '), [a, b, c].join(' / '), [a, b, c].join(' '), `1) ${a} 2) ${b} 3) ${c}`]) assert.deepEqual(await ask(text), wanted, text);
+  // A condition said once for the whole line stays with every medicine on it.
+  assert.deepEqual(await ask('Trulicity pen: 14 days, Dupixent pen: 14 days, both at room temperature'), ['"14 days" for Trulicity: Right (matches the label)', '"14 days" for Dupixent: Right (matches the label)']);
+  assert.deepEqual(await ask('Trulicity pen: 14 days. dupilumab pen: 14 days, both at room temperature'), ['"14 days" for Trulicity: Right (matches the label)', '"14 days" for dupilumab: Right (matches the label)']);
+});
+
+test('a text with nothing Perse can check is not called clean', async () => {
+  const out = await checkText('{"room_temp_days": 30}', { catalog, labels: {} });
+  assert.match(out, /^No storage or handling numbers with a known product were found\. That is not an all-clear: send each number in a sentence with the medicine's name/);
+});

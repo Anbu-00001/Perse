@@ -51,7 +51,7 @@ export const ROVO_FIX_BUDGET_MS = 15000;
 export const FIXED_REASON = 'number fixed by a person';
 // An edit event that arrives while a run of changes is under way would check a half-changed
 // page and tell its owner about a number the run is about to change.
-export const midRun = (record, reason, at = Date.now()) => reason === 'page edited' && Boolean(record?.fixing) && at - Date.parse(record.fixing) < ROVO_FIX_BUDGET_MS;
+export const midRun = (record, reason, at = Date.now()) => /^(?:page|live doc) edited$/.test(reason ?? '') && Boolean(record?.fixing) && at - Date.parse(record.fixing) < ROVO_FIX_BUDGET_MS;
 // The catalog entry a typed product name means: a brand or generic name, any case and spacing.
 export function productNamed(cat, typed) {
   const t = String(typed ?? '').trim().toLowerCase().replace(/[\s-]+/g, '');

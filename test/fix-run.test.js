@@ -102,6 +102,7 @@ test('an edit event during a run waits for the run\'s own check', async () => {
   const rec = s.m.get('page:10');
   const at = Date.parse(rec.fixing);
   assert.equal(midRun(rec, 'page edited', at + 2000), true);
+  assert.equal(midRun(rec, 'live doc edited', at + 2000), true, 'a live doc being fixed waits for the last change too');
   assert.equal(midRun(rec, 'page edited', at + 60000), false, 'a run that died does not block checks');
   assert.equal(midRun(rec, FIXED_REASON, at + 2000), false);
   assert.equal(midRun({ findings: [] }, 'page edited', at), false);

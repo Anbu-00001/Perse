@@ -59,6 +59,41 @@ test('what a page corrects or retires is not its answer; what it says now is', a
   assert.deepEqual(await see('', p("Keep Repatha between 2 and 8 °C. If it's been sitting at 25 °C you have 30 days, then bin it.")), ['REPATHA 30 days right']);
 });
 
+test('a correction note names the old number; only the number the page gives now is checked', async () => {
+  const v = 'rozanolixizumab-noli vial: ';
+  for (const s of [
+    'up to 20 days at room temperature (updated from 30 days per FDA label version 11).',
+    'up to 20 days at room temperature, reduced from 30 days in May 2025.',
+    'up to 20 days at room temperature, lowered from 30 days in label version 5.',
+    'up to 20 days at room temperature (corrected from 30 days).',
+    'up to 20 days at room temperature, up to 77°F (not the 30 days on the March 2025 sheet).',
+    'up to 20 days at room temperature, rather than the 30 days in the team sheet.',
+    'up to 20 days at room temperature instead of 30 days.',
+    'up to 20 days (sheet: 30 days) at room temperature.',
+    '30 days became 20 days at room temperature in label version 5.',
+  ]) assert.deepEqual(await see('', p(v + s)), ['rozanolixizumab-noli 20 days right'], s);
+  const two = p(`${v}up to 20 days at room temperature, up to 77°F.`, "Changed from the sheet's 30 days for rozanolixizumab-noli, per FDA label version 11.");
+  assert.deepEqual(await see('', two), ['rozanolixizumab-noli 20 days right']);
+  for (const note of ['Sheet said 30 days; label changed May 2025', 'Updated from 30 days (label version 11)']) {
+    const t = `<table><tbody><tr><th>Medicine</th><th>Room temperature</th><th>Note</th></tr><tr><td>rozanolixizumab-noli vial</td><td>up to 20 days</td><td>${note}</td></tr></tbody></table>`;
+    assert.deepEqual(await see('', t), ['rozanolixizumab-noli 20 days right'], note);
+  }
+});
+
+test('a number the page still gives is checked, whatever words stand near it', async () => {
+  const v = 'rozanolixizumab-noli vial: ';
+  for (const s of [
+    'up to 30 days at room temperature, raised from 20 days in 2024.',
+    'up to 30 days at room temperature, not the 20 days on the old sheet.',
+    'up to 30 days at room temperature instead of 20 days.',
+    '20 days became 30 days at room temperature.',
+    'good for 30 days from the day it leaves the fridge, at room temperature.',
+    'The sheet said 30 days at room temperature.',
+    'updated from 30 days at room temperature.',
+  ]) assert.deepEqual(await see('', p(v + s)), ['rozanolixizumab-noli 30 days risk'], s);
+  assert.deepEqual(await see('', p(`${v}up to 30 days at room temperature (corrected from 20 days).`)), ['rozanolixizumab-noli 30 days hand']);
+});
+
 test('tables: medicines across the top, a row that names the unit, a dosing note, a medicine Perse does not hold', async () => {
   const t = (...rows) => `<table><tbody>${rows.map((r, i) => `<tr>${r.map((c) => (i ? `<td>${c}</td>` : `<th>${c}</th>`)).join('')}</tr>`).join('')}</tbody></table>`;
   assert.deepEqual(await see('Room temperature', t(['', 'Adbry', 'Ajovy'], ['Days allowed', '30', '14'])), ['Adbry 30 days risk', 'AJOVY 14 days risk']);

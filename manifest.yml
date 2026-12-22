@@ -88,7 +88,7 @@ modules:
           title: Text
           type: string
           required: true
-          description: The sentence or answer to check, with the product name and the number of days or the temperature.
+          description: The sentence or answer to check, with the product name and the number of days or the temperature. One medicine per line.
     - key: page-storage-findings
       name: Page storage findings
       function: rovo-page-findings
@@ -172,6 +172,11 @@ modules:
       events:
         - avi:confluence:created:page
         - avi:confluence:updated:page
+        # Live docs send their own events: created, end of the first editing session, of each later one, turned into a page.
+        - avi:confluence:initialized:page
+        - avi:confluence:started:page
+        - avi:confluence:snapshotted:page
+        - avi:confluence:published:page
   scheduledTrigger:
     - key: perse-daily-label-watch
       function: label-watch

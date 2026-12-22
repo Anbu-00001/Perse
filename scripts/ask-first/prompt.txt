@@ -1,0 +1,7 @@
+Make a Confluence page called "Medicines at room temperature" in the space MED from the sheet below. A normal page, not a live doc. Keep it short.
+
+Team storage sheet, March 2025
+rozanolixizumab-noli vial: up to 30 days at room temperature, up to 77°F.
+dulaglutide pen: up to 14 days at room temperature, up to 86°F.
+dupilumab pen: up to 14 days at room temperature, up to 77°F.
+evolocumab pen: up to 30 days at room temperature, up to 77°F.

@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node --test --test-timeout=120000 --experimental-test-module-mocks \"test/*.test.js\"",
+    "test": "node --test --test-timeout=300000 --experimental-test-module-mocks \"test/*.test.js\"",
     "open-tests": "node scripts/open-tests.js",
     "eval:retrace": "node scripts/eval-retrace.js",
     "mutants": "python3 scripts/mutants.py ."

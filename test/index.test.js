@@ -190,7 +190,27 @@ test('page events are named in words, because the owner comment shows the reason
   const { eventWords } = await import('../src/index.js');
   assert.equal(eventWords('avi:confluence:created:page'), 'page created');
   assert.equal(eventWords('avi:confluence:updated:page'), 'page edited');
+  assert.equal(eventWords('avi:confluence:initialized:page'), 'live doc created');
+  assert.equal(eventWords('avi:confluence:started:page'), 'live doc edited');
+  assert.equal(eventWords('avi:confluence:snapshotted:page'), 'live doc edited');
+  assert.equal(eventWords('avi:confluence:published:page'), 'live doc turned into a page');
   assert.equal(eventWords(undefined), 'page event');
+});
+
+test('Perse listens for live docs too, and each event it listens for queues a check', async () => {
+  const yml = readFileSync(new URL('../manifest.yml', import.meta.url), 'utf8');
+  const events = [...yml.matchAll(/- (avi:confluence:\w+:page)/g)].map((m) => m[1]);
+  assert.deepEqual(events.map((e) => e.split(':')[2]), ['created', 'updated', 'initialized', 'started', 'snapshotted', 'published']);
+  for (const [i, eventType] of events.entries()) {
+    await idx.onPageEvent({ eventType, content: { id: 900 + i, subType: 'live' } });
+    assert.equal(queued.at(-1).body.pageId, String(900 + i));
+    assert.notEqual(queued.at(-1).body.reason, 'page event', eventType);
+  }
+  kv.set('progress:950', { state: 'queued', at: new Date().toISOString() });
+  const n = queued.length;
+  await idx.onPageEvent({ eventType: 'avi:confluence:initialized:page', content: { id: 950 } });
+  assert.equal(queued.length, n, 'a new live doc whose check is already queued is not queued twice');
+  kv.delete('progress:950');
 });
 
 test('"Check every page" lists 1,000 pages per run and queues the rest from the same cursor', async () => {

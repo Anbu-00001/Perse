@@ -26,7 +26,9 @@ That is 15 of 15 against an answer key whose hash was committed before the sampl
 
 ## From an agent outside Atlassian (MCP)
 
-An admin turns it on once. In Atlassian Administration: **Apps → Sites**, your site, **Connected apps**, **View app details** for Perse, **Tools**, **Enable tools**. Connect your agent to `https://mcp.atlassian.com/forge/c751eaef-f63f-4eb8-91d5-5c297643e384`, give it [SKILL.md](../skills/perse-label-check/SKILL.md), and send "Check with Perse: a Prolia prefilled syringe can be kept at room temperature for up to 14 days." Expect "Wrong: waste", "the label says 30 days (label version 186, Jul 07, 2026)" and "changed in version 180 (May 12, 2025)" ([the run](../results/mcp-check-live-2026-12-15.md)).
+An admin turns it on once. In Atlassian Administration: **Apps → Sites**, your site, **Connected apps**, Perse, the **Details** tab, then at the bottom **Tools**, **Enable tools**. Do this, and try it, before you add Perse to Jira: when an app sits in both products, Atlassian's server can refuse its tools ([reported on the developer forum](https://community.developer.atlassian.com/t/103670)). Connect your agent to `https://mcp.atlassian.com/forge/c751eaef-f63f-4eb8-91d5-5c297643e384`, give it [SKILL.md](../skills/perse-label-check/SKILL.md), and send "Check with Perse: a Prolia prefilled syringe can be kept at room temperature for up to 14 days." Expect "Wrong: waste", "the label says 30 days (label version 186, Jul 07, 2026)" and "changed in version 180 (May 12, 2025)" ([the run](../results/mcp-check-live-2026-12-15.md)).
+
+**No Atlassian site?** `node scripts/mcp-local.js --say "Check with Perse: a Prolia prefilled syringe can be kept at room temperature for up to 14 days."` runs the same checking code on your computer, with Perse's dated copy of the labels, and gives that live answer word for word (`test/mcp-local.test.js` checks it). Without `--say` it is an MCP server any client can start. It is for testing; the real tools are on Atlassian's MCP server.
 
 ## From a Jira work item
 

@@ -170,7 +170,7 @@ async function pageEvent(event) {
   console.log(`page event ${event?.eventType} for ${pageId}`);
   if (!pageId) return;
   // A new page whose check is already queued (the sample page) is not queued twice.
-  if (/created/.test(event?.eventType ?? '')) {
+  if (/created|initialized/.test(event?.eventType ?? '')) {
     const p = await store.get(`progress:${pageId}`);
     if (p && Date.now() - Date.parse(p.at) < PROGRESS_QUIET_MS) return;
   }
@@ -181,6 +181,9 @@ async function pageEvent(event) {
 export function eventWords(type) {
   if (/created/.test(type ?? '')) return 'page created';
   if (/updated/.test(type ?? '')) return 'page edited';
+  if (/initialized/.test(type ?? '')) return 'live doc created';
+  if (/started|snapshotted/.test(type ?? '')) return 'live doc edited';
+  if (/published/.test(type ?? '')) return 'live doc turned into a page';
   return 'page event';
 }
 

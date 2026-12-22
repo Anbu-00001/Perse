@@ -104,6 +104,21 @@ function markdownBody(text) {
   return out.join('');
 }
 
+// A sheet sent as one line: "vial: 30 days ... 77°F. dulaglutide pen: 14 days ... 86°F" reads as one sentence
+// (generic names start with a small letter) and the forms get mixed up. A medicine starts its own line after a
+// full stop or a slash, or where it heads its entry ("dulaglutide pen:"), whatever joins the entries, but only
+// when every such piece with a number says for itself how it is stored.
+const HOW_STORED = /room[- ]temp|fridge|refrigerat|\d\s*°?\s*[FC]\b/i;
+const HEADS_ENTRY = /^[^\d\n:;.,|]{2,60}:\s/;
+function ownLines(text, catalog) {
+  const at = findProducts(catalog, text).map((p) => p.start).sort((x, y) => x - y).filter((i) => {
+    const line = text.slice(0, i).split('\n').at(-1);
+    return !line.includes('|') && ((/[a-z]/.test(text[i]) && /\.\s+$|\s\/\s+$/.test(line)) || (HEADS_ENTRY.test(text.slice(i)) && findDurations(line).length > 0));
+  });
+  const pieces = [0, ...at].map((i, k, all) => text.slice(i, all[k + 1]).trimEnd());
+  return pieces.every((x) => !findDurations(x).length || HOW_STORED.test(x)) ? pieces.join('\n') : text;
+}
+
 /** Check a sentence someone pasted (or an AI wrote). Nothing is stored. */
 export async function checkText(text, { catalog, labels, now = Date.now }) {
   const whole = String(text ?? '').trim();
@@ -112,7 +127,7 @@ export async function checkText(text, { catalog, labels, now = Date.now }) {
   if (!clean) return 'Give me the sentence to check, with the product name and the number of days.';
   const m = new Map();
   const scratch = { get: async (k) => m.get(k), set: async (k, v) => { m.set(k, v); }, delete: async (k) => { m.delete(k); } };
-  const rec = await checkPage({ pageId: 'rovo', title: '', body: markdownBody(clean) }, { catalog, labels, store: scratch, now });
+  const rec = await checkPage({ pageId: 'rovo', title: '', body: markdownBody(ownLines(clean, catalog)) }, { catalog, labels, store: scratch, now });
   // Pasted text is not a page: say "the text" in the label messages.
   // Pasted text is never checked again, so it is not promised a retry.
   const asText = (msg) => (msg ? msg.replace(RETRY_NOTE, 'Ask again in a few minutes.').replace(/\b([Tt])he page\b/g, (_, t) => `${t}he text`) : msg);
@@ -137,5 +152,7 @@ export async function checkText(text, { catalog, labels, now = Date.now }) {
     if (held) return `This text names ${held.text}, but "${n.raw}" is not a storage time Perse can check against its label, so nothing was checked.${cut}`;
     if (n) return `Perse found a storage number ("${n.raw}") but no medicine it holds in this text${others.length ? ` (it is about ${others.join(', ')})` : ''}, so nothing was checked. To check a medicine Perse does not hold, ask how long it keeps (for example "How long can it stay at room temperature?" with its name): Perse then looks the name up on DailyMed.${cut}`;
   }
+  // An assistant that sent a settings file read "none found" as "nothing wrong".
+  if (!inOrder.length && !rec.unread?.length) return `${describe([])} That is not an all-clear: send each number in a sentence with the medicine's name, its form and the unit, one medicine per line.${cut}`;
   return describe(inOrder.map((f) => ({ ...f, message: asText(f.message) })), { unread: rec.unread }) + cut;
 }

@@ -188,6 +188,15 @@ const CHANGED_FROM = /^\s*(?:->|→|=>)\s*\d+\s*(?:days?|weeks?|months?|hours?)\
 // "The 14-day limit was replaced by 30 days", "corrected from 14 days to 30 days".
 const REPLACED_NEXT = /^[^.;]*\b(?:was|were|has been|have been)\s+(?:replaced|changed|raised|extended|lengthened|shortened|cut|corrected|updated)\s+(?:by|to|with)\b/i;
 const FROM_TO = /\b(?:chang|correct|updat|rais|extend|lengthen|shorten|cut|mov|went)\w*\b[^.;]*\bfrom\s+(?:up to\s+)?$/i;
+// An assistant's note of what it changed: "up to 20 days (updated from 30 days)", "20 days, not the 30 days on
+// the sheet", "30 days became 20 days". The old number is told, and the page's own number stands beside it.
+const MOVED = String.raw`(?:updat|correct|chang|rais|increas|extend|lengthen|shorten|reduc|lower|decreas|revis|cut)\w*\s+(?:down\s+|up\s+)?from`;
+const THE_OLD = String.raw`\s+(?:the\s+)?(?:old(?:er)?\s+|earlier\s+|previous\s+|former\s+|[\w-]+['’]s\s+)?(?:up to\s+)?$`;
+const OLD_BESIDE = new RegExp(String.raw`(?:\b(?:${MOVED}|instead of|rather than|not)|\(\s*(?:the\s+)?(?:\w+\s+)?(?:sheet|source|handout|chart)\s*(?::|said|had|gave|listed))${THE_OLD}`, 'i');
+const NOTE_FROM = new RegExp(String.raw`^\W*(?:note:?\s+)?${MOVED}${THE_OLD}`, 'i');
+const BECAME = /^\s*(?:became|(?:is|are) now|(?:has |have )?(?:dropped|fell|fallen|risen|rose|went (?:up|down)) to)\s+(?:up to\s+|only\s+)?\d+\s*(?:days?|weeks?|months?|hours?)\b/i;
+const SHEET_SAID = /\b(?:sheet|source|handout|chart|card|document)\s+(?:said|gave|had|listed|showed)\s+(?:up to\s+)?$/i;
+const LABEL_MOVED = /^\s*[;,.]\s*(?:but\s+)?(?:the\s+)?(?:current\s+)?(?:FDA\s+)?label\s+(?:has\s+)?(?:changed|was (?:changed|updated)|now)\b/i;
 const QUOTED_TO_DENY = /(?:^|\b)(?:myths?\s*[:\-–]|misconceptions?\s*[:\-–]|(?:a\s+)?(?:common\s+)?(?:myth|misconception|mistake|error|rumou?r)\s+(?:is|says)\b|some\s+(?:websites?|sites|pages|people|sources|leaflets|forums|blogs)\s+(?:say|said|claim|claimed|state|suggest)|(?:patients|people|callers|customers|parents)\s+(?:often\s+|sometimes\s+|may\s+)?(?:ask|asked|think|believe|assume|say)\b|\b(?:myth|misconception|rumou?r|untrue|false|incorrect)\s+that\b|is it true that|it is not true that|many\s+(?:people|patients)\s+(?:think|believe))[^.;]*$/i;
 const DENIED_NEXT = /^(?:It|They|That|This|You)\s+(?:cannot|can['’]t|can not|does not|doesn['’]t|do not|don['’]t|is not|isn['’]t|should not|shouldn['’]t|must not)(?:\s+(?:be|last|keep|stay|work))?(?:\s+(?:that\s+long|so\s+long|that|so))?\s*(?:[.!?]|$)|^(?:That|This)(?:['’]s| is| was)\s+(?:wrong|incorrect|false|not (?:true|right|correct))\b|^(?:Not true|False|Wrong|Incorrect)\b|^(?:That|This|It|which)(?:['’]s| is| was)\s+(?:now\s+)?(?:out of date|outdated|no longer (?:true|right|correct)|superseded)\b/i;
 
@@ -291,6 +300,8 @@ export function setsNoLimit(text, d) {
   // A number quoted to deny it: "Myth: Humira keeps for 30 days. Fact: 14 days", "Some websites say
   // 30 days. That is wrong", "Patients ask whether it can be kept out for 30 days. It cannot."
   // Fixing it would make a right page wrong (review 18).
+  if ((OLD_BESIDE.test(before) && findDurations(before).some((x) => x.days !== d.days)) || NOTE_FROM.test(before) || BECAME.test(after)) return 'none';
+  if (SHEET_SAID.test(before) && LABEL_MOVED.test(text.slice(d.end))) return 'none';
   if (QUOTED_TO_DENY.test(past) || ASKED_OR_DENIED.test(past) || CHANGED_FROM.test(after) || REPLACED_NEXT.test(after) || (FROM_TO.test(past) && /^\s*to\s/i.test(after))) return 'none';
   if (DENIED_NEXT.test(text.slice(d.end + after.length).replace(/^[.!?;]\s*/, ''))) return 'none';
   // "30 days' worth of labels", "4 weeks of doses", "a 28-day supply": an amount, not a limit (reviews 18, 19).
