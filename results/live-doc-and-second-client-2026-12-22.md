@@ -1,6 +1,6 @@
 # Two live checks: a live doc, and an assistant from another maker (2026-12-22)
 
-Both on our own test site, Perse 2.131.0 in production, one try each. Times are UTC.
+Both on our own test site, Perse 2.131.0 in production unless a line says otherwise, one try each. Times are UTC.
 
 ## A Confluence live doc is checked by itself
 
@@ -13,6 +13,8 @@ A live doc with one old sentence was created through Atlassian's MCP server: "Ro
 | 08:35:59 | Perse has checked it: 1 number, out of date; one comment tells the owner |
 
 About 7 seconds from creation to verdict. Because two events came at once, Perse checked the doc twice (3 KB read from storage each time) and commented once.
+
+**Fixed the same day (2.132.0).** Perse no longer listens for `initialized`. A second live doc with the same sentence was created at 08:51:51: one event (`started`), one check finished at 08:51:59, one comment, 3 KB read.
 
 Not tested here: typing in a live doc and leaving it (`snapshotted`), turning it into a page (`published`), and the one-click fix on a live doc.
 

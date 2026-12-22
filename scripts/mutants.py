@@ -1424,7 +1424,7 @@ M = [
  ('AK7-own-lines-guard', 'src/app/rovo.js', "pieces.every((x) => !findDurations(x).length || HOW_STORED.test(x))", "pieces.every(() => true)"),
  ('AK8-heads-entry', 'src/app/rovo.js', " || (HEADS_ENTRY.test(text.slice(i)) && findDurations(line).length > 0));", ");"),
  ('AK9-not-all-clear', 'src/app/rovo.js', "if (!inOrder.length && !rec.unread?.length) return", "if (false) return"),
- ('AK10-live-doc-once', 'src/index.js', "if (/created|initialized/.test(event?.eventType ?? '')) {", "if (/created/.test(event?.eventType ?? '')) {"),
+ ('AK10-live-doc-once', 'manifest.yml', "- avi:confluence:started:page", "- avi:confluence:initialized:page"),
  ('AK11-live-doc-words', 'src/index.js', "if (/started|snapshotted/.test(type ?? '')) return 'live doc edited';", ""),
  ('AK12-live-doc-fix-run', 'src/app/handlers.js', "/^(?:page|live doc) edited$/.test(reason ?? '')", "reason === 'page edited'"),
  ('AN8-silent-label-numbered', 'src/app/answer.js', "if (g.values.length === 1 && !silent) {", "if (g.values.length === 1) {"),

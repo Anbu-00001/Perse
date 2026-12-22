@@ -172,8 +172,8 @@ modules:
       events:
         - avi:confluence:created:page
         - avi:confluence:updated:page
-        # Live docs send their own events: created, end of the first editing session, of each later one, turned into a page.
-        - avi:confluence:initialized:page
+        # Live docs send their own events: end of the first editing session, of each later one, turned into a page.
+        # "initialized" (created) is left out: the doc is empty then, or "started" comes with it, and the doc was checked twice.
         - avi:confluence:started:page
         - avi:confluence:snapshotted:page
         - avi:confluence:published:page
