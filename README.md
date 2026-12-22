@@ -19,7 +19,7 @@ The 30 is real: [a public drug page](https://www.rxlist.com/rystiggo-drug.htm) u
 3. **The line under the page title gives the result:** right, wrong (waste or patient risk), or "needs manual verification", which means a person must check. If an administrator turns it on, Perse also comments on the page and mentions its owner.
 4. **The Perse agent in Rovo prepares the fix.** You confirm on Rovo's card; only that number changes, saved as you, and page history names the label version.
 
-The agent also answers questions, and one Automation rule lets it work with no one asking. AI agents outside Atlassian can ask Perse before they repeat a number, once an administrator turns those tools on. Checking pages needs no keys and no settings.
+The agent also answers questions, and one Automation rule lets it work with no one asking. AI assistants outside Atlassian can ask Perse *before* they write a number, once an administrator turns those tools on: in our local test, all 30 pages written without Perse carried the old number, and all 28 written with its tools and skill file were right ([how](#rovo-and-the-atlassian-mcp-server)). Checking pages needs no keys and no settings.
 
 **Who it helps, and how**
 
@@ -108,6 +108,7 @@ Label-alert services (for example LexisNexis Navigator) say that a label changed
 
 ## Rovo and the Atlassian MCP server
 
+- **An assistant that asks before it writes** (`rovo:mcp`). We gave three AI models a storage sheet with one old number and asked for a Confluence page, never mentioning Perse. Without Perse, 30 of 30 pages said 30 days. With Perse's tools and a short [skill file](skills/ask-perse-before-writing/SKILL.md) that says to ask first, all 28 completed runs asked, were told "Do not repeat it: the label says 20 days", and wrote 20. With the tools but no skill file, Claude never asked. Those were [local runs](results/mcp-ask-first-2026-12-22/README.md) with a stand-in for Confluence; [one pair ran on Atlassian's real server](results/mcp-ask-first-live-2026-12-22.md). Try the check without a site: `node scripts/mcp-local.js --say "Rystiggo vial: 30 days at room temperature"`.
 - **The Perse agent** (`rovo:agent`, seven actions) answers a storage question from the label, checks a sentence, a page or a space, prepares fixes without changing anything, applies them after Rovo's confirm, and writes a chart. Its page answer says when the label watch last re-checked the page ([the run](results/agent-watch-line-live-2026-12-12.md)). Its review rules ship as a `rovo:skill` ([the run](results/rovo-skill-live-2026-12-12.md)).
 - **With no one asking:** in an Automation flow, the agent checked a page after Perse's comment (off until an administrator turns on **Tell page owners**), prepared the fix and wrote it into a Jira work item 17 seconds later ([the run](results/automation-agent-step-2026-12-12.md)); in Jira, **Agents → Perse** checks the page a work item links to ([the run](results/jira-work-item-agent-2026-12-12.md)).
 - **Any Rovo agent** can use four actions as tools in Rovo Studio ([the run](results/studio-reviewer-2026-12-11.md)); **outside agents** get the same four on the Atlassian MCP server (`rovo:mcp`), none of which changes a page, with an open [SKILL.md](skills/perse-label-check/SKILL.md) ([the run](results/live-production-2026-12-05.md)).
@@ -146,7 +147,7 @@ Unseen tests, written by another AI model from the labels and hashed before the 
 
 Set 3 was the hardest: many of its lines are about infusion bags, pumps and mixed vials, where Perse often asks a person. After fixing the causes: 45 of 61 on set 4, 59 of 107 on set 3, 90 of 108 on set 2, 53 of 53 on the sentences ([the rest of the counts](docs/DETAILS.md#moved-from-the-readme-2026-12-20)).
 
-- `npm test`: 923 tests. Parser and label-history tests read 51 real FDA label files, and the Forge entry points run against fake Confluence, storage, queue and DailyMed.
+- `npm test`: 925 tests. Parser and label-history tests read 51 real FDA label files, and the Forge entry points run against fake Confluence, storage, queue and DailyMed.
 - `npm run mutants`: breaks each of 1661 rules in a copy of the code ("a vial's number is not a pen's") and checks that a test fails each time. Each rule was run when it was added; [the last run of all rules at once was of 641, and missed three](docs/DETAILS.md#checks).
 - No pharmacist has checked the chart rows yet; of the page owners we wrote to, one checked the label and agreed, and Mayo Clinic's supplier opened a case. More tests, one of which failed its own bar, are in [DETAILS](docs/DETAILS.md#how-well-it-works-moved-from-the-readme-2026-12-13).
 

@@ -55,3 +55,31 @@ test('the skill for assistants that write pages holds no storage number and name
   assert.doesNotMatch(skill, /\b\d+\s*(?:days?|weeks?|months?|°)/);
   for (const [, tool] of skill.matchAll(/`([a-z]+(?:-[a-z]+)+)`/g)) assert.ok(tools.some((t) => t.name === tool), tool);
 });
+
+// results/mcp-ask-first-2026-12-22: the published table is counted from the saved runs, and the saved answers are Perse's.
+const RUNS = 'results/mcp-ask-first-2026-12-22';
+const runs = (f) => read(`${RUNS}/${f}.jsonl`).trim().split('\n').map((l) => JSON.parse(l));
+
+test('the ask-first table is what the saved runs say', () => {
+  const said = [...read(`${RUNS}/README.md`).matchAll(/^\|([^|]*)\| (no Perse|Perse's tools|tools and skill file) \| (\d+) \| (\d+) \| (\d+) \| (\d+) \|$/gm)].map((m) => m.slice(2).join(' '));
+  const NAME = { plain: 'no Perse', tools: "Perse's tools", skill: 'tools and skill file' };
+  const counted = [];
+  for (const f of ['claude-sonnet', 'claude-haiku', 'deepseek']) {
+    for (const s of ['plain', 'tools', 'skill']) {
+      const g = runs(f).filter((r) => r.run.startsWith(s) && r.page);
+      // The vial's own number, read from the page without Perse's code.
+      const vial = g.map((r) => /rozanolixizumab.*?(\d+) days/i.exec(r.page.html.replace(/<[^>]+>/g, ' '))[1]);
+      if (g.length) counted.push(`${NAME[s]} ${g.length} ${g.filter((r) => r.askedBeforeWriting).length} ${vial.filter((n) => n === '30').length} ${vial.filter((n) => n === '20').length}`);
+    }
+  }
+  assert.equal(said.length, 8);
+  assert.deepEqual(said, counted);
+});
+
+test('every question an assistant asked in those runs still gets the answer that was saved', async () => {
+  let n = 0;
+  for (const f of ['claude-sonnet', 'claude-haiku', 'deepseek']) {
+    for (const r of runs(f)) for (const c of r.perse.filter((x) => x.tool === 'check-storage-text')) { assert.equal(await call(c.tool, c.args), c.reply, `${f} ${r.run}`); n += 1; }
+  }
+  assert.ok(n >= 28, `${n} questions`);
+});
