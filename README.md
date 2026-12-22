@@ -2,7 +2,7 @@
 
 **Perse checks the medicine storage times in your Confluence pages and JSM help-centre articles against the FDA label. When one is wrong, you confirm and Rovo corrects it.**
 
-For teams that answer medicine questions from Confluence or Jira Service Management. Built on Forge, with a Rovo agent and four tools on the Atlassian MCP server. [Install it and see the loop in five minutes](#try-it-in-five-minutes). Sceptical? [Read this first](JUDGE.md).
+For teams that answer medicine questions from Confluence or Jira Service Management. Built on Forge, with a Rovo agent and four tools on the Atlassian MCP server. [Watch it in 2:37](https://youtu.be/moFaNiUfRrU), or [install it and see the loop in five minutes](#try-it-in-five-minutes). Sceptical? [Read this first](JUDGE.md).
 
 Someone publishes a help article that says a Rystiggo vial keeps 30 days out of the fridge. **Eight seconds later Perse flags it as a patient risk: [the FDA label](https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=3c0eb8c2-c042-4954-b451-3baa77f5e6d1) has said 20 since May 2025. In Rovo chat, the Perse agent prepares the fix, and one confirm on its card corrects all six copies** ([the run](results/jsm-vial-live-2026-12-15.md): four Rovo messages, the article's draft included). In a later run, the help centre's virtual service agent, asked in a test chat, went from "either 20 or 30 days" to 20.
 
