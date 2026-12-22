@@ -1,6 +1,7 @@
 // Judge 37, 2026-12-21: "Keep 6 months between Prolia injections." was called patient risk, and one click
 // wrote "Keep 30 days between Prolia injections." A line about the doses, the treatment, the paperwork or
 // what already happened to one pen sets no storage limit: no verdict, no edit.
+import { VERDICT } from '../src/history/timeline.js';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { buildCatalog } from '../src/products/catalog.js';
@@ -435,4 +436,28 @@ test('orders, deliveries and boxes that are "stored" set no storage time (judge 
 test('"1st use" is read like "first use" (judge 40)', async () => {
   assert.deepEqual(await offers('Victoza pens can be used for 60 days after the 1st use.'), ['60 days -> 30']);
   assert.deepEqual(await offers('Victoza: 60d after 1st use.'), ['60d -> 30']);
+});
+
+test('"throw it away N days later" after taking it out is a discard limit (judge 41)', async () => {
+  const states = async (body) => (await findings(body)).map((f) => [f.raw, f.direction ?? null]);
+  assert.deepEqual(await states('<ol><li>Take the Rystiggo vial out of the refrigerator and write the date on the carton.</li><li>It can stay at room temperature for up to 20 days.</li><li>Throw it away 30 days later.</li></ol>'.replace(/^<p>|<\/p>$/g, '')).then((x) => x.some(([r, d]) => r === '30 days' && d === 'looser_than_label')), true);
+  assert.deepEqual(await offers('Rystiggo vials can be kept at room temperature for up to 20 days. Write the date you took it out; throw it away 30 days later.'), ['30 days -> 20']);
+  assert.deepEqual((await findings('Rystiggo vials can be kept at room temperature for up to 20 days. Your next infusion is 30 days later.')).map((f) => f.raw), ['20 days']);
+});
+
+test('a number the page calls too long or too short is held against the label, never swapped (judge 41)', async () => {
+  const flagged = async (s) => (await findings(s)).filter((f) => f.direction).map((f) => [f.raw, /says .* is too/.test(f.fixBlocked ?? '')]);
+  for (const s of ['Rystiggo vials: 20 days at room temperature. Patients often keep them 30 days. That is too long.', 'Rystiggo vials: 20 days at room temperature. Keeping them 30 days is too long.',
+    'Rystiggo vials: 30 days at room temperature is too long.', 'Rystiggo vials: 10 days at room temperature is too short.']) assert.deepEqual(await flagged(s), [], s);
+  assert.deepEqual(await flagged('Enbrel syringes: 30 days at room temperature. Some callers keep them 14 days. That is too long.'), [['14 days', true]]);
+  assert.deepEqual((await findings('Rystiggo vials: 20 days at room temperature is too long.')).map((f) => [f.verdict, /too long, and the label gives that same time/.test(f.message)]), [[VERDICT.NEEDS_MANUAL, true]]);
+  assert.deepEqual(await offers('Rystiggo vials: more than 30 days at room temperature is too long.'), ['30 days -> 20']);
+});
+
+test('an empty box or a sharps container thrown away later is not the medicine', async () => {
+  assert.deepEqual(await findings('Use the Rystiggo vial the same day. Return the empty box and throw it away 30 days later.'), []);
+});
+
+test('"returns are accepted within 30 days" is not a storage number (judge 41)', async () => {
+  assert.deepEqual((await findings('Returns are accepted within 30 days. Rystiggo vials can be kept at room temperature for up to 20 days.')).map((f) => f.raw), ['20 days']);
 });

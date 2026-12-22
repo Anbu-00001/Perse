@@ -4,13 +4,13 @@
 
 For teams that answer medicine questions from Confluence or Jira Service Management. Built on Forge, with a Rovo agent and four tools on the Atlassian MCP server. [Install it and see the loop in five minutes](#try-it-in-five-minutes).
 
-Someone publishes a help article that says a Rystiggo vial keeps 30 days out of the fridge. **Eight seconds later Perse flags it as a patient risk: [the FDA label](https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=3c0eb8c2-c042-4954-b451-3baa77f5e6d1) has said 20 since May 2025. Asked in Rovo chat, the Perse agent lists them, and one confirm on its card corrects all six copies** (the whole run, drafting included, used four Rovo messages; [the run](results/jsm-vial-live-2026-12-15.md)). In a later run, the help centre's AI answer (its virtual service agent, in the test chat) went from "either 20 or 30 days" to 20.
+Someone publishes a help article that says a Rystiggo vial keeps 30 days out of the fridge. **Eight seconds later Perse flags it as a patient risk: [the FDA label](https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=3c0eb8c2-c042-4954-b451-3baa77f5e6d1) has said 20 since May 2025. In Rovo chat, the Perse agent prepares the fix, and one confirm on its card corrects all six copies** ([the run](results/jsm-vial-live-2026-12-15.md): four Rovo messages, the article's draft included). In a later run, the help centre's virtual service agent, asked in a test chat, went from "either 20 or 30 days" to 20.
 
 The 30 is real: [a public drug page](https://www.rxlist.com/rystiggo-drug.htm) updated in 2026 still gives it ([label versions](results/sweep-2026-12-05.md)). We put it into the help centre of our own JSM test project, where Rovo wrote the article from our answer to a test request.
 
 ![Three real screens: Rovo's article gives 30 days; Perse flags it as patient risk 8 seconds after publishing; after one confirm in Rovo the same step in the help centre says 20.](docs/img/jsm-vial-loop.png)
 
-**Public pages have been corrected after it.** Four storage answers on Drugs.com were rewritten the day after we wrote to the site about them; one had given insulin pens 31 days where the labels say 14 and 10 ([before and after](results/question-pages-corrected-2026-12-21.md); the site has not told us why). A diabetes educator changed three rows of her public insulin chart after our notes. Another Codegeist entrant installed Perse and corrected a page on their own site, without Rovo ([all three below](#what-it-has-found)).
+**Public pages have been corrected after it.** Four storage answers on Drugs.com were rewritten the day after we wrote to the site about them; one had given insulin pens 31 days where the labels say 14 and 10 ([before and after](results/question-pages-corrected-2026-12-21.md); the site has not told us why). A diabetes educator changed three rows of her public insulin chart after our notes. Another Codegeist entrant installed Perse on their own site and, without Rovo, corrected the sample page Perse makes there ([all three below](#what-it-has-found)).
 
 **One loop:**
 
@@ -146,8 +146,8 @@ Unseen tests, written by another AI model from the labels and hashed before the 
 
 Set 3 was the hardest: many of its lines are about infusion bags, pumps and mixed vials, where Perse often asks a person. After fixing the causes: 45 of 61 on set 4, 59 of 107 on set 3, 90 of 108 on set 2, 53 of 53 on the sentences ([the rest of the counts](docs/DETAILS.md#moved-from-the-readme-2026-12-20)).
 
-- `npm test`: 908 tests. Parser and label-history tests read 51 real FDA label files, and the Forge entry points run against fake Confluence, storage, queue and DailyMed.
-- `npm run mutants`: breaks each of 1639 rules in a copy of the code ("a vial's number is not a pen's") and checks that a test fails each time. Each rule was run when it was added; [the last run of all rules at once was of 641, and missed three](docs/DETAILS.md#checks).
+- `npm test`: 912 tests. Parser and label-history tests read 51 real FDA label files, and the Forge entry points run against fake Confluence, storage, queue and DailyMed.
+- `npm run mutants`: breaks each of 1647 rules in a copy of the code ("a vial's number is not a pen's") and checks that a test fails each time. Each rule was run when it was added; [the last run of all rules at once was of 641, and missed three](docs/DETAILS.md#checks).
 - No pharmacist has checked the chart rows yet; of the page owners we wrote to, one checked the label and agreed, and Mayo Clinic's supplier opened a case. More tests, one of which failed its own bar, are in [DETAILS](docs/DETAILS.md#how-well-it-works-moved-from-the-readme-2026-12-13).
 
 ## How it is built

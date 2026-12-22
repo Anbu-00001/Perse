@@ -166,6 +166,9 @@ const ANSWER = /^\?\s*(yes|no(?!\s+(?:problem|worries|need)))\b([^.!?]*)/i;
 // Between "was taken out" and the number, words that start a new statement: "... and can be kept for 30 days".
 const RESTART = /\b(?:can|may|must|should|could|will|is|are|keeps?|(?<!\bin )use|discard|throw|store|within|since|limit|stable|good|lasts|(?:they|pens|vials|syringes)\s+last|you(?:['’]ve| have| get| got))\b/i;
 export const THROWN = /\b(?:discard\w*|throw\w*|thrown|dispos\w*|toss(?:ed)?|(?:in|into) the (?:bin|trash)|binned|bin (?:it|them)|replace[ds]?|get rid|(?:do not|don['’]t|never|must not|should not|shouldn['’]t|cannot|can['’]t|can no longer|no longer) (?:be )?(?:use|used|inject|injected|safe|good))\b/i;
+const DISCARD_LATER = /\b(?:throw|discard|toss|bin|dispose)\w*\s+(?:(?:it|them|the\s+\w+(?:\s+\w+)?)\s+)?(?:away\s+|out\s+|of\s+(?:it|them)\s+)?$/i;
+// "Return the empty box and throw it away 30 days later", "the full sharps container": what goes is not the medicine.
+const NOT_THE_MEDICINE = /\b(?:empty|sharps|shipping|delivery)\s+\w+\b[^.;]*$/i;
 const USABLE = /\b(?:can|may|could)\s+(?:still\s+|safely\s+)*(?:be\s+)?(?:still\s+)?(?:used?|inject(?:ed)?|given|kept|return(?:ed)?)\b|\bstill\s+(?:good|fine|safe|usable|ok(?:ay)?)\b|\bis\s+(?:fine|ok(?:ay)?|safe|usable)\b|\bstill\s+within\b|\buse it as normal\b|\bkeep (?:going|using)\b|(?<!\b(?:not|never|no longer|if|whether)\s)\b(?:ok(?:ay)?|fine|safe) to (?:still )?(?:use|inject)\b/i;
 // "... was out for three weeks. Told the patient this is fine", "...; we said it can still be used":
 // the conclusion is in the next sentence or clause, whoever passed it on (review 20).
@@ -370,9 +373,10 @@ export function setsNoLimit(text, d) {
   // "Pens can be out for 14 days in total. ... use it within the next 13 days": the same, a sentence later.
   if (/\bwithin the next\s+$/i.test(before) && findDurations(text.slice(0, at0)).some((x) => x.days > d.days)) return 'none';
 
+  // "Write the date you took it out; throw it away 30 days later": a discard step, the limit (judge 41).
   // "on the kitchen counter, 5 days now", "out of fridge 5 days so far": a count still running, not a rule.
   // "it is now 5 days later", "at RT 5 days per pt", "for the 3 days of our trip", "day 5 out of the fridge today".
-  if ((/^\s*later\b/i.test(after) && !(THROWN.test(before) && /\b(?:once|after|when)\b[^.;]*\b(?:start|open|use|used|out)/i.test(before))) || /^\s*,?\s*per\s+(?:the\s+)?(?:pt|patient|caller|customer|client|carer|nurse)\b/i.test(after)) return 'none';
+  if ((/^\s*later\b/i.test(after) && !(THROWN.test(before) && (/\b(?:once|after|when)\b[^.;]*\b(?:start|open|use|used|out)/i.test(before) || (DISCARD_LATER.test(before) && !NOT_THE_MEDICINE.test(before))))) || /^\s*,?\s*per\s+(?:the\s+)?(?:pt|patient|caller|customer|client|carer|nurse)\b/i.test(after)) return 'none';
   if (/^\s*of\s+(?:our|my|the|her|his|their|a)\s+(?:\w+\s+)?(?:trip|holiday|vacation|flight|journey|move|stay|visit|outage|power cut|storm|strike)\b/i.test(after)) return 'none';
   if (/^day\s/i.test(d.raw) && /^[^.;:]*\btoday\b/i.test(after)) return 'none';
   if (/\bovernight\s*[,(–-]?\s*$/i.test(before) || /\bopened\b[^.;:]*,\s*used\s+$/i.test(before)) return 'none';

@@ -108,6 +108,19 @@ const REPORTS = /\b(?:says?|said|claims?|claimed|states?|stated|told|asked|liste
 // "Your page says Humira lasts 30 days", "a competitor's leaflet gives 30 days": another writer's number.
 const ELSEWHERE = /\b(?:your\s+(?:\w+\s+){0,2}(?:pages?|articles?|sites?|websites?|charts?|answers?|FAQs?)|(?:(?:a|the|our)\s+)?(?:competitors?|rivals?)['’]?s?['’]?(?:\s+\w+){0,3}|(?:another|one other|some other|a different)\s+(?:\w+\s+){0,2}(?:pages?|sites?|websites?|compan(?:y|ies)|brands?|blogs?|clinics?|pharmac(?:y|ies)))\s+(?:still\s+|also\s+|now\s+|currently\s+)?(?:says?|said|gives?|gave|states?|stated|lists?|listed|shows?|showed|claims?|claimed)\b[^.;:,]*$/i;
 const STORAGE_PAGE = /\bstor(?:e|ed|age|ing)\b|\bhow long\b|\bshelf[- ]life\b|\btemperatures?\b|\bstability\b|\blimits?\b/i;
+// "Patients often keep them 30 days. That is too long.", "30 days at room temperature is too long"
+// (not "more than 30 days is too long", where the 30 is the limit).
+const TOO_FAR = /^(?:[^.;:,?!\d]*?|\s*,\s*(?:which|and that|but that)|[^.;:,?!\d]*[.;?!]\s*(?:that|this|it)?)\s*(?:(?:is|was|are|would be|['\u2019]s)\s+)?(?:(?:far|way|much)\s+)?too\s+(long|short)\b/i;
+const PAST_IT = /\b(?:(?:more|longer|greater) than|over|beyond|past|exceed(?:s|ing)?|after)\s+$/i;
+/** A number the page itself calls too long or too short is held against the label, never swapped (judge 41). */
+function calledTooFar(c, f) {
+  const word = f && !PAST_IT.test(c.text.slice(0, c.at)) && TOO_FAR.exec(c.text.slice(c.at + c.raw.length))?.[1]?.toLowerCase();
+  if (!word) return f;
+  if (!f.direction || f.labelDays == null) return f.verdict === VERDICT.CURRENT ? { ...f, verdict: VERDICT.NEEDS_MANUAL, code: 'NOT_SAID_TO_KEEP', direction: null, message: `The page says ${c.raw} is too ${word}, and the label gives that same time. Read it by hand.` } : f;
+  if (word === 'long' ? f.labelDays < c.days : f.labelDays > c.days) return null; // the page is right
+  return { ...f, fixBlocked: `Change it by hand: the page says ${c.raw} is too ${word}, and that would still be said of the label's number.` };
+}
+
 /** The number is never called wrong when its sentence does not say how long the medicine keeps. */
 function saidToKeep(c, f, title = '') {
   if (!f?.direction || c.soft || !FIX_VERDICTS.includes(f.verdict)) return f;
@@ -336,7 +349,7 @@ export async function checkPage(page, { catalog, labels, store, now = () => Date
   // the second reuses what the first read.
   const results = new Array(jobs.length);
   await inGroups(jobs, (j) => j.c.product?.setId ?? j.c.product?.name ?? '', LABEL_READERS, async (j, i) => {
-    results[i] = saidToKeep(j.c, quotedBeside(j.c, pastTheLimit(j.c, softened(j.c, await findingFor(j))), jobs), page.title);
+    results[i] = calledTooFar(j.c, saidToKeep(j.c, quotedBeside(j.c, pastTheLimit(j.c, softened(j.c, await findingFor(j))), jobs), page.title));
     await tell(j.c);
   });
   // A line that also gives one number for several products: which number belongs to which is in doubt,
