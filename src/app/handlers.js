@@ -22,7 +22,7 @@ import { auditBody, AUDIT_TITLE } from './audit.js';
 import { writeChart, CHART_TITLE, MAX_CHART_PRODUCTS } from './chart.js';
 import { showDays, findDurations } from '../resolver/durations.js';
 import { storageChanges } from '../history/changes.js';
-import { tidyName } from '../products/catalog.js';
+import { findProducts, tidyName } from '../products/catalog.js';
 import { genericNamer, mapStrings, dropLoneId } from './generic.js';
 import { stateOf, badge, headline, productName } from '../frontend/summary.js';
 import { pruneGone } from './forget.js';
@@ -829,14 +829,20 @@ export function makeHandlers({ store, enqueue, asUser, asApp, readPage, pageHist
   const sameSet = (a, b) => { const x = new Set(a); const y = new Set(b); return x.size === y.size && [...x].every((k) => y.has(k)); };
   const plainTitle = (t) => String(t ?? '').toLowerCase().replace(/["'\u201c\u201d]/g, '').replace(/\s+/g, ' ').trim();
   // "ENBREL: 14 days -> 30 days in 2 places": a medicine or a count on the card must be the prepared one.
-  const lc = (x) => String(x ?? '').toLowerCase();
-  const sameNames = (said, chosen) => arrows(said).split(';').every((part) => { const name = part.match(/^\s*([^:\d]{2,60}?):\s*\d/)?.[1]; return !name || chosen.some((f) => lc(f.product?.name).trim() === lc(name).trim()); });
+  // Rovo words the line its own way ("Storage time: 30 days -> 20 days", "rozanolixizumab-noli from 30 days"), so
+  // only a name Perse knows, and that means another medicine, is refused. The quoted page sentence is not read.
+  const beforeNumbers = (said) => arrows(said).replace(/["\u201c][^"\u201d]*["\u201d]?/g, ' ').split(';').map((part) => part.split(/\d/)[0]);
+  const sameNames = (said, chosen, cat) => {
+    const named = beforeNumbers(said).flatMap((x) => findProducts(cat, x));
+    const means = (p, f) => p.setId === f.product?.setId || (p.candidates ?? []).some((c) => c.setId === f.product?.setId);
+    return named.every((p) => chosen.some((f) => means(p, f)));
+  };
   const samePlaces = (said, chosen) => { const ns = [...arrows(said).matchAll(/\bin\s+(\d+|one)\s+places?\b/gi)].map((m) => (/one/i.test(m[1]) ? 1 : Number(m[1]))); return !ns.length || ns.reduce((a, b) => a + b, 0) === chosen.length; };
-  function cardMismatch(payload, record, chosen) {
+  async function cardMismatch(payload, record, chosen) {
     const said = String(payload?.change ?? '').trim();
     // The card is what the person confirms: with no change on it, nothing is changed (judge 40).
     if (!said) return `Nothing was changed: the confirm card did not show the change. The prepared change is "${changeLine(chosen)}". Ask me to apply it again with that change on the card.`;
-    if (!sameSet(pairsOf(said), chosen.map(pairOf)) || !sameNames(said, chosen) || !samePlaces(said, chosen)) return `Nothing was changed: the confirm card said "${said}", but the prepared change is "${changeLine(chosen)}". Ask me to prepare the fix again.`;
+    if (!sameSet(pairsOf(said), chosen.map(pairOf)) || !sameNames(said, chosen, await catalog()) || !samePlaces(said, chosen)) return `Nothing was changed: the confirm card said "${said}", but the prepared change is "${changeLine(chosen)}". Ask me to prepare the fix again.`;
     const title = String(payload?.pageTitle ?? '').trim();
     if (title && record.title && plainTitle(title) !== plainTitle(record.title)) return `Nothing was changed: the confirm card named the page "${title}", but page ${record.pageId} is "${record.title}". Ask me to prepare the fix again.`;
     return null;
@@ -883,7 +889,7 @@ export function makeHandlers({ store, enqueue, asUser, asApp, readPage, pageHist
     const chosen = asked.length ? ready.filter((f) => asked.includes(f.id)) : ready;
     const unknown = asked.filter((x) => !ready.some((f) => f.id === x));
     if (!chosen.length) return `Nothing was changed: ${asked.length ? `Perse has no change ready for ${asked.join(', ')} on this page` : 'Perse has no change ready on this page'}. Ask me to prepare the changes first.`;
-    const mismatch = cardMismatch(payload, record, chosen);
+    const mismatch = await cardMismatch(payload, record, chosen);
     if (mismatch) return mismatch;
     const done = [];
     const failed = [];

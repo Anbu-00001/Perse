@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { fixedBody, textOccurrences } from '../src/page/fix.js';
 import { findClaims } from '../src/page/claims.js';
 import { findingId } from '../src/app/ids.js';
-import { buildCatalog } from '../src/products/catalog.js';
+import { buildCatalog, findProducts } from '../src/products/catalog.js';
 import { chartBody as sampleBody } from './support/chart-page.js';
 import { makeHandlers } from '../src/app/handlers.js';
 import { VERDICT } from '../src/history/timeline.js';
@@ -354,8 +354,11 @@ test('the confirm card names the page and the change, and a card that differs ch
   assert.match(prepared, /\n\nPage: Chart\nChange: ENBREL: 14 days -> 30 days in 1 place, per FDA label version 219 \(current\)\nTo apply in Rovo chat, call apply-storage-fix/);
   assert.match(await s.h.rovoApplyFix({ pageId: '10', pageTitle: 'chart', change: '14 days -> 30 days in 1 place, per FDA label version 219' }, 'a'), /^Changed on "Chart"/);
   assert.equal(puts(s.calls), 1);
-  // Rovo rewords the card: bold numbers, "to", "with" (review 31).
-  for (const change of ['**14 days** to **30 days** in 1 place', 'Replace 14 days with 30 days']) {
+  // Rovo rewords the card: bold numbers, "to", "with" (review 31); a heading, or the generic name, before the numbers;
+  // the third is the live card of Dec 17 with this page's medicine in it.
+  for (const change of ['**14 days** to **30 days** in 1 place', 'Replace 14 days with 30 days', 'Storage time: 14 days -> 30 days', 'etanercept: 14 days -> 30 days in 1 place', 'Enbrel prefilled syringe: 14 days -> 30 days',
+    'Update the storage instructions for etanercept from 14 days to 30 days in 1 place, according to FDA label version 219 (current; changed in version 199), within the text: "Enbrel, like Humira; Humira: 14 days"',
+    'ENBREL: 14 days -> 30 days in 1 place, in: "Unlike Lantus; Lantus pens and Enbrel keep 14 days"']) {
     s = await make();
     await s.h.rovoPrepareFix({ pageId: '10' });
     assert.match(await s.h.rovoApplyFix({ pageId: '10', pageTitle: 'Chart', change }, 'a'), /^Changed on "Chart"/, change);
@@ -367,9 +370,20 @@ test('the confirm card names the page and the change, and a card that differs ch
   assert.equal(puts(s.calls), 0, 'a wrong title writes nothing');
   assert.match(await s.h.rovoApplyFix({ pageId: '10' }, 'a'), /^Nothing was changed: the confirm card did not show the change\. The prepared change is "ENBREL: 14 days -> 30 days in 1 place/, 'no change on the card: nothing is changed (judge 40)');
   assert.match(await s.h.rovoApplyFix({ pageId: '10', change: 'Lantus: 14 days -> 30 days in 1 place' }, 'a'), /^Nothing was changed: the confirm card said "Lantus: /, 'another medicine on the card');
+  assert.match(await s.h.rovoApplyFix({ pageId: '10', change: 'Update Lantus from 14 days to 30 days' }, 'a'), /^Nothing was changed: the confirm card said "Update Lantus /, 'another medicine, in a sentence');
   assert.match(await s.h.rovoApplyFix({ pageId: '10', change: 'ENBREL: 14 days -> 30 days in 3 places' }, 'a'), /^Nothing was changed: the confirm card said "ENBREL: 14 days -> 30 days in 3 places"/, 'another count on the card');
   assert.equal(puts(s.calls), 0, 'none of these writes');
   assert.match(await s.h.rovoApplyFix({ pageId: '10', change: 'ENBREL: 14 days -> 30 days in 1 place' }, 'a'), /^Changed on "Chart"/, 'the prepared change, word for word');
+});
+
+test('a generic name that several medicines share is accepted on the card for each of them', async () => {
+  const humira = findProducts(catalog, 'Humira')[0];
+  assert.ok(findProducts(catalog, 'adalimumab')[0].candidates?.some((c) => c.setId === humira.setId), 'adalimumab is shared');
+  const body = '<p>Humira pen: may be kept at room temperature up to 30 days.</p>';
+  const s = setup(body);
+  s.m.set('page:10', { pageId: '10', title: 'Chart', checkedAt: '2026-11-27T00:00:00Z', checker: (await import('../src/app/check.js')).CHECKER_VERSION, findings: [
+    { id: idOf({ title: 'Chart', body }, 'Humira', 30), raw: '30 days', verdict: VERDICT.NOT_IN_LABEL, direction: 'looser_than_label', labelDays: 14, product: { name: humira.name, setId: humira.setId }, label: { version: 100 } }] });
+  assert.match(await s.h.rovoApplyFix({ pageId: '10', pageTitle: 'Chart', change: 'adalimumab: 30 days -> 14 days in 1 place' }, 'a'), /^Changed on "Chart"/);
 });
 
 test('after a change, Rovo also lists the numbers a person must still read', async () => {
