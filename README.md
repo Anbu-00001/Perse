@@ -2,7 +2,7 @@
 
 **Perse checks the medicine storage times in your Confluence pages and JSM help-centre articles against the FDA label. When one is wrong, you confirm and Rovo corrects it.**
 
-For teams that answer medicine questions from Confluence or Jira Service Management. Built on Forge, with a Rovo agent and four tools on the Atlassian MCP server. [Install it and see the loop in five minutes](#try-it-in-five-minutes).
+For teams that answer medicine questions from Confluence or Jira Service Management. Built on Forge, with a Rovo agent and four tools on the Atlassian MCP server. [Install it and see the loop in five minutes](#try-it-in-five-minutes). Sceptical? [Read this first](JUDGE.md).
 
 Someone publishes a help article that says a Rystiggo vial keeps 30 days out of the fridge. **Eight seconds later Perse flags it as a patient risk: [the FDA label](https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=3c0eb8c2-c042-4954-b451-3baa77f5e6d1) has said 20 since May 2025. In Rovo chat, the Perse agent prepares the fix, and one confirm on its card corrects all six copies** ([the run](results/jsm-vial-live-2026-12-15.md): four Rovo messages, the article's draft included). In a later run, the help centre's virtual service agent, asked in a test chat, went from "either 20 or 30 days" to 20.
 
@@ -51,6 +51,23 @@ You need a Confluence Cloud site where you can install apps. Rovo is optional: c
 **Then try your own words** in **Apps → Perse → Tools → Check any text,** or a whole space: on the same tab, pick a space and **Create the sample** writes six pages to check, one of them a real pharmacy's insulin chart typed as printed. **Ask Perse in Rovo: what is out of date here?** lists the space's wrong numbers, patient risk first, each with its page and label version.
 
 More: [what each sample page shows](docs/MORE-WAYS.md#what-each-sample-page-shows) (15 of 15 numbers on the five made-up pages, against an answer key sealed before the sample existed), [from an agent outside Atlassian](docs/MORE-WAYS.md#from-an-agent-outside-atlassian-mcp), [from a Jira work item](docs/MORE-WAYS.md#from-a-jira-work-item), [on your whole site](docs/MORE-WAYS.md#on-your-whole-site).
+
+## The sceptic's questions
+
+**"It checks a number against an FDA table. How is that better than Rovo?"** For one page, if you ask, Rovo can do it too: with web results on, it found all 7 wrong numbers in our test, the same 7 as Perse ([the run](results/arm-h-2026-12-11.md)). But a page that went out of date looks exactly like it did when it was right, so nobody asks. **Rovo can answer if you ask. Perse tells you when you did not know to ask.** (And there is no table: each label states its limits in its own sentences, by form, by opened or not, and by warmth.)
+
+**"Then it runs every day. Doesn't that burn tokens?"** None. The daily check is ordinary code, not a language model:
+
+| | Perse | Rovo asked to re-check every page, every day |
+|---|---|---|
+| **The daily check** | **0 AI credits** | One AI reply per page |
+| **650 pages** | **0 credits** | **About 6,500 credits a day** (our estimate: 10 credits a reply, as Rovo's own debug view [showed](results/studio-reviewer-2026-12-11.md)) |
+| **Pages read again** | Only those whose label has a new version: 5 of about 650 on Dec 15 ([the run](results/label-watch-live-2026-12-15.md)) | All of them |
+| **Same page, same label** | The same answer every time | Can vary: asked twice about one medicine, it said "14 days" once and "confirm on label" once; the label says 63 ([the run](results/arm-e-2026-12-10.md)) |
+
+**"When is it finished?"** The answer, seconds after you publish. The fix, when a person confirms it. The watch, never: in 2026 the 180 labels got 309 new versions up to December 10, and four changed a storage number. Someone has to notice those four.
+
+Is the problem real, was the demo staged, how often is Perse wrong? [JUDGE.md](JUDGE.md) answers those too.
 
 ## When a label changes
 
@@ -115,10 +132,6 @@ Label-alert services (for example LexisNexis Navigator) say that a label changed
 
 ## What exists today, and what Perse adds
 
-**Is this just a lookup against the FDA label?** The comparison is the small part. There is no ready table to compare with: each label states its limits in its own words, and the number depends on the form (pen or vial), on whether it is opened, and on how warm it is. Perse finds the sentence that matches and the label version that changed it. Then it does what a lookup, or a question to Rovo, does not do by itself: it notices when a label changes, checks again only the pages that use it, and leaves one confirmed change with its reason in page history.
-
-**What does watching every day cost?** No AI credits: the check is ordinary code, not a language model. Once a day it asks DailyMed for the version lists of the labels the site uses, and reads again only the pages behind a new version. On Dec 15 that was 165 lists and 5 of about 650 pages, done in under a minute ([the run](results/label-watch-live-2026-12-15.md)). Rovo credits are used only when someone, or an Automation rule, asks the agent.
-
 Atlassian's help names the most common reason AI answers go wrong, "the source information is incorrect" ([Atlassian](https://support.atlassian.com/jira-service-management-cloud/docs/set-up-your-knowledge-base-to-improve-the-quality-of-ai-answers/)). The tools nearest to Perse ([Atlassian's in full](docs/DETAILS.md#atlassians-own-tools-in-full), [label tools](docs/DETAILS.md#how-it-differs-from-label-tools-that-exist)):
 
 | What exists | What it does | What Perse adds |
@@ -178,4 +191,4 @@ flowchart LR
 
 A Forge app for Confluence in Node.js 24 with UI Kit. `src/resolver/` reads a label (SPL XML) into storage lines with exact quotes; `src/page/` finds the numbers on a page, and `fix.js` changes one as a string edit that leaves markup alone; `src/app/labels.js` walks label versions (gallop back until one agrees, then bisect) and `src/history/` reads the result; `src/app/` holds the watch, overview, chart, audit, sample and Rovo actions.
 
-Docs: [MORE WAYS](docs/MORE-WAYS.md) (MCP, Jira, the sample in full), [DETAILS](docs/DETAILS.md) (every feature), [EVIDENCE](docs/EVIDENCE.md) (every claim), [MCP and Rovo](docs/MCP-and-Rovo.md), [AUTOMATION](docs/AUTOMATION.md), [DECISIONS](docs/DECISIONS.md), [SECURITY](SECURITY.md), [PRIVACY](PRIVACY.md).
+Docs: [JUDGE](JUDGE.md) (the hard questions), [MORE WAYS](docs/MORE-WAYS.md) (MCP, Jira, the sample in full), [DETAILS](docs/DETAILS.md) (every feature), [EVIDENCE](docs/EVIDENCE.md) (every claim), [MCP and Rovo](docs/MCP-and-Rovo.md), [AUTOMATION](docs/AUTOMATION.md), [DECISIONS](docs/DECISIONS.md), [SECURITY](SECURITY.md), [PRIVACY](PRIVACY.md).
